@@ -233,6 +233,9 @@ export default function EventScreen() {
               </Button>
             </>
           ) : null}
+          <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/selection/[id]", params: { id } })}>
+            Pick the team
+          </Button>
           <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/event/edit", params: { id } })}>
             Edit event
           </Button>

@@ -62,6 +62,7 @@ import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/ma
 import { Route as ApiPublicMatchTimerRouteImport } from './routes/api/public/match-timer'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privacy'
+import { Route as ApiPublicSelectionRouteImport } from './routes/api/public/selection'
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicFixturesIdRouteImport } from './routes/api/public/fixtures.$id'
@@ -333,6 +334,11 @@ const ApiPublicPrivacyRoute = ApiPublicPrivacyRouteImport.update({
   path: '/api/public/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSelectionRoute = ApiPublicSelectionRouteImport.update({
+  id: '/api/public/selection',
+  path: '/api/public/selection',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSquadRoute = ApiPublicSquadRouteImport.update({
   id: '/api/public/squad',
   path: '/api/public/squad',
@@ -408,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
+  '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -467,6 +474,7 @@ export interface FileRoutesByTo {
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
+  '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -527,6 +535,7 @@ export interface FileRoutesById {
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
+  '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -588,6 +597,7 @@ export interface FileRouteTypes {
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/privacy'
+    | '/api/public/selection'
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -647,6 +657,7 @@ export interface FileRouteTypes {
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/privacy'
+    | '/api/public/selection'
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -706,6 +717,7 @@ export interface FileRouteTypes {
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/privacy'
+    | '/api/public/selection'
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -766,6 +778,7 @@ export interface RootRouteChildren {
   ApiPublicMatchTimerRoute: typeof ApiPublicMatchTimerRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
+  ApiPublicSelectionRoute: typeof ApiPublicSelectionRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicPlayersIdRoute: typeof ApiPublicPlayersIdRoute
@@ -1144,6 +1157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/selection': {
+      id: '/api/public/selection'
+      path: '/api/public/selection'
+      fullPath: '/api/public/selection'
+      preLoaderRoute: typeof ApiPublicSelectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/squad': {
       id: '/api/public/squad'
       path: '/api/public/squad'
@@ -1240,6 +1260,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMatchTimerRoute: ApiPublicMatchTimerRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,
+  ApiPublicSelectionRoute: ApiPublicSelectionRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicPlayersIdRoute: ApiPublicPlayersIdRoute,

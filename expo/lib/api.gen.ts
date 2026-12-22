@@ -289,6 +289,56 @@ export function getPrivacyPolicy(): Promise<GetPrivacyPolicyOutput> {
   return api.get<GetPrivacyPolicyOutput>(`/api/public/privacy`);
 }
 
+export interface GetSelectionInput {
+  eventId: string;
+}
+export interface GetSelectionOutput {
+  eventId: string;
+  title: string;
+  gameFormat: string;
+  defaultMinutes: number;
+  formations: {
+    id: string;
+    positions: {
+      name: string;
+      short: string;
+      x: number;
+      y: number;
+    }[];
+  }[];
+  categories: {
+    id: string;
+    name: string;
+  }[];
+  squad: {
+    id: string;
+    name: string;
+    squadNumber: number;
+    goalkeeper: boolean;
+    going: boolean | null;
+    fitness: string | null;
+  }[];
+  teams: {
+    number: number;
+    categoryId: string | null;
+    captainId: string | null;
+    periods: {
+      number: number;
+      formation: string;
+      minutes: number;
+      starters: {
+        slot: number;
+        playerId: string;
+      }[];
+      substitutes: string[];
+    }[];
+  }[];
+}
+/** The team picked for an event, with the squad, their replies and the formations for the team's game format; the team's staff only */
+export function getSelection(input: GetSelectionInput): Promise<GetSelectionOutput> {
+  return api.get<GetSelectionOutput>(`/api/public/selection` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetSquadInput {
   teamId: string;
 }
@@ -667,6 +717,85 @@ export interface SaveMatchReportOutput {
 /** Saves a match's result for each team, its player of the match and the staff's notes */
 export function saveMatchReport(input: SaveMatchReportInput): Promise<SaveMatchReportOutput> {
   return api.post<SaveMatchReportOutput>(`/api/public/match-report`, input);
+}
+
+export interface SaveSelectionInput {
+  eventId: string;
+  /**
+   * @minItems 1
+   * @maxItems 8
+   */
+  teams: {
+    number: number;
+    categoryId: string | null;
+    captainId: string | null;
+    /**
+     * @minItems 1
+     * @maxItems 12
+     */
+    periods: {
+      number: number;
+      formation: string;
+      minutes: number;
+      /**
+       * @maxItems 20
+       */
+      starters: {
+        slot: number;
+        playerId: string;
+      }[];
+      /**
+       * @maxItems 40
+       */
+      substitutes: string[];
+    }[];
+  }[];
+}
+export interface SaveSelectionOutput {
+  eventId: string;
+  title: string;
+  gameFormat: string;
+  defaultMinutes: number;
+  formations: {
+    id: string;
+    positions: {
+      name: string;
+      short: string;
+      x: number;
+      y: number;
+    }[];
+  }[];
+  categories: {
+    id: string;
+    name: string;
+  }[];
+  squad: {
+    id: string;
+    name: string;
+    squadNumber: number;
+    goalkeeper: boolean;
+    going: boolean | null;
+    fitness: string | null;
+  }[];
+  teams: {
+    number: number;
+    categoryId: string | null;
+    captainId: string | null;
+    periods: {
+      number: number;
+      formation: string;
+      minutes: number;
+      starters: {
+        slot: number;
+        playerId: string;
+      }[];
+      substitutes: string[];
+    }[];
+  }[];
+}
+/** Saves the teams picked for an event: each period's formation, who plays where, the bench and the captain */
+export function saveSelection(input: SaveSelectionInput): Promise<SaveSelectionOutput> {
+  return api.post<SaveSelectionOutput>(`/api/public/selection`, input);
 }
 
 export interface SetAvailabilityInput {

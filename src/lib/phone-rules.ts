@@ -255,3 +255,42 @@ export function scoresAfterReport(existing: unknown, teams: ReportTeam[]): Recor
   }
   return scores;
 }
+
+/** The short name drawn on the pitch for a position: "Defender Left" is DL, "Midfielder Centre Left" MCL, "Striker Centre" STC. */
+export function positionShort(position: string): string {
+  const words = position.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "";
+  if (/^goalkeeper$/i.test(words[0] ?? "")) return "GK";
+  const lead = /^striker$/i.test(words[0] ?? "") ? "ST" : (words[0] ?? "").charAt(0).toUpperCase();
+  return lead + words.slice(1).map((word) => word.charAt(0).toUpperCase()).join("");
+}
+
+export function positionGroup(position: string): "goalkeeper" | "defender" | "midfielder" | "forward" {
+  if (/goalkeeper/i.test(position)) return "goalkeeper";
+  if (/midfielder/i.test(position)) return "midfielder";
+  if (/^defender/i.test(position)) return "defender";
+  if (/striker|forward/i.test(position)) return "forward";
+  return "midfielder";
+}
+
+export interface PickedPeriod {
+  starters: { slot: number; playerId: string }[];
+  substitutes: string[];
+}
+
+/** What is wrong with a period as picked, in words for the person picking it; null when it can be saved. */
+export function periodProblem(period: PickedPeriod, slots: number, squad: ReadonlySet<string>): string | null {
+  const seen = new Set<string>();
+  const taken = new Set<number>();
+  for (const starter of period.starters) {
+    if (starter.slot < 0 || starter.slot >= slots) return "A player is placed in a position this formation does not have";
+    if (taken.has(starter.slot)) return "Two players are placed in the same position";
+    taken.add(starter.slot);
+  }
+  for (const id of [...period.starters.map((starter) => starter.playerId), ...period.substitutes]) {
+    if (!squad.has(id)) return "A player who is not in this team's squad was picked";
+    if (seen.has(id)) return "A player is picked twice in the same period";
+    seen.add(id);
+  }
+  return null;
+}

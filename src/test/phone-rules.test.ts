@@ -9,6 +9,9 @@ import {
   eventTitle,
   matchClockSeconds,
   nextMatchTimer,
+  periodProblem,
+  positionGroup,
+  positionShort,
   scoresAfterReport,
   goingFromStatus,
   isAccountReplyClash,
@@ -237,5 +240,35 @@ describe("the match report", () => {
 
   it("clears a score that is taken back", () => {
     expect(scoresAfterReport({ team_1: "3", opponent_1: "2" }, [{ number: 1, scored: null, conceded: null, playerOfMatchId: null }])).toEqual({});
+  });
+});
+
+describe("picking a team", () => {
+  it("shortens positions the way the website draws them", () => {
+    expect(positionShort("Goalkeeper")).toBe("GK");
+    expect(positionShort("Defender Left")).toBe("DL");
+    expect(positionShort("Midfielder Centre Left")).toBe("MCL");
+    expect(positionShort("Striker Centre")).toBe("STC");
+    expect(positionShort("Attacking Midfielder Centre")).toBe("AMC");
+    expect(positionGroup("Attacking Midfielder Centre")).toBe("midfielder");
+    expect(positionGroup("Defender Centre")).toBe("defender");
+    expect(positionGroup("Striker Centre")).toBe("forward");
+  });
+
+  it("refuses a player picked twice in one period, on the pitch or the bench", () => {
+    const squad = new Set(["a", "b", "c"]);
+    expect(periodProblem({ starters: [{ slot: 0, playerId: "a" }, { slot: 1, playerId: "a" }], substitutes: [] }, 7, squad)).toMatch(/twice/);
+    expect(periodProblem({ starters: [{ slot: 0, playerId: "a" }], substitutes: ["a"] }, 7, squad)).toMatch(/twice/);
+  });
+
+  it("refuses two players in one position, a position the formation lacks, and a player from outside the squad", () => {
+    const squad = new Set(["a", "b"]);
+    expect(periodProblem({ starters: [{ slot: 0, playerId: "a" }, { slot: 0, playerId: "b" }], substitutes: [] }, 7, squad)).toMatch(/same position/);
+    expect(periodProblem({ starters: [{ slot: 7, playerId: "a" }], substitutes: [] }, 7, squad)).toMatch(/does not have/);
+    expect(periodProblem({ starters: [{ slot: 0, playerId: "z" }], substitutes: [] }, 7, squad)).toMatch(/not in this team/);
+  });
+
+  it("accepts a period with players on the pitch and others on the bench", () => {
+    expect(periodProblem({ starters: [{ slot: 0, playerId: "a" }], substitutes: ["b"] }, 7, new Set(["a", "b"]))).toBeNull();
   });
 });
