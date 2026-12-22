@@ -185,6 +185,8 @@ export default function ProfileScreen() {
           <View className="mx-margin h-hairline bg-border" />
           <LinkRow label="Join a team" detail="With the code its staff gave you" onPress={() => router.push("/join")} />
           <View className="mx-margin h-hairline bg-border" />
+          <LinkRow label="Clubs" detail="Your clubs, their teams and the people who run them" onPress={() => router.push("/clubs")} />
+          <View className="mx-margin h-hairline bg-border" />
           <LinkRow label="Privacy policy" onPress={() => router.push("/privacy")} />
           <View className="mx-margin h-hairline bg-border" />
           <LinkRow label="Delete account" destructive onPress={() => router.push("/delete-account")} />

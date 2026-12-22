@@ -53,6 +53,7 @@ import { Route as ApiPublicAccountRouteImport } from './routes/api/public/accoun
 import { Route as ApiPublicAnalyticsRouteImport } from './routes/api/public/analytics'
 import { Route as ApiPublicAvailabilityRouteImport } from './routes/api/public/availability'
 import { Route as ApiPublicCalendarRouteImport } from './routes/api/public/calendar'
+import { Route as ApiPublicClubsRouteImport } from './routes/api/public/clubs'
 import { Route as ApiPublicDevicesRouteImport } from './routes/api/public/devices'
 import { Route as ApiPublicDrillVideoRouteImport } from './routes/api/public/drill-video'
 import { Route as ApiPublicDrillsRouteImport } from './routes/api/public/drills'
@@ -74,7 +75,9 @@ import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
 import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
 import { Route as ApiPublicTeamSettingsRouteImport } from './routes/api/public/team-settings'
 import { Route as ApiPublicTrainingPlansRouteImport } from './routes/api/public/training-plans'
+import { Route as ApiPublicUsersRouteImport } from './routes/api/public/users'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicClubsIdRouteImport } from './routes/api/public/clubs.$id'
 import { Route as ApiPublicFixturesIdRouteImport } from './routes/api/public/fixtures.$id'
 import { Route as ApiPublicPlayersIdRouteImport } from './routes/api/public/players.$id'
 
@@ -299,6 +302,11 @@ const ApiPublicCalendarRoute = ApiPublicCalendarRouteImport.update({
   path: '/api/public/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicClubsRoute = ApiPublicClubsRouteImport.update({
+  id: '/api/public/clubs',
+  path: '/api/public/clubs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDevicesRoute = ApiPublicDevicesRouteImport.update({
   id: '/api/public/devices',
   path: '/api/public/devices',
@@ -405,10 +413,20 @@ const ApiPublicTrainingPlansRoute = ApiPublicTrainingPlansRouteImport.update({
   path: '/api/public/training-plans',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicUsersRoute = ApiPublicUsersRouteImport.update({
+  id: '/api/public/users',
+  path: '/api/public/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClubsIdRoute = ApiPublicClubsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicClubsRoute,
 } as any)
 const ApiPublicFixturesIdRoute = ApiPublicFixturesIdRouteImport.update({
   id: '/$id',
@@ -466,6 +484,7 @@ export interface FileRoutesByFullPath {
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
+  '/api/public/clubs': typeof ApiPublicClubsRouteWithChildren
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
@@ -487,7 +506,9 @@ export interface FileRoutesByFullPath {
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
+  '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
 }
@@ -536,6 +557,7 @@ export interface FileRoutesByTo {
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
+  '/api/public/clubs': typeof ApiPublicClubsRouteWithChildren
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
@@ -557,7 +579,9 @@ export interface FileRoutesByTo {
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
+  '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
 }
@@ -607,6 +631,7 @@ export interface FileRoutesById {
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
+  '/api/public/clubs': typeof ApiPublicClubsRouteWithChildren
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
@@ -628,7 +653,9 @@ export interface FileRoutesById {
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
+  '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
 }
@@ -679,6 +706,7 @@ export interface FileRouteTypes {
     | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
+    | '/api/public/clubs'
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
@@ -700,7 +728,9 @@ export interface FileRouteTypes {
     | '/api/public/staff'
     | '/api/public/team-settings'
     | '/api/public/training-plans'
+    | '/api/public/users'
     | '/api/public/version'
+    | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -749,6 +779,7 @@ export interface FileRouteTypes {
     | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
+    | '/api/public/clubs'
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
@@ -770,7 +801,9 @@ export interface FileRouteTypes {
     | '/api/public/staff'
     | '/api/public/team-settings'
     | '/api/public/training-plans'
+    | '/api/public/users'
     | '/api/public/version'
+    | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
   id:
@@ -819,6 +852,7 @@ export interface FileRouteTypes {
     | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
+    | '/api/public/clubs'
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
@@ -840,7 +874,9 @@ export interface FileRouteTypes {
     | '/api/public/staff'
     | '/api/public/team-settings'
     | '/api/public/training-plans'
+    | '/api/public/users'
     | '/api/public/version'
+    | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
   fileRoutesById: FileRoutesById
@@ -890,6 +926,7 @@ export interface RootRouteChildren {
   ApiPublicAnalyticsRoute: typeof ApiPublicAnalyticsRoute
   ApiPublicAvailabilityRoute: typeof ApiPublicAvailabilityRoute
   ApiPublicCalendarRoute: typeof ApiPublicCalendarRoute
+  ApiPublicClubsRoute: typeof ApiPublicClubsRouteWithChildren
   ApiPublicDevicesRoute: typeof ApiPublicDevicesRoute
   ApiPublicDrillVideoRoute: typeof ApiPublicDrillVideoRoute
   ApiPublicDrillsRoute: typeof ApiPublicDrillsRoute
@@ -911,6 +948,7 @@ export interface RootRouteChildren {
   ApiPublicStaffRoute: typeof ApiPublicStaffRoute
   ApiPublicTeamSettingsRoute: typeof ApiPublicTeamSettingsRoute
   ApiPublicTrainingPlansRoute: typeof ApiPublicTrainingPlansRoute
+  ApiPublicUsersRoute: typeof ApiPublicUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -1224,6 +1262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/clubs': {
+      id: '/api/public/clubs'
+      path: '/api/public/clubs'
+      fullPath: '/api/public/clubs'
+      preLoaderRoute: typeof ApiPublicClubsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/devices': {
       id: '/api/public/devices'
       path: '/api/public/devices'
@@ -1371,12 +1416,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTrainingPlansRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/users': {
+      id: '/api/public/users'
+      path: '/api/public/users'
+      fullPath: '/api/public/users'
+      preLoaderRoute: typeof ApiPublicUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
       fullPath: '/api/public/version'
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/clubs/$id': {
+      id: '/api/public/clubs/$id'
+      path: '/$id'
+      fullPath: '/api/public/clubs/$id'
+      preLoaderRoute: typeof ApiPublicClubsIdRouteImport
+      parentRoute: typeof ApiPublicClubsRoute
     }
     '/api/public/fixtures/$id': {
       id: '/api/public/fixtures/$id'
@@ -1394,6 +1453,18 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ApiPublicClubsRouteChildren {
+  ApiPublicClubsIdRoute: typeof ApiPublicClubsIdRoute
+}
+
+const ApiPublicClubsRouteChildren: ApiPublicClubsRouteChildren = {
+  ApiPublicClubsIdRoute: ApiPublicClubsIdRoute,
+}
+
+const ApiPublicClubsRouteWithChildren = ApiPublicClubsRoute._addFileChildren(
+  ApiPublicClubsRouteChildren,
+)
 
 interface ApiPublicFixturesRouteChildren {
   ApiPublicFixturesIdRoute: typeof ApiPublicFixturesIdRoute
@@ -1462,6 +1533,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAnalyticsRoute: ApiPublicAnalyticsRoute,
   ApiPublicAvailabilityRoute: ApiPublicAvailabilityRoute,
   ApiPublicCalendarRoute: ApiPublicCalendarRoute,
+  ApiPublicClubsRoute: ApiPublicClubsRouteWithChildren,
   ApiPublicDevicesRoute: ApiPublicDevicesRoute,
   ApiPublicDrillVideoRoute: ApiPublicDrillVideoRoute,
   ApiPublicDrillsRoute: ApiPublicDrillsRoute,
@@ -1483,6 +1555,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStaffRoute: ApiPublicStaffRoute,
   ApiPublicTeamSettingsRoute: ApiPublicTeamSettingsRoute,
   ApiPublicTrainingPlansRoute: ApiPublicTrainingPlansRoute,
+  ApiPublicUsersRoute: ApiPublicUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport

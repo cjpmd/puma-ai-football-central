@@ -186,6 +186,9 @@ export default function TeamSettingsScreen() {
           Make a new code
         </Button>
 
+        <Label>PLAN</Label>
+        <Text className="text-[17px] leading-[22px] text-foreground">{settings.plan.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase())}</Text>
+
         <Label>WHO SEES WHAT</Label>
         {draft.privacy.map((entry) => (
           <Toggle

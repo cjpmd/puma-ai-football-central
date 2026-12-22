@@ -6,6 +6,64 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface ChangeClubMemberInput {
+  id: string;
+  change:
+    | {
+        kind: "setRole";
+        memberId: string;
+        role: "club_admin" | "club_chair" | "club_secretary" | "club_member";
+      }
+    | {
+        kind: "remove";
+        memberId: string;
+      };
+}
+export interface ChangeClubMemberOutput {
+  id: string;
+  name: string;
+  level: string;
+  serialNumber: string | null;
+  referenceNumber: string | null;
+  plan: string;
+  canManage: boolean;
+  totals: {
+    teams: number;
+    players: number;
+    staff: number;
+  };
+  teams: {
+    id: string;
+    name: string;
+    ageGroup: string | null;
+    players: number;
+    staff: number;
+  }[];
+  members: {
+    id: string;
+    name: string;
+    email: string | null;
+    role: string;
+    roleLabel: string;
+    you: boolean;
+  }[];
+  academies: {
+    id: string;
+    name: string;
+    category: number | null;
+    performanceAppUrl: string | null;
+  }[];
+  yearGroups: {
+    id: string;
+    name: string;
+  }[];
+}
+/** Changes a club member's role or removes them from the club; the club's admins and chair, or a global admin */
+export function changeClubMember(input: ChangeClubMemberInput): Promise<ChangeClubMemberOutput> {
+  const { id, ...rest } = input;
+  return api.post<ChangeClubMemberOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface ChangePlayerRecordInput {
   playerId: string;
   change:
@@ -229,6 +287,54 @@ export interface GetAppLinksOutput {
 /** Pages of the Origin Sports website the phone app sends people to */
 export function getAppLinks(): Promise<GetAppLinksOutput> {
   return api.get<GetAppLinksOutput>(`/api/public/links`);
+}
+
+export interface GetClubInput {
+  id: string;
+}
+export interface GetClubOutput {
+  id: string;
+  name: string;
+  level: string;
+  serialNumber: string | null;
+  referenceNumber: string | null;
+  plan: string;
+  canManage: boolean;
+  totals: {
+    teams: number;
+    players: number;
+    staff: number;
+  };
+  teams: {
+    id: string;
+    name: string;
+    ageGroup: string | null;
+    players: number;
+    staff: number;
+  }[];
+  members: {
+    id: string;
+    name: string;
+    email: string | null;
+    role: string;
+    roleLabel: string;
+    you: boolean;
+  }[];
+  academies: {
+    id: string;
+    name: string;
+    category: number | null;
+    performanceAppUrl: string | null;
+  }[];
+  yearGroups: {
+    id: string;
+    name: string;
+  }[];
+}
+/** A club for its members: its teams with player and staff counts, the people who run it, its academies and year groups */
+export function getClub(input: GetClubInput): Promise<GetClubOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetClubOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetDrillVideoInput {
@@ -711,6 +817,7 @@ export interface GetTeamSettingsOutput {
   nameDisplay: string;
   joinCode: string | null;
   joinCodeExpires: string | null;
+  plan: string;
   privacy: {
     key: string;
     label: string;
@@ -774,6 +881,23 @@ export interface ListCalendarOutput {
 /** Every event a team has between two days, past or coming, with the caller's replies */
 export function listCalendar(input: ListCalendarInput): Promise<ListCalendarOutput> {
   return api.get<ListCalendarOutput>(`/api/public/calendar` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListClubsOutput {
+  globalAdmin: boolean;
+  clubs: {
+    id: string;
+    name: string;
+    logoUrl: string | null;
+    level: string;
+    teams: number;
+    role: string;
+    canManage: boolean;
+  }[];
+}
+/** The clubs the caller belongs to, or every club for a global admin */
+export function listClubs(): Promise<ListClubsOutput> {
+  return api.get<ListClubsOutput>(`/api/public/clubs`);
 }
 
 export interface ListDrillsOutput {
@@ -939,6 +1063,26 @@ export function listTrainingPlans(input: ListTrainingPlansInput): Promise<ListTr
   return api.get<ListTrainingPlansOutput>(`/api/public/training-plans` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListUsersInput {
+  search?: string;
+  offset?: number;
+}
+export interface ListUsersOutput {
+  users: {
+    id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    roles: string[];
+    joined: string | null;
+  }[];
+  more: boolean;
+}
+/** Every account, fifty at a time, searched by name or email; global admins only */
+export function listUsers(input: ListUsersInput = {}): Promise<ListUsersOutput> {
+  return api.get<ListUsersOutput>(`/api/public/users` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface RecordMatchEventInput {
   eventId: string;
   playerId: string;
@@ -1090,6 +1234,20 @@ export interface RemovePlayerFromTeamOutput {
 /** Marks a player as having left the team; their record stays with the club */
 export function removePlayerFromTeam(input: RemovePlayerFromTeamInput): Promise<RemovePlayerFromTeamOutput> {
   return api.delete<RemovePlayerFromTeamOutput>(`/api/public/players` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface SaveClubInput {
+  id?: string;
+  name: string;
+  level: "grassroots_junior" | "amateur_professional";
+  referenceNumber?: string;
+}
+export interface SaveClubOutput {
+  id: string;
+}
+/** Creates a club, whose creator becomes its admin, or changes a club's name, level or reference number */
+export function saveClub(input: SaveClubInput): Promise<SaveClubOutput> {
+  return api.post<SaveClubOutput>(`/api/public/clubs`, input);
 }
 
 export interface SaveEventInput {
@@ -1409,6 +1567,7 @@ export interface SaveTeamSettingsOutput {
   nameDisplay: string;
   joinCode: string | null;
   joinCodeExpires: string | null;
+  plan: string;
   privacy: {
     key: string;
     label: string;

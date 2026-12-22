@@ -30,6 +30,8 @@ const Settings = z.object({
   // The code new parents, players and staff type to join; shown to the team's staff only.
   joinCode: z.string().nullable(),
   joinCodeExpires: z.string().nullable(),
+  // The plan the team is on, as a word: "free", "basic" and so on.
+  plan: z.string().default("free"),
   // Each privacy switch with its wording, in the order to show them.
   privacy: z.array(z.object({ key: z.string(), label: z.string(), on: z.boolean() })),
 });
@@ -41,7 +43,7 @@ async function readSettings(supabase: Db, userId: string, teamId: string): Promi
   const [team, privacy] = await Promise.all([
     supabase
       .from("teams")
-      .select("name, age_group, season_start, season_end, game_format, game_duration, home_location, manager_name, manager_email, manager_phone, name_display_option, team_join_code, team_join_code_expires_at")
+      .select("name, age_group, season_start, season_end, game_format, game_duration, home_location, manager_name, manager_email, manager_phone, name_display_option, team_join_code, team_join_code_expires_at, subscription_type")
       .eq("id", teamId)
       .maybeSingle(),
     supabase.from("team_privacy_settings").select(PRIVACY_COLUMNS).eq("team_id", teamId).maybeSingle(),
@@ -66,6 +68,7 @@ async function readSettings(supabase: Db, userId: string, teamId: string): Promi
     nameDisplay: team.data.name_display_option ?? "firstName",
     joinCode: staff ? team.data.team_join_code : null,
     joinCodeExpires: staff ? team.data.team_join_code_expires_at : null,
+    plan: team.data.subscription_type ?? "free",
     privacy: PRIVACY_SWITCHES.map((entry) => ({ key: entry.key, label: entry.label, on: switches[entry.key] })),
   };
 }

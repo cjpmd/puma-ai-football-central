@@ -462,3 +462,19 @@ export type PrivacyKey = (typeof PRIVACY_SWITCHES)[number]["key"];
 export function privacyWithDefaults(stored: Partial<Record<PrivacyKey, boolean | null>> | null): Record<PrivacyKey, boolean> {
   return Object.fromEntries(PRIVACY_SWITCHES.map((entry) => [entry.key, stored?.[entry.key] ?? entry.fallback])) as Record<PrivacyKey, boolean>;
 }
+
+export const CLUB_ROLE_CHOICES = ["club_admin", "club_chair", "club_secretary", "club_member"] as const;
+
+/** A club role in words. */
+export function clubRoleWord(role: string): string {
+  if (role === "club_admin") return "Admin";
+  if (role === "club_chair") return "Chair";
+  if (role === "club_secretary") return "Secretary";
+  if (role === "club_member") return "Member";
+  return role.replace(/^club_/, "").replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase());
+}
+
+/** Who runs a club: its admins and chair, and a global admin. Secretaries and members see it. */
+export function canManageClub(viewer: { globalAdmin: boolean; clubRoles: string[] }): boolean {
+  return viewer.globalAdmin || viewer.clubRoles.some((role) => role === "club_admin" || role === "club_chair");
+}

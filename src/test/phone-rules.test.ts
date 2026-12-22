@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   attributesAfterRating,
   availabilityStatus,
+  canManageClub,
   canSeeLineup,
   canSeePlayerStats,
   canSeeScores,
   cardToRecord,
+  clubRoleWord,
   eventTitle,
   matchClockSeconds,
   nextMatchTimer,
@@ -401,5 +403,19 @@ describe("team settings", () => {
     expect(chosen.show_scores_to_parents).toBe(false);
     expect(chosen.hide_formation_from_parents).toBe(false);
     expect(chosen.hide_edit_button_from_parents).toBe(false);
+  });
+});
+
+describe("clubs", () => {
+  it("is run by its admins and chair, and by a global admin", () => {
+    expect(canManageClub({ globalAdmin: false, clubRoles: ["club_admin"] })).toBe(true);
+    expect(canManageClub({ globalAdmin: false, clubRoles: ["club_chair"] })).toBe(true);
+    expect(canManageClub({ globalAdmin: true, clubRoles: [] })).toBe(true);
+  });
+
+  it("is only seen by its secretary and members", () => {
+    expect(canManageClub({ globalAdmin: false, clubRoles: ["club_secretary", "club_member"] })).toBe(false);
+    expect(canManageClub({ globalAdmin: false, clubRoles: [] })).toBe(false);
+    expect(clubRoleWord("club_chair")).toBe("Chair");
   });
 });
