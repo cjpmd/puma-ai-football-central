@@ -10,6 +10,7 @@ import {
   cardToRecord,
   clubRoleWord,
   eventTitle,
+  forecastInReach,
   matchClockSeconds,
   nextMatchTimer,
   parentAccess,
@@ -18,6 +19,7 @@ import {
   positionGroup,
   positionShort,
   privacyWithDefaults,
+  repeatDates,
   scoresAfterReport,
   goingFromStatus,
   isAccountReplyClash,
@@ -417,5 +419,33 @@ describe("clubs", () => {
     expect(canManageClub({ globalAdmin: false, clubRoles: ["club_secretary", "club_member"] })).toBe(false);
     expect(canManageClub({ globalAdmin: false, clubRoles: [] })).toBe(false);
     expect(clubRoleWord("club_chair")).toBe("Chair");
+  });
+});
+
+describe("repeating events", () => {
+  it("repeats weekly on the day it starts, for the number of events asked", () => {
+    expect(repeatDates("2026-01-06", "weekly", { occurrences: 3 })).toEqual(["2026-01-06", "2026-01-13", "2026-01-20"]);
+  });
+
+  it("repeats every two weeks until the last day, that day included", () => {
+    expect(repeatDates("2026-01-06", "biweekly", { until: "2026-02-03" })).toEqual(["2026-01-06", "2026-01-20", "2026-02-03"]);
+  });
+
+  it("repeats monthly on the same day, or the month's last day when it is shorter", () => {
+    expect(repeatDates("2026-01-31", "monthly", { occurrences: 4 })).toEqual(["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30"]);
+  });
+
+  it("crosses a clock change without losing a day, and never passes 100 events", () => {
+    expect(repeatDates("2026-03-24", "weekly", { occurrences: 2 })).toEqual(["2026-03-24", "2026-03-31"]);
+    expect(repeatDates("2026-01-06", "weekly", { until: "2099-01-01" })).toHaveLength(100);
+  });
+});
+
+describe("the forecast", () => {
+  it("is asked for today and the next five days only", () => {
+    expect(forecastInReach("2026-05-05", "2026-05-05")).toBe(true);
+    expect(forecastInReach("2026-05-10", "2026-05-05")).toBe(true);
+    expect(forecastInReach("2026-05-11", "2026-05-05")).toBe(false);
+    expect(forecastInReach("2026-05-04", "2026-05-05")).toBe(false);
   });
 });

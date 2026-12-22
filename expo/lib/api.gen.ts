@@ -348,6 +348,22 @@ export function getDrillVideo(input: GetDrillVideoInput): Promise<GetDrillVideoO
   return api.get<GetDrillVideoOutput>(`/api/public/drill-video` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetEventWeatherInput {
+  eventId: string;
+}
+export interface GetEventWeatherOutput {
+  weather: {
+    degrees: number;
+    feelsLike: number | null;
+    description: string;
+    windMetresPerSecond: number | null;
+  } | null;
+}
+/** The forecast at an event's place around its time, when the event is within five days and its place is known on the map */
+export function getEventWeather(input: GetEventWeatherInput): Promise<GetEventWeatherOutput> {
+  return api.get<GetEventWeatherOutput>(`/api/public/weather` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetFixtureInput {
   id: string;
 }
@@ -1263,9 +1279,35 @@ export interface SaveEventInput {
   place?: string;
   home?: boolean;
   notes?: string;
+  teams?: number;
+  invite?:
+    | {
+        kind: "everyone";
+      }
+    | {
+        kind: "players";
+      }
+    | {
+        kind: "staff";
+      }
+    | {
+        kind: "picked";
+        /**
+         * @minItems 1
+         * @maxItems 200
+         */
+        playerIds: string[];
+        staff?: boolean;
+      };
+  repeat?: {
+    pattern: "weekly" | "biweekly" | "monthly";
+    occurrences?: number;
+    until?: string;
+  };
 }
 export interface SaveEventOutput {
   id: string;
+  created: number;
 }
 /** Creates an event for a team and invites everyone in it, or changes an existing event; the team's staff only */
 export function saveEvent(input: SaveEventInput): Promise<SaveEventOutput> {

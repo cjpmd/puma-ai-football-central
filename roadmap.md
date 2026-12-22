@@ -11,16 +11,16 @@
 - [x] Phone app: full calendar (past and coming months), line-ups on an event, squad replies by name, open the venue in Maps
 - [x] Phone app: staff add, edit and remove events (everyone in the team is invited to a new event)
 - [x] Phone app: player profile (match record, minutes by position, recent games, attributes, objectives, coach comments, medical) for staff and the player's own family
-- [ ] Phone app, still only on the website's mobile screens, in the order to build them:
-  - [ ] Match report after a game (scores, player of the match) and Game Day live recording with the shared match timer
-  - [ ] Picking the team for an event (squad, formation, periods, captain, substitutes)
-  - [ ] Managing players (add, edit, attributes, objectives, comments, parents and their codes, kit sizes, transfers) and the medical summary
-  - [ ] Team analytics (attendance by event type, Game Day stats, appearances and minutes)
-  - [ ] Training: drill library with video, session plans, individual training
-  - [ ] Edit profile (photo, coaching kit, connections)
-  - [ ] Staff management and approving staff requests; team settings (kit, privacy, name display, codes)
-  - [ ] Club, academy, user and subscription management, admin play styles
-  - [ ] Event extras: repeating events, events with several teams, inviting a picked squad, weather
+- [x] Phone app: match report and Game Day live recording with the shared match timer
+- [x] Phone app: picking the team for an event (squad, formation, periods, captain, substitutes)
+- [x] Phone app: managing players (add, edit, attributes, objectives, comments, parents and their codes, transfers) and the medical summary
+- [x] Phone app: team analytics (attendance by event type, Game Day stats, appearances and minutes)
+- [x] Phone app: Training tab with the drill library and video, session plans, individual training
+- [x] Phone app: edit profile (photo, details, connections)
+- [x] Phone app: staff management with approving staff requests; team settings (kit, privacy, name display, codes)
+- [x] Phone app: clubs (teams, people and their roles, academies, year groups, club details) and the accounts list for global admins; the plan is shown as a word only, with no prices or purchase on the phone
+- [x] Phone app: repeating events, games with several teams, inviting a picked squad, the forecast on an event
+- [ ] Phone app: admin play styles — still on the website only; waits on the owner saying whether it is wanted on the phone
 - [ ] Try the phone app signed in with a real account — waits on someone with an account signing in (no test account can be made for this backend from here)
 - [ ] Publish the project so store builds reach the new operations and the website gets /privacy and the two-children fix — waits on the owner checking the upgraded web app first
 - [ ] Alerts sent by the club (new event, availability request) reaching the new phone app — waits on: the Apple push key (APNS_KEY_ID, APNS_TEAM_ID, APNS_AUTH_KEY) stored in the backend, the push capability switched on in the iPhone build (expo-notifications plugin in expo/app.json, needs a paid Apple developer team), and for Android a Firebase project (google-services.json in the app, FIREBASE_SERVICE_ACCOUNT in the backend)

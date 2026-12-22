@@ -1594,6 +1594,83 @@
       }
     },
     {
+      "name": "getEventWeather",
+      "method": "GET",
+      "path": "/api/public/weather",
+      "file": "src/routes/api/public/weather.ts",
+      "summary": "The forecast at an event's place around its time, when the event is within five days and its place is known on the map",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "eventId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "weather": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "degrees": {
+                    "type": "number"
+                  },
+                  "feelsLike": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "windMetresPerSecond": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "degrees",
+                  "feelsLike",
+                  "description",
+                  "windMetresPerSecond"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "weather"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getFixture",
       "method": "GET",
       "path": "/api/public/fixtures/$id",
@@ -6611,6 +6688,102 @@
           "notes": {
             "type": "string",
             "maxLength": 4000
+          },
+          "teams": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "invite": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "everyone"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "players"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "staff"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "picked"
+                  },
+                  "playerIds": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    }
+                  },
+                  "staff": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "playerIds"
+                ]
+              }
+            ]
+          },
+          "repeat": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "enum": [
+                  "weekly",
+                  "biweekly",
+                  "monthly"
+                ]
+              },
+              "occurrences": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 52
+              },
+              "until": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "pattern"
+            ]
           }
         },
         "required": [
@@ -6627,10 +6800,15 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "created": {
+            "default": 1,
+            "type": "number"
           }
         },
         "required": [
-          "id"
+          "id",
+          "created"
         ],
         "additionalProperties": false
       }
@@ -8779,7 +8957,7 @@
     "src/lib/api-schemas/phone.ts": "sha256:a2edaac6f80b8951f8003de98716c80c03e51ef014c6b6d938c5cf15709a9d47",
     "src/lib/phone-data.server.ts": "sha256:9323b0d5a0c34fc32d02e35b0fb69c4c03ef529cb1dff7e8a4628911dd4e0421",
     "src/lib/phone-match.server.ts": "sha256:c9a36d658a12437a0bce167dc25c8861cfa42f0cf4f7610894d842a7dbc76473",
-    "src/lib/phone-rules.ts": "sha256:b9f0027ee7210719a8667dd0765c966723dd60b7cf4e87a533fc1b797fd43aa5",
+    "src/lib/phone-rules.ts": "sha256:2b1b85ea1c64da651be66411c154a6b2e337d5abafe1b740a3ca136b58442f6b",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
@@ -8791,7 +8969,7 @@
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:560734db91341a6ac6ebcf2fe7ec99cf03c78459aa1ffed5555847435b84bb9a",
     "src/routes/api/public/drills.ts": "sha256:792ca0178cbd6bc7cf7d3f1c1cafe1465b5a08a25099f40867675b0caf53e29f",
-    "src/routes/api/public/events.ts": "sha256:7c184154c2084f331dcc17afd5d372746aeb8d38afbe736dc37595750af2d599",
+    "src/routes/api/public/events.ts": "sha256:788eb5f621ae32334310198586ed78441ac0bfd58567fc6418f0eb783db2b509",
     "src/routes/api/public/fixtures.$id.ts": "sha256:825632349291c097ad634b7f16a9234d467e706e6f282d25eb960194997282f3",
     "src/routes/api/public/fixtures.ts": "sha256:c442d484958cc05482c6a868668e653eb63378eb7244e96f3b729f858f6c8f92",
     "src/routes/api/public/join.ts": "sha256:d2a0453e2531d96314984dc182edf286f984a5ccabc618345a9ea7927ee03f36",
@@ -8813,6 +8991,7 @@
     "src/routes/api/public/training-plans.ts": "sha256:d89e320d035159bd4f3ecd84541a3ac6164ce8dc129ac9b68e48e2a0770ef9f0",
     "src/routes/api/public/users.ts": "sha256:129714e06d8831831a71268b5c231188c49f5876beeae315c8aa2e50445c2593",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/routes/api/public/weather.ts": "sha256:f1f062b32412f84e34ef04b9b90ac4a4546c406b4ce44bdae394d93c39797dd0",
     "src/utils/formationUtils.ts": "sha256:0641f0d5a56d07ad38b17948e1dde238f62a9bc9fd48b82668b3df977dc58fe3"
   }
 }

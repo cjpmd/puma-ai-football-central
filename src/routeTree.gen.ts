@@ -77,6 +77,7 @@ import { Route as ApiPublicTeamSettingsRouteImport } from './routes/api/public/t
 import { Route as ApiPublicTrainingPlansRouteImport } from './routes/api/public/training-plans'
 import { Route as ApiPublicUsersRouteImport } from './routes/api/public/users'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWeatherRouteImport } from './routes/api/public/weather'
 import { Route as ApiPublicClubsIdRouteImport } from './routes/api/public/clubs.$id'
 import { Route as ApiPublicFixturesIdRouteImport } from './routes/api/public/fixtures.$id'
 import { Route as ApiPublicPlayersIdRouteImport } from './routes/api/public/players.$id'
@@ -423,6 +424,11 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWeatherRoute = ApiPublicWeatherRouteImport.update({
+  id: '/api/public/weather',
+  path: '/api/public/weather',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicClubsIdRoute = ApiPublicClubsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -508,6 +514,7 @@ export interface FileRoutesByFullPath {
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
@@ -581,6 +588,7 @@ export interface FileRoutesByTo {
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
@@ -655,6 +663,7 @@ export interface FileRoutesById {
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
@@ -730,6 +739,7 @@ export interface FileRouteTypes {
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
+    | '/api/public/weather'
     | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
@@ -803,6 +813,7 @@ export interface FileRouteTypes {
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
+    | '/api/public/weather'
     | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
@@ -876,6 +887,7 @@ export interface FileRouteTypes {
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
+    | '/api/public/weather'
     | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
@@ -950,6 +962,7 @@ export interface RootRouteChildren {
   ApiPublicTrainingPlansRoute: typeof ApiPublicTrainingPlansRoute
   ApiPublicUsersRoute: typeof ApiPublicUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWeatherRoute: typeof ApiPublicWeatherRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1430,6 +1443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/weather': {
+      id: '/api/public/weather'
+      path: '/api/public/weather'
+      fullPath: '/api/public/weather'
+      preLoaderRoute: typeof ApiPublicWeatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/clubs/$id': {
       id: '/api/public/clubs/$id'
       path: '/$id'
@@ -1557,6 +1577,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTrainingPlansRoute: ApiPublicTrainingPlansRoute,
   ApiPublicUsersRoute: ApiPublicUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWeatherRoute: ApiPublicWeatherRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

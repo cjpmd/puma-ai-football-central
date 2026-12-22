@@ -478,3 +478,35 @@ export function clubRoleWord(role: string): string {
 export function canManageClub(viewer: { globalAdmin: boolean; clubRoles: string[] }): boolean {
   return viewer.globalAdmin || viewer.clubRoles.some((role) => role === "club_admin" || role === "club_chair");
 }
+
+export type RepeatPattern = "weekly" | "biweekly" | "monthly";
+
+const ymd = (date: Date) => date.toISOString().slice(0, 10);
+
+/**
+ * The days a repeating event falls on, the first being the day it starts: every week, every two weeks, or the same day each month
+ * (the last day of a shorter month when the month has no such day). It ends after a number of events or on a last day, and never runs past 100.
+ */
+export function repeatDates(start: string, pattern: RepeatPattern, end: { occurrences: number } | { until: string }): string[] {
+  const [year = 1970, month = 1, day = 1] = start.split("-").map(Number);
+  const dates: string[] = [];
+  for (let index = 0; index < 100; index++) {
+    let date: Date;
+    if (pattern === "monthly") {
+      const lastDay = new Date(Date.UTC(year, month - 1 + index + 1, 0)).getUTCDate();
+      date = new Date(Date.UTC(year, month - 1 + index, Math.min(day, lastDay)));
+    } else {
+      date = new Date(Date.UTC(year, month - 1, day + index * (pattern === "weekly" ? 7 : 14)));
+    }
+    const key = ymd(date);
+    if ("occurrences" in end ? dates.length >= end.occurrences : key > end.until) break;
+    dates.push(key);
+  }
+  return dates;
+}
+
+/** Whether a forecast is worth asking for: the event is today or within the next five days. */
+export function forecastInReach(eventDate: string, today: string): boolean {
+  const days = Math.round((Date.parse(`${eventDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  return days >= 0 && days <= 5;
+}

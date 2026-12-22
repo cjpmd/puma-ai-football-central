@@ -1,6 +1,6 @@
 import * as Linking from "expo-linking";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,7 +11,7 @@ import { Pitch } from "@/components/Pitch";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { deleteEvent, getFixture, type GetFixtureOutput } from "@/lib/api.gen";
+import { deleteEvent, getEventWeather, type GetEventWeatherOutput, getFixture, type GetFixtureOutput } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { fixtureEnd } from "@/lib/format";
 import { readable } from "@/lib/layout";
@@ -40,6 +40,20 @@ export default function EventScreen() {
   const [removing, setRemoving] = useState<"ask" | "busy" | null>(null);
   const [detail, setDetail] = useState<GetFixtureOutput | null>(null);
   const [failed, setFailed] = useState(false);
+
+  const [weather, setWeather] = useState<GetEventWeatherOutput["weather"]>(null);
+  useEffect(() => {
+    let live = true;
+    // The forecast is an extra: when it can't be had, the screen simply goes without it.
+    getEventWeather({ eventId: id })
+      .then((found) => {
+        if (live) setWeather(found.weather);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [id]);
 
   // Read again on return, so a change made in the edit form shows.
   useFocusEffect(
@@ -76,6 +90,10 @@ export default function EventScreen() {
   if (fixture.endTime) facts.push({ label: "Finishes", value: fixture.endTime });
   if (fixture.isMatch) facts.push({ label: "Type", value: fixture.typeLabel });
   if (fixture.kit) facts.push({ label: "Kit", value: fixture.kit });
+  if (weather) {
+    const wind = weather.windMetresPerSecond !== null ? `, wind ${Math.round(weather.windMetresPerSecond * 2.237)} mph` : "";
+    facts.push({ label: "Forecast", value: `${Math.round(weather.degrees)}°C, ${weather.description}${wind}` });
+  }
   const squad = detail?.squadReplies ?? null;
   const open = fixtureEnd(fixture) > now;
   const lineups = detail?.lineups ?? [];

@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { DateField, SegmentedControl, Toggle } from "@/components/native";
+import { DateField, SegmentedControl, Stepper, Toggle } from "@/components/native";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError, getFixture, saveEvent } from "@/lib/api.gen";
+import { ApiError, getFixture, getSquad, type GetSquadOutput, saveEvent } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { atTime } from "@/lib/format";
 import { readable } from "@/lib/layout";
@@ -62,6 +62,13 @@ export default function EditEventScreen() {
   const [place, setPlace] = useState("");
   const [home, setHome] = useState<"home" | "away">("home");
   const [notes, setNotes] = useState("");
+  const [teams, setTeams] = useState(1);
+  const [invite, setInvite] = useState<"everyone" | "players" | "staff" | "picked">("everyone");
+  const [squad, setSquad] = useState<GetSquadOutput["players"]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [withStaff, setWithStaff] = useState(true);
+  const [repeat, setRepeat] = useState<"never" | "weekly" | "biweekly" | "monthly">("never");
+  const [occurrences, setOccurrences] = useState(10);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -95,16 +102,34 @@ export default function EditEventScreen() {
 
   const game = type !== "training";
 
+  // The squad is read the first time a picked squad is chosen.
+  useEffect(() => {
+    if (invite !== "picked" || squad.length > 0 || !teamId) return;
+    let live = true;
+    void getSquad({ teamId })
+      .then((found) => {
+        if (live) setSquad(found.players);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [invite, squad.length, teamId]);
+
   const save = async () => {
     if (!teamId) return;
     if (endTime && startTime && endTime <= startTime) {
       setProblem("The finish time is before the start time.");
       return;
     }
+    if (!id && invite === "picked" && picked.length === 0) {
+      setProblem("Pick at least one player to invite.");
+      return;
+    }
     setBusy(true);
     setProblem(null);
     try {
-      await saveEvent({
+      const saved = await saveEvent({
         ...(id ? { id } : {}),
         teamId,
         type,
@@ -117,9 +142,17 @@ export default function EditEventScreen() {
         place,
         home: home === "home",
         notes,
+        ...(id
+          ? {}
+          : {
+              ...(game && teams > 1 ? { teams } : {}),
+              invite: invite === "picked" ? { kind: "picked" as const, playerIds: picked, staff: withStaff } : { kind: invite },
+              ...(repeat === "never" ? {} : { repeat: { pattern: repeat, occurrences } }),
+            }),
       });
       void refresh();
-      toast.show({ message: id ? "Event updated" : "Event added. Everyone in the team is invited." });
+      const asked = invite === "everyone" ? "Everyone in the team is invited." : invite === "players" ? "The players are invited." : invite === "staff" ? "The staff are invited." : `${picked.length} ${picked.length === 1 ? "player is" : "players are"} invited.`;
+      toast.show({ message: id ? "Event updated" : saved.created > 1 ? `${saved.created} events added. ${asked}` : `Event added. ${asked}` });
       router.back();
     } catch (error) {
       setProblem(
@@ -220,6 +253,74 @@ export default function EditEventScreen() {
               className="min-h-[96px]"
               style={{ textAlignVertical: "top" }}
             />
+
+            {!id ? (
+              <>
+                {game ? (
+                  <>
+                    <Label>TEAMS</Label>
+                    <Stepper label="Teams playing" detail="Each gets its own line-up and score" value={teams} min={1} max={8} onChange={setTeams} />
+                  </>
+                ) : null}
+
+                <Label>WHO TO INVITE</Label>
+                <SegmentedControl
+                  options={[
+                    { label: "Everyone", value: "everyone" },
+                    { label: "Players", value: "players" },
+                    { label: "Staff", value: "staff" },
+                    { label: "Pick", value: "picked" },
+                  ]}
+                  value={invite}
+                  onChange={setInvite}
+                />
+                {invite === "picked" ? (
+                  <>
+                    <View className="mt-item flex-row flex-wrap gap-stack">
+                      {squad.map((player) => {
+                        const on = picked.includes(player.id);
+                        return (
+                          <Pressable
+                            key={player.id}
+                            accessibilityRole="checkbox"
+                            accessibilityState={{ checked: on }}
+                            aria-checked={on}
+                            accessibilityLabel={player.name}
+                            onPress={() => setPicked((before) => (on ? before.filter((other) => other !== player.id) : [...before, player.id]))}
+                            className={
+                              on
+                                ? "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-primary px-4"
+                                : "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-secondary px-4 active:bg-primary/15"
+                            }
+                          >
+                            <Text className={on ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>{player.name}</Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    {squad.length === 0 ? <Text className="mt-item text-[15px] leading-[20px] text-muted-foreground">Loading the squad…</Text> : null}
+                    <View className="mt-item">
+                      <Toggle label="Invite the staff too" value={withStaff} onChange={setWithStaff} />
+                    </View>
+                  </>
+                ) : null}
+
+                <Label>REPEAT</Label>
+                <SegmentedControl
+                  options={[
+                    { label: "Never", value: "never" },
+                    { label: "Weekly", value: "weekly" },
+                    { label: "Fortnightly", value: "biweekly" },
+                    { label: "Monthly", value: "monthly" },
+                  ]}
+                  value={repeat}
+                  onChange={setRepeat}
+                />
+                {repeat !== "never" ? (
+                  <Stepper label="How many events" detail="The first is on the date above" value={occurrences} min={2} max={52} onChange={setOccurrences} />
+                ) : null}
+              </>
+            ) : null}
 
             {problem ? (
               <Text accessibilityLiveRegion="polite" className="mt-inset text-[15px] leading-[20px] text-destructive">
