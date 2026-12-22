@@ -201,3 +201,57 @@ export function eventTitle(type: string, title: string | null | undefined, oppon
   }
   return "Event";
 }
+
+export interface MatchTimer {
+  /** When the clock was last started, as an ISO time; null while it is stopped. */
+  startedAt: string | null;
+  pausedElapsedSeconds: number;
+  running: boolean;
+}
+
+/** Seconds on the match clock: what was banked at the last pause plus the time since it was started. It runs on the wall clock, so it keeps going while every phone is locked. */
+export function matchClockSeconds(timer: MatchTimer, nowMs: number): number {
+  const banked = Math.max(0, timer.pausedElapsedSeconds || 0);
+  if (!timer.running || !timer.startedAt) return banked;
+  const started = new Date(timer.startedAt).getTime();
+  return Number.isNaN(started) ? banked : banked + Math.max(0, Math.floor((nowMs - started) / 1000));
+}
+
+/** The clock after Start, Pause or Reset, as every phone recording the match will read it. */
+export function nextMatchTimer(timer: MatchTimer, action: "start" | "pause" | "reset", nowMs: number): MatchTimer {
+  if (action === "reset") return { startedAt: null, pausedElapsedSeconds: 0, running: false };
+  if (action === "pause") return { startedAt: null, pausedElapsedSeconds: matchClockSeconds(timer, nowMs), running: false };
+  if (timer.running && timer.startedAt) return timer;
+  return { startedAt: new Date(nowMs).toISOString(), pausedElapsedSeconds: Math.max(0, timer.pausedElapsedSeconds || 0), running: true };
+}
+
+export const MATCH_EVENT_TYPES = ["goal", "assist", "save", "yellow_card", "red_card", "substitution"] as const;
+export type MatchEventType = (typeof MATCH_EVENT_TYPES)[number];
+
+/** A second yellow card for the same player in a match is recorded as a red. */
+export function cardToRecord(type: MatchEventType, alreadyBooked: boolean): { type: MatchEventType; note: string | null } {
+  if (type === "yellow_card" && alreadyBooked) return { type: "red_card", note: "Second yellow card (automatic red)" };
+  return { type, note: null };
+}
+
+export interface ReportTeam {
+  number: number;
+  scored: number | null;
+  conceded: number | null;
+  playerOfMatchId: string | null;
+}
+
+/** The saved scores after a match report: each team's score and player of the match set or cleared, everything else on the record kept. */
+export function scoresAfterReport(existing: unknown, teams: ReportTeam[]): Record<string, unknown> {
+  const scores: Record<string, unknown> = existing && typeof existing === "object" && !Array.isArray(existing) ? { ...(existing as Record<string, unknown>) } : {};
+  for (const team of teams) {
+    const set = (key: string, value: string | null) => {
+      if (value === null) delete scores[key];
+      else scores[key] = value;
+    };
+    set(`team_${team.number}`, team.scored === null ? null : String(team.scored));
+    set(`opponent_${team.number}`, team.conceded === null ? null : String(team.conceded));
+    set(`potm_team_${team.number}`, team.playerOfMatchId);
+  }
+  return scores;
+}

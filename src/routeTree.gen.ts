@@ -57,6 +57,9 @@ import { Route as ApiPublicEventsRouteImport } from './routes/api/public/events'
 import { Route as ApiPublicFixturesRouteImport } from './routes/api/public/fixtures'
 import { Route as ApiPublicJoinRouteImport } from './routes/api/public/join'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
+import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
+import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/match-report'
+import { Route as ApiPublicMatchTimerRouteImport } from './routes/api/public/match-timer'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privacy'
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
@@ -305,6 +308,21 @@ const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
   path: '/api/public/links',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMatchRoute = ApiPublicMatchRouteImport.update({
+  id: '/api/public/match',
+  path: '/api/public/match',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMatchReportRoute = ApiPublicMatchReportRouteImport.update({
+  id: '/api/public/match-report',
+  path: '/api/public/match-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMatchTimerRoute = ApiPublicMatchTimerRouteImport.update({
+  id: '/api/public/match-timer',
+  path: '/api/public/match-timer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   id: '/api/public/me',
   path: '/api/public/me',
@@ -385,6 +403,9 @@ export interface FileRoutesByFullPath {
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/match': typeof ApiPublicMatchRoute
+  '/api/public/match-report': typeof ApiPublicMatchReportRoute
+  '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -441,6 +462,9 @@ export interface FileRoutesByTo {
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/match': typeof ApiPublicMatchRoute
+  '/api/public/match-report': typeof ApiPublicMatchReportRoute
+  '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -498,6 +522,9 @@ export interface FileRoutesById {
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
+  '/api/public/match': typeof ApiPublicMatchRoute
+  '/api/public/match-report': typeof ApiPublicMatchReportRoute
+  '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -556,6 +583,9 @@ export interface FileRouteTypes {
     | '/api/public/fixtures'
     | '/api/public/join'
     | '/api/public/links'
+    | '/api/public/match'
+    | '/api/public/match-report'
+    | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/privacy'
     | '/api/public/squad'
@@ -612,6 +642,9 @@ export interface FileRouteTypes {
     | '/api/public/fixtures'
     | '/api/public/join'
     | '/api/public/links'
+    | '/api/public/match'
+    | '/api/public/match-report'
+    | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/privacy'
     | '/api/public/squad'
@@ -668,6 +701,9 @@ export interface FileRouteTypes {
     | '/api/public/fixtures'
     | '/api/public/join'
     | '/api/public/links'
+    | '/api/public/match'
+    | '/api/public/match-report'
+    | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/privacy'
     | '/api/public/squad'
@@ -725,6 +761,9 @@ export interface RootRouteChildren {
   ApiPublicFixturesRoute: typeof ApiPublicFixturesRouteWithChildren
   ApiPublicJoinRoute: typeof ApiPublicJoinRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
+  ApiPublicMatchRoute: typeof ApiPublicMatchRoute
+  ApiPublicMatchReportRoute: typeof ApiPublicMatchReportRoute
+  ApiPublicMatchTimerRoute: typeof ApiPublicMatchTimerRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
@@ -1070,6 +1109,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLinksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/match': {
+      id: '/api/public/match'
+      path: '/api/public/match'
+      fullPath: '/api/public/match'
+      preLoaderRoute: typeof ApiPublicMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/match-report': {
+      id: '/api/public/match-report'
+      path: '/api/public/match-report'
+      fullPath: '/api/public/match-report'
+      preLoaderRoute: typeof ApiPublicMatchReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/match-timer': {
+      id: '/api/public/match-timer'
+      path: '/api/public/match-timer'
+      fullPath: '/api/public/match-timer'
+      preLoaderRoute: typeof ApiPublicMatchTimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/me': {
       id: '/api/public/me'
       path: '/api/public/me'
@@ -1175,6 +1235,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFixturesRoute: ApiPublicFixturesRouteWithChildren,
   ApiPublicJoinRoute: ApiPublicJoinRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
+  ApiPublicMatchRoute: ApiPublicMatchRoute,
+  ApiPublicMatchReportRoute: ApiPublicMatchReportRoute,
+  ApiPublicMatchTimerRoute: ApiPublicMatchTimerRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,

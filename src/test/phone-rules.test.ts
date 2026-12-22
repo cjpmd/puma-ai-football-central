@@ -5,7 +5,11 @@ import {
   canSeeLineup,
   canSeePlayerStats,
   canSeeScores,
+  cardToRecord,
   eventTitle,
+  matchClockSeconds,
+  nextMatchTimer,
+  scoresAfterReport,
   goingFromStatus,
   isAccountReplyClash,
   isStaffRole,
@@ -178,5 +182,60 @@ describe("event titles", () => {
     expect(eventTitle("fixture", null, "Riverside")).toBe("vs Riverside");
     expect(eventTitle("friendly", "", "")).toBe("Match");
     expect(eventTitle("social", "", null)).toBe("Event");
+  });
+});
+
+describe("the match clock", () => {
+  const kickOff = Date.parse("2026-01-10T10:00:00Z");
+
+  it("keeps running on the wall clock while nobody is looking", () => {
+    const running = nextMatchTimer({ startedAt: null, pausedElapsedSeconds: 0, running: false }, "start", kickOff);
+    expect(matchClockSeconds(running, kickOff + 12 * 60_000 + 5_000)).toBe(12 * 60 + 5);
+  });
+
+  it("banks the time at a pause and carries on from it", () => {
+    const running = nextMatchTimer({ startedAt: null, pausedElapsedSeconds: 0, running: false }, "start", kickOff);
+    const paused = nextMatchTimer(running, "pause", kickOff + 25 * 60_000);
+    expect(paused).toEqual({ startedAt: null, pausedElapsedSeconds: 1500, running: false });
+    expect(matchClockSeconds(paused, kickOff + 40 * 60_000)).toBe(1500);
+    const again = nextMatchTimer(paused, "start", kickOff + 40 * 60_000);
+    expect(matchClockSeconds(again, kickOff + 41 * 60_000)).toBe(1560);
+  });
+
+  it("does not restart a clock a second person starts", () => {
+    const running = nextMatchTimer({ startedAt: null, pausedElapsedSeconds: 0, running: false }, "start", kickOff);
+    expect(nextMatchTimer(running, "start", kickOff + 60_000)).toEqual(running);
+  });
+
+  it("goes back to zero on reset", () => {
+    expect(nextMatchTimer({ startedAt: "2026-01-10T10:00:00Z", pausedElapsedSeconds: 90, running: true }, "reset", kickOff)).toEqual({
+      startedAt: null,
+      pausedElapsedSeconds: 0,
+      running: false,
+    });
+  });
+});
+
+describe("cards", () => {
+  it("turns a second yellow into a red", () => {
+    expect(cardToRecord("yellow_card", true)).toEqual({ type: "red_card", note: "Second yellow card (automatic red)" });
+    expect(cardToRecord("yellow_card", false)).toEqual({ type: "yellow_card", note: null });
+    expect(cardToRecord("goal", true)).toEqual({ type: "goal", note: null });
+  });
+});
+
+describe("the match report", () => {
+  it("saves each team's score and player of the match and keeps the rest of the record", () => {
+    const analysis = { positives: { on_ball: ["a"], off_ball: [] } };
+    expect(
+      scoresAfterReport({ team_1: "1", opponent_1: "0", potm_team_1: "old", performance_analysis: analysis }, [
+        { number: 1, scored: 3, conceded: 2, playerOfMatchId: null },
+        { number: 2, scored: 0, conceded: 0, playerOfMatchId: "p2" },
+      ]),
+    ).toEqual({ team_1: "3", opponent_1: "2", team_2: "0", opponent_2: "0", potm_team_2: "p2", performance_analysis: analysis });
+  });
+
+  it("clears a score that is taken back", () => {
+    expect(scoresAfterReport({ team_1: "3", opponent_1: "2" }, [{ number: 1, scored: null, conceded: null, playerOfMatchId: null }])).toEqual({});
   });
 });

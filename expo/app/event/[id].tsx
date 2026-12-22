@@ -223,6 +223,16 @@ export default function EventScreen() {
 
       {detail?.canManage ? (
         <View className="mt-pause gap-stack">
+          {fixture.isMatch ? (
+            <>
+              <Button className="min-h-[52px]" onPress={() => router.push({ pathname: "/match/[id]", params: { id } })}>
+                Game Day
+              </Button>
+              <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/match/report", params: { id } })}>
+                Match report
+              </Button>
+            </>
+          ) : null}
           <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/event/edit", params: { id } })}>
             Edit event
           </Button>

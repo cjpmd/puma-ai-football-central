@@ -90,6 +90,8 @@ function Screens() {
           options={pushed("Fixtures")}
         />
         <Stack.Screen name="event/edit" options={pushed("Back")} />
+        <Stack.Screen name="match/[id]" options={pushed("Back")} />
+        <Stack.Screen name="match/report" options={pushed("Back")} />
         <Stack.Screen name="calendar" options={pushed("Fixtures")} />
         <Stack.Screen name="player/[id]" options={pushed("Squad")} />
         <Stack.Screen name="join" options={pushed("Back")} />

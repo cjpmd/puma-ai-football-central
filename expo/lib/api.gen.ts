@@ -123,6 +123,67 @@ export function getFixture(input: GetFixtureInput): Promise<GetFixtureOutput> {
   return api.get<GetFixtureOutput>(`/api/public/fixtures/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetMatchInput {
+  eventId: string;
+}
+export interface GetMatchOutput {
+  eventId: string;
+  opponent: string;
+  date: string;
+  timer: {
+    startedAt: string | null;
+    pausedElapsedSeconds: number;
+    running: boolean;
+  };
+  serverTime: string;
+  teams: {
+    number: number;
+    label: string;
+    scored: number | null;
+    conceded: number | null;
+    playerOfMatchId: string | null;
+    periods: {
+      number: number;
+      formation: string | null;
+      minutes: number | null;
+      starters: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+      substitutes: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+    }[];
+  }[];
+  squad: {
+    id: string;
+    name: string;
+    squadNumber: number;
+  }[];
+  events: {
+    id: string;
+    type: string;
+    playerId: string;
+    playerName: string;
+    playerOnId: string | null;
+    playerOnName: string | null;
+    minute: number | null;
+    period: number | null;
+    note: string | null;
+  }[];
+  coachNotes: string;
+  staffNotes: string;
+}
+/** A match for Game Day: the teams picked, the shared clock, the score and everything recorded so far; the team's staff only */
+export function getMatch(input: GetMatchInput): Promise<GetMatchOutput> {
+  return api.get<GetMatchOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetMeOutput {
   id: string;
   name: string;
@@ -372,6 +433,72 @@ export function listFixtures(input: ListFixturesInput): Promise<ListFixturesOutp
   return api.get<ListFixturesOutput>(`/api/public/fixtures` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RecordMatchEventInput {
+  eventId: string;
+  playerId: string;
+  type: "goal" | "assist" | "save" | "yellow_card" | "red_card" | "substitution";
+  minute?: number;
+  period?: number;
+  playerOnId?: string;
+}
+export interface RecordMatchEventOutput {
+  eventId: string;
+  opponent: string;
+  date: string;
+  timer: {
+    startedAt: string | null;
+    pausedElapsedSeconds: number;
+    running: boolean;
+  };
+  serverTime: string;
+  teams: {
+    number: number;
+    label: string;
+    scored: number | null;
+    conceded: number | null;
+    playerOfMatchId: string | null;
+    periods: {
+      number: number;
+      formation: string | null;
+      minutes: number | null;
+      starters: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+      substitutes: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+    }[];
+  }[];
+  squad: {
+    id: string;
+    name: string;
+    squadNumber: number;
+  }[];
+  events: {
+    id: string;
+    type: string;
+    playerId: string;
+    playerName: string;
+    playerOnId: string | null;
+    playerOnName: string | null;
+    minute: number | null;
+    period: number | null;
+    note: string | null;
+  }[];
+  coachNotes: string;
+  staffNotes: string;
+}
+/** Records a goal, assist, save, card or substitution against a player, and returns the match as it now stands */
+export function recordMatchEvent(input: RecordMatchEventInput): Promise<RecordMatchEventOutput> {
+  return api.post<RecordMatchEventOutput>(`/api/public/match`, input);
+}
+
 export interface RegisterPushDeviceInput {
   token: string;
   platform: "ios" | "android";
@@ -384,6 +511,67 @@ export interface RegisterPushDeviceOutput {
 /** Saves this phone's notification address against the signed-in account */
 export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
   return api.post<RegisterPushDeviceOutput>(`/api/public/devices`, input);
+}
+
+export interface RemoveMatchEventInput {
+  id: string;
+}
+export interface RemoveMatchEventOutput {
+  eventId: string;
+  opponent: string;
+  date: string;
+  timer: {
+    startedAt: string | null;
+    pausedElapsedSeconds: number;
+    running: boolean;
+  };
+  serverTime: string;
+  teams: {
+    number: number;
+    label: string;
+    scored: number | null;
+    conceded: number | null;
+    playerOfMatchId: string | null;
+    periods: {
+      number: number;
+      formation: string | null;
+      minutes: number | null;
+      starters: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+      substitutes: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+    }[];
+  }[];
+  squad: {
+    id: string;
+    name: string;
+    squadNumber: number;
+  }[];
+  events: {
+    id: string;
+    type: string;
+    playerId: string;
+    playerName: string;
+    playerOnId: string | null;
+    playerOnName: string | null;
+    minute: number | null;
+    period: number | null;
+    note: string | null;
+  }[];
+  coachNotes: string;
+  staffNotes: string;
+}
+/** Takes back something recorded in a match, and returns the match as it now stands */
+export function removeMatchEvent(input: RemoveMatchEventInput): Promise<RemoveMatchEventOutput> {
+  return api.delete<RemoveMatchEventOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface SaveEventInput {
@@ -408,6 +596,79 @@ export function saveEvent(input: SaveEventInput): Promise<SaveEventOutput> {
   return api.post<SaveEventOutput>(`/api/public/events`, input);
 }
 
+export interface SaveMatchReportInput {
+  eventId: string;
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  teams: {
+    number: number;
+    scored: number | null;
+    conceded: number | null;
+    playerOfMatchId: string | null;
+  }[];
+  coachNotes: string;
+  staffNotes: string;
+}
+export interface SaveMatchReportOutput {
+  eventId: string;
+  opponent: string;
+  date: string;
+  timer: {
+    startedAt: string | null;
+    pausedElapsedSeconds: number;
+    running: boolean;
+  };
+  serverTime: string;
+  teams: {
+    number: number;
+    label: string;
+    scored: number | null;
+    conceded: number | null;
+    playerOfMatchId: string | null;
+    periods: {
+      number: number;
+      formation: string | null;
+      minutes: number | null;
+      starters: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+      substitutes: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+    }[];
+  }[];
+  squad: {
+    id: string;
+    name: string;
+    squadNumber: number;
+  }[];
+  events: {
+    id: string;
+    type: string;
+    playerId: string;
+    playerName: string;
+    playerOnId: string | null;
+    playerOnName: string | null;
+    minute: number | null;
+    period: number | null;
+    note: string | null;
+  }[];
+  coachNotes: string;
+  staffNotes: string;
+}
+/** Saves a match's result for each team, its player of the match and the staff's notes */
+export function saveMatchReport(input: SaveMatchReportInput): Promise<SaveMatchReportOutput> {
+  return api.post<SaveMatchReportOutput>(`/api/public/match-report`, input);
+}
+
 export interface SetAvailabilityInput {
   eventId: string;
   playerId?: string | null;
@@ -419,6 +680,68 @@ export interface SetAvailabilityOutput {
 /** Saves whether a linked player, or the caller as staff, is going to an event */
 export function setAvailability(input: SetAvailabilityInput): Promise<SetAvailabilityOutput> {
   return api.post<SetAvailabilityOutput>(`/api/public/availability`, input);
+}
+
+export interface SetMatchTimerInput {
+  eventId: string;
+  action: "start" | "pause" | "reset";
+}
+export interface SetMatchTimerOutput {
+  eventId: string;
+  opponent: string;
+  date: string;
+  timer: {
+    startedAt: string | null;
+    pausedElapsedSeconds: number;
+    running: boolean;
+  };
+  serverTime: string;
+  teams: {
+    number: number;
+    label: string;
+    scored: number | null;
+    conceded: number | null;
+    playerOfMatchId: string | null;
+    periods: {
+      number: number;
+      formation: string | null;
+      minutes: number | null;
+      starters: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+      substitutes: {
+        id: string;
+        name: string;
+        squadNumber: number;
+        position: string;
+      }[];
+    }[];
+  }[];
+  squad: {
+    id: string;
+    name: string;
+    squadNumber: number;
+  }[];
+  events: {
+    id: string;
+    type: string;
+    playerId: string;
+    playerName: string;
+    playerOnId: string | null;
+    playerOnName: string | null;
+    minute: number | null;
+    period: number | null;
+    note: string | null;
+  }[];
+  coachNotes: string;
+  staffNotes: string;
+}
+/** Starts, pauses or resets a match's shared clock, which keeps running for everyone recording the match */
+export function setMatchTimer(input: SetMatchTimerInput): Promise<SetMatchTimerOutput> {
+  return api.post<SetMatchTimerOutput>(`/api/public/match-timer`, input);
 }
 
 export interface UnregisterPushDeviceInput {
