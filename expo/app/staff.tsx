@@ -12,6 +12,7 @@ import { useClub } from "@/lib/club";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { space } from "@/lib/theme";
+import { serverReason } from "@/lib/problem";
 
 type Role = "team_manager" | "team_assistant_manager" | "team_coach";
 const ROLES: { value: Role; label: string }[] = [
@@ -64,7 +65,7 @@ export default function StaffScreen() {
       return true;
     } catch (error) {
       // The server's own words say why a manager can't be removed or a role can't change.
-      toast.show({ message: error instanceof ApiError && (error.status === 403 || error.status === 400) ? `${error.message}.` : "That wasn't saved. Check your connection and try again." });
+      toast.show({ message: error instanceof ApiError && (error.status === 403 || error.status === 400) ? `${serverReason(error)}.` : "That wasn't saved. Check your connection and try again." });
       return false;
     }
   };

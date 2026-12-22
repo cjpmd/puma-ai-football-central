@@ -1,18 +1,20 @@
 import * as Linking from "expo-linking";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { clubProblem } from "@/components/ClubSetup";
 import { MenuButton, SegmentedControl } from "@/components/native";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError, changeClubMember, getClub, type GetClubOutput, saveClub } from "@/lib/api.gen";
+import { ApiError, changeClubMember, changeClubSetup, getClub, type GetClubOutput, saveClub } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { space } from "@/lib/theme";
+import { serverReason } from "@/lib/problem";
 
 type Level = "grassroots_junior" | "amateur_professional";
 const ROLES = [
@@ -51,6 +53,11 @@ export default function ClubScreen() {
   const [name, setName] = useState("");
   const [level, setLevel] = useState<Level>("grassroots_junior");
   const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<(typeof ROLES)[number]["value"]>("club_member");
+  const [adding, setAdding] = useState(false);
+  const [addProblem, setAddProblem] = useState<string | null>(null);
 
   const take = useCallback((next: GetClubOutput) => {
     setClub(next);
@@ -76,8 +83,23 @@ export default function ClubScreen() {
         toast.show({ message: done });
       })
       .catch((error: unknown) =>
-        toast.show({ message: error instanceof ApiError && (error.status === 400 || error.status === 403) ? `${error.message}.` : "That wasn't saved. Check your connection and try again." }),
+        toast.show({ message: error instanceof ApiError && (error.status === 400 || error.status === 403) ? `${serverReason(error)}.` : "That wasn't saved. Check your connection and try again." }),
       );
+  };
+
+  const addPerson = async () => {
+    setAdding(true);
+    setAddProblem(null);
+    try {
+      await changeClubSetup({ clubId: id, change: { kind: "addMember", email: email.trim(), role } });
+      setEmail("");
+      await load();
+      toast.show({ message: "Added to the club" });
+    } catch (error) {
+      setAddProblem(clubProblem(error));
+    } finally {
+      setAdding(false);
+    }
   };
 
   const saveDetails = async () => {
@@ -87,7 +109,7 @@ export default function ClubScreen() {
       await load();
       toast.show({ message: "Club details saved" });
     } catch (error) {
-      toast.show({ message: error instanceof ApiError && (error.status === 400 || error.status === 403) ? `${error.message}.` : "That wasn't saved. Check your connection and try again." });
+      toast.show({ message: error instanceof ApiError && (error.status === 400 || error.status === 403) ? `${serverReason(error)}.` : "That wasn't saved. Check your connection and try again." });
     } finally {
       setBusy(false);
     }
@@ -130,7 +152,7 @@ export default function ClubScreen() {
 
         <Heading>TEAMS</Heading>
         {club.teams.length === 0 ? (
-          <Text className="text-[17px] leading-[22px] text-muted-foreground">No team has joined this club yet. A team joins from its settings on the website with the club's serial number.</Text>
+          <Text className="text-[17px] leading-[22px] text-muted-foreground">No team has joined this club yet. A team joins from its settings, under Club, with the club's serial number.</Text>
         ) : null}
         {club.teams.map((team) => (
           <View key={team.id} accessible className="min-h-[52px] flex-row items-center gap-item py-stack">
@@ -177,6 +199,52 @@ export default function ClubScreen() {
           </View>
         ))}
 
+        {club.canManage ? (
+          <View className="mt-item" style={{ zIndex: 0 }}>
+            <Text className="mb-stack text-[15px] leading-[20px] text-muted-foreground">Add someone by email. They need an Origin Sports account with this email already.</Text>
+            <Input
+              accessibilityLabel="Their email"
+              placeholder="Their email"
+              value={email}
+              onChangeText={(text) => {
+                setAddProblem(null);
+                setEmail(text);
+              }}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+            />
+            <View className="mt-stack">
+              <SegmentedControl options={ROLES.map((option) => ({ label: option.label, value: option.value }))} value={role} onChange={setRole} />
+            </View>
+            {addProblem ? (
+              <Text accessibilityLiveRegion="polite" className="mt-stack text-[15px] leading-[20px] text-destructive">
+                {addProblem}
+              </Text>
+            ) : null}
+            <Button variant="tinted" className="mt-item min-h-[52px]" disabled={adding || !email.trim()} accessibilityState={{ disabled: adding || !email.trim() }} onPress={() => void addPerson()}>
+              {adding ? "Adding…" : "Add to the club"}
+            </Button>
+          </View>
+        ) : null}
+
+        <Heading>MORE</Heading>
+        {[
+          ...(club.canManage
+            ? [
+                { path: "/club/officials" as const, label: "Officials", detail: "The club's admin, chair and secretary" },
+                { path: "/club/year-groups" as const, label: "Year groups", detail: club.yearGroups.length > 0 ? club.yearGroups.map((group) => group.name).join(", ") : "Group the club's teams by age" },
+              ]
+            : []),
+          { path: "/club/facilities" as const, label: "Facilities", detail: "Pitches, halls and rooms, and their bookings" },
+          ...(club.canManage ? [{ path: "/club/report" as const, label: "Summary, kit and equipment", detail: "The club in numbers, across every team" }] : []),
+        ].map((entry) => (
+          <Pressable key={entry.path} accessibilityRole="button" onPress={() => router.push({ pathname: entry.path, params: { id } })} className="min-h-[56px] justify-center py-2 active:bg-secondary">
+            <Text className="text-[17px] leading-[22px] text-foreground">{entry.label}</Text>
+            <Text className="text-[15px] leading-[20px] text-muted-foreground">{entry.detail}</Text>
+          </Pressable>
+        ))}
+
         {club.academies.length > 0 ? <Heading>ACADEMY</Heading> : null}
         {club.academies.map((academy) => (
           <View key={academy.id} className="py-stack">
@@ -193,13 +261,6 @@ export default function ClubScreen() {
             ) : null}
           </View>
         ))}
-
-        {club.yearGroups.length > 0 ? (
-          <>
-            <Heading>YEAR GROUPS</Heading>
-            <Text className="text-[17px] leading-[26px] text-foreground">{club.yearGroups.map((group) => group.name).join(", ")}</Text>
-          </>
-        ) : null}
 
         {club.canManage ? (
           <>

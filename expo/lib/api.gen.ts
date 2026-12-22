@@ -93,6 +93,143 @@ export function changeClubMember(input: ChangeClubMemberInput): Promise<ChangeCl
   return api.post<ChangeClubMemberOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}`, rest);
 }
 
+export interface ChangeClubSetupInput {
+  clubId: string;
+  change:
+    | {
+        kind: "yearGroup";
+        id?: string;
+        name: string;
+        birthYear: number | null;
+        playingFormat: ("5-a-side" | "7-a-side" | "9-a-side" | "11-a-side") | null;
+        playerLimit: number | null;
+        description: string;
+      }
+    | {
+        kind: "removeYearGroup";
+        id: string;
+      }
+    | {
+        kind: "teamYearGroup";
+        teamId: string;
+        yearGroupId: string | null;
+      }
+    | {
+        kind: "addOfficial";
+        email: string;
+        role: "admin" | "chair" | "secretary";
+      }
+    | {
+        kind: "officialRole";
+        id: string;
+        role: "admin" | "chair" | "secretary";
+      }
+    | {
+        kind: "removeOfficial";
+        id: string;
+      }
+    | {
+        kind: "addMember";
+        email: string;
+        role: "club_admin" | "club_chair" | "club_secretary" | "club_member";
+      }
+    | {
+        kind: "facility";
+        id?: string;
+        name: string;
+        description: string;
+        bookableUnits: "hours" | "sessions" | "days";
+      }
+    | {
+        kind: "removeFacility";
+        id: string;
+      };
+}
+export interface ChangeClubSetupOutput {
+  clubId: string;
+  clubName: string;
+  canEdit: boolean;
+  officials: {
+    id: string;
+    name: string;
+    email: string | null;
+    role: string;
+    roleLabel: string;
+    you: boolean;
+  }[];
+  yearGroups: {
+    id: string;
+    name: string;
+    birthYear: number | null;
+    playingFormat: string | null;
+    playerLimit: number | null;
+    description: string;
+    players: number;
+    teams: {
+      id: string;
+      name: string;
+    }[];
+  }[];
+  looseTeams: {
+    id: string;
+    name: string;
+  }[];
+  facilities: {
+    id: string;
+    name: string;
+    description: string;
+    bookableUnits: string;
+    upcoming: number;
+  }[];
+}
+/** Makes one change to a club (a year group, a team's year group, an official, a member added by email, a facility); the club's admins and chair, or a global admin */
+export function changeClubSetup(input: ChangeClubSetupInput): Promise<ChangeClubSetupOutput> {
+  return api.post<ChangeClubSetupOutput>(`/api/public/club-setup`, input);
+}
+
+export interface ChangeFacilityBookingInput {
+  facilityId: string;
+  from: string;
+  change:
+    | {
+        kind: "add";
+        date: string;
+        startTime: string;
+        endTime: string;
+        teamId: string | null;
+        type: "training" | "match" | "other";
+      }
+    | {
+        kind: "remove";
+        id: string;
+      };
+}
+export interface ChangeFacilityBookingOutput {
+  facility: {
+    id: string;
+    name: string;
+    description: string;
+    bookableUnits: string;
+  };
+  canEdit: boolean;
+  teams: {
+    id: string;
+    name: string;
+  }[];
+  bookings: {
+    id: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    teamName: string | null;
+    type: string | null;
+  }[];
+}
+/** Books a club facility for a time on a day, or removes a booking; the club's admins, chair and secretary */
+export function changeFacilityBooking(input: ChangeFacilityBookingInput): Promise<ChangeFacilityBookingOutput> {
+  return api.post<ChangeFacilityBookingOutput>(`/api/public/facility-bookings`, input);
+}
+
 export interface ChangePlayerRecordInput {
   playerId: string;
   change:
@@ -228,10 +365,13 @@ export interface ChangeTeamSetupInput {
         size: string | null;
         quantity: number;
         /**
-         * @minItems 1
          * @maxItems 100
          */
         playerIds: string[];
+        /**
+         * @maxItems 50
+         */
+        staffIds?: string[];
         date: string;
       }
     | {
@@ -304,6 +444,12 @@ export interface ChangeTeamSetupOutput {
     quantity: number;
     date: string;
     people: string[];
+    coaching: boolean;
+  }[];
+  staff: {
+    id: string;
+    name: string;
+    role: string;
   }[];
   players: {
     id: string;
@@ -542,6 +688,100 @@ export interface GetClubOutput {
 export function getClub(input: GetClubInput): Promise<GetClubOutput> {
   const { id, ...rest } = input;
   return api.get<GetClubOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetClubReportInput {
+  clubId: string;
+}
+export interface GetClubReportOutput {
+  clubName: string;
+  summary: {
+    teams: number;
+    players: number;
+    ageGroups: {
+      ageGroup: string;
+      teams: number;
+      players: number;
+    }[];
+  };
+  kit: {
+    handedOut: number;
+    teams: {
+      teamId: string;
+      teamName: string;
+      issues: {
+        id: string;
+        itemName: string;
+        size: string | null;
+        quantity: number;
+        date: string;
+        coaching: boolean;
+        people: string[];
+      }[];
+    }[];
+  };
+  equipment: {
+    items: number;
+    teams: {
+      teamId: string;
+      teamName: string;
+      items: {
+        id: string;
+        name: string;
+        quantity: number;
+        condition: string;
+      }[];
+    }[];
+  };
+}
+/** A club's summary by age group and its kit and equipment across every team; the club's admins and chair, or a global admin */
+export function getClubReport(input: GetClubReportInput): Promise<GetClubReportOutput> {
+  return api.get<GetClubReportOutput>(`/api/public/club-report` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetClubSetupInput {
+  clubId: string;
+}
+export interface GetClubSetupOutput {
+  clubId: string;
+  clubName: string;
+  canEdit: boolean;
+  officials: {
+    id: string;
+    name: string;
+    email: string | null;
+    role: string;
+    roleLabel: string;
+    you: boolean;
+  }[];
+  yearGroups: {
+    id: string;
+    name: string;
+    birthYear: number | null;
+    playingFormat: string | null;
+    playerLimit: number | null;
+    description: string;
+    players: number;
+    teams: {
+      id: string;
+      name: string;
+    }[];
+  }[];
+  looseTeams: {
+    id: string;
+    name: string;
+  }[];
+  facilities: {
+    id: string;
+    name: string;
+    description: string;
+    bookableUnits: string;
+    upcoming: number;
+  }[];
+}
+/** A club's officials, its year groups with their teams, and its facilities, for the club's members */
+export function getClubSetup(input: GetClubSetupInput): Promise<GetClubSetupOutput> {
+  return api.get<GetClubSetupOutput>(`/api/public/club-setup` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetDrillVideoInput {
@@ -1124,6 +1364,12 @@ export interface GetTeamSetupOutput {
     quantity: number;
     date: string;
     people: string[];
+    coaching: boolean;
+  }[];
+  staff: {
+    id: string;
+    name: string;
+    role: string;
   }[];
   players: {
     id: string;
@@ -1235,6 +1481,36 @@ export interface ListDrillsOutput {
 /** The drill library the caller may see: the club's shared drills and their own */
 export function listDrills(): Promise<ListDrillsOutput> {
   return api.get<ListDrillsOutput>(`/api/public/drills`);
+}
+
+export interface ListFacilityBookingsInput {
+  facilityId: string;
+  from: string;
+}
+export interface ListFacilityBookingsOutput {
+  facility: {
+    id: string;
+    name: string;
+    description: string;
+    bookableUnits: string;
+  };
+  canEdit: boolean;
+  teams: {
+    id: string;
+    name: string;
+  }[];
+  bookings: {
+    id: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    teamName: string | null;
+    type: string | null;
+  }[];
+}
+/** A club facility and its bookings from a day on, earliest first, for the club's members */
+export function listFacilityBookings(input: ListFacilityBookingsInput): Promise<ListFacilityBookingsOutput> {
+  return api.get<ListFacilityBookingsOutput>(`/api/public/facility-bookings` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListFixturesInput {
@@ -2085,6 +2361,25 @@ export interface SetPlayerPlayStylesOutput {
 /** Sets the play styles a player carries, three at most; the team's staff only */
 export function setPlayerPlayStyles(input: SetPlayerPlayStylesInput): Promise<SetPlayerPlayStylesOutput> {
   return api.post<SetPlayerPlayStylesOutput>(`/api/public/player-play-styles`, input);
+}
+
+export interface SplitTeamInput {
+  teamId: string;
+  name: string;
+  /**
+   * @minItems 1
+   * @maxItems 200
+   */
+  playerIds: string[];
+}
+export interface SplitTeamOutput {
+  teamId: string;
+  name: string;
+  moved: number;
+}
+/** Splits a team in two: makes a new team with the same set-up and staff and moves the chosen players to it; the team's manager, its club's admins or a global admin */
+export function splitTeam(input: SplitTeamInput): Promise<SplitTeamOutput> {
+  return api.post<SplitTeamOutput>(`/api/public/team-split`, input);
 }
 
 export interface UnlinkPlayerInput {

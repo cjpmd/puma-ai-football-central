@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ApiError, listPlayStyles, removePlayStyle, savePlayStyle } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
+import { serverReason } from "@/lib/problem";
 
 function Label({ children }: { children: string }) {
   return (
@@ -95,7 +96,7 @@ export default function PlayStyleScreen() {
       toast.show({ message: id ? "Play style saved" : `${label.trim()} added` });
       router.back();
     } catch (error) {
-      setProblem(error instanceof ApiError && (error.status === 400 || error.status === 403) ? `${error.message}.` : "That wasn't saved. Check your connection and try again.");
+      setProblem(error instanceof ApiError && (error.status === 400 || error.status === 403) ? `${serverReason(error)}.` : "That wasn't saved. Check your connection and try again.");
       setBusy(false);
     }
   };

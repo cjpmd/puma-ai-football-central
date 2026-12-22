@@ -16,6 +16,7 @@ import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
+import { serverReason } from "@/lib/problem";
 
 const FORMATS = ["3-a-side", "4-a-side", "5-a-side", "7-a-side", "9-a-side", "11-a-side"] as const;
 type Format = (typeof FORMATS)[number];
@@ -42,6 +43,7 @@ const MORE = [
   { path: "/team/categories", label: "Performance categories", detail: "The groups a game's teams are picked into" },
   { path: "/team/attributes", label: "Player attributes", detail: "What coaches rate players on" },
   { path: "/team/club", label: "Club", detail: "Join a club with its serial number, or leave it" },
+  { path: "/team/split", label: "Split the team", detail: "Make a second team and move some players to it" },
 ] as const;
 
 /** A team's settings for its staff: its details, how names are shown, the join code and who sees what. */
@@ -90,7 +92,7 @@ export default function TeamSettingsScreen() {
       toast.show({ message: done });
     } catch (error) {
       setProblem(
-        error instanceof ApiError && error.status === 403 ? "Only the team's manager and coaches can change its settings." : error instanceof ApiError && error.status === 400 ? `${error.message}.` : "That wasn't saved. Check your connection and try again.",
+        error instanceof ApiError && error.status === 403 ? "Only the team's manager and coaches can change its settings." : error instanceof ApiError && error.status === 400 ? `${serverReason(error)}.` : "That wasn't saved. Check your connection and try again.",
       );
       if (keepDraft && settings) setDraft((before) => (before ? { ...before, privacy: settings.privacy } : before));
     } finally {

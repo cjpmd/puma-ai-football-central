@@ -48,7 +48,10 @@ const Setup = z.object({
   kitItems: z.array(z.object({ id: z.uuid(), name: z.string(), category: z.string(), kitType: z.string(), sizes: z.array(z.string()) })),
   // The sizes the team has set up, to choose from when adding an item.
   sizes: z.array(z.object({ name: z.string(), category: z.string() })),
-  kitIssues: z.array(z.object({ id: z.uuid(), itemName: z.string(), size: z.string().nullable(), quantity: z.number(), date: z.string(), people: z.array(z.string()) })),
+  // coaching is true for kit given to staff rather than players.
+  kitIssues: z.array(z.object({ id: z.uuid(), itemName: z.string(), size: z.string().nullable(), quantity: z.number(), date: z.string(), people: z.array(z.string()), coaching: z.boolean() })),
+  // The team's staff, to hand coaching kit to.
+  staff: z.array(z.object({ id: z.uuid(), name: z.string(), role: z.string() })),
   players: z.array(z.object({ id: z.uuid(), name: z.string() })),
   club: z.object({ id: z.uuid(), name: z.string(), serialNumber: z.string().nullable() }).nullable(),
 });
@@ -67,7 +70,11 @@ const Change = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("removeEquipment"), id: z.uuid() }),
   z.object({ kind: z.literal("kitItem"), id: z.uuid().optional(), name: z.string().trim().min(1).max(80), category: z.enum(["clothing", "boots", "equipment"]), kitType: z.enum(["playing", "coaching", "both"]), sizes: z.array(z.string().trim().min(1).max(20)).max(40) }),
   z.object({ kind: z.literal("removeKitItem"), id: z.uuid() }),
-  z.object({ kind: z.literal("issueKit"), itemId: z.uuid(), size: z.string().trim().max(20).nullable(), quantity: z.number().int().min(1).max(999), playerIds: z.array(z.uuid()).min(1).max(100), date: Day }),
+  z.object({ kind: z.literal("issueKit"), itemId: z.uuid(), size: z.string().trim().max(20).nullable(), quantity: z.number().int().min(1).max(999), playerIds: z.array(z.uuid()).max(100),
+    // Staff the kit goes to instead: coaching kit. Either players or staff, not both.
+    staffIds: z.array(z.uuid()).max(50).optional(),
+    date: Day,
+  }),
   z.object({ kind: z.literal("removeKitIssue"), id: z.uuid() }),
   z.object({ kind: z.literal("linkClub"), serialNumber: z.string().trim().min(3).max(20) }),
   z.object({ kind: z.literal("unlinkClub") }),
@@ -77,14 +84,15 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
   const caller = await loadCaller(supabase, userId);
   requireTeamAccess(caller, teamId);
   const staff = caller.isAdmin || isTeamStaff(caller, teamId);
-  const [team, categories, equipment, items, sizes, issues, players] = await Promise.all([
+  const [team, categories, equipment, items, sizes, issues, players, coaches] = await Promise.all([
     supabase.from("teams").select("logo_url, header_display_type, header_image_url, kit_designs, player_attributes, club_id").eq("id", teamId).maybeSingle(),
     supabase.from("performance_categories").select("id, name, description").eq("team_id", teamId).order("name"),
     supabase.from("team_equipment").select("id, name, description, quantity, condition").eq("team_id", teamId).order("name"),
     supabase.from("team_kit_items").select("id, name, category, kit_type, available_sizes").eq("team_id", teamId).order("name"),
     supabase.from("team_clothing_sizes").select("size_name, category, display_order").eq("team_id", teamId).order("category").order("display_order"),
-    supabase.from("team_kit_issues").select("id, kit_item_name, kit_size, quantity, date_issued, player_ids, staff_ids").eq("team_id", teamId).order("date_issued", { ascending: false }).limit(200),
+    supabase.from("team_kit_issues").select("id, kit_item_name, kit_size, quantity, date_issued, kit_type, player_ids, staff_ids").eq("team_id", teamId).order("date_issued", { ascending: false }).limit(200),
     supabase.from("players").select("id, name").eq("team_id", teamId).eq("status", "active").order("name").limit(200),
+    supabase.from("team_staff").select("id, name, role").eq("team_id", teamId).order("name").limit(100),
   ]);
   if (team.error) throw team.error;
   if (!team.data) throw apiError(404, "Team not found");
@@ -92,9 +100,12 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
   const designs = (team.data.kit_designs && typeof team.data.kit_designs === "object" ? team.data.kit_designs : {}) as Record<string, unknown>;
   const names = new Map((players.data ?? []).map((player) => [player.id, player.name]));
   const staffIds = [...new Set((issues.data ?? []).flatMap((issue) => (Array.isArray(issue.staff_ids) ? issue.staff_ids.map(String) : [])))];
-  if (staff && staffIds.length > 0) {
-    const coaches = await supabase.from("team_staff").select("id, name").in("id", staffIds);
-    for (const coach of coaches.data ?? []) names.set(coach.id, coach.name);
+  for (const coach of coaches.data ?? []) names.set(coach.id, coach.name);
+  const known = new Set((coaches.data ?? []).map((coach) => coach.id));
+  const gone = staffIds.filter((id) => !known.has(id));
+  if (staff && gone.length > 0) {
+    const others = await supabase.from("team_staff").select("id, name").in("id", gone);
+    for (const coach of others.data ?? []) names.set(coach.id, coach.name);
   }
   return {
     teamId,
@@ -119,8 +130,10 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
           quantity: row.quantity,
           date: row.date_issued,
           people: [...(Array.isArray(row.player_ids) ? row.player_ids : []), ...(Array.isArray(row.staff_ids) ? row.staff_ids : [])].map((id) => names.get(String(id)) ?? "Someone who has left"),
+          coaching: row.kit_type === "coaching" || (Array.isArray(row.staff_ids) && row.staff_ids.length > 0),
         }))
       : [],
+    staff: staff ? (coaches.data ?? []).map((coach) => ({ id: coach.id, name: coach.name, role: coach.role })) : [],
     players: staff ? (players.data ?? []).map((player) => ({ id: player.id, name: player.name })) : [],
     club: club?.data ? { id: club.data.id, name: club.data.name, serialNumber: club.data.serial_number } : null,
   };
@@ -218,12 +231,18 @@ export const Route = createFileRoute("/api/public/team-setup")({
           } else if (change.kind === "removeKitItem") {
             check(await supabase.from("team_kit_items").delete().eq("id", change.id).eq("team_id", teamId).select("id"));
           } else if (change.kind === "issueKit") {
-            const [item, players] = await Promise.all([
+            const playerIds = [...new Set(change.playerIds)];
+            const staffIds = [...new Set(change.staffIds ?? [])];
+            if (playerIds.length === 0 && staffIds.length === 0) throw apiError(400, "Choose who the kit goes to");
+            if (playerIds.length > 0 && staffIds.length > 0) throw apiError(400, "Record kit for players and for staff separately");
+            const [item, players, coaches] = await Promise.all([
               supabase.from("team_kit_items").select("id, name").eq("id", change.itemId).eq("team_id", teamId).maybeSingle(),
-              supabase.from("players").select("id").eq("team_id", teamId).in("id", change.playerIds),
+              playerIds.length > 0 ? supabase.from("players").select("id").eq("team_id", teamId).in("id", playerIds) : Promise.resolve({ data: [] }),
+              staffIds.length > 0 ? supabase.from("team_staff").select("id").eq("team_id", teamId).in("id", staffIds) : Promise.resolve({ data: [] }),
             ]);
             if (!item.data) throw apiError(404, "That kit item is no longer there");
-            if ((players.data ?? []).length !== new Set(change.playerIds).size) throw apiError(400, "Kit can only go to this team's players");
+            if ((players.data ?? []).length !== playerIds.length) throw apiError(400, "Kit can only go to this team's players");
+            if ((coaches.data ?? []).length !== staffIds.length) throw apiError(400, "Coaching kit can only go to this team's staff");
             check(
               await supabase
                 .from("team_kit_issues")
@@ -233,11 +252,11 @@ export const Route = createFileRoute("/api/public/team-setup")({
                   kit_item_name: item.data.name,
                   kit_size: change.size || null,
                   quantity: change.quantity,
-                  player_ids: [...new Set(change.playerIds)],
-                  staff_ids: [],
+                  player_ids: playerIds,
+                  staff_ids: staffIds,
                   issued_by: userId,
                   date_issued: change.date,
-                  kit_type: "playing",
+                  kit_type: staffIds.length > 0 ? "coaching" : "playing",
                 })
                 .select("id"),
             );

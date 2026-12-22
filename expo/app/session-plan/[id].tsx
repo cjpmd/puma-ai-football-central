@@ -12,6 +12,7 @@ import { ApiError, getSessionPlan, type GetSessionPlanOutput, saveSessionPlan } 
 import { type Drill, loadDrills } from "@/lib/drills";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
+import { serverReason } from "@/lib/problem";
 
 type Row = GetSessionPlanOutput["drills"][number];
 type Intensity = "none" | "low" | "medium" | "high";
@@ -64,7 +65,7 @@ export default function SessionPlanScreen() {
       toast.show({ message: "Session plan saved" });
     } catch (error) {
       setProblem(
-        error instanceof ApiError && error.status === 403 ? "Only the team's manager and coaches can change the plan." : error instanceof ApiError && error.status === 400 ? `${error.message}.` : "The plan wasn't saved. Check your connection and try again.",
+        error instanceof ApiError && error.status === 403 ? "Only the team's manager and coaches can change the plan." : error instanceof ApiError && error.status === 400 ? `${serverReason(error)}.` : "The plan wasn't saved. Check your connection and try again.",
       );
     } finally {
       setBusy(false);

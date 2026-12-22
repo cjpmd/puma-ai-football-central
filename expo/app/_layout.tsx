@@ -122,6 +122,12 @@ function Screens() {
         <Stack.Screen name="team/categories" options={pushed("Settings")} />
         <Stack.Screen name="team/attributes" options={pushed("Settings")} />
         <Stack.Screen name="team/club" options={pushed("Settings")} />
+        <Stack.Screen name="team/split" options={pushed("Settings")} />
+        <Stack.Screen name="club/year-groups" options={pushed("Club")} />
+        <Stack.Screen name="club/officials" options={pushed("Club")} />
+        <Stack.Screen name="club/facilities" options={pushed("Club")} />
+        <Stack.Screen name="club/facility" options={pushed("Facilities")} />
+        <Stack.Screen name="club/report" options={pushed("Club")} />
         <Stack.Screen name="past" options={pushed("Fixtures")} />
         <Stack.Screen name="change-password" options={pushed("Me")} />
         <Stack.Screen name="join" options={pushed("Back")} />

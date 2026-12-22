@@ -12,6 +12,7 @@ import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { type PickedPeriod, type PickedTeam, placeInSlot, placeOf, type Selection, toggleBench, withFormation } from "@/lib/selection";
 import { space, useThemeColors } from "@/lib/theme";
+import { serverReason } from "@/lib/problem";
 
 const TOKEN = 40;
 const chipOn = "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-primary px-4";
@@ -103,7 +104,7 @@ export default function SelectionScreen() {
     } catch (error) {
       const refused = error instanceof ApiError && error.status === 403;
       const invalid = error instanceof ApiError && error.status === 400;
-      setProblem(refused ? "Only the team's manager and coaches can pick the team." : invalid ? `${error.message}.` : "The team wasn't saved. Check your connection and try again.");
+      setProblem(refused ? "Only the team's manager and coaches can pick the team." : invalid ? `${serverReason(error)}.` : "The team wasn't saved. Check your connection and try again.");
       setBusy(false);
     }
   };

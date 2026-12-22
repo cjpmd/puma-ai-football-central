@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   attributesAfterRating,
+  bookingClash,
+  clubAgeGroups,
   availabilityStatus,
   canManageClub,
   canSeeLineup,
@@ -508,5 +510,34 @@ describe("rating a player on the team's attributes", () => {
       { id: "p", name: "Passing", group: "technical", value: 7 },
       { id: "w", name: "Weak foot", group: "technical", value: 10, enabled: true },
     ]);
+  });
+});
+
+describe("club summary and facility bookings", () => {
+  it("counts a club's teams and players by age group, youngest first, with unnamed age groups last", () => {
+    expect(
+      clubAgeGroups(
+        [
+          { id: "a", ageGroup: "U12" },
+          { id: "b", ageGroup: "U8" },
+          { id: "c", ageGroup: "U12" },
+          { id: "d", ageGroup: null },
+        ],
+        ["a", "a", "b", "c", "d", "d", "d"],
+      ),
+    ).toEqual([
+      { ageGroup: "U8", teams: 1, players: 1 },
+      { ageGroup: "U12", teams: 2, players: 3 },
+      { ageGroup: "Unspecified", teams: 1, players: 3 },
+    ]);
+  });
+
+  it("refuses a booking that overlaps another on the same day, and allows one that starts as the other ends", () => {
+    const booked = [{ startTime: "18:00:00", endTime: "19:00:00" }];
+    expect(bookingClash(booked, { startTime: "18:30", endTime: "19:30" })).toBe(true);
+    expect(bookingClash(booked, { startTime: "17:00", endTime: "20:00" })).toBe(true);
+    expect(bookingClash(booked, { startTime: "19:00", endTime: "20:00" })).toBe(false);
+    expect(bookingClash(booked, { startTime: "17:00", endTime: "18:00" })).toBe(false);
+    expect(bookingClash([], { startTime: "18:00", endTime: "19:00" })).toBe(false);
   });
 });

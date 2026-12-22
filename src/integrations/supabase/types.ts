@@ -5580,6 +5580,15 @@ export type Database = {
       }
     }
     Functions: {
+      add_club_person_by_email: {
+        Args: {
+          p_club_id: string
+          p_email: string
+          p_official: boolean
+          p_role: string
+        }
+        Returns: string
+      }
       backup_event_selections: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5655,6 +5664,17 @@ export type Database = {
         Returns: string
       }
       generate_team_join_code: { Args: { team_name: string }; Returns: string }
+      get_club_people: {
+        Args: { p_club_id: string }
+        Returns: {
+          email: string
+          id: string
+          kind: string
+          name: string
+          role: string
+          user_id: string
+        }[]
+      }
       get_consolidated_team_staff: {
         Args: { p_team_id: string }
         Returns: {

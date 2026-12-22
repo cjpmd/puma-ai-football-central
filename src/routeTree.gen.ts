@@ -53,11 +53,14 @@ import { Route as ApiPublicAccountRouteImport } from './routes/api/public/accoun
 import { Route as ApiPublicAnalyticsRouteImport } from './routes/api/public/analytics'
 import { Route as ApiPublicAvailabilityRouteImport } from './routes/api/public/availability'
 import { Route as ApiPublicCalendarRouteImport } from './routes/api/public/calendar'
+import { Route as ApiPublicClubReportRouteImport } from './routes/api/public/club-report'
+import { Route as ApiPublicClubSetupRouteImport } from './routes/api/public/club-setup'
 import { Route as ApiPublicClubsRouteImport } from './routes/api/public/clubs'
 import { Route as ApiPublicDevicesRouteImport } from './routes/api/public/devices'
 import { Route as ApiPublicDrillVideoRouteImport } from './routes/api/public/drill-video'
 import { Route as ApiPublicDrillsRouteImport } from './routes/api/public/drills'
 import { Route as ApiPublicEventsRouteImport } from './routes/api/public/events'
+import { Route as ApiPublicFacilityBookingsRouteImport } from './routes/api/public/facility-bookings'
 import { Route as ApiPublicFixturesRouteImport } from './routes/api/public/fixtures'
 import { Route as ApiPublicFixturesPastRouteImport } from './routes/api/public/fixtures-past'
 import { Route as ApiPublicJoinRouteImport } from './routes/api/public/join'
@@ -78,6 +81,7 @@ import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
 import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
 import { Route as ApiPublicTeamSettingsRouteImport } from './routes/api/public/team-settings'
 import { Route as ApiPublicTeamSetupRouteImport } from './routes/api/public/team-setup'
+import { Route as ApiPublicTeamSplitRouteImport } from './routes/api/public/team-split'
 import { Route as ApiPublicTrainingPlansRouteImport } from './routes/api/public/training-plans'
 import { Route as ApiPublicUsersRouteImport } from './routes/api/public/users'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -307,6 +311,16 @@ const ApiPublicCalendarRoute = ApiPublicCalendarRouteImport.update({
   path: '/api/public/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicClubReportRoute = ApiPublicClubReportRouteImport.update({
+  id: '/api/public/club-report',
+  path: '/api/public/club-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicClubSetupRoute = ApiPublicClubSetupRouteImport.update({
+  id: '/api/public/club-setup',
+  path: '/api/public/club-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicClubsRoute = ApiPublicClubsRouteImport.update({
   id: '/api/public/clubs',
   path: '/api/public/clubs',
@@ -332,6 +346,12 @@ const ApiPublicEventsRoute = ApiPublicEventsRouteImport.update({
   path: '/api/public/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFacilityBookingsRoute =
+  ApiPublicFacilityBookingsRouteImport.update({
+    id: '/api/public/facility-bookings',
+    path: '/api/public/facility-bookings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicFixturesRoute = ApiPublicFixturesRouteImport.update({
   id: '/api/public/fixtures',
   path: '/api/public/fixtures',
@@ -434,6 +454,11 @@ const ApiPublicTeamSetupRoute = ApiPublicTeamSetupRouteImport.update({
   path: '/api/public/team-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTeamSplitRoute = ApiPublicTeamSplitRouteImport.update({
+  id: '/api/public/team-split',
+  path: '/api/public/team-split',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTrainingPlansRoute = ApiPublicTrainingPlansRouteImport.update({
   id: '/api/public/training-plans',
   path: '/api/public/training-plans',
@@ -515,11 +540,14 @@ export interface FileRoutesByFullPath {
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
+  '/api/public/club-report': typeof ApiPublicClubReportRoute
+  '/api/public/club-setup': typeof ApiPublicClubSetupRoute
   '/api/public/clubs': typeof ApiPublicClubsRouteWithChildren
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
+  '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
@@ -540,6 +568,7 @@ export interface FileRoutesByFullPath {
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
+  '/api/public/team-split': typeof ApiPublicTeamSplitRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -593,11 +622,14 @@ export interface FileRoutesByTo {
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
+  '/api/public/club-report': typeof ApiPublicClubReportRoute
+  '/api/public/club-setup': typeof ApiPublicClubSetupRoute
   '/api/public/clubs': typeof ApiPublicClubsRouteWithChildren
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
+  '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
@@ -618,6 +650,7 @@ export interface FileRoutesByTo {
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
+  '/api/public/team-split': typeof ApiPublicTeamSplitRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -672,11 +705,14 @@ export interface FileRoutesById {
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
+  '/api/public/club-report': typeof ApiPublicClubReportRoute
+  '/api/public/club-setup': typeof ApiPublicClubSetupRoute
   '/api/public/clubs': typeof ApiPublicClubsRouteWithChildren
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
+  '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
@@ -697,6 +733,7 @@ export interface FileRoutesById {
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
+  '/api/public/team-split': typeof ApiPublicTeamSplitRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -752,11 +789,14 @@ export interface FileRouteTypes {
     | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
+    | '/api/public/club-report'
+    | '/api/public/club-setup'
     | '/api/public/clubs'
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
     | '/api/public/events'
+    | '/api/public/facility-bookings'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
     | '/api/public/join'
@@ -777,6 +817,7 @@ export interface FileRouteTypes {
     | '/api/public/staff'
     | '/api/public/team-settings'
     | '/api/public/team-setup'
+    | '/api/public/team-split'
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
@@ -830,11 +871,14 @@ export interface FileRouteTypes {
     | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
+    | '/api/public/club-report'
+    | '/api/public/club-setup'
     | '/api/public/clubs'
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
     | '/api/public/events'
+    | '/api/public/facility-bookings'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
     | '/api/public/join'
@@ -855,6 +899,7 @@ export interface FileRouteTypes {
     | '/api/public/staff'
     | '/api/public/team-settings'
     | '/api/public/team-setup'
+    | '/api/public/team-split'
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
@@ -908,11 +953,14 @@ export interface FileRouteTypes {
     | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
+    | '/api/public/club-report'
+    | '/api/public/club-setup'
     | '/api/public/clubs'
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
     | '/api/public/events'
+    | '/api/public/facility-bookings'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
     | '/api/public/join'
@@ -933,6 +981,7 @@ export interface FileRouteTypes {
     | '/api/public/staff'
     | '/api/public/team-settings'
     | '/api/public/team-setup'
+    | '/api/public/team-split'
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
@@ -987,11 +1036,14 @@ export interface RootRouteChildren {
   ApiPublicAnalyticsRoute: typeof ApiPublicAnalyticsRoute
   ApiPublicAvailabilityRoute: typeof ApiPublicAvailabilityRoute
   ApiPublicCalendarRoute: typeof ApiPublicCalendarRoute
+  ApiPublicClubReportRoute: typeof ApiPublicClubReportRoute
+  ApiPublicClubSetupRoute: typeof ApiPublicClubSetupRoute
   ApiPublicClubsRoute: typeof ApiPublicClubsRouteWithChildren
   ApiPublicDevicesRoute: typeof ApiPublicDevicesRoute
   ApiPublicDrillVideoRoute: typeof ApiPublicDrillVideoRoute
   ApiPublicDrillsRoute: typeof ApiPublicDrillsRoute
   ApiPublicEventsRoute: typeof ApiPublicEventsRoute
+  ApiPublicFacilityBookingsRoute: typeof ApiPublicFacilityBookingsRoute
   ApiPublicFixturesRoute: typeof ApiPublicFixturesRouteWithChildren
   ApiPublicFixturesPastRoute: typeof ApiPublicFixturesPastRoute
   ApiPublicJoinRoute: typeof ApiPublicJoinRoute
@@ -1012,6 +1064,7 @@ export interface RootRouteChildren {
   ApiPublicStaffRoute: typeof ApiPublicStaffRoute
   ApiPublicTeamSettingsRoute: typeof ApiPublicTeamSettingsRoute
   ApiPublicTeamSetupRoute: typeof ApiPublicTeamSetupRoute
+  ApiPublicTeamSplitRoute: typeof ApiPublicTeamSplitRoute
   ApiPublicTrainingPlansRoute: typeof ApiPublicTrainingPlansRoute
   ApiPublicUsersRoute: typeof ApiPublicUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -1328,6 +1381,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/club-report': {
+      id: '/api/public/club-report'
+      path: '/api/public/club-report'
+      fullPath: '/api/public/club-report'
+      preLoaderRoute: typeof ApiPublicClubReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/club-setup': {
+      id: '/api/public/club-setup'
+      path: '/api/public/club-setup'
+      fullPath: '/api/public/club-setup'
+      preLoaderRoute: typeof ApiPublicClubSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/clubs': {
       id: '/api/public/clubs'
       path: '/api/public/clubs'
@@ -1361,6 +1428,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/events'
       fullPath: '/api/public/events'
       preLoaderRoute: typeof ApiPublicEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/facility-bookings': {
+      id: '/api/public/facility-bookings'
+      path: '/api/public/facility-bookings'
+      fullPath: '/api/public/facility-bookings'
+      preLoaderRoute: typeof ApiPublicFacilityBookingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/fixtures': {
@@ -1503,6 +1577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTeamSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/team-split': {
+      id: '/api/public/team-split'
+      path: '/api/public/team-split'
+      fullPath: '/api/public/team-split'
+      preLoaderRoute: typeof ApiPublicTeamSplitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/training-plans': {
       id: '/api/public/training-plans'
       path: '/api/public/training-plans'
@@ -1634,11 +1715,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAnalyticsRoute: ApiPublicAnalyticsRoute,
   ApiPublicAvailabilityRoute: ApiPublicAvailabilityRoute,
   ApiPublicCalendarRoute: ApiPublicCalendarRoute,
+  ApiPublicClubReportRoute: ApiPublicClubReportRoute,
+  ApiPublicClubSetupRoute: ApiPublicClubSetupRoute,
   ApiPublicClubsRoute: ApiPublicClubsRouteWithChildren,
   ApiPublicDevicesRoute: ApiPublicDevicesRoute,
   ApiPublicDrillVideoRoute: ApiPublicDrillVideoRoute,
   ApiPublicDrillsRoute: ApiPublicDrillsRoute,
   ApiPublicEventsRoute: ApiPublicEventsRoute,
+  ApiPublicFacilityBookingsRoute: ApiPublicFacilityBookingsRoute,
   ApiPublicFixturesRoute: ApiPublicFixturesRouteWithChildren,
   ApiPublicFixturesPastRoute: ApiPublicFixturesPastRoute,
   ApiPublicJoinRoute: ApiPublicJoinRoute,
@@ -1659,6 +1743,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStaffRoute: ApiPublicStaffRoute,
   ApiPublicTeamSettingsRoute: ApiPublicTeamSettingsRoute,
   ApiPublicTeamSetupRoute: ApiPublicTeamSetupRoute,
+  ApiPublicTeamSplitRoute: ApiPublicTeamSplitRoute,
   ApiPublicTrainingPlansRoute: ApiPublicTrainingPlansRoute,
   ApiPublicUsersRoute: ApiPublicUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

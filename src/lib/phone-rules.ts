@@ -637,3 +637,41 @@ export function attributesToRate(
   }
   return teamGroups.flatMap((entry) => entry.items.filter((item) => item.enabled).map((item) => ({ id: item.id, group: entry.group, name: item.name, value: rated.get(item.name) ?? null })));
 }
+
+/** The roles a club official can hold, as the club's officials list stores them. */
+export const OFFICIAL_ROLES = ["admin", "chair", "secretary"] as const;
+
+/** A club official's role in words. */
+export function officialRoleWord(role: string): string {
+  if (role === "admin") return "Club admin";
+  if (role === "chair") return "Club chair";
+  if (role === "secretary") return "Club secretary";
+  return role.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase());
+}
+
+export const PLAYING_FORMATS = ["5-a-side", "7-a-side", "9-a-side", "11-a-side"] as const;
+export const BOOKABLE_UNITS = ["hours", "sessions", "days"] as const;
+export const BOOKING_TYPES = ["training", "match", "other"] as const;
+
+/**
+ * A club's teams and players counted by age group, youngest first ("U8" before "U12");
+ * a team with no age group counts under "Unspecified", which comes last.
+ */
+export function clubAgeGroups(teams: { id: string; ageGroup: string | null }[], playerTeamIds: string[]): { ageGroup: string; teams: number; players: number }[] {
+  const groups = new Map<string, { teams: number; players: number }>();
+  for (const team of teams) {
+    const key = team.ageGroup?.trim() || "Unspecified";
+    const group = groups.get(key) ?? { teams: 0, players: 0 };
+    group.teams += 1;
+    group.players += playerTeamIds.filter((id) => id === team.id).length;
+    groups.set(key, group);
+  }
+  const order = (name: string) => Number.parseInt(name.replace(/\D/g, ""), 10) || 999;
+  return [...groups.entries()].map(([ageGroup, count]) => ({ ageGroup, ...count })).sort((a, b) => order(a.ageGroup) - order(b.ageGroup) || a.ageGroup.localeCompare(b.ageGroup));
+}
+
+/** Whether a booking from start to finish overlaps one already on that facility that day. Back-to-back bookings do not clash. */
+export function bookingClash(existing: { startTime: string; endTime: string }[], next: { startTime: string; endTime: string }): boolean {
+  const clock = (time: string) => time.slice(0, 5);
+  return existing.some((booking) => clock(next.startTime) < clock(booking.endTime) && clock(booking.startTime) < clock(next.endTime));
+}

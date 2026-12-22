@@ -10,6 +10,7 @@ import { useClub } from "@/lib/club";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { space } from "@/lib/theme";
+import { serverReason } from "@/lib/problem";
 
 export type TeamSetup = GetTeamSetupOutput;
 export type SetupChange = Parameters<typeof changeTeamSetup>[0]["change"];
@@ -53,7 +54,7 @@ export function useTeamSetup() {
           error instanceof ApiError && error.status === 403
             ? "Only the team's manager and coaches can change this."
             : error instanceof ApiError && (error.status === 400 || error.status === 404)
-              ? `${error.message}.`
+              ? `${serverReason(error)}.`
               : "That wasn't saved. Check your connection and try again.",
         );
         return false;
@@ -107,7 +108,11 @@ export function RemoveButton({ label, confirmLabel, busy, onRemove }: { label: s
 
 interface FrameProps<T> {
   title: string;
-  state: ReturnType<typeof useTeamSetup>;
+  state: { setup: { canEdit: boolean } | null; failed: "error" | "unavailable" | null; load: () => Promise<void> };
+  /** Shown in place of the screen to someone who cannot change it. */
+  denied?: string;
+  /** Lets people who cannot change it see the list; the screen then leaves its forms out. */
+  openToAll?: boolean;
   what: string;
   data: readonly T[];
   keyOf: (item: T) => string;
@@ -120,7 +125,7 @@ interface FrameProps<T> {
 }
 
 /** The frame every team set-up screen shares: its title, the load and staff-only states, and one scrolling list. */
-export function SetupFrame<T>({ title, state, what, data, keyOf, row, header, empty, footer }: FrameProps<T>) {
+export function SetupFrame<T>({ title, state, what, data, keyOf, row, header, empty, footer, denied, openToAll }: FrameProps<T>) {
   const insets = useSafeAreaInsets();
   const { setup, failed, load } = state;
   if (!setup) {
@@ -130,10 +135,10 @@ export function SetupFrame<T>({ title, state, what, data, keyOf, row, header, em
       </View>
     );
   }
-  if (!setup.canEdit) {
+  if (!setup.canEdit && !openToAll) {
     return (
       <View className="flex-1 bg-background px-margin" style={{ paddingTop: space.inset }}>
-        <Text className="text-[17px] leading-[22px] text-muted-foreground">This is for the team's manager and coaches.</Text>
+        <Text className="text-[17px] leading-[22px] text-muted-foreground">{denied ?? "This is for the team's manager and coaches."}</Text>
       </View>
     );
   }

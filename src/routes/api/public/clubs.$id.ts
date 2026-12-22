@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { clubPeople } from "@/lib/phone-club.server";
 import { loadCaller } from "@/lib/phone-data.server";
 import { canManageClub, CLUB_ROLE_CHOICES, clubRoleWord } from "@/lib/phone-rules";
 
@@ -50,10 +51,11 @@ async function readClub(supabase: Db, userId: string, clubId: string): Promise<z
   const teams = new Map(direct.data.map((team) => [team.id, team]));
   for (const row of linked.data ?? []) if (row.teams) teams.set(row.teams.id, row.teams);
   const teamIds = [...teams.keys()];
-  const [players, staff, profiles] = await Promise.all([
+  const [players, staff, profiles, people] = await Promise.all([
     teamIds.length > 0 ? supabase.from("players").select("team_id, status").in("team_id", teamIds).limit(10000) : Promise.resolve({ data: [], error: null }),
     teamIds.length > 0 ? supabase.from("team_staff").select("team_id").in("team_id", teamIds).limit(5000) : Promise.resolve({ data: [], error: null }),
     members.data.length > 0 ? supabase.from("profiles").select("id, name, email").in("id", members.data.map((row) => row.user_id)) : Promise.resolve({ data: [], error: null }),
+    clubPeople(supabase, clubId),
   ]);
   const active = (players.data ?? []).filter((player) => player.status !== "left");
   const list = [...teams.values()]
@@ -78,7 +80,8 @@ async function readClub(supabase: Db, userId: string, clubId: string): Promise<z
     teams: list,
     members: members.data
       .map((row) => {
-        const profile = (profiles.data ?? []).find((entry) => entry.id === row.user_id);
+        // Names come from the club's own list of people; a profile the caller can read directly is the fallback.
+        const profile = people.find((entry) => entry.kind === "member" && entry.user_id === row.user_id) ?? (profiles.data ?? []).find((entry) => entry.id === row.user_id);
         return {
           id: row.id,
           name: profile?.name?.trim() || profile?.email || "Member",
