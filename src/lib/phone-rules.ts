@@ -294,3 +294,34 @@ export function periodProblem(period: PickedPeriod, slots: number, squad: Readon
   }
   return null;
 }
+
+export interface PlayerViewer {
+  staff: boolean;
+  /** The caller's link to this player: "self", "parent" or another relationship; null with none. */
+  relationship: string | null;
+}
+
+/** Who sees a player's parents and codes: staff manage them, a parent reads the list, and the player themselves sees neither. */
+export function parentAccess(viewer: PlayerViewer): "manage" | "read" | "none" {
+  if (viewer.staff) return "manage";
+  if (viewer.relationship && viewer.relationship !== "self") return "read";
+  return "none";
+}
+
+export interface StoredAttribute {
+  id?: string;
+  name?: string;
+  group?: string;
+  value?: number;
+  enabled?: boolean;
+}
+
+/** New ratings laid over a player's attributes by name, each held to the 1–10 scale; attributes not named are left as they were. */
+export function attributesAfterRating(existing: unknown, ratings: { name: string; value: number }[]): StoredAttribute[] {
+  const current = (Array.isArray(existing) ? existing : []).filter((item): item is StoredAttribute => !!item && typeof item === "object");
+  const next = new Map(ratings.map((rating) => [rating.name, Math.min(10, Math.max(1, Math.round(rating.value)))]));
+  return current.map((attribute) => {
+    const value = attribute.name ? next.get(attribute.name) : undefined;
+    return value === undefined ? attribute : { ...attribute, value };
+  });
+}

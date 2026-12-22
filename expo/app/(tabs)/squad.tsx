@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
+import { Button } from "@/components/ui/Button";
 import { getSquad, type GetSquadOutput } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { readable } from "@/lib/layout";
@@ -142,6 +143,16 @@ export default function SquadScreen() {
             <TableCell label="Lost" value={record.lost} />
             <TableCell label="For" value={record.scored} />
             <TableCell label="Against" value={record.conceded} />
+          </View>
+        ) : null}
+        {team.isStaff ? (
+          <View className="mt-inset flex-row gap-stack">
+            <Button variant="tinted" className="flex-1" onPress={() => router.push("/player/edit")}>
+              Add player
+            </Button>
+            <Button variant="tinted" className="flex-1" onPress={() => router.push("/medical")}>
+              Medical
+            </Button>
           </View>
         ) : null}
         {current.players.length === 0 ? (

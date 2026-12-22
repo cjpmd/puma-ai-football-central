@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { loadCaller, teamView } from "@/lib/phone-data.server";
+import { parentAccess } from "@/lib/phone-rules";
 
 const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 const str = (value: unknown) => (typeof value === "string" && value.trim() !== "" ? value.trim() : null);
@@ -57,8 +58,25 @@ const Player = z.object({
     }),
   ),
   attributes: z.array(z.object({ group: z.string(), name: z.string(), value: z.number() })),
-  objectives: z.array(z.object({ title: z.string(), description: z.string().nullable(), status: z.string().nullable(), reviewDate: z.string().nullable() })),
+  objectives: z.array(z.object({ id: z.string().default(""), title: z.string(), description: z.string().nullable(), status: z.string().nullable(), reviewDate: z.string().nullable() })),
   comments: z.array(z.object({ text: z.string(), by: z.string().nullable(), date: z.string().nullable() })),
+  // What the team's staff see and change. Null for everyone else.
+  manage: z
+    .object({
+      teamId: z.uuid(),
+      dateOfBirth: z.string(),
+      // "full_squad", "training" or "trialist".
+      subscriptionType: z.string().nullable(),
+      nameOnShirt: z.string().nullable(),
+      // The codes a player and a parent type to link their account.
+      playerCode: z.string().nullable(),
+      parentCode: z.string().nullable(),
+      parentCodeExpires: z.string().nullable(),
+    })
+    .nullable()
+    .default(null),
+  // The player's parents and guardians: staff and parents see them, the player themselves does not.
+  parents: z.array(z.object({ name: z.string(), email: z.string().nullable(), phone: z.string().nullable(), linked: z.boolean() })).default([]),
   // Null when nothing is recorded.
   medical: z.object({ conditions: z.string().nullable(), treatment: z.string().nullable() }).nullable(),
 });
@@ -74,7 +92,9 @@ export const Route = createFileRoute("/api/public/players/$id")({
         handler: async ({ input, supabase, userId }) => {
           const found = await supabase
             .from("players")
-            .select("id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, medical_conditions, medical_treatment")
+            .select(
+              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, medical_conditions, medical_treatment, date_of_birth, subscription_type, kit_sizes, linking_code, parent_linking_code, parent_linking_code_expires_at",
+            )
             .eq("id", input.id)
             .maybeSingle();
           if (found.error) throw found.error;
@@ -85,6 +105,25 @@ export const Route = createFileRoute("/api/public/players/$id")({
           const view = await teamView(supabase, caller, player.team_id);
           // A profile is for the team's staff and for the player's own family, never for the rest of the squad.
           if (!view.staff && !caller.players.some((linked) => linked.id === player.id)) throw apiError(403, "This player's profile is not shared with you");
+
+          const access = parentAccess({ staff: view.staff, relationship: caller.players.find((linked) => linked.id === player.id)?.relationship ?? null });
+          let parents: { name: string; email: string | null; phone: string | null; linked: boolean }[] = [];
+          if (access !== "none") {
+            const [listed, links] = await Promise.all([
+              supabase.from("parents").select("name, email, phone").eq("player_id", player.id),
+              supabase.from("user_players").select("user_id").eq("player_id", player.id).eq("relationship", "parent"),
+            ]);
+            if (listed.error) throw listed.error;
+            if (links.error) throw links.error;
+            const ids = links.data.map((link) => link.user_id);
+            const profiles = ids.length > 0 ? await supabase.from("profiles").select("id, name, email, phone").in("id", ids) : { data: [], error: null };
+            if (profiles.error) throw profiles.error;
+            parents = [
+              ...profiles.data.map((profile) => ({ name: str(profile.name) ?? "Parent", email: access === "manage" ? str(profile.email) : null, phone: access === "manage" ? str(profile.phone) : null, linked: true })),
+              ...listed.data.map((parent) => ({ name: str(parent.name) ?? "Parent", email: access === "manage" ? str(parent.email) : null, phone: access === "manage" ? str(parent.phone) : null, linked: false })),
+            ];
+          }
+          const kit = (player.kit_sizes && typeof player.kit_sizes === "object" ? player.kit_sizes : {}) as Record<string, unknown>;
 
           const stats = (player.match_stats && typeof player.match_stats === "object" ? player.match_stats : {}) as Record<string, unknown>;
           const showStats = view.playerStats;
@@ -134,6 +173,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
             objectives: list(player.objectives)
               .filter((objective) => str(objective["title"]))
               .map((objective) => ({
+                id: str(objective["id"]) ?? "",
                 title: str(objective["title"]) ?? "",
                 description: str(objective["description"]),
                 status: str(objective["status"]),
@@ -143,6 +183,18 @@ export const Route = createFileRoute("/api/public/players/$id")({
               .filter((comment) => str(comment["text"]))
               .map((comment) => ({ text: str(comment["text"]) ?? "", by: str(comment["createdBy"]), date: str(comment["createdAt"]) }))
               .reverse(),
+            manage: view.staff
+              ? {
+                  teamId: player.team_id,
+                  dateOfBirth: player.date_of_birth,
+                  subscriptionType: player.subscription_type,
+                  nameOnShirt: str(kit["nameOnShirt"]),
+                  playerCode: str(player.linking_code),
+                  parentCode: str(player.parent_linking_code),
+                  parentCodeExpires: player.parent_linking_code_expires_at,
+                }
+              : null,
+            parents,
             medical: medical.conditions || medical.treatment ? medical : null,
           };
         },

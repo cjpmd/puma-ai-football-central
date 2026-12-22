@@ -3,6 +3,198 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "changePlayerRecord",
+      "method": "POST",
+      "path": "/api/public/player-development",
+      "file": "src/routes/api/public/player-development.ts",
+      "summary": "One change to a player by the team's staff: a coach comment, an objective, attribute ratings, a new linking code, or a move to another of their teams",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "comment"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "objective"
+                  },
+                  "id": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ongoing",
+                      "complete",
+                      "improving"
+                    ]
+                  },
+                  "reviewDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title",
+                  "status"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "removeObjective"
+                  },
+                  "id": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "attributes"
+                  },
+                  "ratings": {
+                    "minItems": 1,
+                    "maxItems": 120,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "value": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 10
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "value"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "ratings"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "renewParentCode"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "renewPlayerCode"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "transfer"
+                  },
+                  "toTeamId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "toTeamId"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "playerId",
+          "change"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteAccount",
       "method": "DELETE",
       "path": "/api/public/account",
@@ -1077,6 +1269,85 @@
       }
     },
     {
+      "name": "getMedicalSummary",
+      "method": "GET",
+      "path": "/api/public/players",
+      "file": "src/routes/api/public/players.ts",
+      "summary": "Every player in a team with a medical condition or treatment recorded; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "squadNumber": {
+                  "type": "number"
+                },
+                "conditions": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "treatment": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "squadNumber",
+                "conditions",
+                "treatment"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "players"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getPlayer",
       "method": "GET",
       "path": "/api/public/players/$id",
@@ -1311,6 +1582,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "default": "",
+                  "type": "string"
+                },
                 "title": {
                   "type": "string"
                 },
@@ -1346,6 +1621,7 @@
                 }
               },
               "required": [
+                "id",
                 "title",
                 "description",
                 "status",
@@ -1387,6 +1663,129 @@
                 "text",
                 "by",
                 "date"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "manage": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "teamId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "dateOfBirth": {
+                    "type": "string"
+                  },
+                  "subscriptionType": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "nameOnShirt": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "playerCode": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "parentCode": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "parentCodeExpires": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "teamId",
+                  "dateOfBirth",
+                  "subscriptionType",
+                  "nameOnShirt",
+                  "playerCode",
+                  "parentCode",
+                  "parentCodeExpires"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parents": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "linked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "email",
+                "phone",
+                "linked"
               ],
               "additionalProperties": false
             }
@@ -1442,6 +1841,8 @@
           "attributes",
           "objectives",
           "comments",
+          "manage",
+          "parents",
           "medical"
         ],
         "additionalProperties": false
@@ -3410,6 +3811,45 @@
       }
     },
     {
+      "name": "removePlayerFromTeam",
+      "method": "DELETE",
+      "path": "/api/public/players",
+      "file": "src/routes/api/public/players.ts",
+      "summary": "Marks a player as having left the team; their record stays with the club",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "left"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "saveEvent",
       "method": "POST",
       "path": "/api/public/events",
@@ -3934,6 +4374,99 @@
           "events",
           "coachNotes",
           "staffNotes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "savePlayer",
+      "method": "POST",
+      "path": "/api/public/players",
+      "file": "src/routes/api/public/players.ts",
+      "summary": "Adds a player to a team or changes a player's details; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "squadNumber": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "goalkeeper": {
+            "type": "boolean"
+          },
+          "fitness": {
+            "type": "string",
+            "enum": [
+              "green",
+              "amber",
+              "red"
+            ]
+          },
+          "subscriptionType": {
+            "type": "string",
+            "enum": [
+              "full_squad",
+              "training",
+              "trialist"
+            ]
+          },
+          "nameOnShirt": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "medicalConditions": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "medicalTreatment": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "teamId",
+          "name",
+          "squadNumber",
+          "dateOfBirth",
+          "goalkeeper",
+          "fitness",
+          "subscriptionType"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }
@@ -4781,7 +5314,7 @@
     "src/lib/api-schemas/phone.ts": "sha256:a2edaac6f80b8951f8003de98716c80c03e51ef014c6b6d938c5cf15709a9d47",
     "src/lib/phone-data.server.ts": "sha256:9323b0d5a0c34fc32d02e35b0fb69c4c03ef529cb1dff7e8a4628911dd4e0421",
     "src/lib/phone-match.server.ts": "sha256:c9a36d658a12437a0bce167dc25c8861cfa42f0cf4f7610894d842a7dbc76473",
-    "src/lib/phone-rules.ts": "sha256:c6b5106cb39f77225e3c4bffb1381db2486561ad03f6fd18234770970ab91d29",
+    "src/lib/phone-rules.ts": "sha256:0855db8cfe3f63e044171cab80239a36c7b5736bca17dd196e2f3449a4e2ce43",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
@@ -4797,9 +5330,11 @@
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
     "src/routes/api/public/match.ts": "sha256:3f9d5a8705e49bad8927d41d4858041dded21bc547f9ae8c6f6df6511dfa1948",
     "src/routes/api/public/me.ts": "sha256:46577c5be998880228368f7c53b63bd1ec9b5b99aee999cf47910dd55ac61ff2",
-    "src/routes/api/public/players.$id.ts": "sha256:8164685b7c08cb23cf8f4ee0d555cb716ce6365743795f7800b037bd6dd25504",
+    "src/routes/api/public/player-development.ts": "sha256:f2b8347d142cdc30d0342b905447e6a2bb2b3d14639ccac760c962d45bd6afbf",
+    "src/routes/api/public/players.$id.ts": "sha256:48ab421505b3e4d1a3c89c7d85a763e3e6589ea425678c215a0f18377a97a453",
+    "src/routes/api/public/players.ts": "sha256:98814db5255aa7c48a8f469d299c1727af648458f82d06c29c04a50f200f7455",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
-    "src/routes/api/public/selection.ts": "sha256:8b371c3141cb0e28ea1219ed5d8b0296daf7a6b4fd8d068b203ac323866a9429",
+    "src/routes/api/public/selection.ts": "sha256:23b9e0d2e90392ce14b000cae7b551eb13a975d930170cc83786b41e7a78220a",
     "src/routes/api/public/squad.ts": "sha256:0ee9ac5f0ceaecff58952f5206543e5e68a4855f0d9fc6ed5cfbb12087c58c7c",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/utils/formationUtils.ts": "sha256:0641f0d5a56d07ad38b17948e1dde238f62a9bc9fd48b82668b3df977dc58fe3"

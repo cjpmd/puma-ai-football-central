@@ -6,6 +6,55 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface ChangePlayerRecordInput {
+  playerId: string;
+  change:
+    | {
+        kind: "comment";
+        text: string;
+      }
+    | {
+        kind: "objective";
+        id?: string;
+        title: string;
+        description?: string;
+        status: "ongoing" | "complete" | "improving";
+        reviewDate?: string;
+      }
+    | {
+        kind: "removeObjective";
+        id: string;
+      }
+    | {
+        kind: "attributes";
+        /**
+         * @minItems 1
+         * @maxItems 120
+         */
+        ratings: {
+          name: string;
+          value: number;
+        }[];
+      }
+    | {
+        kind: "renewParentCode";
+      }
+    | {
+        kind: "renewPlayerCode";
+      }
+    | {
+        kind: "transfer";
+        toTeamId: string;
+      };
+}
+export interface ChangePlayerRecordOutput {
+  saved: boolean;
+}
+/** One change to a player by the team's staff: a coach comment, an objective, attribute ratings, a new linking code, or a move to another of their teams */
+export function changePlayerRecord(input: ChangePlayerRecordInput): Promise<ChangePlayerRecordOutput> {
+  return api.post<ChangePlayerRecordOutput>(`/api/public/player-development`, input);
+}
+
 export interface DeleteAccountOutput {
   deleted: boolean;
 }
@@ -208,6 +257,23 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
 }
 
+export interface GetMedicalSummaryInput {
+  teamId: string;
+}
+export interface GetMedicalSummaryOutput {
+  players: {
+    id: string;
+    name: string;
+    squadNumber: number;
+    conditions: string | null;
+    treatment: string | null;
+  }[];
+}
+/** Every player in a team with a medical condition or treatment recorded; the team's staff only */
+export function getMedicalSummary(input: GetMedicalSummaryInput): Promise<GetMedicalSummaryOutput> {
+  return api.get<GetMedicalSummaryOutput>(`/api/public/players` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetPlayerInput {
   id: string;
 }
@@ -255,6 +321,7 @@ export interface GetPlayerOutput {
     value: number;
   }[];
   objectives: {
+    id: string;
     title: string;
     description: string | null;
     status: string | null;
@@ -264,6 +331,21 @@ export interface GetPlayerOutput {
     text: string;
     by: string | null;
     date: string | null;
+  }[];
+  manage: {
+    teamId: string;
+    dateOfBirth: string;
+    subscriptionType: string | null;
+    nameOnShirt: string | null;
+    playerCode: string | null;
+    parentCode: string | null;
+    parentCodeExpires: string | null;
+  } | null;
+  parents: {
+    name: string;
+    email: string | null;
+    phone: string | null;
+    linked: boolean;
   }[];
   medical: {
     conditions: string | null;
@@ -624,6 +706,18 @@ export function removeMatchEvent(input: RemoveMatchEventInput): Promise<RemoveMa
   return api.delete<RemoveMatchEventOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RemovePlayerFromTeamInput {
+  id: string;
+  comments?: string;
+}
+export interface RemovePlayerFromTeamOutput {
+  left: boolean;
+}
+/** Marks a player as having left the team; their record stays with the club */
+export function removePlayerFromTeam(input: RemovePlayerFromTeamInput): Promise<RemovePlayerFromTeamOutput> {
+  return api.delete<RemovePlayerFromTeamOutput>(`/api/public/players` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface SaveEventInput {
   id?: string;
   teamId: string;
@@ -717,6 +811,27 @@ export interface SaveMatchReportOutput {
 /** Saves a match's result for each team, its player of the match and the staff's notes */
 export function saveMatchReport(input: SaveMatchReportInput): Promise<SaveMatchReportOutput> {
   return api.post<SaveMatchReportOutput>(`/api/public/match-report`, input);
+}
+
+export interface SavePlayerInput {
+  id?: string;
+  teamId: string;
+  name: string;
+  squadNumber: number;
+  dateOfBirth: string;
+  goalkeeper: boolean;
+  fitness: "green" | "amber" | "red";
+  subscriptionType: "full_squad" | "training" | "trialist";
+  nameOnShirt?: string;
+  medicalConditions?: string;
+  medicalTreatment?: string;
+}
+export interface SavePlayerOutput {
+  id: string;
+}
+/** Adds a player to a team or changes a player's details; the team's staff only */
+export function savePlayer(input: SavePlayerInput): Promise<SavePlayerOutput> {
+  return api.post<SavePlayerOutput>(`/api/public/players`, input);
 }
 
 export interface SaveSelectionInput {

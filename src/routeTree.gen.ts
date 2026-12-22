@@ -61,6 +61,8 @@ import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
 import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/match-report'
 import { Route as ApiPublicMatchTimerRouteImport } from './routes/api/public/match-timer'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicPlayerDevelopmentRouteImport } from './routes/api/public/player-development'
+import { Route as ApiPublicPlayersRouteImport } from './routes/api/public/players'
 import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privacy'
 import { Route as ApiPublicSelectionRouteImport } from './routes/api/public/selection'
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
@@ -329,6 +331,17 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   path: '/api/public/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPlayerDevelopmentRoute =
+  ApiPublicPlayerDevelopmentRouteImport.update({
+    id: '/api/public/player-development',
+    path: '/api/public/player-development',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPlayersRoute = ApiPublicPlayersRouteImport.update({
+  id: '/api/public/players',
+  path: '/api/public/players',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPrivacyRoute = ApiPublicPrivacyRouteImport.update({
   id: '/api/public/privacy',
   path: '/api/public/privacy',
@@ -355,9 +368,9 @@ const ApiPublicFixturesIdRoute = ApiPublicFixturesIdRouteImport.update({
   getParentRoute: () => ApiPublicFixturesRoute,
 } as any)
 const ApiPublicPlayersIdRoute = ApiPublicPlayersIdRouteImport.update({
-  id: '/api/public/players/$id',
-  path: '/api/public/players/$id',
-  getParentRoute: () => rootRouteImport,
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicPlayersRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -413,6 +426,8 @@ export interface FileRoutesByFullPath {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
+  '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -473,6 +488,8 @@ export interface FileRoutesByTo {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
+  '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -534,6 +551,8 @@ export interface FileRoutesById {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
+  '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -596,6 +615,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/player-development'
+    | '/api/public/players'
     | '/api/public/privacy'
     | '/api/public/selection'
     | '/api/public/squad'
@@ -656,6 +677,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/player-development'
+    | '/api/public/players'
     | '/api/public/privacy'
     | '/api/public/selection'
     | '/api/public/squad'
@@ -716,6 +739,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/player-development'
+    | '/api/public/players'
     | '/api/public/privacy'
     | '/api/public/selection'
     | '/api/public/squad'
@@ -777,11 +802,12 @@ export interface RootRouteChildren {
   ApiPublicMatchReportRoute: typeof ApiPublicMatchReportRoute
   ApiPublicMatchTimerRoute: typeof ApiPublicMatchTimerRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicPlayerDevelopmentRoute: typeof ApiPublicPlayerDevelopmentRoute
+  ApiPublicPlayersRoute: typeof ApiPublicPlayersRouteWithChildren
   ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
   ApiPublicSelectionRoute: typeof ApiPublicSelectionRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
-  ApiPublicPlayersIdRoute: typeof ApiPublicPlayersIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1150,6 +1176,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/player-development': {
+      id: '/api/public/player-development'
+      path: '/api/public/player-development'
+      fullPath: '/api/public/player-development'
+      preLoaderRoute: typeof ApiPublicPlayerDevelopmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/players': {
+      id: '/api/public/players'
+      path: '/api/public/players'
+      fullPath: '/api/public/players'
+      preLoaderRoute: typeof ApiPublicPlayersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/privacy': {
       id: '/api/public/privacy'
       path: '/api/public/privacy'
@@ -1187,10 +1227,10 @@ declare module '@tanstack/react-router' {
     }
     '/api/public/players/$id': {
       id: '/api/public/players/$id'
-      path: '/api/public/players/$id'
+      path: '/$id'
       fullPath: '/api/public/players/$id'
       preLoaderRoute: typeof ApiPublicPlayersIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiPublicPlayersRoute
     }
   }
 }
@@ -1205,6 +1245,17 @@ const ApiPublicFixturesRouteChildren: ApiPublicFixturesRouteChildren = {
 
 const ApiPublicFixturesRouteWithChildren =
   ApiPublicFixturesRoute._addFileChildren(ApiPublicFixturesRouteChildren)
+
+interface ApiPublicPlayersRouteChildren {
+  ApiPublicPlayersIdRoute: typeof ApiPublicPlayersIdRoute
+}
+
+const ApiPublicPlayersRouteChildren: ApiPublicPlayersRouteChildren = {
+  ApiPublicPlayersIdRoute: ApiPublicPlayersIdRoute,
+}
+
+const ApiPublicPlayersRouteWithChildren =
+  ApiPublicPlayersRoute._addFileChildren(ApiPublicPlayersRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -1259,11 +1310,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMatchReportRoute: ApiPublicMatchReportRoute,
   ApiPublicMatchTimerRoute: ApiPublicMatchTimerRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicPlayerDevelopmentRoute: ApiPublicPlayerDevelopmentRoute,
+  ApiPublicPlayersRoute: ApiPublicPlayersRouteWithChildren,
   ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,
   ApiPublicSelectionRoute: ApiPublicSelectionRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
-  ApiPublicPlayersIdRoute: ApiPublicPlayersIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

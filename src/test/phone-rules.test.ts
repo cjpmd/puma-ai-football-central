@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  attributesAfterRating,
   availabilityStatus,
   canSeeLineup,
   canSeePlayerStats,
@@ -9,6 +10,7 @@ import {
   eventTitle,
   matchClockSeconds,
   nextMatchTimer,
+  parentAccess,
   periodProblem,
   positionGroup,
   positionShort,
@@ -270,5 +272,25 @@ describe("picking a team", () => {
 
   it("accepts a period with players on the pitch and others on the bench", () => {
     expect(periodProblem({ starters: [{ slot: 0, playerId: "a" }], substitutes: ["b"] }, 7, new Set(["a", "b"]))).toBeNull();
+  });
+});
+
+describe("managing a player", () => {
+  it("lets staff manage parents, a parent read them, and hides them from the player themselves", () => {
+    expect(parentAccess({ staff: true, relationship: "self" })).toBe("manage");
+    expect(parentAccess({ staff: false, relationship: "parent" })).toBe("read");
+    expect(parentAccess({ staff: false, relationship: "self" })).toBe("none");
+    expect(parentAccess({ staff: false, relationship: null })).toBe("none");
+  });
+
+  it("rates the attributes named, on the 1 to 10 scale, and leaves the others alone", () => {
+    const before = [
+      { id: "tech-0", name: "First Touch", group: "technical", value: 7, enabled: true },
+      { id: "tech-1", name: "Passing", group: "technical", value: 8, enabled: false },
+    ];
+    expect(attributesAfterRating(before, [{ name: "First Touch", value: 12 }, { name: "Unknown", value: 3 }])).toEqual([
+      { id: "tech-0", name: "First Touch", group: "technical", value: 10, enabled: true },
+      { id: "tech-1", name: "Passing", group: "technical", value: 8, enabled: false },
+    ]);
   });
 });

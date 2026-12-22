@@ -1,11 +1,15 @@
 import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { MenuButton } from "@/components/native";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
-import { ApiError, getPlayer, type GetPlayerOutput } from "@/lib/api.gen";
+import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
+import { ApiError, changePlayerRecord, getPlayer, type GetPlayerOutput, removePlayerFromTeam } from "@/lib/api.gen";
+import { useClub } from "@/lib/club";
 import { atTime, monthShort } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -105,9 +109,28 @@ export default function PlayerScreen() {
     }
   }, [id]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  // Read again on return, so a change made on another screen shows.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  const router = useRouter();
+  const toast = useToast();
+  const { me } = useClub();
+  const [leaving, setLeaving] = useState<"ask" | "busy" | null>(null);
+  const change = (work: Parameters<typeof changePlayerRecord>[0]["change"], done: string, after?: () => void) => {
+    void changePlayerRecord({ playerId: id, change: work })
+      .then(() => {
+        toast.show({ message: done });
+        if (after) after();
+        else void load();
+      })
+      .catch((error: unknown) =>
+        toast.show({ message: error instanceof ApiError && error.status === 403 ? "Only the manager and coaches of both teams can do this." : "That wasn't saved. Check your connection and try again." }),
+      );
+  };
 
   if (!player) {
     return (
@@ -183,6 +206,11 @@ export default function PlayerScreen() {
     </View>
   );
 
+  const manage = player.manage;
+  const staff = manage !== null;
+  const otherTeams = manage ? (me?.teams ?? []).filter((option) => option.isStaff && option.id !== manage.teamId) : [];
+  const expires = manage?.parentCodeExpires ? new Date(manage.parentCodeExpires) : null;
+
   const footer = (
     <View className="px-margin">
       {groups.map((group) => (
@@ -198,7 +226,15 @@ export default function PlayerScreen() {
 
       {player.objectives.length > 0 ? <Heading>OBJECTIVES</Heading> : null}
       {player.objectives.map((objective, index) => (
-        <View key={`${objective.title}-${index}`} accessible className="py-stack">
+        <Pressable
+          key={`${objective.title}-${index}`}
+          accessible
+          accessibilityRole={staff ? "button" : undefined}
+          accessibilityHint={staff ? "Opens the objective to change it" : undefined}
+          disabled={!staff}
+          onPress={() => router.push({ pathname: "/player/note", params: { id, kind: "objective", objective: objective.id } })}
+          className="py-stack active:bg-secondary"
+        >
           <View className="flex-row items-baseline justify-between gap-item">
             <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground">{objective.title}</Text>
             {objective.status ? (
@@ -208,7 +244,7 @@ export default function PlayerScreen() {
             ) : null}
           </View>
           {objective.description ? <Text className="mt-inline text-[15px] leading-[21px] text-muted-foreground">{objective.description}</Text> : null}
-        </View>
+        </Pressable>
       ))}
 
       {player.comments.length > 0 ? <Heading>COACH COMMENTS</Heading> : null}
@@ -224,6 +260,106 @@ export default function PlayerScreen() {
           </View>
         );
       })}
+
+      {player.parents.length > 0 || staff ? <Heading>PARENTS AND GUARDIANS</Heading> : null}
+      {player.parents.map((parent, index) => (
+        <View key={`${parent.name}-${index}`} accessible className="py-stack">
+          <Text className="text-[17px] leading-[22px] text-foreground">{parent.name}</Text>
+          <Text className="mt-inline text-[13px] leading-[16px] text-muted-foreground">
+            {[parent.linked ? "Has an account" : "No account yet", parent.email, parent.phone].filter(Boolean).join(" · ")}
+          </Text>
+        </View>
+      ))}
+      {staff && player.parents.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">No parent has linked their account yet. Give them the parent code below.</Text> : null}
+
+      {manage ? (
+        <>
+          <Heading>CODES</Heading>
+          <View accessible className="py-stack">
+            <Text className="text-[13px] leading-[16px] text-muted-foreground">Parent code</Text>
+            <Text selectable className="mt-inline font-display text-[28px] leading-[32px] text-foreground">
+              {manage.parentCode ?? "None yet"}
+            </Text>
+            {expires ? (
+              <Text className="mt-inline text-[13px] leading-[16px] text-muted-foreground">
+                {expires.getTime() < Date.now() ? "Expired" : "Works until"} {expires.getDate()} {monthShort(expires)} {expires.getFullYear()}
+              </Text>
+            ) : null}
+          </View>
+          <Button variant="tinted" onPress={() => change({ kind: "renewParentCode" }, "New parent code made. The old one no longer works.")}>
+            New parent code
+          </Button>
+          <View accessible className="mt-item py-stack">
+            <Text className="text-[13px] leading-[16px] text-muted-foreground">Player code</Text>
+            <Text selectable className="mt-inline text-[17px] leading-[22px] text-foreground">
+              {manage.playerCode ?? "None yet"}
+            </Text>
+          </View>
+          <Button variant="tinted" onPress={() => change({ kind: "renewPlayerCode" }, "New player code made. The old one no longer works.")}>
+            New player code
+          </Button>
+
+          <Heading>MANAGE</Heading>
+          <View className="gap-stack">
+            <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/player/edit", params: { id } })}>
+              Edit details
+            </Button>
+            <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/player/attributes", params: { id } })}>
+              Rate attributes
+            </Button>
+            <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/player/note", params: { id, kind: "objective" } })}>
+              Add objective
+            </Button>
+            <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/player/note", params: { id, kind: "comment" } })}>
+              Add coach comment
+            </Button>
+            {otherTeams.length > 0 ? (
+              <View className="min-h-[44px] justify-center" style={{ zIndex: 1 }}>
+                <MenuButton
+                  label="Move to another team"
+                  actions={otherTeams.map((option) => ({
+                    label: option.name,
+                    onPress: () => change({ kind: "transfer", toTeamId: option.id }, `${player.name} moved to ${option.name}`, () => router.back()),
+                  }))}
+                />
+              </View>
+            ) : null}
+            {leaving ? (
+              <View className="gap-stack rounded-card bg-card p-inset">
+                <Text className="text-[17px] leading-[22px] text-foreground">
+                  Mark {player.name} as having left the team? They come off the squad list; their match record stays with the club.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={leaving === "busy"}
+                  onPress={() => {
+                    setLeaving("busy");
+                    void removePlayerFromTeam({ id })
+                      .then(() => {
+                        toast.show({ message: `${player.name} has left the team` });
+                        router.back();
+                      })
+                      .catch(() => {
+                        setLeaving(null);
+                        toast.show({ message: "That wasn't saved. Check your connection and try again." });
+                      });
+                  }}
+                  className="min-h-[52px] items-center justify-center rounded-control bg-destructive px-4 active:bg-destructive/90"
+                >
+                  <Text className="text-[17px] font-semibold text-destructive-foreground">{leaving === "busy" ? "Saving…" : "Player has left"}</Text>
+                </Pressable>
+                <Button variant="ghost" disabled={leaving === "busy"} onPress={() => setLeaving(null)}>
+                  Keep in the squad
+                </Button>
+              </View>
+            ) : (
+              <Pressable accessibilityRole="button" onPress={() => setLeaving("ask")} className="min-h-[52px] items-center justify-center rounded-control px-4 active:bg-secondary">
+                <Text className="text-[17px] text-destructive">Player has left the team</Text>
+              </Pressable>
+            )}
+          </View>
+        </>
+      ) : null}
 
       {player.medical ? (
         <>
