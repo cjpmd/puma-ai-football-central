@@ -1,38 +1,41 @@
-import { Platform, SectionList, Text, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Platform, RefreshControl, SectionList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { EmptyState } from "@/components/native";
+import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
+import { getSquad, type GetSquadOutput } from "@/lib/api.gen";
+import { useClub } from "@/lib/club";
 import { readable } from "@/lib/layout";
-import { me, record, squad, team, type Player, type Position } from "@/lib/sample";
-import { useStore } from "@/lib/store";
+import { BackendUnavailableError } from "@/lib/lovable-api";
 import { space, useThemeColors } from "@/lib/theme";
 
-const ORDER: { position: Position; title: string }[] = [
-  { position: "Goalkeeper", title: "GOALKEEPERS" },
-  { position: "Defender", title: "DEFENDERS" },
-  { position: "Midfielder", title: "MIDFIELDERS" },
-  { position: "Forward", title: "FORWARDS" },
-];
+type Player = GetSquadOutput["players"][number];
 
-function PlayerRow({ player }: { player: Player }) {
-  const mine = player.id === me.childId;
+function PlayerRow({ player, mine }: { player: Player; mine: boolean }) {
   return (
     <View
       accessible
-      accessibilityLabel={`Number ${player.number}, ${player.name}${player.captain ? ", captain" : ""}`}
+      accessibilityLabel={`Number ${player.squadNumber}, ${player.name}`}
       className="min-h-[52px] flex-row items-center gap-inset px-margin"
     >
       <Text
-        className={mine ? "w-[44px] text-right font-display text-[28px] leading-[32px] text-primary" : "w-[44px] text-right font-display text-[28px] leading-[32px] text-muted-foreground"}
+        className={
+          mine
+            ? "w-[44px] text-right font-display text-[28px] leading-[32px] text-primary"
+            : "w-[44px] text-right font-display text-[28px] leading-[32px] text-muted-foreground"
+        }
         style={{ fontVariant: ["tabular-nums"] }}
       >
-        {player.number}
+        {player.squadNumber}
       </Text>
-      <Text className={mine ? "flex-1 text-[17px] font-semibold leading-[22px] text-foreground" : "flex-1 text-[17px] leading-[22px] text-foreground"}>
+      <Text
+        className={mine ? "flex-1 text-[17px] font-semibold leading-[22px] text-foreground" : "flex-1 text-[17px] leading-[22px] text-foreground"}
+        numberOfLines={1}
+      >
         {player.name}
       </Text>
-      {player.captain ? <Text className="font-display text-[17px] leading-[22px] text-primary">CAPTAIN</Text> : null}
     </View>
   );
 }
@@ -52,23 +55,92 @@ export default function SquadScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const c = useThemeColors();
-  const { example, results, setExample } = useStore();
+  const { me, team, status } = useClub();
+  const teamId = team?.id ?? null;
+  const [squad, setSquad] = useState<{ teamId: string; data: GetSquadOutput } | null>(null);
+  const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const run = useRef(0);
   const top = (Platform.OS === "ios" ? 0 : insets.top) + space.inset;
 
-  if (!example) {
-    return (
-      <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: clearance }}>
-        <EmptyState
-          title="No squad yet"
-          description="The players in your team appear here."
-          action={{ label: "Show the example team", onPress: () => setExample(true) }}
-        />
+  const load = useCallback(async () => {
+    if (!teamId) return;
+    const id = ++run.current;
+    try {
+      const data = await getSquad({ teamId });
+      if (id !== run.current) return;
+      setSquad({ teamId, data });
+      setFailed(null);
+    } catch (error) {
+      if (id === run.current) setFailed(error instanceof BackendUnavailableError ? "unavailable" : "error");
+    }
+  }, [teamId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  const current = squad && squad.teamId === teamId ? squad.data : null;
+  const mine = new Set((me?.players ?? []).map((player) => player.id));
+  const sections = current
+    ? [
+        { title: "GOALKEEPERS", data: current.players.filter((player) => player.goalkeeper) },
+        { title: "OUTFIELD PLAYERS", data: current.players.filter((player) => !player.goalkeeper) },
+      ].filter((section) => section.data.length > 0)
+    : [];
+  const record = current?.record ?? null;
+
+  let header;
+  if (!team) {
+    header =
+      status === "loading" ? (
+        <ListSkeleton hero={false} />
+      ) : (
+        <View className="gap-item px-margin">
+          <Text accessibilityRole="header" className="font-display text-[34px] leading-[40px] text-foreground">
+            NO SQUAD YET
+          </Text>
+          <Text className="text-[17px] leading-[22px] text-muted-foreground">The players in your team appear here.</Text>
+        </View>
+      );
+  } else if (!current) {
+    header = failed ? (
+      <LoadFailed what="the squad" unavailable={failed === "unavailable"} onRetry={() => void load()} />
+    ) : (
+      <ListSkeleton hero={false} />
+    );
+  } else {
+    header = (
+      <View className="px-margin">
+        <Text accessibilityRole="header" className="font-display text-[40px] leading-[46px] text-foreground">
+          {team.name.toUpperCase()}
+        </Text>
+        {record ? (
+          <View
+            accessible
+            accessibilityLabel={`This season: played ${record.played}, won ${record.won}, drawn ${record.drawn}, lost ${record.lost}, ${record.scored} goals for, ${record.conceded} against`}
+            className="mt-inset flex-row rounded-card bg-card py-inset"
+            style={{ borderWidth: 1, borderColor: c.border }}
+          >
+            <TableCell label="Played" value={record.played} />
+            <TableCell label="Won" value={record.won} />
+            <TableCell label="Drawn" value={record.drawn} />
+            <TableCell label="Lost" value={record.lost} />
+            <TableCell label="For" value={record.scored} />
+            <TableCell label="Against" value={record.conceded} />
+          </View>
+        ) : null}
+        {current.players.length === 0 ? (
+          <Text className="mt-group text-[17px] leading-[22px] text-muted-foreground">This team has no players yet.</Text>
+        ) : null}
       </View>
     );
   }
-
-  const sections = ORDER.map(({ position, title }) => ({ title, data: squad.filter((p) => p.position === position) }));
-  const season = record(results);
 
   return (
     <SectionList
@@ -77,33 +149,24 @@ export default function SquadScreen() {
       sections={sections}
       keyExtractor={(item) => item.id}
       stickySectionHeadersEnabled={false}
-      renderItem={({ item }) => <PlayerRow player={item} />}
+      renderItem={({ item }) => <PlayerRow player={item} mine={mine.has(item.id)} />}
       renderSectionHeader={({ section }) => (
         <Text accessibilityRole="header" className="mb-inline mt-group px-margin font-display-semi text-[15px] leading-[20px] text-muted-foreground">
           {section.title}
         </Text>
       )}
-      contentContainerStyle={[readable, { paddingTop: top, paddingBottom: clearance + space.group }]}
-      ListHeaderComponent={
-        <View className="px-margin">
-          <Text accessibilityRole="header" className="font-display text-[40px] leading-[46px] text-foreground">
-            {team.name.toUpperCase()}
-          </Text>
-          <View
-            accessible
-            accessibilityLabel={`This season: played ${season.played}, won ${season.won}, drawn ${season.drawn}, lost ${season.lost}, ${season.scored} goals for, ${season.conceded} against`}
-            className="mt-inset flex-row rounded-card bg-card py-inset"
-            style={{ borderWidth: 1, borderColor: c.border }}
-          >
-            <TableCell label="Played" value={season.played} />
-            <TableCell label="Won" value={season.won} />
-            <TableCell label="Drawn" value={season.drawn} />
-            <TableCell label="Lost" value={season.lost} />
-            <TableCell label="For" value={season.scored} />
-            <TableCell label="Against" value={season.conceded} />
-          </View>
-        </View>
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          tintColor={c.primary}
+          onRefresh={() => {
+            setRefreshing(true);
+            void load().finally(() => setRefreshing(false));
+          }}
+        />
       }
+      contentContainerStyle={[readable, { paddingTop: top, paddingBottom: clearance + space.group }]}
+      ListHeaderComponent={header}
     />
   );
 }

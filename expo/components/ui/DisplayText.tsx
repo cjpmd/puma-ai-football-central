@@ -4,7 +4,8 @@ import { PixelRatio, Platform, StyleSheet, Text, type TextProps, type TextStyle,
 export type DisplayWeight = "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
 
 /** The share of the width a fitted line is sized to: Android can set a line a little wider than the ratio says. */
-const FIT_SLACK = Platform.OS === "android" ? 0.98 : 1;
+// The web measures widths to the whole pixel, so a line fitted exactly can overflow by a fraction and lose its last letters.
+const FIT_SLACK = Platform.OS === "android" ? 0.98 : Platform.OS === "web" ? 0.985 : 1;
 /** How far the phone may shrink a fitted line that still does not fit. */
 const MIN_FIT_SCALE = 0.1;
 

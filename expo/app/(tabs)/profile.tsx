@@ -1,81 +1,138 @@
-import { Platform, ScrollView, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { SymbolView } from "expo-symbols";
+import { useState } from "react";
+import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
-import { useToast } from "@/components/ui/Toast";
+import { useClub } from "@/lib/club";
 import { initials } from "@/lib/format";
 import { readable } from "@/lib/layout";
-import { me, team } from "@/lib/sample";
-import { useStore } from "@/lib/store";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const c = useThemeColors();
-  const toast = useToast();
-  const { example, setExample } = useStore();
+  const { me, team, status, selectTeam, refresh, signOut } = useClub();
+  const [leaving, setLeaving] = useState(false);
   const top = (Platform.OS === "ios" ? 0 : insets.top) + space.inset;
 
   return (
     <ScrollView
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={[readable, { paddingTop: top, paddingBottom: clearance + space.group, paddingHorizontal: space.margin }]}
+      contentContainerStyle={[readable, { paddingTop: top, paddingBottom: clearance + space.group }]}
     >
-      {example ? (
-        <>
+      {me ? (
+        <View className="px-margin">
           <View className="flex-row items-center gap-inset">
-            <View
-              accessible={false}
-              className="h-[72px] w-[72px] items-center justify-center rounded-full bg-card"
-              style={{ borderWidth: 1, borderColor: c.border }}
-            >
-              <Text className="font-display text-[28px] leading-[34px] text-primary">{initials(me.name)}</Text>
-            </View>
+            {me.avatarUrl ? (
+              <Image
+                source={{ uri: me.avatarUrl }}
+                accessibilityLabel={`${me.name}'s photo`}
+                contentFit="cover"
+                transition={200}
+                style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 1, borderColor: c.border }}
+              />
+            ) : (
+              <View accessible={false} className="h-[72px] w-[72px] items-center justify-center rounded-full bg-card" style={{ borderWidth: 1, borderColor: c.border }}>
+                <Text className="font-display text-[28px] leading-[34px] text-primary">{initials(me.name)}</Text>
+              </View>
+            )}
             <View className="flex-1">
               <Text accessibilityRole="header" className="font-display text-[34px] leading-[40px] text-foreground">
                 {me.name.toUpperCase()}
               </Text>
-              <Text className="text-[15px] leading-[20px] text-muted-foreground">
-                {me.role} of {me.child}, number 7
-              </Text>
+              {me.email ? (
+                <Text className="text-[15px] leading-[20px] text-muted-foreground" numberOfLines={1}>
+                  {me.email}
+                </Text>
+              ) : null}
             </View>
           </View>
 
           <Text accessibilityRole="header" className="mb-stack mt-pause font-display text-[22px] leading-[28px] text-foreground">
             TEAMS
           </Text>
-          <View className="min-h-[52px] flex-row items-center gap-item">
-            <Text className="flex-1 text-[17px] leading-[22px] text-foreground">{team.name}</Text>
-            <Text className="text-[15px] leading-[20px] text-muted-foreground">{me.role}</Text>
-          </View>
-
-          <View className="mt-pause gap-item">
-            <Text className="text-[15px] leading-[20px] text-muted-foreground">This is an example team.</Text>
-            <Button
-              variant="tinted"
-              onPress={() => {
-                setExample(false);
-                toast.show({ message: "Example team removed", action: { label: "Undo", onPress: () => setExample(true) } });
-              }}
-            >
-              Remove the example team
-            </Button>
-          </View>
-        </>
-      ) : (
-        <View className="gap-item">
-          <Text accessibilityRole="header" className="font-display text-[34px] leading-[40px] text-foreground">
-            NO TEAM YET
-          </Text>
-          <Text className="text-[17px] leading-[22px] text-muted-foreground">Your teams and players appear here.</Text>
-          <Button className="mt-stack" onPress={() => setExample(true)}>
-            Show the example team
-          </Button>
+          {me.teams.length === 0 ? (
+            <Text className="text-[17px] leading-[22px] text-muted-foreground">Your account isn't part of a team yet.</Text>
+          ) : null}
         </View>
+      ) : status === "loading" ? (
+        <ListSkeleton hero={false} />
+      ) : (
+        <LoadFailed what="your account" unavailable={status === "unavailable"} onRetry={() => void refresh()} />
       )}
+
+      {me?.teams.map((t, index) => {
+        const current = t.id === team?.id;
+        return (
+          <View key={t.id}>
+            {index > 0 ? <View className="mx-margin h-hairline bg-border" /> : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: current }}
+              accessibilityLabel={`${t.name}, ${t.role}${current ? ", showing now" : ""}`}
+              disabled={me.teams.length === 1}
+              onPress={() => selectTeam(t.id)}
+              className="min-h-[56px] flex-row items-center gap-item px-margin active:bg-secondary"
+            >
+              <View className="flex-1">
+                <Text className="text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
+                  {t.name}
+                </Text>
+                <Text className="text-[15px] leading-[20px] text-muted-foreground">{t.role}</Text>
+              </View>
+              {current && me.teams.length > 1 ? <SymbolView {...symbolProps("checkmark")} size={20} tintColor={c.primary} /> : null}
+            </Pressable>
+          </View>
+        );
+      })}
+
+      {me && me.players.length > 0 ? (
+        <View>
+          <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
+            PLAYERS
+          </Text>
+          {me.players.map((player) => (
+            <View
+              key={player.id}
+              accessible
+              accessibilityLabel={`${player.name}, number ${player.squadNumber}`}
+              className="min-h-[52px] flex-row items-center gap-inset px-margin"
+            >
+              <Text className="w-[44px] text-right font-display text-[28px] leading-[32px] text-primary" style={{ fontVariant: ["tabular-nums"] }}>
+                {player.squadNumber}
+              </Text>
+              <View className="flex-1">
+                <Text className="text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
+                  {player.name}
+                </Text>
+                <Text className="text-[15px] leading-[20px] text-muted-foreground" numberOfLines={1}>
+                  {me.teams.find((t) => t.id === player.teamId)?.name ?? "Linked to your account"}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      <View className="mt-pause px-margin">
+        <Button
+          variant="tinted"
+          disabled={leaving}
+          onPress={() => {
+            setLeaving(true);
+            void signOut().finally(() => setLeaving(false));
+          }}
+        >
+          {leaving ? "Signing out…" : "Sign out"}
+        </Button>
+      </View>
 
       <Text accessibilityLabel="Origin Sports" className="mt-hero text-center font-display text-[22px] leading-[28px] text-muted-foreground" style={{ letterSpacing: 6 }}>
         ORIGIN SPORTS

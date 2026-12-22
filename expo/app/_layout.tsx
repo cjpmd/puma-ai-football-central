@@ -8,9 +8,10 @@ import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -19,7 +20,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { StoreProvider } from "../lib/store";
+import { ClubProvider, useClub } from "../lib/club";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -57,6 +58,40 @@ export const unstable_settings = {
   },
 };
 
+// Signed-out people get the sign-in screen and nothing else; the club's screens need an account.
+function Screens() {
+  const { sessionLoading, signedIn } = useClub();
+  // The saved session is read in a moment; the ground is drawn meanwhile, never the wrong screen.
+  if (sessionLoading) return <View style={{ flex: 1, backgroundColor: palette.dark.background }} />;
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        ...platformStackOptions,
+        contentStyle: { backgroundColor: palette.dark.background },
+      }}
+    >
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="event/[id]"
+          options={{
+            headerShown: true,
+            title: "",
+            headerBackTitle: "Fixtures",
+            headerShadowVisible: false,
+            headerTintColor: palette.dark.primary,
+            headerStyle: Platform.OS === "ios" ? undefined : { backgroundColor: palette.dark.background },
+          }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
@@ -91,30 +126,13 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="light" />
-                <StoreProvider>
-                  <ExpandHost>
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        ...platformStackOptions,
-                        contentStyle: { backgroundColor: palette.dark.background },
-                      }}
-                    >
-                      <Stack.Screen name="(tabs)" />
-                      <Stack.Screen
-                        name="event/[id]"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Fixtures",
-                          headerShadowVisible: false,
-                          headerTintColor: palette.dark.primary,
-                          headerStyle: Platform.OS === "ios" ? undefined : { backgroundColor: palette.dark.background },
-                        }}
-                      />
-                    </Stack>
-                  </ExpandHost>
-                </StoreProvider>
+                <ClubProvider>
+                  <LovableApiGate>
+                    <ExpandHost>
+                      <Screens />
+                    </ExpandHost>
+                  </LovableApiGate>
+                </ClubProvider>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

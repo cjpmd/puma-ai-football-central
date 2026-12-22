@@ -1,0 +1,171 @@
+// Reads the caller's place in the club and shapes events for the phone app. Every query runs as the caller,
+// so the database's own access rules decide what comes back.
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Database } from "@/integrations/supabase/types";
+
+import { apiError } from "./api-route";
+import { canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
+
+type Db = SupabaseClient<Database>;
+
+export interface LinkedPlayer {
+  id: string;
+  name: string;
+  squadNumber: number;
+  teamId: string;
+  relationship: string;
+}
+
+export interface Caller {
+  userId: string;
+  isAdmin: boolean;
+  /** Team id to the roles the caller holds there. */
+  teamRoles: Map<string, string[]>;
+  players: LinkedPlayer[];
+}
+
+export async function loadCaller(supabase: Db, userId: string): Promise<Caller> {
+  const [profile, memberships, links] = await Promise.all([
+    supabase.from("profiles").select("roles").eq("id", userId).maybeSingle(),
+    supabase.from("user_teams").select("team_id, role").eq("user_id", userId),
+    supabase.from("user_players").select("player_id, relationship").eq("user_id", userId),
+  ]);
+  if (profile.error) throw profile.error;
+  if (memberships.error) throw memberships.error;
+  if (links.error) throw links.error;
+
+  const teamRoles = new Map<string, string[]>();
+  for (const row of memberships.data) {
+    teamRoles.set(row.team_id, [...(teamRoles.get(row.team_id) ?? []), row.role]);
+  }
+
+  let players: LinkedPlayer[] = [];
+  const playerIds = links.data.map((link) => link.player_id);
+  if (playerIds.length > 0) {
+    const found = await supabase.from("players").select("id, name, squad_number, team_id, status").in("id", playerIds);
+    if (found.error) throw found.error;
+    players = found.data
+      .filter((player) => player.status !== "left")
+      .map((player) => ({
+        id: player.id,
+        name: player.name,
+        squadNumber: player.squad_number,
+        teamId: player.team_id,
+        relationship: links.data.find((link) => link.player_id === player.id)?.relationship ?? "parent",
+      }));
+  }
+
+  return { userId, isAdmin: (profile.data?.roles ?? []).includes("global_admin"), teamRoles, players };
+}
+
+export function isTeamStaff(caller: Caller, teamId: string): boolean {
+  return (caller.teamRoles.get(teamId) ?? []).some(isStaffRole);
+}
+
+/** Stops a caller who has no place in the team: not a member, not linked to one of its players, not an admin. */
+export function requireTeamAccess(caller: Caller, teamId: string): void {
+  const linked = caller.players.some((player) => player.teamId === teamId);
+  if (!caller.isAdmin && !caller.teamRoles.has(teamId) && !linked) throw apiError(403, "Not a member of this team");
+}
+
+export async function scoresVisible(supabase: Db, caller: Caller, teamId: string): Promise<boolean> {
+  const roles = caller.teamRoles.get(teamId) ?? [];
+  const linked = caller.players.filter((player) => player.teamId === teamId);
+  const viewer = {
+    staff: caller.isAdmin || roles.some(isStaffRole),
+    parent: roles.includes("team_parent") || roles.includes("parent") || linked.some((player) => player.relationship !== "self"),
+    player: roles.includes("team_player") || roles.includes("player") || linked.some((player) => player.relationship === "self"),
+  };
+  if (viewer.staff) return true;
+  const settings = await supabase
+    .from("team_privacy_settings")
+    .select("show_scores_to_parents, show_scores_to_players")
+    .eq("team_id", teamId)
+    .maybeSingle();
+  if (settings.error) throw settings.error;
+  return canSeeScores(viewer, {
+    showScoresToParents: settings.data?.show_scores_to_parents ?? true,
+    showScoresToPlayers: settings.data?.show_scores_to_players ?? true,
+  });
+}
+
+export const EVENT_COLUMNS =
+  "id, team_id, title, event_type, date, start_time, end_time, meeting_time, location, opponent, is_home, kit_selection, description, scores";
+
+export interface EventRow {
+  id: string;
+  team_id: string;
+  title: string;
+  event_type: string;
+  date: string;
+  start_time: string | null;
+  end_time: string | null;
+  meeting_time: string | null;
+  location: string | null;
+  opponent: string | null;
+  is_home: boolean | null;
+  kit_selection: string | null;
+  description: string | null;
+  scores: unknown;
+}
+
+const clock = (time: string | null) => (time ? time.slice(0, 5) : null);
+const words = (text: string) => text.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase());
+const filled = (text: string | null) => (text && text.trim() !== "" ? text.trim() : null);
+
+/** Who the caller answers availability for in a team: each linked player there, and themselves when staff. */
+export function replySubjects(caller: Caller, teamId: string) {
+  const subjects = caller.players
+    .filter((player) => player.teamId === teamId)
+    .map((player) => ({ key: `player:${player.id}`, playerId: player.id as string | null, name: player.name.split(" ")[0] ?? player.name }));
+  if (isTeamStaff(caller, teamId)) subjects.push({ key: "staff", playerId: null, name: "" });
+  return subjects;
+}
+
+/** The caller's saved replies for these events, keyed "<event id>|<reply key>". */
+export async function loadReplies(supabase: Db, caller: Caller, eventIds: string[]): Promise<Map<string, boolean | null>> {
+  const replies = new Map<string, boolean | null>();
+  if (eventIds.length === 0) return replies;
+  const playerIds = caller.players.map((player) => player.id);
+  const [forPlayers, forStaff] = await Promise.all([
+    playerIds.length > 0
+      ? supabase.from("event_availability").select("event_id, player_id, status").in("event_id", eventIds).in("player_id", playerIds).eq("role", "player")
+      : Promise.resolve({ data: [], error: null }),
+    supabase.from("event_availability").select("event_id, status").in("event_id", eventIds).eq("user_id", caller.userId).eq("role", "staff"),
+  ]);
+  if (forPlayers.error) throw forPlayers.error;
+  if (forStaff.error) throw forStaff.error;
+  for (const row of forPlayers.data) replies.set(`${row.event_id}|player:${row.player_id}`, goingFromStatus(row.status));
+  for (const row of forStaff.data) replies.set(`${row.event_id}|staff`, goingFromStatus(row.status));
+  return replies;
+}
+
+export function toFixture(event: EventRow, caller: Caller, replies: Map<string, boolean | null>, showScores: boolean) {
+  const match = isMatchType(event.event_type);
+  const opponent = filled(event.opponent);
+  const scores: Score[] = match && showScores ? parseScores(event.scores, event.is_home) : [];
+  return {
+    id: event.id,
+    teamId: event.team_id,
+    isMatch: match,
+    typeLabel: words(event.event_type),
+    title: (match ? opponent : null) ?? filled(event.title) ?? words(event.event_type),
+    opponent,
+    date: event.date,
+    startTime: clock(event.start_time),
+    endTime: clock(event.end_time),
+    meetTime: clock(event.meeting_time),
+    home: event.is_home,
+    place: filled(event.location),
+    kit: match && filled(event.kit_selection) ? `${words(event.kit_selection ?? "")} kit` : null,
+    notes: filled(event.description),
+    replies: replySubjects(caller, event.team_id).map((subject) => ({ ...subject, going: replies.get(`${event.id}|${subject.key}`) ?? null })),
+    scores,
+  };
+}
+
+/** A calendar day as "YYYY-MM-DD", offset from today in UTC; the phone sorts out what is past in its own time. */
+export function dayFromToday(offset: number): string {
+  return new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+}
