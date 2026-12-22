@@ -71,6 +71,8 @@ import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profil
 import { Route as ApiPublicSelectionRouteImport } from './routes/api/public/selection'
 import { Route as ApiPublicSessionPlanRouteImport } from './routes/api/public/session-plan'
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
+import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
+import { Route as ApiPublicTeamSettingsRouteImport } from './routes/api/public/team-settings'
 import { Route as ApiPublicTrainingPlansRouteImport } from './routes/api/public/training-plans'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicFixturesIdRouteImport } from './routes/api/public/fixtures.$id'
@@ -388,6 +390,16 @@ const ApiPublicSquadRoute = ApiPublicSquadRouteImport.update({
   path: '/api/public/squad',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStaffRoute = ApiPublicStaffRouteImport.update({
+  id: '/api/public/staff',
+  path: '/api/public/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTeamSettingsRoute = ApiPublicTeamSettingsRouteImport.update({
+  id: '/api/public/team-settings',
+  path: '/api/public/team-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTrainingPlansRoute = ApiPublicTrainingPlansRouteImport.update({
   id: '/api/public/training-plans',
   path: '/api/public/training-plans',
@@ -472,6 +484,8 @@ export interface FileRoutesByFullPath {
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
+  '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -540,6 +554,8 @@ export interface FileRoutesByTo {
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
+  '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -609,6 +625,8 @@ export interface FileRoutesById {
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
+  '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -679,6 +697,8 @@ export interface FileRouteTypes {
     | '/api/public/selection'
     | '/api/public/session-plan'
     | '/api/public/squad'
+    | '/api/public/staff'
+    | '/api/public/team-settings'
     | '/api/public/training-plans'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -747,6 +767,8 @@ export interface FileRouteTypes {
     | '/api/public/selection'
     | '/api/public/session-plan'
     | '/api/public/squad'
+    | '/api/public/staff'
+    | '/api/public/team-settings'
     | '/api/public/training-plans'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -815,6 +837,8 @@ export interface FileRouteTypes {
     | '/api/public/selection'
     | '/api/public/session-plan'
     | '/api/public/squad'
+    | '/api/public/staff'
+    | '/api/public/team-settings'
     | '/api/public/training-plans'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -884,6 +908,8 @@ export interface RootRouteChildren {
   ApiPublicSelectionRoute: typeof ApiPublicSelectionRoute
   ApiPublicSessionPlanRoute: typeof ApiPublicSessionPlanRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
+  ApiPublicStaffRoute: typeof ApiPublicStaffRoute
+  ApiPublicTeamSettingsRoute: typeof ApiPublicTeamSettingsRoute
   ApiPublicTrainingPlansRoute: typeof ApiPublicTrainingPlansRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -1324,6 +1350,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSquadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/staff': {
+      id: '/api/public/staff'
+      path: '/api/public/staff'
+      fullPath: '/api/public/staff'
+      preLoaderRoute: typeof ApiPublicStaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/team-settings': {
+      id: '/api/public/team-settings'
+      path: '/api/public/team-settings'
+      fullPath: '/api/public/team-settings'
+      preLoaderRoute: typeof ApiPublicTeamSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/training-plans': {
       id: '/api/public/training-plans'
       path: '/api/public/training-plans'
@@ -1440,6 +1480,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSelectionRoute: ApiPublicSelectionRoute,
   ApiPublicSessionPlanRoute: ApiPublicSessionPlanRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,
+  ApiPublicStaffRoute: ApiPublicStaffRoute,
+  ApiPublicTeamSettingsRoute: ApiPublicTeamSettingsRoute,
   ApiPublicTrainingPlansRoute: ApiPublicTrainingPlansRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }

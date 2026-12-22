@@ -195,6 +195,276 @@
       }
     },
     {
+      "name": "changeTeamStaff",
+      "method": "POST",
+      "path": "/api/public/staff",
+      "file": "src/routes/api/public/staff.ts",
+      "summary": "One change to a team's staff: approve or turn down a request, change someone's role, remove someone, or list a person who has no account yet",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "setRole"
+                  },
+                  "userId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "team_manager",
+                      "team_assistant_manager",
+                      "team_coach"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "userId",
+                  "role"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "decline"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "requestId"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "remove"
+                  },
+                  "userId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "userId"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "list"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "format": "email",
+                    "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "team_manager",
+                      "team_assistant_manager",
+                      "team_coach"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "email",
+                  "role"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "unlist"
+                  },
+                  "staffId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "staffId"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "teamId",
+          "change"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "canManage": {
+            "type": "boolean"
+          },
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "staffId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "role": {
+                  "type": "string"
+                },
+                "roleLabel": {
+                  "type": "string"
+                },
+                "hasAccount": {
+                  "type": "boolean"
+                },
+                "you": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "userId",
+                "staffId",
+                "name",
+                "email",
+                "role",
+                "roleLabel",
+                "hasAccount",
+                "you"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "requestedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "name",
+                "email",
+                "requestedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "teamId",
+          "canManage",
+          "staff",
+          "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "changeTrainingPlan",
       "method": "POST",
       "path": "/api/public/training-plans",
@@ -3208,6 +3478,158 @@
       }
     },
     {
+      "name": "getTeamSettings",
+      "method": "GET",
+      "path": "/api/public/team-settings",
+      "file": "src/routes/api/public/team-settings.ts",
+      "summary": "A team's settings: its details, how names are shown, its join code and its privacy switches",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ageGroup": {
+            "type": "string"
+          },
+          "seasonStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seasonEnd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gameFormat": {
+            "type": "string"
+          },
+          "gameMinutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "homeGround": {
+            "type": "string"
+          },
+          "managerName": {
+            "type": "string"
+          },
+          "managerEmail": {
+            "type": "string"
+          },
+          "managerPhone": {
+            "type": "string"
+          },
+          "nameDisplay": {
+            "type": "string"
+          },
+          "joinCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "joinCodeExpires": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "privacy": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "on": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "on"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "teamId",
+          "canEdit",
+          "name",
+          "ageGroup",
+          "seasonStart",
+          "seasonEnd",
+          "gameFormat",
+          "gameMinutes",
+          "homeGround",
+          "managerName",
+          "managerEmail",
+          "managerPhone",
+          "nameDisplay",
+          "joinCode",
+          "joinCodeExpires",
+          "privacy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "joinTeam",
       "method": "POST",
       "path": "/api/public/join",
@@ -4108,6 +4530,152 @@
         "required": [
           "upcoming",
           "recent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listTeamStaff",
+      "method": "GET",
+      "path": "/api/public/staff",
+      "file": "src/routes/api/public/staff.ts",
+      "summary": "A team's staff and the people waiting to join it as staff; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "canManage": {
+            "type": "boolean"
+          },
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "staffId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "role": {
+                  "type": "string"
+                },
+                "roleLabel": {
+                  "type": "string"
+                },
+                "hasAccount": {
+                  "type": "boolean"
+                },
+                "you": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "userId",
+                "staffId",
+                "name",
+                "email",
+                "role",
+                "roleLabel",
+                "hasAccount",
+                "you"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "requestedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "name",
+                "email",
+                "requestedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "teamId",
+          "canManage",
+          "staff",
+          "requests"
         ],
         "additionalProperties": false
       }
@@ -6530,6 +7098,285 @@
       }
     },
     {
+      "name": "saveTeamSettings",
+      "method": "POST",
+      "path": "/api/public/team-settings",
+      "file": "src/routes/api/public/team-settings.ts",
+      "summary": "Changes a team's details, one or more privacy switches, or makes a new join code; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "ageGroup": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "seasonStart": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "seasonEnd": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "gameFormat": {
+                "type": "string",
+                "enum": [
+                  "3-a-side",
+                  "4-a-side",
+                  "5-a-side",
+                  "7-a-side",
+                  "9-a-side",
+                  "11-a-side"
+                ]
+              },
+              "gameMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "homeGround": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "managerName": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "managerEmail": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "managerPhone": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "nameDisplay": {
+                "type": "string",
+                "enum": [
+                  "firstName",
+                  "surname",
+                  "fullName",
+                  "initials"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "ageGroup",
+              "seasonStart",
+              "seasonEnd",
+              "gameFormat",
+              "gameMinutes",
+              "homeGround",
+              "managerName",
+              "managerEmail",
+              "managerPhone",
+              "nameDisplay"
+            ]
+          },
+          "privacy": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "show_scores_to_parents",
+                    "show_scores_to_players",
+                    "show_player_stats_to_parents",
+                    "show_player_stats_to_players",
+                    "hide_formation_from_parents",
+                    "hide_formation_from_players",
+                    "hide_gameday_from_parents",
+                    "hide_gameday_from_players",
+                    "hide_setup_from_parents",
+                    "hide_setup_from_players",
+                    "hide_team_selection_from_parents",
+                    "hide_match_report_from_parents",
+                    "hide_edit_button_from_parents",
+                    "hide_delete_button_from_parents"
+                  ]
+                },
+                "on": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "on"
+              ]
+            }
+          },
+          "newJoinCode": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ageGroup": {
+            "type": "string"
+          },
+          "seasonStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seasonEnd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gameFormat": {
+            "type": "string"
+          },
+          "gameMinutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "homeGround": {
+            "type": "string"
+          },
+          "managerName": {
+            "type": "string"
+          },
+          "managerEmail": {
+            "type": "string"
+          },
+          "managerPhone": {
+            "type": "string"
+          },
+          "nameDisplay": {
+            "type": "string"
+          },
+          "joinCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "joinCodeExpires": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "privacy": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "on": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "on"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "teamId",
+          "canEdit",
+          "name",
+          "ageGroup",
+          "seasonStart",
+          "seasonEnd",
+          "gameFormat",
+          "gameMinutes",
+          "homeGround",
+          "managerName",
+          "managerEmail",
+          "managerPhone",
+          "nameDisplay",
+          "joinCode",
+          "joinCodeExpires",
+          "privacy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "setAvailability",
       "method": "POST",
       "path": "/api/public/availability",
@@ -7152,7 +7999,7 @@
     "src/lib/api-schemas/phone.ts": "sha256:a2edaac6f80b8951f8003de98716c80c03e51ef014c6b6d938c5cf15709a9d47",
     "src/lib/phone-data.server.ts": "sha256:9323b0d5a0c34fc32d02e35b0fb69c4c03ef529cb1dff7e8a4628911dd4e0421",
     "src/lib/phone-match.server.ts": "sha256:c9a36d658a12437a0bce167dc25c8861cfa42f0cf4f7610894d842a7dbc76473",
-    "src/lib/phone-rules.ts": "sha256:631ef59619c60adbbffccfbdb2f84bed8de7dab8f508216b9f7cba106a89f2b8",
+    "src/lib/phone-rules.ts": "sha256:b320218bfef9d3862288e3ff02cbe81c985fb24f45a9efd93d1da43061c71c75",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
@@ -7179,6 +8026,8 @@
     "src/routes/api/public/selection.ts": "sha256:23b9e0d2e90392ce14b000cae7b551eb13a975d930170cc83786b41e7a78220a",
     "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
     "src/routes/api/public/squad.ts": "sha256:0ee9ac5f0ceaecff58952f5206543e5e68a4855f0d9fc6ed5cfbb12087c58c7c",
+    "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
+    "src/routes/api/public/team-settings.ts": "sha256:0443163b8f1810537d0cdcd2d5bff69b0b111daba7663d83020089eb2785e522",
     "src/routes/api/public/training-plans.ts": "sha256:d89e320d035159bd4f3ecd84541a3ac6164ce8dc129ac9b68e48e2a0770ef9f0",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/utils/formationUtils.ts": "sha256:0641f0d5a56d07ad38b17948e1dde238f62a9bc9fd48b82668b3df977dc58fe3"

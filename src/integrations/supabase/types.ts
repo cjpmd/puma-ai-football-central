@@ -5603,6 +5603,7 @@ export type Database = {
         Args: { p_team_id: string }
         Returns: boolean
       }
+      can_manage_team_staff: { Args: { p_team_id: string }; Returns: boolean }
       check_password_strength: { Args: { password: string }; Returns: boolean }
       check_rate_limit_enhanced: {
         Args: {
@@ -5750,6 +5751,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      remove_team_staff_member: {
+        Args: { p_team_id: string; p_user_id: string }
+        Returns: undefined
+      }
       remove_unavailable_player_from_event: {
         Args: { p_event_id: string; p_player_id?: string; p_user_id: string }
         Returns: Json
@@ -5760,6 +5765,10 @@ export type Database = {
       }
       send_availability_notifications: {
         Args: { p_event_id: string }
+        Returns: undefined
+      }
+      set_team_staff_member: {
+        Args: { p_role: string; p_team_id: string; p_user_id: string }
         Returns: undefined
       }
       split_team: {

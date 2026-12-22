@@ -106,6 +106,8 @@ function Screens() {
         <Stack.Screen name="training/plan" options={pushed("Back")} />
         <Stack.Screen name="training/session" options={pushed("Back")} />
         <Stack.Screen name="edit-profile" options={pushed("Me")} />
+        <Stack.Screen name="staff" options={pushed("Me")} />
+        <Stack.Screen name="team-settings" options={pushed("Me")} />
         <Stack.Screen name="join" options={pushed("Back")} />
         <Stack.Screen name="delete-account" options={pushed("Me")} />
       </Stack.Protected>

@@ -55,6 +55,60 @@ export function changePlayerRecord(input: ChangePlayerRecordInput): Promise<Chan
   return api.post<ChangePlayerRecordOutput>(`/api/public/player-development`, input);
 }
 
+export interface ChangeTeamStaffInput {
+  teamId: string;
+  change:
+    | {
+        kind: "setRole";
+        userId: string;
+        role: "team_manager" | "team_assistant_manager" | "team_coach";
+      }
+    | {
+        kind: "decline";
+        requestId: string;
+      }
+    | {
+        kind: "remove";
+        userId: string;
+      }
+    | {
+        kind: "list";
+        name: string;
+        email: string;
+        phone?: string;
+        role: "team_manager" | "team_assistant_manager" | "team_coach";
+      }
+    | {
+        kind: "unlist";
+        staffId: string;
+      };
+}
+export interface ChangeTeamStaffOutput {
+  teamId: string;
+  canManage: boolean;
+  staff: {
+    userId: string | null;
+    staffId: string | null;
+    name: string;
+    email: string | null;
+    role: string;
+    roleLabel: string;
+    hasAccount: boolean;
+    you: boolean;
+  }[];
+  requests: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    requestedAt: string;
+  }[];
+}
+/** One change to a team's staff: approve or turn down a request, change someone's role, remove someone, or list a person who has no account yet */
+export function changeTeamStaff(input: ChangeTeamStaffInput): Promise<ChangeTeamStaffOutput> {
+  return api.post<ChangeTeamStaffOutput>(`/api/public/staff`, input);
+}
+
 export interface ChangeTrainingPlanInput {
   playerId: string;
   change:
@@ -638,6 +692,36 @@ export function getTeamAnalytics(input: GetTeamAnalyticsInput): Promise<GetTeamA
   return api.get<GetTeamAnalyticsOutput>(`/api/public/analytics` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetTeamSettingsInput {
+  teamId: string;
+}
+export interface GetTeamSettingsOutput {
+  teamId: string;
+  canEdit: boolean;
+  name: string;
+  ageGroup: string;
+  seasonStart: string | null;
+  seasonEnd: string | null;
+  gameFormat: string;
+  gameMinutes: number | null;
+  homeGround: string;
+  managerName: string;
+  managerEmail: string;
+  managerPhone: string;
+  nameDisplay: string;
+  joinCode: string | null;
+  joinCodeExpires: string | null;
+  privacy: {
+    key: string;
+    label: string;
+    on: boolean;
+  }[];
+}
+/** A team's settings: its details, how names are shown, its join code and its privacy switches */
+export function getTeamSettings(input: GetTeamSettingsInput): Promise<GetTeamSettingsOutput> {
+  return api.get<GetTeamSettingsOutput>(`/api/public/team-settings` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface JoinTeamInput {
   teamCode: string;
   as: "parent" | "player" | "staff";
@@ -780,6 +864,35 @@ export interface ListFixturesOutput {
 /** A team's coming events with the caller's availability replies, and its recent matches */
 export function listFixtures(input: ListFixturesInput): Promise<ListFixturesOutput> {
   return api.get<ListFixturesOutput>(`/api/public/fixtures` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListTeamStaffInput {
+  teamId: string;
+}
+export interface ListTeamStaffOutput {
+  teamId: string;
+  canManage: boolean;
+  staff: {
+    userId: string | null;
+    staffId: string | null;
+    name: string;
+    email: string | null;
+    role: string;
+    roleLabel: string;
+    hasAccount: boolean;
+    you: boolean;
+  }[];
+  requests: {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    requestedAt: string;
+  }[];
+}
+/** A team's staff and the people waiting to join it as staff; the team's staff only */
+export function listTeamStaff(input: ListTeamStaffInput): Promise<ListTeamStaffOutput> {
+  return api.get<ListTeamStaffOutput>(`/api/public/staff` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListTrainingPlansInput {
@@ -1243,6 +1356,68 @@ export interface SaveSessionPlanOutput {
 /** Saves the plan for a training session; the team's staff only */
 export function saveSessionPlan(input: SaveSessionPlanInput): Promise<SaveSessionPlanOutput> {
   return api.post<SaveSessionPlanOutput>(`/api/public/session-plan`, input);
+}
+
+export interface SaveTeamSettingsInput {
+  teamId: string;
+  details?: {
+    name: string;
+    ageGroup: string;
+    seasonStart: string | null;
+    seasonEnd: string | null;
+    gameFormat: "3-a-side" | "4-a-side" | "5-a-side" | "7-a-side" | "9-a-side" | "11-a-side";
+    gameMinutes: number;
+    homeGround: string;
+    managerName: string;
+    managerEmail: string;
+    managerPhone: string;
+    nameDisplay: "firstName" | "surname" | "fullName" | "initials";
+  };
+  privacy?: {
+    key:
+      | "show_scores_to_parents"
+      | "show_scores_to_players"
+      | "show_player_stats_to_parents"
+      | "show_player_stats_to_players"
+      | "hide_formation_from_parents"
+      | "hide_formation_from_players"
+      | "hide_gameday_from_parents"
+      | "hide_gameday_from_players"
+      | "hide_setup_from_parents"
+      | "hide_setup_from_players"
+      | "hide_team_selection_from_parents"
+      | "hide_match_report_from_parents"
+      | "hide_edit_button_from_parents"
+      | "hide_delete_button_from_parents";
+    on: boolean;
+  }[];
+  newJoinCode?: boolean;
+}
+export interface SaveTeamSettingsOutput {
+  teamId: string;
+  canEdit: boolean;
+  name: string;
+  ageGroup: string;
+  seasonStart: string | null;
+  seasonEnd: string | null;
+  gameFormat: string;
+  gameMinutes: number | null;
+  homeGround: string;
+  managerName: string;
+  managerEmail: string;
+  managerPhone: string;
+  nameDisplay: string;
+  joinCode: string | null;
+  joinCodeExpires: string | null;
+  privacy: {
+    key: string;
+    label: string;
+    on: boolean;
+  }[];
+}
+/** Changes a team's details, one or more privacy switches, or makes a new join code; the team's staff only */
+export function saveTeamSettings(input: SaveTeamSettingsInput): Promise<SaveTeamSettingsOutput> {
+  return api.post<SaveTeamSettingsOutput>(`/api/public/team-settings`, input);
 }
 
 export interface SetAvailabilityInput {

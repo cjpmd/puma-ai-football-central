@@ -425,3 +425,40 @@ export function sessionPlanProblem(drills: { name: string; minutes: number }[]):
   if (drills.some((drill) => !Number.isInteger(drill.minutes) || drill.minutes < 1 || drill.minutes > 180)) return "Each drill runs between 1 and 180 minutes";
   return null;
 }
+
+export const STAFF_ROLE_CHOICES = ["team_manager", "team_assistant_manager", "team_coach"] as const;
+export type StaffRoleChoice = (typeof STAFF_ROLE_CHOICES)[number];
+
+/** A staff role in the words the team uses, whichever of the two lists it was stored in. */
+export function staffRoleWord(role: string): string {
+  const key = role.replace(/^team_/, "");
+  if (key === "manager") return "Manager";
+  if (key === "assistant_manager") return "Assistant manager";
+  if (key === "coach") return "Coach";
+  if (key === "helper") return "Helper";
+  return key.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase());
+}
+
+/** What each privacy switch is, and what a team that has never set it gets. The phone app and the website read the same switches. */
+export const PRIVACY_SWITCHES = [
+  { key: "show_scores_to_parents", label: "Parents see scores", fallback: true },
+  { key: "show_scores_to_players", label: "Players see scores", fallback: true },
+  { key: "show_player_stats_to_parents", label: "Parents see their player's match numbers", fallback: true },
+  { key: "show_player_stats_to_players", label: "Players see their own match numbers", fallback: true },
+  { key: "hide_formation_from_parents", label: "Hide the line-up from parents", fallback: true },
+  { key: "hide_formation_from_players", label: "Hide the line-up from players", fallback: true },
+  { key: "hide_gameday_from_parents", label: "Hide Game Day from parents", fallback: true },
+  { key: "hide_gameday_from_players", label: "Hide Game Day from players", fallback: true },
+  { key: "hide_setup_from_parents", label: "Hide team setup from parents", fallback: true },
+  { key: "hide_setup_from_players", label: "Hide team setup from players", fallback: true },
+  { key: "hide_team_selection_from_parents", label: "Hide team selection from parents", fallback: false },
+  { key: "hide_match_report_from_parents", label: "Hide the match report from parents", fallback: false },
+  { key: "hide_edit_button_from_parents", label: "Hide the edit button from parents", fallback: false },
+  { key: "hide_delete_button_from_parents", label: "Hide the delete button from parents", fallback: false },
+] as const;
+export type PrivacyKey = (typeof PRIVACY_SWITCHES)[number]["key"];
+
+/** A team's privacy switches with the website's defaults filled in for any that were never set. */
+export function privacyWithDefaults(stored: Partial<Record<PrivacyKey, boolean | null>> | null): Record<PrivacyKey, boolean> {
+  return Object.fromEntries(PRIVACY_SWITCHES.map((entry) => [entry.key, stored?.[entry.key] ?? entry.fallback])) as Record<PrivacyKey, boolean>;
+}

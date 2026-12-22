@@ -15,6 +15,7 @@ import {
   planProgress,
   positionGroup,
   positionShort,
+  privacyWithDefaults,
   scoresAfterReport,
   goingFromStatus,
   isAccountReplyClash,
@@ -24,6 +25,7 @@ import {
   rolesAfterJoining,
   seasonRecord,
   sessionPlanProblem,
+  staffRoleWord,
   teamAnalytics,
 } from "@/lib/phone-rules";
 
@@ -376,5 +378,28 @@ describe("training", () => {
     expect(sessionPlanProblem([{ name: "Rondo", minutes: 15 }])).toBeNull();
     expect(sessionPlanProblem([{ name: " ", minutes: 15 }])).toMatch(/name/);
     expect(sessionPlanProblem([{ name: "Rondo", minutes: 0 }])).toMatch(/between 1 and 180/);
+  });
+});
+
+describe("team settings", () => {
+  it("names a staff role the same from either list", () => {
+    expect(staffRoleWord("team_manager")).toBe("Manager");
+    expect(staffRoleWord("assistant_manager")).toBe("Assistant manager");
+    expect(staffRoleWord("team_coach")).toBe("Coach");
+  });
+
+  it("gives a team that never set its privacy the website's defaults", () => {
+    const fresh = privacyWithDefaults(null);
+    expect(fresh.show_scores_to_parents).toBe(true);
+    expect(fresh.hide_formation_from_parents).toBe(true);
+    expect(fresh.hide_gameday_from_players).toBe(true);
+    expect(fresh.hide_match_report_from_parents).toBe(false);
+  });
+
+  it("keeps what a team chose, including a switch turned off", () => {
+    const chosen = privacyWithDefaults({ show_scores_to_parents: false, hide_formation_from_parents: false, hide_edit_button_from_parents: null });
+    expect(chosen.show_scores_to_parents).toBe(false);
+    expect(chosen.hide_formation_from_parents).toBe(false);
+    expect(chosen.hide_edit_button_from_parents).toBe(false);
   });
 });

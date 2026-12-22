@@ -163,12 +163,24 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
+      {me && team?.isStaff ? (
+        <View>
+          <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
+            {team.name.toUpperCase()}
+          </Text>
+          <LinkRow label="Team staff" detail="Who coaches the team, and requests to join" onPress={() => router.push("/staff")} />
+          <View className="mx-margin h-hairline bg-border" />
+          <LinkRow label="Team settings" detail="Details, join code and who sees what" onPress={() => router.push("/team-settings")} />
+        </View>
+      ) : null}
+
       {me ? (
         <View>
           <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
             SETTINGS
           </Text>
           <LinkRow label="Edit profile" detail="Name, phone, photo, coaching kit and linked players" onPress={() => router.push("/edit-profile")} />
+          <View className="mx-margin h-hairline bg-border" />
           <NotificationsRow />
           <View className="mx-margin h-hairline bg-border" />
           <LinkRow label="Join a team" detail="With the code its staff gave you" onPress={() => router.push("/join")} />
