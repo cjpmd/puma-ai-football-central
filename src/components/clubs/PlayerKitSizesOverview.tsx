@@ -118,7 +118,7 @@ export const PlayerKitSizesOverview: React.FC<PlayerKitSizesOverviewProps> = ({ 
   }
 
   return (
-    <Card className="border-0 shadow-none bg-transparent sm:border sm:shadow-sm sm:bg-card">
+    <Card className="border-0 shadow-none bg-transparent sm:border sm:shadow-xs sm:bg-card">
       <CardHeader className="px-0 sm:px-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>

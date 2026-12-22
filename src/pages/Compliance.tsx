@@ -403,7 +403,7 @@ export default function Compliance() {
 
       {qualModal.open && (
         <CoachingQualModal
-          staffId={qualModal.staffId}
+          {...(qualModal.staffId !== undefined ? { staffId: qualModal.staffId } : {})}
           staff={staff as any[]}
           onClose={() => setQualModal({ open: false })}
           onSaved={() => {

@@ -125,8 +125,8 @@ export function TeamSetupWizard({ isOpen, onClose, onSuccess }: TeamSetupWizardP
 
       // Create the team
       const currentDate = new Date();
-      const seasonStart = new Date(currentDate.getFullYear(), 7, 1).toISOString().split('T')[0]; // Aug 1
-      const seasonEnd = new Date(currentDate.getFullYear() + 1, 5, 30).toISOString().split('T')[0]; // Jun 30
+      const seasonStart = new Date(currentDate.getFullYear(), 7, 1).toISOString().split('T')[0] as string; // Aug 1
+      const seasonEnd = new Date(currentDate.getFullYear() + 1, 5, 30).toISOString().split('T')[0] as string; // Jun 30
 
       const { data: teamData, error: teamError } = await supabase
         .from("teams")

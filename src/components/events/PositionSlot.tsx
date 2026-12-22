@@ -58,7 +58,7 @@ export const PositionSlot: React.FC<PositionSlotProps> = ({
           : player
           ? 'border-transparent bg-transparent'
           : 'border-white/40 bg-white/10 hover:border-white/60 hover:bg-white/15'}
-        transition-all duration-300 ease-out backdrop-blur-sm
+        transition-all duration-300 ease-out backdrop-blur-xs
       `}
       style={{
         left: `${position.x}%`,

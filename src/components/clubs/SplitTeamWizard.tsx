@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
 import { teamsService } from "@/services/teamsService";
 import { Users, Plus, Trash2, ArrowRight, CheckCircle2, AlertCircle, UserCheck } from "lucide-react";
@@ -152,7 +153,9 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
 
   const updateTeam = (index: number, field: keyof NewTeam, value: any) => {
     const updated = [...newTeams];
-    updated[index] = { ...updated[index], [field]: value };
+    const current = updated[index];
+    if (!current) return;
+    updated[index] = { ...current, [field]: value };
     setNewTeams(updated);
   };
 
@@ -161,7 +164,7 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
     updated.forEach(team => {
       team.assignedPlayerIds = team.assignedPlayerIds.filter(id => id !== playerId);
     });
-    updated[teamIndex].assignedPlayerIds.push(playerId);
+    updated[teamIndex]?.assignedPlayerIds.push(playerId);
     setNewTeams(updated);
   };
 
@@ -174,7 +177,7 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
     updated.forEach(team => (team.assignedPlayerIds = []));
     players.forEach((player, index) => {
       const teamIndex = index % newTeams.length;
-      updated[teamIndex].assignedPlayerIds.push(player.id);
+      updated[teamIndex]?.assignedPlayerIds.push(player.id);
     });
     setNewTeams(updated);
     toast({ title: "Players Distributed", description: `Players evenly distributed across ${newTeams.length} teams` });
@@ -213,18 +216,18 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
         }
       }));
 
-      const createdTeams = [];
+      const createdTeams: Awaited<ReturnType<typeof teamsService.createTeam>>[] = [];
       for (const teamData of teamsToCreate) {
         createdTeams.push(await teamsService.createTeam(teamData));
       }
 
       // Move players
       for (let i = 0; i < newTeams.length; i++) {
-        const playerIds = newTeams[i].assignedPlayerIds;
+        const playerIds = newTeams[i]!.assignedPlayerIds;
         if (playerIds.length > 0) {
           const { error } = await supabase
             .from('players')
-            .update({ team_id: createdTeams[i].id })
+            .update({ team_id: createdTeams[i]!.id })
             .in('id', playerIds);
           if (error) throw error;
         }
@@ -234,16 +237,16 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
       const staffToInsert = staff
         .filter(s => s.assignedTeamIndex !== null)
         .map(s => ({
-          team_id: createdTeams[s.assignedTeamIndex!].id,
+          team_id: createdTeams[s.assignedTeamIndex!]!.id,
           name: s.name,
           email: s.email,
-          phone: s.phone,
+          phone: s.phone ?? null,
           role: s.role,
-          user_id: s.user_id,
-          pvg_checked: s.pvg_checked,
-          pvg_checked_at: s.pvg_checked_at,
-          pvg_checked_by: s.pvg_checked_by,
-          linking_code: s.linking_code,
+          user_id: s.user_id ?? null,
+          pvg_checked: s.pvg_checked ?? null,
+          pvg_checked_at: s.pvg_checked_at ?? null,
+          pvg_checked_by: s.pvg_checked_by ?? null,
+          linking_code: s.linking_code ?? null,
           coaching_badges: s.coaching_badges,
           certificates: s.certificates,
           kit_sizes: s.kit_sizes,
@@ -251,7 +254,7 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
         }));
 
       if (staffToInsert.length > 0) {
-        const { error: staffError } = await supabase.from('team_staff').insert(staffToInsert);
+        const { error: staffError } = await supabase.from('team_staff').insert(staffToInsert as TablesInsert<'team_staff'>[]);
         if (staffError) throw staffError;
       }
 

@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,7 +49,7 @@ export const ClubManagement = () => {
   useEffect(() => {
     const allClubs = [...clubs, ...linkedClubs];
     if (allClubs.length === 1 && !selectedClubForView) {
-      setSelectedClubForView(allClubs[0].id);
+      setSelectedClubForView(allClubs[0]!.id);
     }
   }, [clubs, linkedClubs, selectedClubForView]);
 

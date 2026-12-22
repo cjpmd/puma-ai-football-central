@@ -69,11 +69,11 @@ export const TeamStaffSettings: React.FC<TeamStaffSettingsProps> = ({
             email: record.email || '',
             phone: record.phone || '',
             role: record.role as TeamStaff['role'],
-            user_id: record.user_id || undefined,
+            ...(record.user_id ? { user_id: record.user_id } : {}),
             coachingBadges: [],
             certificates: [],
-            createdAt: record.created_at,
-            updatedAt: record.updated_at
+            createdAt: record.created_at as string,
+            updatedAt: record.updated_at as string
           };
         });
         

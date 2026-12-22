@@ -91,7 +91,7 @@ export default function Welfare() {
     },
   });
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split('T')[0]!;
 
   const below80 = (attendance as any[]).filter((a: any) => a.attendance_pct !== null && a.attendance_pct < 80).length;
   const openConcerns = (pastoralLogs as any[]).filter((l: any) => l.status === 'open').length;

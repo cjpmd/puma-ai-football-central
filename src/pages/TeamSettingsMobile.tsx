@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { teamsService } from '@/services/teamsService';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { Team } from '@/types/index';
+import type { Team as SettingsTeam } from '@/types/team';
 
 // Import all settings components
 import { TeamBasicSettings } from '@/components/teams/settings/TeamBasicSettings';
@@ -110,9 +111,11 @@ export default function TeamSettingsMobile() {
     }
   };
 
-  const handleUpdate = (data: Partial<Team>) => {
+  // The settings components are typed against two structurally-overlapping Team
+  // declarations (`@/types/index` and `@/types/team`); accept updates from either.
+  const handleUpdate = (data: Partial<Team> | Partial<SettingsTeam>) => {
     if (team) {
-      setTeam({ ...team, ...data });
+      setTeam({ ...team, ...(data as Partial<Team>) });
     }
   };
 
@@ -155,10 +158,7 @@ export default function TeamSettingsMobile() {
   ];
 
   const groupedSections = settingsSections.reduce((acc, section) => {
-    if (!acc[section.group]) {
-      acc[section.group] = [];
-    }
-    acc[section.group].push(section);
+    (acc[section.group] ??= []).push(section);
     return acc;
   }, {} as Record<string, SettingsSection[]>);
 
@@ -242,7 +242,7 @@ export default function TeamSettingsMobile() {
 
           {/* Settings Groups */}
           {Object.entries(groupedSections).map(([group, sections]) => (
-            <div key={group} className="bg-white/[0.06] rounded-2xl shadow-sm overflow-hidden">
+            <div key={group} className="bg-white/[0.06] rounded-2xl shadow-xs overflow-hidden">
               <div className="px-4 py-2 border-b border-white/10">
                 <h2 className="text-xs font-medium text-white/60 uppercase tracking-wide">{group}</h2>
               </div>

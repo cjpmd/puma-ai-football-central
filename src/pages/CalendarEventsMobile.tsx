@@ -6,7 +6,7 @@
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect, useRef } from 'react';
 import { readCache, writeCache, staleLabel, staleMins } from '@/lib/offlineCache';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -576,7 +576,7 @@ export default function CalendarEventsMobile() {
         if (!selectionsByEvent[selection.event_id]) {
           selectionsByEvent[selection.event_id] = [];
         }
-        selectionsByEvent[selection.event_id].push(selection);
+        selectionsByEvent[selection.event_id]!.push(selection);
       });
       setEventSelections(selectionsByEvent);
 
@@ -786,7 +786,7 @@ export default function CalendarEventsMobile() {
         .eq('team_id', selectedEvent.team_id);
 
       const teamNumbers = existingSelections?.map(s => s.team_number) || [];
-      const newTeamNumber = teamNumbers.length > 0 ? Math.max(...teamNumbers) + 1 : 1;
+      const newTeamNumber = teamNumbers.length > 0 ? Math.max(...(teamNumbers as number[])) + 1 : 1;
 
       // Insert new team selection
       const { error } = await supabase
@@ -855,7 +855,7 @@ export default function CalendarEventsMobile() {
       if (!grouped[periodKey]) {
         grouped[periodKey] = [];
       }
-      grouped[periodKey].push(event);
+      grouped[periodKey]!.push(event);
     });
     
     return grouped;
@@ -1070,7 +1070,7 @@ export default function CalendarEventsMobile() {
     const team = (allTeams || authTeams || teams || []).find(t => t.id === eventTeamId) || teams?.[0];
     if (!team?.kitDesigns) return undefined;
     const kitDesigns = team.kitDesigns as Record<string, KitDesign>;
-    return kitDesigns[selection || 'home'] || kitDesigns.home;
+    return kitDesigns[selection || 'home'] || kitDesigns['home'];
   };
 
   // Handle kit selection change
@@ -1501,9 +1501,12 @@ export default function CalendarEventsMobile() {
                   <div className="flex items-center gap-2">
                     <FPLShirtIcon 
                       className="w-7 h-7 flex-shrink-0"
-                      shirtColor={getKitDesign(selectedEvent.kit_selection as 'home' | 'away' | 'training')?.shirtColor}
-                      stripeColor={getKitDesign(selectedEvent.kit_selection as 'home' | 'away' | 'training')?.stripeColor}
-                      hasStripes={getKitDesign(selectedEvent.kit_selection as 'home' | 'away' | 'training')?.hasStripes}
+                      {...(() => {
+                        const kitDesign = getKitDesign(selectedEvent.kit_selection as 'home' | 'away' | 'training');
+                        return kitDesign
+                          ? { shirtColor: kitDesign.shirtColor, stripeColor: kitDesign.stripeColor, hasStripes: kitDesign.hasStripes }
+                          : {};
+                      })()}
                     />
                     <span className="text-sm text-white/60 capitalize">
                       {selectedEvent.kit_selection || 'home'} Kit
@@ -1524,14 +1527,14 @@ export default function CalendarEventsMobile() {
                     {/* Map Display */}
                     <EventLocationMap 
                       location={selectedEvent.location}
-                      lat={selectedEvent.latitude}
-                      lng={selectedEvent.longitude}
+                      {...(selectedEvent.latitude !== undefined ? { lat: selectedEvent.latitude } : {})}
+                      {...(selectedEvent.longitude !== undefined ? { lng: selectedEvent.longitude } : {})}
                     />
                     
                     {/* Weather Display */}
                     <EventWeatherDisplay
-                      lat={selectedEvent.latitude}
-                      lng={selectedEvent.longitude}
+                      {...(selectedEvent.latitude !== undefined ? { lat: selectedEvent.latitude } : {})}
+                      {...(selectedEvent.longitude !== undefined ? { lng: selectedEvent.longitude } : {})}
                       eventDate={selectedEvent.date}
                     />
                   </div>

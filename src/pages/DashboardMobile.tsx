@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Calendar, Users, Plus, User, Link2, AlertCircle, Check, ChevronRight, ChevronDown, TrendingUp, Settings, Building2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTeamContext } from '@/contexts/TeamContext';
 import { useState, useEffect, useMemo } from 'react';
@@ -203,7 +203,7 @@ export default function DashboardMobile() {
       if (!data) throw new Error('Permission denied: Unable to update this player.');
       
       // Update local state immediately so the card reflects the change
-      setSelectedPlayerData(prev => prev ? {
+      setSelectedPlayerData((prev: any) => prev ? {
         ...prev,
         player: { ...prev.player, funStats: stats }
       } : null);
@@ -229,7 +229,7 @@ export default function DashboardMobile() {
       
       // Update local state with the SAME format returned from DB (string)
       // This ensures consistency when parsing on re-open
-      setSelectedPlayerData(prev => prev ? {
+      setSelectedPlayerData((prev: any) => prev ? {
         ...prev,
         player: { ...prev.player, playStyle: data.play_style }
       } : null);
@@ -253,7 +253,7 @@ export default function DashboardMobile() {
       if (!data) throw new Error('Permission denied: Unable to update this player.');
       
       // Update local state immediately so the card reflects the change
-      setSelectedPlayerData(prev => prev ? {
+      setSelectedPlayerData((prev: any) => prev ? {
         ...prev,
         player: { ...prev.player, cardDesignId: designId }
       } : null);
@@ -313,7 +313,7 @@ export default function DashboardMobile() {
 
       // IMMEDIATELY update the local state with the new photo URL
       // This ensures the card re-renders with the new photo without waiting for a full refetch
-      setSelectedPlayerData(prev => prev ? {
+      setSelectedPlayerData((prev: any) => prev ? {
         ...prev,
         player: {
           ...prev.player,
@@ -454,7 +454,7 @@ export default function DashboardMobile() {
                 {format(new Date(), 'EEEE, d MMMM')}
               </p>
               <h1 className="text-3xl font-bold text-white leading-tight truncate">
-                {getPersonalizedGreeting(profile, user?.email)}
+                {getPersonalizedGreeting(profile as { name?: string } | null, user?.email)}
               </h1>
             </div>
             <button

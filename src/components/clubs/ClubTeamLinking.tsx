@@ -47,7 +47,7 @@ interface Team {
 interface YearGroup {
   id: string;
   name: string;
-  playing_format?: string;
+  playing_format?: string | null | undefined;
 }
 
 interface ClubTeamLinkingProps {
@@ -202,8 +202,8 @@ export const ClubTeamLinking: React.FC<ClubTeamLinkingProps> = ({
     setIsCreating(true);
     try {
       const currentDate = new Date();
-      const seasonStart = new Date(currentDate.getFullYear(), 7, 1).toISOString().split('T')[0];
-      const seasonEnd = new Date(currentDate.getFullYear() + 1, 5, 30).toISOString().split('T')[0];
+      const seasonStart = new Date(currentDate.getFullYear(), 7, 1).toISOString().split('T')[0] as string;
+      const seasonEnd = new Date(currentDate.getFullYear() + 1, 5, 30).toISOString().split('T')[0] as string;
 
       // Create the team
       const { data: teamData, error: teamError } = await supabase

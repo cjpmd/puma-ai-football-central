@@ -41,7 +41,7 @@ export const TeamLogoSettings: React.FC<TeamLogoSettingsProps> = ({ team, onUpda
       </CardHeader>
       <CardContent>
         <LogoUpload
-          currentLogoUrl={team.logoUrl}
+          {...(team.logoUrl !== undefined ? { currentLogoUrl: team.logoUrl } : {})}
           onLogoChange={handleLogoChange}
           entityType="team"
           entityId={team.id}

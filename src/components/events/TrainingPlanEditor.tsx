@@ -336,9 +336,13 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
         drill.id === drillId
           ? {
               ...drill,
-              subgroups: drill.subgroups?.map(subgroup =>
-                subgroup.id === subgroupId ? { ...subgroup, ...updates } : subgroup
-              )
+              ...(drill.subgroups
+                ? {
+                    subgroups: drill.subgroups.map(subgroup =>
+                      subgroup.id === subgroupId ? { ...subgroup, ...updates } : subgroup
+                    )
+                  }
+                : {})
             }
           : drill
       )
@@ -389,7 +393,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
 
   const getPrimaryTagColor = (drill: TrainingSessionDrill) => {
     const tags = drill.drill?.tags || drill.selected_tags || [];
-    return tags.length > 0 ? tags[0].color : '#94a3b8'; // Default gray
+    return tags.length > 0 ? tags[0]!.color : '#94a3b8'; // Default gray
   };
 
   const handleSave = useCallback(async () => {
@@ -569,7 +573,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                           className="text-xs px-1.5 py-0.5"
                           style={{ backgroundColor: `${tag.color}20`, color: tag.color }}
                         >
-                          <div className="w-1.5 h-1.5 rounded-full mr-1" style={{ backgroundColor: tag.color }} />
+                          <div className="w-1.5 h-1.5 rounded-full mr-1" style={{ backgroundColor: tag.color ?? undefined }} />
                           {tag.name}
                         </Badge>
                       ))}
@@ -673,7 +677,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                           } else {
                             const selectedTagIds = value.split(',');
                             const selectedTagObjects = drillTags.filter(tag => selectedTagIds.includes(tag.id));
-                            updateDrill(drill.id, { selected_tags: selectedTagObjects });
+                            updateDrill(drill.id, { selected_tags: selectedTagObjects as DrillTag[] });
                           }
                         }}
                       >
@@ -685,7 +689,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                           {drillTags.map((tag) => (
                             <SelectItem key={tag.id} value={tag.id}>
                               <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: tag.color }} />
+                                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: tag.color ?? undefined }} />
                                 {tag.name}
                               </div>
                             </SelectItem>
@@ -764,7 +768,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                                   <UserCheck className="w-3 h-3 text-muted-foreground shrink-0" />
                                   <Select
                                     value={subgroup.coach_id || 'none'}
-                                    onValueChange={(v) => updateSubgroup(drill.id, subgroup.id, { coach_id: v === 'none' ? undefined : v })}
+                                    onValueChange={(v) => updateSubgroup(drill.id, subgroup.id, { coach_id: v === 'none' ? undefined : v } as Partial<DrillSubgroup>)}
                                   >
                                     <SelectTrigger className="h-6 text-xs flex-1">
                                       <SelectValue placeholder="Assign coach" />

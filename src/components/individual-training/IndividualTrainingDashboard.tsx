@@ -282,7 +282,7 @@ export function IndividualTrainingDashboard({ userId, userPlayers = [] }: Indivi
                           )}
                           
                           <div className="flex flex-wrap gap-2">
-                            {plan.focus_areas.map((area) => (
+                            {plan.focus_areas.map((area: string) => (
                               <Badge key={area} variant="outline">
                                 {area}
                               </Badge>

@@ -147,8 +147,8 @@ export default function CalendarEvents() {
 
       const sessions = await IndividualTrainingService.getCalendarTrainingSessions(
         connectedPlayers.map(p => ({ id: p.id })),
-        startDate.toISOString().split('T')[0],
-        endDate.toISOString().split('T')[0]
+        startDate.toISOString().split('T')[0] ?? '',
+        endDate.toISOString().split('T')[0] ?? ''
       );
 
       logger.log('Loaded individual training sessions:', sessions.length);

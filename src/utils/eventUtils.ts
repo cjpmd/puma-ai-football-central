@@ -42,7 +42,7 @@ export const formatTime = (time: string | undefined | null): string => {
     // Parse the time string and format without seconds
     const [hours, minutes] = time.split(':');
     const date = new Date();
-    date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+    date.setHours(parseInt(hours ?? ''), parseInt(minutes ?? ''), 0, 0);
     
     return date.toLocaleTimeString('en-US', { 
       hour: 'numeric', 

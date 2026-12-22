@@ -159,10 +159,11 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
 
     setLoading(true);
     try {
-      const [entityType, entityId] = entity.id.split('_');
+      const [entityType, entityId] = entity.id.split('_') as [string, string];
 
       switch (entityType) {
         case 'team':
+          if (!user) throw new TypeError('user is null');
           const { error: teamError } = await supabase
             .from('user_teams')
             .delete()
@@ -172,6 +173,7 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
           break;
 
         case 'club':
+          if (!user) throw new TypeError('user is null');
           const { error: clubError } = await supabase
             .from('user_clubs')
             .delete()
@@ -181,6 +183,7 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
           break;
 
         case 'player':
+          if (!user) throw new TypeError('user is null');
           const { error: playerError } = await supabase
             .from('user_players')
             .delete()
@@ -235,6 +238,7 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
         throw new Error('Invalid club connection code');
       }
 
+      if (!user) throw new TypeError('user is null');
       const { error: linkError } = await supabase
         .from('user_clubs')
         .insert({
@@ -280,6 +284,7 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
         throw new Error('Invalid staff connection code');
       }
 
+      if (!user) throw new TypeError('user is null');
       const { error: linkError } = await supabase
         .from('user_staff')
         .insert({

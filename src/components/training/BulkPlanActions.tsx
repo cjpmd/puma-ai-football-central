@@ -82,8 +82,8 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
     title: '',
     objective_text: '',
     plan_type: 'coach',
-    start_date: new Date().toISOString().split('T')[0],
-    end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    start_date: new Date().toISOString().split('T')[0]!,
+    end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
     weekly_sessions: 3,
     focus_areas: [],
     visibility: 'teamStaff',
@@ -143,8 +143,8 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
         title: template.name,
         objective_text: template.description || '',
         plan_type: 'coach',
-        start_date: new Date().toISOString().split('T')[0],
-        end_date: endDate.toISOString().split('T')[0],
+        start_date: new Date().toISOString().split('T')[0]!,
+        end_date: endDate.toISOString().split('T')[0]!,
         weekly_sessions: template.weekly_sessions,
         focus_areas: template.focus_areas,
         visibility: 'teamStaff',
@@ -156,7 +156,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
         IndividualTrainingService.createPlan({
           ...planData,
           player_id: playerId,
-          coach_id: user?.id
+          ...(user?.id !== undefined ? { coach_id: user.id } : {})
         })
       );
 
@@ -194,7 +194,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
         IndividualTrainingService.createPlan({
           ...customPlanData,
           player_id: playerId,
-          coach_id: user?.id
+          ...(user?.id !== undefined ? { coach_id: user.id } : {})
         })
       );
 
@@ -208,8 +208,8 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
         title: '',
         objective_text: '',
         plan_type: 'coach',
-        start_date: new Date().toISOString().split('T')[0],
-        end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        start_date: new Date().toISOString().split('T')[0]!,
+        end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
         weekly_sessions: 3,
         focus_areas: [],
         visibility: 'teamStaff',
@@ -231,7 +231,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
         .from('training_plan_templates')
         .insert({
           ...templateData,
-          created_by: user?.id
+          ...(user?.id !== undefined ? { created_by: user.id } : {})
         });
 
       if (error) throw error;

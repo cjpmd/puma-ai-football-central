@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { supabase } from '@/integrations/supabase/client';
@@ -14,7 +14,7 @@ import { clearOfflineCache } from '@/lib/offlineCache';
 interface ConnectedPlayer {
   id: string;
   name: string;
-  photoUrl?: string;
+  photoUrl?: string | null;
   team: Team;
   relationship: string;
   squadNumber: number;
@@ -141,7 +141,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           throw error;
         }
 
-        if (!mounted) return;
+        if (!mounted) return undefined;
 
         if (existingSession?.user) {
           logger.log('Existing session found, setting initial state...');
@@ -195,6 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setInitialized(true);
           }
         }
+        return undefined;
       }
     };
 
@@ -354,8 +355,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : [],
         managed_player_ids: managedPlayerIds,
         avatar_url: (profileData as any).avatar_url ?? null,
-        created_at: profileData.created_at,
-        updated_at: profileData.updated_at,
+        created_at: profileData.created_at as string,
+        updated_at: profileData.updated_at as string,
       };
 
       setProfile(transformedProfile);
@@ -565,16 +566,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const validClubs: Club[] = (clubRows || []).map(clubData => ({
         id: clubData.id,
         name: clubData.name,
-        referenceNumber: clubData.reference_number,
-        serialNumber: clubData.serial_number,
+        referenceNumber: clubData.reference_number as string,
+        serialNumber: clubData.serial_number as string,
         logoUrl: clubData.logo_url,
         teams: [],
         subscriptionType: (clubData.subscription_type || 'free') as Club['subscriptionType'],
-        userGroupTier: clubData.user_group_tier as Club['userGroupTier'],
+        userGroupTier: clubData.user_group_tier as NonNullable<Club['userGroupTier']>,
         officials: [],
         facilities: [],
-        createdAt: clubData.created_at,
-        updatedAt: clubData.updated_at,
+        createdAt: clubData.created_at as string,
+        updatedAt: clubData.updated_at as string,
       }));
 
       setClubs(validClubs);
@@ -819,7 +820,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     clubs,
     connectedPlayers,
     allTeams,
-    currentTeam: allTeams && allTeams.length > 0 ? allTeams[0] : null,
+    currentTeam: allTeams && allTeams.length > 0 ? allTeams[0] ?? null : null,
     loading,
     login,
     logout: signOut,

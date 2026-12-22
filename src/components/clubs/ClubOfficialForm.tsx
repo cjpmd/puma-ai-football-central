@@ -76,13 +76,14 @@ export const ClubOfficialForm = ({
       }
 
       // Then insert the new club official
+      const assignedBy = (await supabase.auth.getUser()).data.user?.id;
       const { error } = await supabase
         .from('club_officials')
         .insert({
           club_id: clubId,
           user_id: userData.id,
           role: role,
-          assigned_by: (await supabase.auth.getUser()).data.user?.id
+          ...(assignedBy !== undefined ? { assigned_by: assignedBy } : {})
         });
 
       if (error) {

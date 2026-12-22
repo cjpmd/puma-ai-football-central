@@ -12,21 +12,22 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Users, Search, Shield, CheckCircle, Plus, Building2, MoreVertical, UserPlus, ArrowRightLeft, PauseCircle, PlayCircle, UserX, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesInsert } from '@/integrations/supabase/types';
 import { ClubStaffInviteModal } from './ClubStaffInviteModal';
 
 interface StaffMember {
   id: string;
   name: string;
   email: string;
-  phone?: string;
+  phone?: string | undefined;
   role: string;
   teamId: string;
   teamName: string;
   ageGroup: string;
   pvgChecked: boolean;
-  pvgCheckedBy?: string;
-  pvgCheckedAt?: string;
-  userId?: string;
+  pvgCheckedBy?: string | undefined;
+  pvgCheckedAt?: string | undefined;
+  userId?: string | undefined;
   requiresPvg: boolean;
   suspended: boolean;
 }
@@ -264,12 +265,13 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
   const updatePVGStatus = async (staffId: string, checked: boolean) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
+      const pvgCheckedBy = checked ? user?.id : null;
       const { data: updatedRows, error: teamStaffError } = await supabase
         .from('team_staff')
         .update({
           pvg_checked: checked,
           pvg_checked_at: checked ? new Date().toISOString() : null,
-          pvg_checked_by: checked ? user?.id : null,
+          ...(pvgCheckedBy !== undefined ? { pvg_checked_by: pvgCheckedBy } : {}),
         })
         .eq('id', staffId)
         .select('id');
@@ -284,11 +286,11 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
               user_id: member.userId,
               name: member.name,
               email: member.email,
-              phone: member.phone,
+              ...(member.phone !== undefined ? { phone: member.phone } : {}),
               role: member.role,
               pvg_checked: checked,
               pvg_checked_at: checked ? new Date().toISOString() : null,
-              pvg_checked_by: checked ? user?.id : null,
+              ...(pvgCheckedBy !== undefined ? { pvg_checked_by: pvgCheckedBy } : {}),
             });
           if (insertError) throw insertError;
         } else {
@@ -346,16 +348,16 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
           .from('team_staff')
           .insert({
             team_id: assignTargetTeamId,
-            user_id: member.userId,
+            ...(member.userId !== undefined ? { user_id: member.userId } : {}),
             name: member.name,
             email: member.email,
-            phone: member.phone,
+            ...(member.phone !== undefined ? { phone: member.phone } : {}),
             role: member.role,
             pvg_checked: member.pvgChecked,
-            pvg_checked_at: member.pvgCheckedAt,
-            pvg_checked_by: member.pvgCheckedBy,
+            ...(member.pvgCheckedAt !== undefined ? { pvg_checked_at: member.pvgCheckedAt } : {}),
+            ...(member.pvgCheckedBy !== undefined ? { pvg_checked_by: member.pvgCheckedBy } : {}),
             suspended: false,
-          });
+          } as TablesInsert<'team_staff'>);
         if (error) throw error;
       }
 

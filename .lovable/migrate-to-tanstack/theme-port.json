@@ -1,0 +1,219 @@
+{
+ "customizations": [
+  {
+   "token": "--background..--ring palette (:root, hsl)",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".dark palette",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--radius",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--sidebar-* palette",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--ios-bg",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--ios-bg2",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--ios-purple-500",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--ios-purple-300",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "--ios-glass-blur",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "puma-purple",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "puma-blue",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "puma-green",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "puma-amber",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "puma-red",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "ios-bg",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "ios-bg2",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "ios-surface",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "ios-glass",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "ios-hairline",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "spacing safe-top/bottom/left/right",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "font-sans Inter",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-ping",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animate-flip",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "accordion-down/up",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "container",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "perspective-1000",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "transform-style-preserve-3d",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "backface-hidden",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "rotate-y-180",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".line-clamp-2",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".safe-area-root",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "html/body/#root background",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "body gradient",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".fade-in + fadeIn",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "splashLogo + .animate-splash-logo",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".player-availability-*",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".ios-glass*",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".ios-card*",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".ios-divider",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".ios-wallpaper-*",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": ".pitch",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "match-day-pack.css import",
+   "source": "src/index.css / tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "Inter web font @import",
+   "source": "src/index.css",
+   "reappliedIn": "src/routes/__root.tsx"
+  }
+ ]
+}

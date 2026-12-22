@@ -11,7 +11,7 @@ import { PlayerKitOverviewModal } from '../teams/PlayerKitOverviewModal';
 interface KitIssue {
   id: string;
   kit_item_name: string;
-  kit_size?: string;
+  kit_size?: string | null | undefined;
   quantity: number;
   date_issued: string;
   player_ids: string[];

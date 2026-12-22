@@ -20,7 +20,7 @@ export function Pricing() {
         
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-2 mt-12">
           {/* Free Plan */}
-          <div className="flex flex-col overflow-hidden rounded-lg border bg-white shadow-sm transition-all hover:shadow-md">
+          <div className="flex flex-col overflow-hidden rounded-lg border bg-white shadow-xs transition-all hover:shadow-md">
             <div className="flex flex-col justify-between space-y-4 p-6">
               <div>
                 <h3 className="text-2xl font-bold">Free</h3>
@@ -56,7 +56,7 @@ export function Pricing() {
           </div>
           
           {/* Analytics+ Plan */}
-          <div className="relative flex flex-col overflow-hidden rounded-lg border bg-white shadow-sm transition-all hover:shadow-md">
+          <div className="relative flex flex-col overflow-hidden rounded-lg border bg-white shadow-xs transition-all hover:shadow-md">
             <div className="absolute top-0 right-0 bg-puma-blue-500 text-white text-xs px-3 py-1 rounded-bl-lg">
               Most Popular
             </div>
@@ -110,13 +110,13 @@ export function Pricing() {
             The club or team manager controls the subscription amount and payment frequency.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row justify-center gap-6">
-            <div className="flex flex-col items-center p-6 bg-white rounded-lg shadow-sm border">
+            <div className="flex flex-col items-center p-6 bg-white rounded-lg shadow-xs border">
               <h4 className="font-bold text-lg">Full Squad</h4>
               <p className="text-sm text-gray-500 mt-2">
                 Complete access to all team activities and resources
               </p>
             </div>
-            <div className="flex flex-col items-center p-6 bg-white rounded-lg shadow-sm border">
+            <div className="flex flex-col items-center p-6 bg-white rounded-lg shadow-xs border">
               <h4 className="font-bold text-lg">Training</h4>
               <p className="text-sm text-gray-500 mt-2">
                 Access to training sessions only

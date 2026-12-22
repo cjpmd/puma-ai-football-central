@@ -105,7 +105,7 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
 const humaniseType = (t: string) =>
   t.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
-const GAME_DAY_META: Record<string, { label: string; icon: JSX.Element }> = {
+const GAME_DAY_META: Record<string, { label: string; icon: React.JSX.Element }> = {
   goal: { label: 'Goals', icon: <Target className="h-6 w-6 text-[#b89fff]" /> },
   assist: { label: 'Assists', icon: <Target className="h-6 w-6 text-teal-400" /> },
   save: { label: 'Saves', icon: <Shield className="h-6 w-6 text-[#b89fff]" /> },
@@ -207,7 +207,7 @@ export default function MyTeamMobile() {
         const teamNumbersInScores = new Set<number>();
         Object.keys(scores).forEach(k => {
           const m = /^team_(\d+)$/.exec(k);
-          if (m) teamNumbersInScores.add(parseInt(m[1], 10));
+          if (m?.[1]) teamNumbersInScores.add(parseInt(m[1], 10));
         });
 
         // Synthesize category entries for team numbers that have a score
@@ -353,7 +353,7 @@ export default function MyTeamMobile() {
       const attendanceMap = new Map<string, number>();
       let totalAppearances = 0;
       attendedKeys.forEach(key => {
-        const [eid] = key.split(':');
+        const [eid = ''] = key.split(':');
         const et = eventTypeById.get(eid) || 'unknown';
         attendanceMap.set(et, (attendanceMap.get(et) || 0) + 1);
         totalAppearances++;
@@ -580,7 +580,7 @@ export default function MyTeamMobile() {
         {allSeasons.length > 0 && (
           <div className="flex items-center justify-center gap-2">
             <button
-              onClick={() => setSelectedSeason(allSeasons[selectedIndex - 1])}
+              onClick={() => { const prevSeason = allSeasons[selectedIndex - 1]; if (prevSeason) setSelectedSeason(prevSeason); }}
               disabled={!canGoPrev}
               className="p-1.5 rounded-full transition-opacity disabled:opacity-25"
               style={{ color: '#b89fff' }}
@@ -602,7 +602,7 @@ export default function MyTeamMobile() {
             </button>
 
             <button
-              onClick={() => setSelectedSeason(allSeasons[selectedIndex + 1])}
+              onClick={() => { const nextSeason = allSeasons[selectedIndex + 1]; if (nextSeason) setSelectedSeason(nextSeason); }}
               disabled={!canGoNext}
               className="p-1.5 rounded-full transition-opacity disabled:opacity-25"
               style={{ color: '#b89fff' }}

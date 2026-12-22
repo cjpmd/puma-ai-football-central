@@ -107,19 +107,19 @@ const buildUserTeamContext = (
       userTeamConnections,
       isMultipleTeams: false,
       displayTime: {
-        start_time: event.start_time,
+        start_time: event.start_time ?? null,
         meeting_time: event.meeting_time || null,
         display_text: event.start_time || 'TBD'
       }
     };
   } else if (relevantTeamTimes.length === 1) {
     // User connected to one team - show that team's specific times
-    const teamTime = relevantTeamTimes[0];
+    const teamTime = relevantTeamTimes[0]!;
     return {
       userTeamConnections,
       isMultipleTeams: false,
       displayTime: {
-        start_time: teamTime.startTime || event.start_time,
+        start_time: (teamTime.startTime || event.start_time) ?? null,
         meeting_time: teamTime.meetingTime || event.meeting_time || null,
         display_text: teamTime.startTime || event.start_time || 'TBD'
       }
@@ -127,13 +127,13 @@ const buildUserTeamContext = (
   } else {
     // User connected to multiple teams - instead of showing "Multiple Times",
     // prioritize the first team they're connected to or fall back to event default
-    const primaryTeamTime = relevantTeamTimes[0];
+    const primaryTeamTime = relevantTeamTimes[0]!;
 
     return {
       userTeamConnections,
       isMultipleTeams: true,
       displayTime: {
-        start_time: primaryTeamTime.startTime || event.start_time,
+        start_time: (primaryTeamTime.startTime || event.start_time) ?? null,
         meeting_time: primaryTeamTime.meetingTime || event.meeting_time || null,
         display_text: primaryTeamTime.startTime || event.start_time || 'TBD'
       }
@@ -145,7 +145,7 @@ const defaultEventContext = (event: DatabaseEvent): UserTeamContext => ({
   userTeamConnections: [],
   isMultipleTeams: false,
   displayTime: {
-    start_time: event.start_time,
+    start_time: event.start_time ?? null,
     meeting_time: event.meeting_time || null,
     display_text: event.start_time || 'TBD'
   }
@@ -182,7 +182,7 @@ export const getUserContextsForEvents = async (
 
   try {
     const [userTeamConnections, { data: teamTimes, error }] = await Promise.all([
-      getUserTeamConnections(userId, events[0].id),
+      getUserTeamConnections(userId, events[0]!.id),
       supabase
         .from('event_teams')
         .select('event_id, team_number, start_time, meeting_time')

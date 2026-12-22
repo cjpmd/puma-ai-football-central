@@ -86,7 +86,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
   const collisionDetectionStrategy: CollisionDetection = (args) => {
     const getType = (id: UniqueIdentifier) => {
       const container = args.droppableContainers.find(c => c.id === id);
-      return container?.data?.current?.type as string | undefined;
+      return container?.data?.current?.['type'] as string | undefined;
     };
 
     const pointerCollisions = pointerWithin(args);
@@ -201,8 +201,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
         abbreviation: positionData?.abbreviation || getDefaultAbbreviation(pos.position),
         positionGroup: positionData?.positionGroup || getPositionGroup(pos.position),
         x: pos.x,
-        y: pos.y,
-        playerId: undefined
+        y: pos.y
       };
     });
   };
@@ -262,7 +261,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
       }
       
       if (matchIndex !== -1) {
-        updatedPositions[matchIndex] = { ...updatedPositions[matchIndex], playerId: oldPos.playerId };
+        updatedPositions[matchIndex] = { ...updatedPositions[matchIndex]!, playerId: oldPos.playerId };
       }
     });
     
@@ -288,7 +287,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
       duration: 8,
       positions: positionsWithPlayers,
       substitutes: lastPeriod ? [...lastPeriod.substitutes] : [],
-      captainId: globalCaptainId
+      ...(globalCaptainId !== undefined ? { captainId: globalCaptainId } : {})
     };
 
     onPeriodsChange([...periods, newPeriod]);
@@ -339,11 +338,11 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
 
   // Swipe handlers for mobile
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+    touchStartX.current = e.touches[0]!.clientX;
   }, []);
 
   const handleTouchEnd = useCallback((e: React.TouchEvent) => {
-    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndX = e.changedTouches[0]!.clientX;
     const diff = touchStartX.current - touchEndX;
     
     if (Math.abs(diff) > 30) {
@@ -369,7 +368,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
     
     if (dragId.includes('|')) {
       const parts = dragId.split('|');
-      playerId = parts[parts.length - 1];
+      playerId = parts[parts.length - 1]!;
     } else {
       playerId = dragId;
     }
@@ -398,7 +397,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
 
     if (overId.includes('-position-')) {
       const parts = overId.split('-position-');
-      const positionIndex = parseInt(parts[1]);
+      const positionIndex = parseInt(parts[1]!);
       movePlayerToPosition(playerId, currentPeriod.id, positionIndex);
     } else if (overId.startsWith('substitutes-')) {
       movePlayerToSubstitutes(playerId, currentPeriod.id);
@@ -422,7 +421,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
         if (subIndex > -1) newSubstitutes.splice(subIndex, 1);
         
         newPositions.forEach(pos => {
-          if (pos.playerId === playerId) pos.playerId = undefined;
+          if (pos.playerId === playerId) delete pos.playerId;
         });
         
         if (newPositions[positionIndex]) {
@@ -444,7 +443,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
         const newSubstitutes = [...period.substitutes];
         
         newPositions.forEach(pos => {
-          if (pos.playerId === playerId) pos.playerId = undefined;
+          if (pos.playerId === playerId) delete pos.playerId;
         });
         
         const existingSubIndex = newSubstitutes.indexOf(playerId);
@@ -555,14 +554,14 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                 const getPlayerInitials = (name: string) => {
                   const parts = name.split(' ');
                   if (parts.length >= 2) {
-                    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+                    return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
                   }
                   return name.substring(0, 2).toUpperCase();
                 };
                 
                 const getPlayerSurname = (name: string): string => {
                   const parts = name.trim().split(' ');
-                  return parts.length > 1 ? parts[parts.length - 1] : parts[0];
+                  return (parts.length > 1 ? parts[parts.length - 1] : parts[0])!;
                 };
                 
                 return (
@@ -571,7 +570,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                     <PositionSlot
                       id={`${currentPeriod.id}-position-${index}`}
                       position={position}
-                      player={player}
+                      {...(player !== undefined ? { player } : {})}
                       isCaptain={isCaptain}
                       nameDisplayOption={nameDisplayOption}
                     />
@@ -585,8 +584,8 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                         isPositionsLocked={effectivelyLocked}
                         periodId={currentPeriod.id}
                         positionIndex={index}
-                        kitDesign={kitDesign}
-                        goalkeeperKitDesign={goalkeeperKitDesign}
+                        {...(kitDesign !== undefined ? { kitDesign } : {})}
+                        {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
                         nameDisplayOption={nameDisplayOption}
                         gameFormat={gameFormat}
                       />

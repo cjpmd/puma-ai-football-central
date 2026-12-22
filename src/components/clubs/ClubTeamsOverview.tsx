@@ -16,8 +16,8 @@ interface TeamSummary {
   playerCount: number;
   staffCount: number;
   upcomingEventsCount: number;
-  recentEventTitle?: string;
-  recentEventDate?: string;
+  recentEventTitle?: string | undefined;
+  recentEventDate?: string | undefined;
 }
 
 interface ClubTeamsOverviewProps {

@@ -24,7 +24,7 @@ const transferSchema = z.object({
   ),
 });
 
-type TransferFormErrors = { toTeamId?: string; dataTransferOptions?: string };
+type TransferFormErrors = { toTeamId?: string | undefined; dataTransferOptions?: string | undefined };
 
 interface PlayerTransferFormProps {
   player: Player;
@@ -82,8 +82,8 @@ export const PlayerTransferForm: React.FC<PlayerTransferFormProps> = ({
           seasonStart: team.season_start,
           seasonEnd: team.season_end,
           subscriptionType: team.subscription_type as SubscriptionType,
-          createdAt: team.created_at,
-          updatedAt: team.updated_at,
+          createdAt: team.created_at as string,
+          updatedAt: team.updated_at as string,
           performanceCategories: team.performance_categories || [],
           kitIcons: (team.kit_icons as { home: string; away: string; training: string; goalkeeper: string }) || { home: '', away: '', training: '', goalkeeper: '' }
         })));

@@ -61,9 +61,9 @@ export const ProgressMilestonesTracker: React.FC<ProgressMilestonesTrackerProps>
     try {
       await IndividualTrainingService.createMilestone(plan.id, {
         milestone_name: milestoneName,
-        target_value: targetValue ? parseFloat(targetValue) : undefined,
-        unit: unit.trim() || undefined,
-        notes: notes.trim() || undefined
+        ...(targetValue ? { target_value: parseFloat(targetValue) } : {}),
+        ...(unit.trim() ? { unit: unit.trim() } : {}),
+        ...(notes.trim() ? { notes: notes.trim() } : {})
       });
 
       toast.success('Milestone created successfully');

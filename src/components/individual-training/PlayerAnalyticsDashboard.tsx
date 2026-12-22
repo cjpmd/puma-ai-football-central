@@ -102,7 +102,7 @@ export const PlayerAnalyticsDashboard: React.FC<PlayerAnalyticsDashboardProps> =
   const getFocusAreaProgress = () => {
     if (analytics.length === 0) return [];
     
-    const latestAnalytics = analytics[0];
+    const latestAnalytics = analytics[0]!;
     return Object.entries(latestAnalytics.focus_area_progress).map(([area, progress]) => ({
       area: area.replace('_', ' '),
       progress: typeof progress === 'number' ? progress : 0,
@@ -113,7 +113,7 @@ export const PlayerAnalyticsDashboard: React.FC<PlayerAnalyticsDashboardProps> =
   const getCorrelationData = () => {
     if (correlations.length === 0) return [];
     
-    const latestCorrelation = correlations[0];
+    const latestCorrelation = correlations[0]!;
     return Object.entries(latestCorrelation.correlation_scores).map(([skill, score]) => ({
       skill: skill.replace('_', ' '),
       correlation: score * 100,

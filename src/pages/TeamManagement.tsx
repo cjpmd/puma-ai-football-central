@@ -120,8 +120,8 @@ const TeamManagement = () => {
         ageGroup: team.age_group,
         seasonStart: team.season_start,
         seasonEnd: team.season_end,
-        clubId: team.club_id,
-        yearGroupId: team.year_group_id,
+        clubId: team.club_id as string,
+        yearGroupId: team.year_group_id as string,
         gameFormat: team.game_format as GameFormat,
         subscriptionType: (team.subscription_type as SubscriptionType) || 'free',
         performanceCategories: team.performance_categories || [],
@@ -130,12 +130,12 @@ const TeamManagement = () => {
           { home: '', away: '', training: '', goalkeeper: '' },
         logoUrl: team.logo_url,
         kitDesigns: team.kit_designs ? team.kit_designs as any : undefined,
-        managerName: team.manager_name,
-        managerEmail: team.manager_email,
-        managerPhone: team.manager_phone,
+        managerName: team.manager_name as string,
+        managerEmail: team.manager_email as string,
+        managerPhone: team.manager_phone as string,
         gameDuration: team.game_duration || 90,
-        createdAt: team.created_at,
-        updatedAt: team.updated_at,
+        createdAt: team.created_at as string,
+        updatedAt: team.updated_at as string,
         clubName: team.clubs?.name || 'Independent',
         playerCount: team.players?.[0]?.count || 0,
         isReadOnly: false // Club admins can edit all teams in their clubs
@@ -179,12 +179,12 @@ const TeamManagement = () => {
       const convertedClubs: Club[] = (data || []).map(club => ({
         id: club.id,
         name: club.name,
-        referenceNumber: club.reference_number,
-        serialNumber: club.serial_number,
+        referenceNumber: club.reference_number as string,
+        serialNumber: club.serial_number as string,
         subscriptionType: (club.subscription_type as SubscriptionType) || 'free',
         logoUrl: club.logo_url,
-        createdAt: club.created_at,
-        updatedAt: club.updated_at
+        createdAt: club.created_at as string,
+        updatedAt: club.updated_at as string
       }));
 
       setAllClubs(convertedClubs);
@@ -214,8 +214,8 @@ const TeamManagement = () => {
         ageGroup: team.age_group,
         seasonStart: team.season_start,
         seasonEnd: team.season_end,
-        clubId: team.club_id,
-        yearGroupId: team.year_group_id,
+        clubId: team.club_id as string,
+        yearGroupId: team.year_group_id as string,
         gameFormat: team.game_format as GameFormat,
         subscriptionType: (team.subscription_type as SubscriptionType) || 'free',
         performanceCategories: team.performance_categories || [],
@@ -224,12 +224,12 @@ const TeamManagement = () => {
           { home: '', away: '', training: '', goalkeeper: '' },
         logoUrl: team.logo_url,
         kitDesigns: team.kit_designs ? team.kit_designs as any : undefined,
-        managerName: team.manager_name,
-        managerEmail: team.manager_email,
-        managerPhone: team.manager_phone,
+        managerName: team.manager_name as string,
+        managerEmail: team.manager_email as string,
+        managerPhone: team.manager_phone as string,
         gameDuration: team.game_duration || 90,
-        createdAt: team.created_at,
-        updatedAt: team.updated_at,
+        createdAt: team.created_at as string,
+        updatedAt: team.updated_at as string,
         clubName: team.clubs?.name || 'Independent',
         playerCount: team.players?.[0]?.count || 0,
         isReadOnly: isGlobalAdmin ? false : !isUserTeamAdmin(team.id)
@@ -273,8 +273,8 @@ const TeamManagement = () => {
         ageGroup: team.age_group,
         seasonStart: team.season_start,
         seasonEnd: team.season_end,
-        clubId: team.club_id,
-        yearGroupId: team.year_group_id,
+        clubId: team.club_id as string,
+        yearGroupId: team.year_group_id as string,
         gameFormat: team.game_format as GameFormat,
         subscriptionType: (team.subscription_type as SubscriptionType) || 'free',
         performanceCategories: team.performance_categories || [],
@@ -283,12 +283,12 @@ const TeamManagement = () => {
           { home: '', away: '', training: '', goalkeeper: '' },
         logoUrl: team.logo_url,
         kitDesigns: team.kit_designs ? team.kit_designs as any : undefined,
-        managerName: team.manager_name,
-        managerEmail: team.manager_email,
-        managerPhone: team.manager_phone,
+        managerName: team.manager_name as string,
+        managerEmail: team.manager_email as string,
+        managerPhone: team.manager_phone as string,
         gameDuration: team.game_duration || 90,
-        createdAt: team.created_at,
-        updatedAt: team.updated_at,
+        createdAt: team.created_at as string,
+        updatedAt: team.updated_at as string,
         isReadOnly: true
       }));
 
@@ -386,24 +386,25 @@ const TeamManagement = () => {
   const handleCreateTeam = async (teamData: Partial<Team>) => {
     try {
       const { data, error } = await supabase.from('teams').insert([{
-        name: teamData.name,
-        age_group: teamData.ageGroup,
-        season_start: teamData.seasonStart,
-        season_end: teamData.seasonEnd,
+        name: teamData.name as string,
+        age_group: teamData.ageGroup as string,
+        season_start: teamData.seasonStart as string,
+        season_end: teamData.seasonEnd as string,
         club_id: teamData.clubId || null,
-        game_format: teamData.gameFormat,
+        game_format: teamData.gameFormat as GameFormat,
         subscription_type: teamData.subscriptionType || 'free',
         performance_categories: teamData.performanceCategories || [],
         kit_icons: teamData.kitIcons || { home: '', away: '', training: '', goalkeeper: '' },
-        logo_url: teamData.logoUrl,
-        manager_name: teamData.managerName,
-        manager_email: teamData.managerEmail,
-        manager_phone: teamData.managerPhone,
+        logo_url: teamData.logoUrl as string | null,
+        manager_name: teamData.managerName as string | null,
+        manager_email: teamData.managerEmail as string | null,
+        manager_phone: teamData.managerPhone as string | null,
       }]).select().single();
 
       if (error) throw error;
 
       if (data) {
+        if (!user) throw new TypeError('user is null');
         await supabase
           .from('user_teams')
           .insert({

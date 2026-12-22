@@ -1,6 +1,7 @@
 
+import { useEffect, useMemo } from 'react';
 import { logger } from '@/lib/logger';
-import { Navigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface ProtectedRouteProps {
@@ -10,6 +11,25 @@ interface ProtectedRouteProps {
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { session, loading, user } = useAuth();
   const location = useLocation();
+  // Stable, plain snapshot of where the visitor was heading. Passing the live
+  // location object would nest the previous state inside the new one on every
+  // render and loop the redirect.
+  const from = useMemo(
+    () => ({ pathname: location.pathname, search: location.search, hash: location.hash }),
+    [location.pathname, location.search, location.hash],
+  );
+
+  const navigate = useNavigate();
+  const signedOut = !loading && (!session || !user);
+
+  // Redirect once per signed-out state. A <Navigate> element here re-fires on
+  // every re-render the navigation itself causes, which loops.
+  useEffect(() => {
+    if (signedOut) {
+      logger.log('No session or user, redirecting to auth');
+      navigate('/auth', { state: { from }, replace: true });
+    }
+  }, [signedOut, navigate, from]);
 
   logger.log('ProtectedRoute - loading:', loading, 'session:', !!session, 'user:', !!user);
 
@@ -23,8 +43,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   }
 
   if (!session || !user) {
-    logger.log('No session or user, redirecting to auth');
-    return <Navigate to="/auth" state={{ from: location }} replace />;
+    return null;
   }
 
   return <>{children}</>;

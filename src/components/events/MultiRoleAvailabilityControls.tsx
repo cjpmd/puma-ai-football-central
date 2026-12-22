@@ -24,12 +24,12 @@ interface EventAvailability {
 
 interface UserProfile {
   id: string;
-  name: string;
-  photoUrl?: string;
+  name: string | null;
+  photoUrl?: string | undefined;
   linkedPlayer?: {
     name: string;
-    photo_url?: string;
-  };
+    photo_url?: string | null | undefined;
+  } | null | undefined;
 }
 
 interface MultiRoleAvailabilityControlsProps {
@@ -94,7 +94,7 @@ export const MultiRoleAvailabilityControls: React.FC<MultiRoleAvailabilityContro
           .limit(1);
 
         if (playerInvitations && playerInvitations.length > 0) {
-          linkedPlayerId = playerInvitations[0].player_id;
+          linkedPlayerId = playerInvitations[0]!.player_id;
           hasPlayerInvitation = true;
         }
       }
@@ -128,7 +128,7 @@ export const MultiRoleAvailabilityControls: React.FC<MultiRoleAvailabilityContro
 
         // "Everyone" event — use first linked player
         if (userPlayerIds.length > 0) {
-          linkedPlayerId = userPlayerIds[0];
+          linkedPlayerId = userPlayerIds[0]!;
           hasPlayerInvitation = true;
         }
 
@@ -326,11 +326,11 @@ export const MultiRoleAvailabilityControls: React.FC<MultiRoleAvailabilityContro
         displayName = formatPlayerName(userProfile.linkedPlayer.name, 'firstName');
         photoUrl = userProfile.linkedPlayer.photo_url || undefined;
       } else if (role === 'staff') {
-        displayName = formatPlayerName(userProfile.name, 'firstName');
+        displayName = formatPlayerName(userProfile.name ?? '', 'firstName');
         // No photo for staff role - use initials only
         photoUrl = undefined;
       } else {
-        displayName = formatPlayerName(userProfile.name, 'firstName');
+        displayName = formatPlayerName(userProfile.name ?? '', 'firstName');
       }
     }
 

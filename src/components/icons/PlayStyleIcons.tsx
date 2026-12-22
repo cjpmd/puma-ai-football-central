@@ -1,7 +1,7 @@
 import React from 'react';
 import { FIFA_CATEGORY_COLORS } from '@/data/fifaPlayStyles';
 
-type IconProps = { size?: number; className?: string };
+type IconProps = { size?: number; className?: string | undefined };
 
 // Wraps children in a circle badge with category background colour
 const Badge = (

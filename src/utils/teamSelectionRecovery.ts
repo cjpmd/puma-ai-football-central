@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 export interface PlayerStatsData {
   player_id: string;
-  position: string;
+  position: string | null;
   minutes_played: number;
   is_captain: boolean;
   is_substitute: boolean;
@@ -71,10 +71,7 @@ export const recoverTeamSelectionFromStats = async (eventId: string) => {
     // Group by team_number and period_number
     const groupedStats = playerStats.reduce((acc, stat) => {
       const key = `${stat.team_number}-${stat.period_number}`;
-      if (!acc[key]) {
-        acc[key] = [];
-      }
-      acc[key].push(stat);
+      (acc[key] ??= []).push(stat);
       return acc;
     }, {} as Record<string, PlayerStatsData[]>);
 
@@ -85,6 +82,7 @@ export const recoverTeamSelectionFromStats = async (eventId: string) => {
     
     for (const [key, stats] of Object.entries(groupedStats)) {
       const [teamNumber, periodNumber] = key.split('-').map(Number);
+      if (teamNumber === undefined || periodNumber === undefined) continue;
       
       logger.log(`Processing team ${teamNumber}, period ${periodNumber} with ${stats.length} players`);
       

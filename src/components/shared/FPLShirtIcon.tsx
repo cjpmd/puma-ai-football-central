@@ -35,11 +35,11 @@ export const FPLShirtIcon: React.FC<FPLShirtIconProps> = ({
   return (
     <KitShirt
       className={className}
-      primary={shirtColor}
-      secondary={stripeColor || sleeveColor}
-      collar={collarColor}
+      {...(shirtColor !== undefined ? { primary: shirtColor } : {})}
+      {...((stripeColor || sleeveColor) !== undefined ? { secondary: stripeColor || sleeveColor } : {})}
+      {...(collarColor !== undefined ? { collar: collarColor } : {})}
       pattern={resolvedPattern}
-      squadNumber={squadNumber}
+      {...(squadNumber !== undefined ? { squadNumber } : {})}
       size={size ?? 64}
     />
   );

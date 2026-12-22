@@ -1,7 +1,7 @@
 
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -156,7 +156,7 @@ export const CalendarGridView: React.FC<CalendarGridViewProps> = ({
       const { data: categoriesData, error: categoriesError } = await supabase
         .from('performance_categories')
         .select('*')
-        .eq('team_id', teams[0].id);
+        .eq('team_id', teams[0]!.id);
 
       if (categoriesError) throw categoriesError;
       
@@ -485,7 +485,7 @@ export const CalendarGridView: React.FC<CalendarGridViewProps> = ({
                            {/* Time Display - now shows team-specific times */}
                            {eventTimeContexts[event.id] && (
                              <div className="text-xs text-muted-foreground">
-                               {formatEventTimeDisplay(eventTimeContexts[event.id])}
+                               {formatEventTimeDisplay(eventTimeContexts[event.id]!)}
                              </div>
                            )}
 

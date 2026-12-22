@@ -23,7 +23,7 @@ interface Player {
   dateOfBirth: string;
   squadNumber: number;
   type: string;
-  status: string;
+  status: string | null;
   teamId: string;
   teamName: string;
   ageGroup: string;
@@ -162,7 +162,7 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
         }
         const profile = profileMap[up.user_id];
         if (profile) {
-          acc[up.player_id].push({
+          acc[up.player_id]!.push({
             id: profile.id,
             name: profile.name || '',
             email: profile.email || ''

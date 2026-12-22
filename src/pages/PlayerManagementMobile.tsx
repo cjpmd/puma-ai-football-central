@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Search, Plus, Key, UserPlus, Heart, LayoutGrid, List, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClubContext } from '@/contexts/ClubContext';
 import { useTeamContext } from '@/contexts/TeamContext';
@@ -175,7 +176,7 @@ export default function PlayerManagementMobile() {
       if (error) throw error;
       
       // Transform database players to display format
-      const transformedPlayers: Player[] = (data || []).map((player: DatabasePlayerRow) => ({
+      const transformedPlayers: Player[] = ((data || []) as DatabasePlayerRow[]).map((player: DatabasePlayerRow) => ({
         id: player.id,
         name: player.name,
         squadNumber: player.squad_number,
@@ -192,15 +193,15 @@ export default function PlayerManagementMobile() {
         comments: player.comments || [],
         matchStats: player.match_stats || {},
         kitSizes: player.kit_sizes || {},
-        performanceCategoryId: player.performance_category_id,
-        photoUrl: player.photo_url,
+        ...(player.performance_category_id !== undefined ? { performanceCategoryId: player.performance_category_id } : {}),
+        ...(player.photo_url !== undefined ? { photoUrl: player.photo_url } : {}),
         cardDesignId: player.card_design_id || 'goldRare',
         funStats: player.fun_stats || {},
-        playStyle: player.play_style,
-        linkingCode: player.linking_code,
-        parentId: player.parent_id,
-        leaveDate: player.leave_date,
-        leaveComments: player.leave_comments,
+        ...(player.play_style !== undefined ? { playStyle: player.play_style } : {}),
+        ...(player.linking_code !== undefined ? { linkingCode: player.linking_code } : {}),
+        ...(player.parent_id !== undefined ? { parentId: player.parent_id } : {}),
+        ...(player.leave_date !== undefined ? { leaveDate: player.leave_date } : {}),
+        ...(player.leave_comments !== undefined ? { leaveComments: player.leave_comments } : {}),
         createdAt: player.created_at,
         updatedAt: player.updated_at
       }));
@@ -251,14 +252,12 @@ export default function PlayerManagementMobile() {
   );
 
   // Mock team data for the cards - use current team from context
-  const teamForCard: Team = currentTeam || {
+  // Placeholder team: seasonStart/seasonEnd are intentionally left unset, hence the assertion.
+  const teamForCard: Team = currentTeam || ({
     id: 'mock-team-id',
     name: 'Team',
-    logoUrl: undefined,
     ageGroup: 'Unknown',
     gameFormat: '11-a-side' as const,
-    seasonStart: undefined,
-    seasonEnd: undefined,
     subscriptionType: 'free' as const,
     kitIcons: {
       home: '',
@@ -266,10 +265,10 @@ export default function PlayerManagementMobile() {
       training: '',
       goalkeeper: ''
     },
-    performanceCategories: [],
+    performanceCategories: [] as string[],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
-  };
+  } as Team);
 
   const handleEditPlayer = (player: Player) => {
     setSelectedPlayer(player);
@@ -461,7 +460,7 @@ export default function PlayerManagementMobile() {
 
       // Update local player state with DB-returned value for consistency
       setPlayers(prev => prev.map(p => 
-        p.id === player.id ? { ...p, playStyle: data.play_style } : p
+        p.id === player.id ? { ...p, playStyle: data.play_style as string } : p
       ));
 
       toast({
@@ -555,7 +554,7 @@ export default function PlayerManagementMobile() {
 
     setTransferring(true);
     try {
-      const updateData: Record<string, any> = { team_id: data.toTeamId };
+      const updateData: TablesUpdate<'players'> = { team_id: data.toTeamId };
       if (!data.dataTransferOptions.attributes) updateData.attributes = null;
       if (!data.dataTransferOptions.objectives) updateData.objectives = null;
       if (!data.dataTransferOptions.comments) updateData.comments = null;
@@ -587,7 +586,7 @@ export default function PlayerManagementMobile() {
         data_transfer_options: { ...data.dataTransferOptions, performanceHistorySnapshot },
         status: 'completed',
         transfer_date: new Date().toISOString(),
-        requested_by: user?.id ?? null,
+        requested_by: (user?.id ?? null) as string,
       });
 
       toast({ title: 'Transfer Complete', description: `${selectedPlayer.name} has been transferred successfully.` });
@@ -612,7 +611,7 @@ export default function PlayerManagementMobile() {
         .from('players')
         .update({ 
           status: 'left',
-          leave_date: new Date().toISOString().split('T')[0],
+          leave_date: new Date().toISOString().split('T')[0]!,
           leave_comments: 'Left team via mobile interface'
         })
         .eq('id', player.id);
@@ -700,7 +699,7 @@ export default function PlayerManagementMobile() {
               onClick={() => handleSetViewModeSquad('cards')}
               className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 viewModeSquad === 'cards'
-                  ? 'bg-white/[0.06] text-primary shadow-sm'
+                  ? 'bg-white/[0.06] text-primary shadow-xs'
                   : 'text-white/70 hover:text-white'
               }`}
               aria-label="Card view"
@@ -713,7 +712,7 @@ export default function PlayerManagementMobile() {
               onClick={() => handleSetViewModeSquad('list')}
               className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 viewModeSquad === 'list'
-                  ? 'bg-white/[0.06] text-primary shadow-sm'
+                  ? 'bg-white/[0.06] text-primary shadow-xs'
                   : 'text-white/70 hover:text-white'
               }`}
               aria-label="List view"
@@ -927,10 +926,10 @@ export default function PlayerManagementMobile() {
                   const { error } = await supabase
                     .from('players')
                     .insert({
-                      name: playerData.name,
-                      squad_number: playerData.squadNumber,
-                      date_of_birth: playerData.dateOfBirth,
-                      type: playerData.type,
+                      name: playerData.name!,
+                      squad_number: playerData.squadNumber!,
+                      date_of_birth: playerData.dateOfBirth!,
+                      type: playerData.type!,
                       availability: playerData.availability || 'green',
                       subscription_type: playerData.subscriptionType || 'full_squad',
                       team_id: currentTeam.id,

@@ -43,7 +43,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
   const [transfers, setTransfers] = useState<any[]>([]);
   const [transferTeamNames, setTransferTeamNames] = useState<Record<string, string>>({});
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split('T')[0] as string;
   const { allSeasons } = useSeasonContext(teamSeasonDates?.start ?? null, teamSeasonDates?.end ?? null);
 
   const topPositions = Object.entries(minutesByPosition)

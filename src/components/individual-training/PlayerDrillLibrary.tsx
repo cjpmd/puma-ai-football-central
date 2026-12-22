@@ -165,7 +165,7 @@ export function PlayerDrillLibrary({
                         >
                           <div 
                             className="w-3 h-3 rounded-full" 
-                            style={{ backgroundColor: tag.color }}
+                            style={{ backgroundColor: tag.color ?? undefined }}
                           />
                           {tag.name}
                         </label>
@@ -190,7 +190,7 @@ export function PlayerDrillLibrary({
                   key={tag.id}
                   variant="secondary"
                   className="cursor-pointer"
-                  style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                  style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
                   onClick={() => handleTagToggle(tag.id)}
                 >
                   {tag.name}
@@ -295,7 +295,7 @@ export function PlayerDrillLibrary({
                         <Badge 
                           key={tag.id} 
                           variant="secondary"
-                          style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                          style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
                         >
                           {tag.name}
                         </Badge>

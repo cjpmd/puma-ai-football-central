@@ -15,12 +15,12 @@ import type { UserRole } from '@/services/multiRoleAvailabilityService';
 interface UserProfile {
   id: string;
   name: string;
-  photoUrl?: string;
+  photoUrl?: string | undefined;
   linkedPlayer?: {
-    id: string;
+    id?: string | undefined;
     name: string;
-    photo_url?: string;
-  };
+    photo_url?: string | null | undefined;
+  } | null | undefined;
 }
 
 interface QuickAvailabilityControlsProps {
@@ -137,7 +137,7 @@ export const QuickAvailabilityControls: React.FC<QuickAvailabilityControlsProps>
       if (profileData) {
         setUserProfile({
           id: profileData.id,
-          name: profileData.name,
+          name: profileData.name as string,
           photoUrl: undefined, // Will be set per role in rendering
           linkedPlayer: linkedPlayerData
         });

@@ -17,11 +17,11 @@ interface CalendarEvent {
   title: string;
   event_type: string;
   date: string;
-  start_time?: string;
-  end_time?: string;
-  location?: string;
-  description?: string;
-  opponent?: string;
+  start_time?: string | null;
+  end_time?: string | null;
+  location?: string | null;
+  description?: string | null;
+  opponent?: string | null;
 }
 
 export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) => {

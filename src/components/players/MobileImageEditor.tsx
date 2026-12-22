@@ -58,15 +58,17 @@ export const MobileImageEditor: React.FC<MobileImageEditorProps> = ({
     e.preventDefault();
     e.stopPropagation();
     
-    if (e.touches.length === 2) {
-      const distance = getDistance(e.touches[0], e.touches[1]);
+    const touch0 = e.touches[0];
+    const touch1 = e.touches[1];
+    if (e.touches.length === 2 && touch0 && touch1) {
+      const distance = getDistance(touch0, touch1);
       initialPinchDistanceRef.current = distance;
       initialScaleRef.current = touchState.scale;
       lastTouchRef.current = null;
-    } else if (e.touches.length === 1) {
+    } else if (e.touches.length === 1 && touch0) {
       lastTouchRef.current = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
+        x: touch0.clientX,
+        y: touch0.clientY,
       };
     }
   };
@@ -75,17 +77,19 @@ export const MobileImageEditor: React.FC<MobileImageEditorProps> = ({
     e.preventDefault();
     e.stopPropagation();
 
-    if (e.touches.length === 2) {
-      const distance = getDistance(e.touches[0], e.touches[1]);
+    const touch0 = e.touches[0];
+    const touch1 = e.touches[1];
+    if (e.touches.length === 2 && touch0 && touch1) {
+      const distance = getDistance(touch0, touch1);
       const newScale = initialScaleRef.current * (distance / initialPinchDistanceRef.current);
       
       setTouchState(prev => ({
         ...prev,
         scale: Math.max(0.5, Math.min(3, newScale)),
       }));
-    } else if (e.touches.length === 1 && lastTouchRef.current) {
-      const deltaX = e.touches[0].clientX - lastTouchRef.current.x;
-      const deltaY = e.touches[0].clientY - lastTouchRef.current.y;
+    } else if (e.touches.length === 1 && touch0 && lastTouchRef.current) {
+      const deltaX = touch0.clientX - lastTouchRef.current.x;
+      const deltaY = touch0.clientY - lastTouchRef.current.y;
 
       setTouchState(prev => ({
         ...prev,
@@ -94,8 +98,8 @@ export const MobileImageEditor: React.FC<MobileImageEditorProps> = ({
       }));
 
       lastTouchRef.current = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
+        x: touch0.clientX,
+        y: touch0.clientY,
       };
     }
   };
@@ -214,7 +218,7 @@ export const MobileImageEditor: React.FC<MobileImageEditorProps> = ({
 
   const editorContent = (
     <div 
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs"
       style={{ pointerEvents: 'auto' }}
       onClick={(e) => e.stopPropagation()}
     >

@@ -6,7 +6,7 @@
 
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useOfflineAwareQuery } from '@/hooks/useOfflineAwareQuery';
@@ -105,7 +105,7 @@ export const GameDayView: React.FC = () => {
       const { data, error } = await supabase
         .from('players')
         .select('id, name, squad_number')
-        .eq('team_id', event.team_id);
+        .eq('team_id', event!.team_id);
       if (error) throw error;
       return data || [];
     }
@@ -119,7 +119,7 @@ export const GameDayView: React.FC = () => {
       const { data, error } = await supabase
         .from('teams')
         .select('id, name, logo_url, kit_designs')
-        .eq('id', event.team_id)
+        .eq('id', event!.team_id)
         .single();
       if (error) throw error;
       return data;
@@ -257,10 +257,10 @@ export const GameDayView: React.FC = () => {
           const updatedScores: Record<string, any> = { ...currentScores };
           
           if (calculatedScore.team_1 !== undefined) {
-            updatedScores.team_1 = calculatedScore.team_1;
+            updatedScores["team_1"] = calculatedScore.team_1;
           }
           if (calculatedScore.team_2 !== undefined) {
-            updatedScores.team_2 = calculatedScore.team_2;
+            updatedScores["team_2"] = calculatedScore.team_2;
           }
           
           await supabase
@@ -291,11 +291,12 @@ export const GameDayView: React.FC = () => {
   };
 
   const handleSubstitution = (playerOffId: string, playerOnId: string) => {
-    if (!eventSelections[currentPeriodIndex]) return;
+    const activeSelection = eventSelections[currentPeriodIndex];
+    if (!activeSelection) return;
     setLiveSubstitutions(prev => [...prev, {
       playerOffId,
       playerOnId,
-      periodNumber: eventSelections[currentPeriodIndex].period_number
+      periodNumber: activeSelection.period_number
     }]);
   };
 
@@ -387,7 +388,7 @@ export const GameDayView: React.FC = () => {
     );
   }
 
-  const currentSelection = eventSelections[currentPeriodIndex];
+  const currentSelection = eventSelections[currentPeriodIndex]!;
   const totalPeriods = eventSelections.length;
   const periodDuration = currentSelection?.duration_minutes || 25;
 
@@ -447,7 +448,7 @@ export const GameDayView: React.FC = () => {
     if (indexToReplace !== -1) {
       const playerOnInfo = playerMap.get(sub.playerOnId);
       positions[indexToReplace] = {
-        ...positions[indexToReplace],
+        ...positions[indexToReplace]!,
         playerId: sub.playerOnId,
         playerName: playerOnInfo?.name || 'Unknown',
         squadNumber: playerOnInfo?.squadNumber || 0,
@@ -466,7 +467,7 @@ export const GameDayView: React.FC = () => {
     });
 
     if (index > 0) {
-      const prevSel = eventSelections[index - 1];
+      const prevSel = eventSelections[index - 1]!;
       const prevPositions = (prevSel.player_positions as any[]) || [];
       const currPositions = (sel.player_positions as any[]) || [];
 

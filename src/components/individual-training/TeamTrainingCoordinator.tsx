@@ -93,8 +93,8 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
   const generateAnalyticsForPlayer = async (playerId: string) => {
     try {
       // Mock analytics generation - in a real app, this would calculate from actual data
-      const endDate = new Date().toISOString().split('T')[0];
-      const startDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const endDate = new Date().toISOString().split('T')[0]!;
+      const startDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!;
       
       const mockAnalytics = {
         player_id: playerId,

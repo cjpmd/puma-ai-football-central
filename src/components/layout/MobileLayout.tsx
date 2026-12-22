@@ -1,6 +1,6 @@
 
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { MobileHeader } from './MobileHeader';
 import { RoleAwareBottomNav } from './RoleAwareBottomNav';
 
@@ -145,7 +145,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         aria-hidden="true"
       />
 
-      {!hideHeader && <MobileHeader title={headerTitle} />}
+      {!hideHeader && <MobileHeader {...(headerTitle !== undefined ? { title: headerTitle } : {})} />}
 
       {showTabs && tabs.length > 0 && (
         <div

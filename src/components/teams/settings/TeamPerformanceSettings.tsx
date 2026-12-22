@@ -21,7 +21,7 @@ export const TeamPerformanceSettings = ({
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-2">
-        <PerformanceCategoryManager teamId={teamId} onRefresh={onRefreshTeam} />
+        <PerformanceCategoryManager teamId={teamId} {...(onRefreshTeam !== undefined ? { onRefresh: onRefreshTeam } : {})} />
       </CardContent>
     </Card>
   );

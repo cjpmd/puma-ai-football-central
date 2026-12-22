@@ -16,8 +16,8 @@ interface SubstitutePlayer {
 interface GameDaySubstituteBenchProps {
   substitutes: SubstitutePlayer[];
   onPlayerLongPress: (playerId: string) => void;
-  kitDesign?: KitDesign;
-  goalkeeperKitDesign?: KitDesign;
+  kitDesign?: KitDesign | undefined;
+  goalkeeperKitDesign?: KitDesign | undefined;
 }
 
 const getPositionGroup = (position: string): 'goalkeeper' | 'defender' | 'midfielder' | 'forward' => {
@@ -32,8 +32,8 @@ const getPositionGroup = (position: string): 'goalkeeper' | 'defender' | 'midfie
 const SubstituteCard: React.FC<{
   player: SubstitutePlayer;
   onLongPress: () => void;
-  kitDesign?: KitDesign;
-  goalkeeperKitDesign?: KitDesign;
+  kitDesign?: KitDesign | undefined;
+  goalkeeperKitDesign?: KitDesign | undefined;
 }> = ({ player, onLongPress, kitDesign, goalkeeperKitDesign }) => {
   const longPressHandlers = useLongPress(onLongPress);
   const positionGroup = getPositionGroup(player.position);
@@ -54,8 +54,8 @@ const SubstituteCard: React.FC<{
         squadNumber={player.squad_number}
         positionGroup={positionGroup}
         size="bench"
-        kitDesign={kitDesign}
-        goalkeeperKitDesign={goalkeeperKitDesign}
+        {...(kitDesign !== undefined ? { kitDesign } : {})}
+        {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
       />
     </div>
   );

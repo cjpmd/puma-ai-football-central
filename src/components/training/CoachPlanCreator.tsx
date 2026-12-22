@@ -55,8 +55,8 @@ export const CoachPlanCreator: React.FC<CoachPlanCreatorProps> = ({
     title: '',
     objective_text: '',
     plan_type: 'coach',
-    start_date: new Date().toISOString().split('T')[0],
-    end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    start_date: new Date().toISOString().split('T')[0]!,
+    end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
     weekly_sessions: 3,
     focus_areas: [],
     visibility: 'teamStaff',
@@ -100,7 +100,7 @@ export const CoachPlanCreator: React.FC<CoachPlanCreatorProps> = ({
         IndividualTrainingService.createPlan({
           ...planData,
           player_id: playerId,
-          coach_id: user?.id
+          ...(user?.id !== undefined ? { coach_id: user.id } : {})
         })
       );
 
@@ -115,8 +115,8 @@ export const CoachPlanCreator: React.FC<CoachPlanCreatorProps> = ({
         title: '',
         objective_text: '',
         plan_type: 'coach',
-        start_date: new Date().toISOString().split('T')[0],
-        end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        start_date: new Date().toISOString().split('T')[0]!,
+        end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!,
         weekly_sessions: 3,
         focus_areas: [],
         visibility: 'teamStaff',

@@ -119,7 +119,7 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
         availabilityStatus: 'pending' as 'available' | 'unavailable' | 'pending',
         isAssignedToSquad: false,
         squadRole: 'player' as 'player' | 'captain' | 'vice_captain',
-        photo_url: player.photo_url || undefined
+        ...(player.photo_url ? { photo_url: player.photo_url } : {})
       }));
 
       // Get availability data if eventId is provided

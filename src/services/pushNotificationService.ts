@@ -157,7 +157,7 @@ export const pushNotificationService = {
 
       return {
         registered: !!deviceToken,
-        token: deviceToken ? `native_${deviceToken.platform}:${deviceToken.token}` : undefined
+        ...(deviceToken ? { token: `native_${deviceToken.platform}:${deviceToken.token}` } : {})
       };
     } catch (error) {
       logger.error('[Native Push] Error checking registration:', error);

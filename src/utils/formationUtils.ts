@@ -235,7 +235,7 @@ export const formations: Record<string, FormationConfig[]> = {
 };
 
 export const getFormationsByFormat = (gameFormat: GameFormat): FormationConfig[] => {
-  return formations[gameFormat] || formations['11-a-side'];
+  return formations[gameFormat] || formations['11-a-side']!;
 };
 
 export const getPositionsForFormation = (formationId: string, gameFormat: GameFormat): Array<{position: string; x: number; y: number}> => {

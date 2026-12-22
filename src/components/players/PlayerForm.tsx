@@ -64,8 +64,8 @@ export const PlayerForm: React.FC<PlayerFormProps> = ({
         ...formData.kit_sizes,
         nameOnShirt: formData.nameOnShirt
       },
-      medicalConditions: formData.medicalConditions || undefined,
-      medicalTreatment: formData.medicalTreatment || undefined
+      ...(formData.medicalConditions ? { medicalConditions: formData.medicalConditions } : {}),
+      ...(formData.medicalTreatment ? { medicalTreatment: formData.medicalTreatment } : {})
     });
   };
 

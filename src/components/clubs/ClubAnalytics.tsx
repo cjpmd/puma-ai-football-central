@@ -185,7 +185,7 @@ export const ClubAnalytics: React.FC<ClubAnalyticsProps> = ({
     );
   }
 
-  const uniqueAgeGroups = Array.from(new Set(analyticsData.teams.map((t: any) => t.ageGroup)));
+  const uniqueAgeGroups = Array.from(new Set<string>(analyticsData.teams.map((t: any) => t.ageGroup)));
 
   return (
     <div className="space-y-6">

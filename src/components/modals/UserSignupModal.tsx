@@ -92,7 +92,7 @@ export function UserSignupModal({ isOpen, onClose, onSignup, onSwitchToLogin }: 
         toast.error("Registration failed", {
           description: error.message
         });
-      } else if (data.session) {
+      } else if (data!.session) {
         // User was auto-logged in
         await securityService.logSecurityEvent({
           eventType: 'SIGNUP_SUCCESS_AUTO_LOGIN',

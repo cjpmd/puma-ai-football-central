@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Team } from '@/types';
+import type { Team as SettingsTeam } from '@/types/team';
 import { TeamBasicSettings } from './settings/TeamBasicSettings';
 import { TeamSubscriptionSettings } from './settings/TeamSubscriptionSettings';
 import { TeamAttributeSettings } from './settings/TeamAttributeSettings';
@@ -41,6 +42,10 @@ export const TeamSettingsModal: React.FC<TeamSettingsModalProps> = ({
   const { user } = useAuth();
   const { isTeamManager, isGlobalAdmin } = useAuthorization();
   
+  // The settings panels are typed against the `@/types/team` Team shape; it is the
+  // same runtime object as `@/types` Team, so this is a type-only re-labelling.
+  const onSettingsUpdate = onUpdate as (teamData: Partial<SettingsTeam>) => void;
+
   const canSplitTeam = isGlobalAdmin || isTeamManager(team.id);
 
   const handleSave = async () => {
@@ -60,7 +65,7 @@ export const TeamSettingsModal: React.FC<TeamSettingsModalProps> = ({
       id: 'basic',
       label: 'Basic',
       icon: <Settings className="h-4 w-4" />,
-      component: <TeamBasicSettings key={`basic-${team.id}`} team={team} onUpdate={onUpdate} onSave={handleSave} isSaving={isSaving} />
+      component: <TeamBasicSettings key={`basic-${team.id}`} team={team} onUpdate={onSettingsUpdate} onSave={handleSave} isSaving={isSaving} />
     },
     {
       id: 'logo',
@@ -72,7 +77,7 @@ export const TeamSettingsModal: React.FC<TeamSettingsModalProps> = ({
       id: 'header',
       label: 'Header',
       icon: <Monitor className="h-4 w-4" />,
-      component: <TeamHeaderSettings team={team} onUpdate={onUpdate} onSave={handleSave} isSaving={isSaving} />
+      component: <TeamHeaderSettings team={team} onUpdate={onSettingsUpdate} onSave={handleSave} isSaving={isSaving} />
     },
     {
       id: 'subscription',
@@ -90,13 +95,13 @@ export const TeamSettingsModal: React.FC<TeamSettingsModalProps> = ({
       id: 'attributes',
       label: 'Attributes',
       icon: <Star className="h-4 w-4" />,
-      component: <TeamAttributeSettings team={team as any} onUpdate={onUpdate} />
+      component: <TeamAttributeSettings team={team as any} onUpdate={onSettingsUpdate} />
     },
     {
       id: 'fa-connection',
       label: 'FA',
       icon: <Wifi className="h-4 w-4" />,
-      component: <TeamFAConnection team={team as any} onUpdate={onUpdate} />
+      component: <TeamFAConnection team={team as any} onUpdate={onSettingsUpdate} />
     },
     {
       id: 'kit-management',
@@ -114,7 +119,7 @@ export const TeamSettingsModal: React.FC<TeamSettingsModalProps> = ({
       id: 'name-display',
       label: 'Names',
       icon: <User className="h-4 w-4" />,
-      component: <TeamNameDisplaySettings team={team} onUpdate={onUpdate} />
+      component: <TeamNameDisplaySettings team={team} onUpdate={onSettingsUpdate} />
     },
     {
       id: 'privacy',
@@ -149,7 +154,7 @@ export const TeamSettingsModal: React.FC<TeamSettingsModalProps> = ({
                 <TabsTrigger 
                   key={tab.id} 
                   value={tab.id} 
-                  className="flex flex-col items-center justify-center gap-1 text-xs p-2 min-w-[70px] h-auto data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                  className="flex flex-col items-center justify-center gap-1 text-xs p-2 min-w-[70px] h-auto data-[state=active]:bg-background data-[state=active]:shadow-xs"
                 >
                   {tab.icon}
                   <span className="text-[10px] sm:text-xs whitespace-nowrap">{tab.label}</span>

@@ -653,7 +653,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
         const teamPlayers = getSelectedPlayers(teamNumber);
         const playingTime = getPlayingTimeSummary(teamNumber);
         const performanceCategory = getPerformanceCategory(teamNumber);
-        const teamSelectionsForTeam = teamSelections[teamNumber];
+        const teamSelectionsForTeam = teamSelections[teamNumber]!;
         const periodsWithTiming = calculateGameTiming(teamSelectionsForTeam);
 
         return (

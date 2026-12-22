@@ -82,8 +82,8 @@ export const PushNotificationDebug: React.FC = () => {
         const details = JSON.stringify({
           endpoint: subscription.endpoint.substring(0, 50) + '...',
           keys: {
-            p256dh: subscription.toJSON().keys?.p256dh?.substring(0, 20) + '...',
-            auth: subscription.toJSON().keys?.auth?.substring(0, 10) + '...'
+            p256dh: subscription.toJSON().keys?.['p256dh']?.substring(0, 20) + '...',
+            auth: subscription.toJSON().keys?.['auth']?.substring(0, 10) + '...'
           }
         }, null, 2);
         setSubscriptionDetails(details);

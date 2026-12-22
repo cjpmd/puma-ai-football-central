@@ -348,6 +348,7 @@ export const useAvailabilityState = (eventId?: string) => {
           supabase.removeChannel(channel);
         };
       }
+      return undefined;
     };
 
     const cleanup = setupRealtimeSubscription();

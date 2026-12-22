@@ -8,7 +8,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={theme as NonNullable<ToasterProps["theme"]>}
       className="toaster group"
       // Sonner anchors to the bottom by default; keep its toasts above the
       // home indicator. Passed as a CSS string so env() resolves at paint.

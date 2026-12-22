@@ -98,9 +98,9 @@ export const FPLPlayerToken: React.FC<FPLPlayerTokenProps> = ({
 
       {/* Shirt — driven by KitShirt with explicit pixel size */}
       {effectiveKitDesign ? (
-        <KitShirt design={effectiveKitDesign} squadNumber={squadNumber} size={shirtPx} />
+        <KitShirt design={effectiveKitDesign} {...(squadNumber !== undefined ? { squadNumber } : {})} size={shirtPx} />
       ) : (
-        <KitShirt primary={fallbackPrimary} squadNumber={squadNumber} size={shirtPx} />
+        <KitShirt primary={fallbackPrimary} {...(squadNumber !== undefined ? { squadNumber } : {})} size={shirtPx} />
       )}
 
       {/* Player name — dark glass pill (with optional position·# meta line) */}

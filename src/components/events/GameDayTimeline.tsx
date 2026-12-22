@@ -96,7 +96,7 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
                     top: '0'
                   }}
                 >
-                  <div className={`w-3 h-3 rounded-full ${getEventColor(event.event_type)} flex items-center justify-center shadow-sm`}>
+                  <div className={`w-3 h-3 rounded-full ${getEventColor(event.event_type)} flex items-center justify-center shadow-xs`}>
                   </div>
                 </div>
               );

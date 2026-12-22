@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

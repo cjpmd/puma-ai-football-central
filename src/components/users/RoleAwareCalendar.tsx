@@ -13,14 +13,14 @@ interface EventWithContext {
   id: string;
   title: string;
   date: string;
-  start_time?: string;
-  end_time?: string;
-  location?: string;
+  start_time?: string | null;
+  end_time?: string | null;
+  location?: string | null;
   event_type: string;
-  description?: string;
+  description?: string | null;
   team_context: {
     name: string;
-    logo_url?: string;
+    logo_url?: string | null;
   };
   role_context: string; // 'player', 'parent_of_John', 'staff_Team_A', etc.
 }

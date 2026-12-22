@@ -8,6 +8,7 @@
 // a specific event (event_availability = 'unavailable'), and vice-versa.
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { Event } from '@/types';
 import { addWeeks, addMonths, format } from 'date-fns';
 
@@ -93,7 +94,7 @@ export const eventsService = {
       
       const { data, error } = await supabase
         .from('events')
-        .insert(formattedData)
+        .insert(formattedData as TablesInsert<'events'>)
         .select()
         .single();
         
@@ -202,16 +203,17 @@ export const eventsService = {
     
     const { data, error } = await supabase
       .from('events')
-      .insert(eventsToInsert)
+      .insert(eventsToInsert as TablesInsert<'events'>[])
       .select();
       
     if (error) throw error;
     
     // Create event teams for each event
     if (data && eventData.teamId) {
+      const teamId = eventData.teamId;
       const eventTeams = data.map(event => ({
         event_id: event.id,
-        team_id: eventData.teamId,
+        team_id: teamId,
         team_number: 1,
         start_time: eventData.startTime || null,
         meeting_time: eventData.meetingTime || null
@@ -519,7 +521,7 @@ export const eventsService = {
 
       const { data, error } = await supabase
         .from('events')
-        .update(formattedData)
+        .update(formattedData as TablesUpdate<'events'>)
         .eq('id', eventData.id)
         .select()
         .single();

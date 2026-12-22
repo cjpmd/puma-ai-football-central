@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { supabase as supabaseClient } from '@/integrations/supabase/client';
 const supabase = supabaseClient as any;
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +12,7 @@ export default function LogRPE() {
   const [player, setPlayer] = useState<{ id: string; name: string } | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [form, setForm] = useState({
-    session_date: new Date().toISOString().split('T')[0],
+    session_date: new Date().toISOString().split('T')[0]!,
     rpe: '',
     duration: '',
   });
@@ -47,7 +47,7 @@ export default function LogRPE() {
 
     if (!rows) return null;
     const acuteRows = (rows as any[]).filter(
-      (r: any) => r.session_date >= acuteCutoff.toISOString().split('T')[0]
+      (r: any) => r.session_date >= acuteCutoff.toISOString().split('T')[0]!
     );
     const acuteSum = acuteRows.reduce((s: number, r: any) => s + r.load_au, 0) + todayLoad;
     const chronicSum = (rows as any[]).reduce((s: number, r: any) => s + r.load_au, 0) + todayLoad;

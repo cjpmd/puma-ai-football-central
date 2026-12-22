@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import React, { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, XCircle, Calendar, MapPin, Clock, Users } from 'lucide-react';
@@ -15,11 +15,11 @@ interface Event {
   id: string;
   title: string;
   date: string;
-  start_time: string;
-  location: string;
-  opponent: string;
+  start_time: string | null;
+  location: string | null;
+  opponent: string | null;
   event_type: string;
-  description: string;
+  description: string | null;
 }
 
 interface AvailabilityRecord {
@@ -61,7 +61,7 @@ export default function AvailabilityConfirmation() {
       const { data: eventData, error: eventError } = await supabase
         .from('events')
         .select('*')
-        .eq('id', eventId)
+        .eq('id', eventId!)
         .single();
 
       if (eventError) throw eventError;
@@ -72,7 +72,7 @@ export default function AvailabilityConfirmation() {
         const { data: availabilityData } = await supabase
           .from('event_availability')
           .select('*')
-          .eq('event_id', eventId)
+          .eq('event_id', eventId!)
           .eq('user_id', user.id)
           .single();
 
@@ -112,7 +112,7 @@ export default function AvailabilityConfirmation() {
       } else {
         // Create new record - determine role based on user's relationship to the team
         const { data: userRoles } = await supabase.rpc('get_user_event_roles', {
-          p_event_id: eventId,
+          p_event_id: eventId!,
           p_user_id: user.id
         });
 
@@ -121,7 +121,7 @@ export default function AvailabilityConfirmation() {
         const { error } = await supabase
           .from('event_availability')
           .insert({
-            event_id: eventId,
+            event_id: eventId!,
             user_id: user.id,
             role,
             ...updateData

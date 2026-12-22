@@ -1,0 +1,94 @@
+{
+ "functions": [
+  {
+   "name": "enhanced-notification-scheduler",
+   "classification": "cron target",
+   "signal": "cron.schedule + net.http_post in supabase/migrations/20260424000002_cron_process_notifications.sql",
+   "outcome": "left"
+  },
+  {
+   "name": "notification-rsvp-handler",
+   "classification": "unknown",
+   "signal": "verify_jwt=false public endpoint, no src/ call sites (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-push-notification",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller); imports deno.land std base64",
+   "outcome": "left"
+  },
+  {
+   "name": "send-availability-notification",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-invitation-email",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-team-builder",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-training-builder",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "drill-video-url",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "google-maps-config",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "mapbox-config",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "weather-data",
+   "classification": "external caller",
+   "signal": "called from src/ and by installed Capacitor iOS/Android builds at the fixed Supabase URL (external caller)",
+   "outcome": "left"
+  },
+  {
+   "name": "import-gps",
+   "classification": "unknown",
+   "signal": "no src/ call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "import-hudl-clip",
+   "classification": "unknown",
+   "signal": "no src/ call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "sync-performance-summary",
+   "classification": "unknown",
+   "signal": "no src/ call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "test-welfare-rls",
+   "classification": "unknown",
+   "signal": "no src/ call sites",
+   "outcome": "left"
+  }
+ ]
+}

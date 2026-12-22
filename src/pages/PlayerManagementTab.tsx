@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { playersService } from '@/services/playersService';
 import { useToast } from '@/hooks/use-toast';
@@ -40,7 +41,7 @@ const PlayerManagementTab = () => {
   // Update selectedTeamId when teams load
   useEffect(() => {
     if (teams.length > 0 && !selectedTeamId) {
-      setSelectedTeamId(teams[0].id);
+      setSelectedTeamId(teams[0]!.id);
     }
   }, [teams, selectedTeamId]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -323,14 +324,14 @@ const PlayerManagementTab = () => {
 
     try {
       const updateData: Record<string, any> = { team_id: data.toTeamId };
-      if (!data.dataTransferOptions.attributes) updateData.attributes = null;
-      if (!data.dataTransferOptions.objectives) updateData.objectives = null;
-      if (!data.dataTransferOptions.comments) updateData.comments = null;
-      if (!data.dataTransferOptions.events) updateData.match_stats = null;
+      if (!data.dataTransferOptions.attributes) updateData['attributes'] = null;
+      if (!data.dataTransferOptions.objectives) updateData['objectives'] = null;
+      if (!data.dataTransferOptions.comments) updateData['comments'] = null;
+      if (!data.dataTransferOptions.events) updateData['match_stats'] = null;
 
       const { error: updateError } = await supabase
         .from('players')
-        .update(updateData)
+        .update(updateData as TablesUpdate<'players'>)
         .eq('id', selectedPlayer.id);
       if (updateError) throw updateError;
 
@@ -355,7 +356,7 @@ const PlayerManagementTab = () => {
         data_transfer_options: { ...data.dataTransferOptions, performanceHistorySnapshot },
         status: 'completed',
         transfer_date: new Date().toISOString(),
-        requested_by: user?.id ?? null,
+        requested_by: (user?.id ?? null) as string,
       });
 
       // Audit log: player transfer is a high-risk data operation
@@ -529,7 +530,7 @@ const PlayerManagementTab = () => {
                     <FifaStylePlayerCard
                       key={player.id}
                       player={player}
-                      team={selectedTeam}
+                      {...(selectedTeam !== undefined ? { team: selectedTeam } : {})}
                       onEdit={handleEditPlayer}
                       onManageParents={handleManageParents}
                       onRemoveFromSquad={handleRemoveFromSquad}

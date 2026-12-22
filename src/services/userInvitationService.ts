@@ -100,9 +100,9 @@ export const userInvitationService = {
         email: sanitizeText(inviteData.email.toLowerCase().trim()),
         name: sanitizeText(inviteData.name.trim()),
         role: inviteData.role,
-        team_id: inviteData.teamId,
-        player_id: inviteData.playerId,
-        staff_id: inviteData.staffId,
+        team_id: inviteData.teamId ?? null,
+        player_id: inviteData.playerId ?? null,
+        staff_id: inviteData.staffId ?? null,
         invitation_code: invitationCode,
         expires_at: expiresAt.toISOString(),
         invited_by: currentUser.data.user.id
@@ -210,7 +210,7 @@ export const userInvitationService = {
         }
 
         const acceptedInvitation = invitations[0];
-        if (!acceptedInvitation.accepted_by) {
+        if (!acceptedInvitation || !acceptedInvitation.accepted_by) {
           return { processed: false, message: 'No user ID found in accepted invitation' };
         }
 

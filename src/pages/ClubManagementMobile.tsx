@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -81,11 +81,11 @@ export default function ClubManagementMobile() {
   const handleCreateClub = async (clubData: Partial<Club>) => {
     try {
       const { data, error } = await supabase.from('clubs').insert([{
-        name: clubData.name,
-        reference_number: clubData.referenceNumber,
+        name: clubData.name as string,
+        reference_number: clubData.referenceNumber as string | null,
         subscription_type: clubData.subscriptionType || 'free',
         user_group_tier: clubData.userGroupTier || 'grassroots_junior',
-        logo_url: clubData.logoUrl
+        logo_url: clubData.logoUrl as string | null
       }]).select().single();
 
       if (error) throw error;

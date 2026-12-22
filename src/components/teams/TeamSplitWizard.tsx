@@ -34,7 +34,7 @@ interface Player {
   id: string;
   first_name: string;
   last_name: string;
-  assigned_team?: string;
+  assigned_team?: string | undefined;
 }
 
 export const TeamSplitWizard: React.FC<TeamSplitWizardProps> = ({ 
@@ -53,16 +53,16 @@ export const TeamSplitWizard: React.FC<TeamSplitWizardProps> = ({
       name: `${team.name} - Team A`,
       ageGroup: team.ageGroup || 'U10',
       gameFormat: team.gameFormat || '9v9',
-      seasonStart: new Date().toISOString().split('T')[0],
-      seasonEnd: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
+      seasonStart: new Date().toISOString().split('T')[0] ?? '',
+      seasonEnd: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0] ?? '',
     },
     {
       id: crypto.randomUUID(),
       name: `${team.name} - Team B`,
       ageGroup: team.ageGroup || 'U10',
       gameFormat: team.gameFormat || '9v9',
-      seasonStart: new Date().toISOString().split('T')[0],
-      seasonEnd: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
+      seasonStart: new Date().toISOString().split('T')[0] ?? '',
+      seasonEnd: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0] ?? '',
     },
   ]);
 
@@ -90,8 +90,8 @@ export const TeamSplitWizard: React.FC<TeamSplitWizardProps> = ({
         name: `${team.name} - Team ${letter}`,
         ageGroup: team.ageGroup || 'U10',
         gameFormat: team.gameFormat || '9v9',
-        seasonStart: new Date().toISOString().split('T')[0],
-        seasonEnd: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
+        seasonStart: new Date().toISOString().split('T')[0] ?? '',
+        seasonEnd: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0] ?? '',
       },
     ]);
   };
@@ -122,7 +122,7 @@ export const TeamSplitWizard: React.FC<TeamSplitWizardProps> = ({
     const shuffled = [...players].sort(() => Math.random() - 0.5);
     const distributed = shuffled.map((player, index) => ({
       ...player,
-      assigned_team: newTeams[index % newTeams.length].id,
+      assigned_team: newTeams[index % newTeams.length]?.id,
     }));
     setPlayers(distributed);
     toast({

@@ -27,11 +27,11 @@ export function interpolatePercentile(value: number, bm: Benchmark, testName: st
   const pts: [number, number][] = lib
     ? [[bm.p10, 90], [bm.p25, 75], [bm.p50, 50], [bm.p75, 25], [bm.p90, 10]]
     : [[bm.p10, 10], [bm.p25, 25], [bm.p50, 50], [bm.p75, 75], [bm.p90, 90]];
-  if (value <= pts[0][0]) return pts[0][1];
-  if (value >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+  if (value <= pts[0]![0]) return pts[0]![1];
+  if (value >= pts[pts.length - 1]![0]) return pts[pts.length - 1]![1];
   for (let i = 0; i < pts.length - 1; i++) {
-    const [v0, p0] = pts[i];
-    const [v1, p1] = pts[i + 1];
+    const [v0, p0] = pts[i]!;
+    const [v1, p1] = pts[i + 1]!;
     if (value >= v0 && value <= v1) return p0 + ((value - v0) / (v1 - v0)) * (p1 - p0);
   }
   return 50;

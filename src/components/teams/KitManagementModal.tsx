@@ -39,7 +39,7 @@ interface KitItem {
 interface KitIssue {
   id: string;
   kit_item_name: string;
-  kit_size?: string;
+  kit_size?: string | null | undefined;
   quantity: number;
   date_issued: string;
   player_ids: string[];
@@ -226,8 +226,8 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
             quantity: newKit.quantity,
             player_ids: isPlayerIssue ? newKit.selectedPlayers : [],
             staff_ids: isPlayerIssue ? [] : newKit.selectedStaff,
-            issued_by: user?.id,
-            date_issued: new Date().toISOString().split('T')[0],
+            ...(user?.id !== undefined ? { issued_by: user.id } : {}),
+            date_issued: new Date().toISOString().split('T')[0]!,
             kit_type: isPlayerIssue ? 'playing' : 'coaching'
           }
         ]);

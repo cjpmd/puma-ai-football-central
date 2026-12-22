@@ -154,7 +154,11 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
     onSuccess: (updatedPlayer) => {
       queryClient.invalidateQueries({ queryKey: ['active-players', team.id] });
       if (selectedPlayer && selectedPlayer.id === updatedPlayer.id) {
-        setSelectedPlayer(prev => prev ? { ...prev, photoUrl: null } : null);
+        setSelectedPlayer(prev => {
+          if (!prev) return null;
+          const { photoUrl: _deletedPhotoUrl, ...rest } = prev;
+          return rest;
+        });
       }
       toast({
         title: 'Photo Deleted',
@@ -605,7 +609,7 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
                       data: { 
                         status: 'left', 
                         leaveDate: leaveDate, 
-                        leaveComments: leaveComments 
+                        ...(leaveComments !== undefined ? { leaveComments } : {})
                       }
                     }, {
                       onSuccess: () => {

@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Trophy, Target, Calendar, TrendingUp, TrendingDown, Minus, Clock, CreditCard } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import type { ChildProgressData } from '@/services/childProgressService';
 import { FIFA_PLAY_STYLES } from '@/data/fifaPlayStyles';
 import { PlayStyleIcon } from '@/components/icons/PlayStyleIcons';

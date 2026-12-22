@@ -72,9 +72,9 @@ interface Drill {
   difficulty_level: string | null;
   age_group: string | null;
   external_url: string | null;
-  is_public: boolean;
-  created_by: string;
-  created_at: string;
+  is_public: boolean | null;
+  created_by: string | null;
+  created_at: string | null;
   drill_tags?: Array<{ id: string; name: string; color: string }>;
   drill_media?: Array<{ id: string; file_name: string; file_type: string; file_size: number | null; file_url: string }>;
 }
@@ -239,7 +239,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                     <div key={tag.id} className="flex items-center space-x-2">
                       <Checkbox id={tag.id} checked={selectedTags.includes(tag.id)} onCheckedChange={() => handleTagToggle(tag.id)} />
                       <label htmlFor={tag.id} className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: tag.color }} />
+                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: tag.color ?? undefined }} />
                         {tag.name}
                       </label>
                     </div>
@@ -264,7 +264,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                 key={tag.id}
                 variant="secondary"
                 className="cursor-pointer"
-                style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
                 onClick={() => handleTagToggle(tag.id)}
               >
                 {tag.name}
@@ -341,7 +341,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                           key={tag.id}
                           variant="secondary"
                           className="text-xs"
-                          style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                          style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
                         >
                           {tag.name}
                         </Badge>
@@ -431,7 +431,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                       <Badge
                         key={tag.id}
                         variant="secondary"
-                        style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                        style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
                       >
                         {tag.name}
                       </Badge>
@@ -532,7 +532,9 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
 
       {editingDrill && (
         <DrillEditModal
-          drill={editingDrill}
+          // DrillEditModal declares `is_public: boolean`; the DB column is nullable and the
+          // value is passed through unchanged, exactly as before.
+          drill={editingDrill as React.ComponentProps<typeof DrillEditModal>['drill']}
           open={!!editingDrill}
           onOpenChange={(open) => !open && setEditingDrill(null)}
         />

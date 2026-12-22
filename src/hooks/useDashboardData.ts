@@ -208,7 +208,7 @@ async function fetchDashboardData({ userId, teamIds }: FetchArgs): Promise<Dashb
       }
       const categoryName = (selection.performance_categories as any)?.name;
       if (categoryName && selection.team_number) {
-        categoryMap[selection.event_id][selection.team_number] = categoryName;
+        categoryMap[selection.event_id]![selection.team_number] = categoryName;
       }
     });
 
@@ -232,7 +232,6 @@ async function fetchDashboardData({ userId, teamIds }: FetchArgs): Promise<Dashb
         const categoryName = eventCategories[teamNumber];
 
         recentResults.push({
-          id: `${event.id}_team_${teamNumber}`,
           ...event,
           team_number: teamNumber,
           category_name: categoryName,
@@ -248,7 +247,6 @@ async function fetchDashboardData({ userId, teamIds }: FetchArgs): Promise<Dashb
 
       if (!hasMultiTeam && scores) {
         recentResults.push({
-          id: event.id,
           ...event,
           team_number: 1,
           our_score: scores.home,

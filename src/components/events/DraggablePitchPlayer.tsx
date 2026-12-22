@@ -73,11 +73,11 @@ export const DraggablePitchPlayer: React.FC<DraggablePitchPlayerProps> = ({
         isCaptain={isCaptain}
         size="pitch"
         className={isDragging ? 'scale-105' : ''}
-        kitDesign={kitDesign}
-        goalkeeperKitDesign={goalkeeperKitDesign}
-        nameDisplayOption={nameDisplayOption}
+        {...(kitDesign !== undefined ? { kitDesign } : {})}
+        {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
+        {...(nameDisplayOption !== undefined ? { nameDisplayOption } : {})}
         positionAbbr={position.abbreviation}
-        gameFormat={gameFormat}
+        {...(gameFormat !== undefined ? { gameFormat } : {})}
         isMobile={isMobile}
       />
     </div>

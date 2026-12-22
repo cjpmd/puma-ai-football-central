@@ -27,6 +27,7 @@ export const playerCodeService = {
     if (!data || data.length === 0) return null;
     
     const result = data[0];
+    if (!result) return null;
     return {
       id: result.player_id,
       name: result.player_name,
@@ -53,6 +54,7 @@ export const playerCodeService = {
     if (!data || data.length === 0) return null;
     
     const result = data[0];
+    if (!result) return null;
     
     // Check if expired
     if (result.is_expired) {
@@ -230,6 +232,9 @@ export const playerCodeService = {
     
     return data?.map(player => ({
       ...player,
+      linking_code: player.linking_code as string,
+      parent_linking_code: player.parent_linking_code as string,
+      parent_linking_code_expires_at: player.parent_linking_code_expires_at as string,
       team_name: player.teams?.name || 'Unknown Team'
     })) || [];
   },

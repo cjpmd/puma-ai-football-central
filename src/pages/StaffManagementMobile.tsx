@@ -21,14 +21,14 @@ interface StaffMember {
   id: string;
   name: string;
   role: string;
-  email?: string;
-  phone?: string;
+  email?: string | undefined;
+  phone?: string | undefined;
   qualifications: string[];
   team_name: string;
   team_id: string;
-  user_id?: string;
+  user_id?: string | undefined;
   pvg_checked: boolean;
-  pvg_checked_at?: string;
+  pvg_checked_at?: string | undefined;
 }
 
 interface TeamMember {
@@ -235,7 +235,7 @@ export default function StaffManagementMobile() {
         .insert({
           team_id: selectedTeamId,
           name: newStaff.name.trim(),
-          email: newStaff.email.trim() || null,
+          email: (newStaff.email.trim() || null) as string,
           phone: newStaff.phone.trim() || null,
           role: newStaff.role,
           user_id: userId,
@@ -365,7 +365,7 @@ export default function StaffManagementMobile() {
             <Button 
               size="sm" 
               className="h-12 px-3"
-              onClick={() => handleOpenAddStaff(userTeams[0].id)}
+              onClick={() => handleOpenAddStaff(userTeams[0]!.id)}
             >
               <Plus className="h-4 w-4" />
             </Button>

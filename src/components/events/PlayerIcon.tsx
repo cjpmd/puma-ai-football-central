@@ -138,7 +138,7 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
       className={`
         relative flex flex-col items-center p-2 rounded-lg border-2 min-w-[80px] max-w-[100px]
         ${getAvailabilityStyle()}
-        ${actualIsDragging ? 'shadow-lg transform rotate-2' : 'shadow-sm'}
+        ${actualIsDragging ? 'shadow-lg transform rotate-2' : 'shadow-xs'}
         ${player.availabilityStatus === 'unavailable' ? 'cursor-not-allowed' : 'cursor-grab print:cursor-default'}
         transition-all duration-200
       `}

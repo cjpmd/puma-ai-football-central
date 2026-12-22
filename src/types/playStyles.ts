@@ -62,18 +62,20 @@ export const playStylesService = {
 
   // Admin-only: Create new play style
   createPlayStyle: async (playStyle: Omit<PlayStyle, 'id' | 'created_at' | 'updated_at'>): Promise<PlayStyle | null> => {
+    const createdBy = (await supabase.auth.getUser()).data.user?.id;
+    const updatedBy = (await supabase.auth.getUser()).data.user?.id;
     const { data, error } = await supabase
       .from('play_styles')
       .insert({
         value: playStyle.value,
         label: playStyle.label,
-        icon_emoji: playStyle.icon_emoji,
-        icon_image_url: playStyle.icon_image_url,
+        ...(playStyle.icon_emoji !== undefined ? { icon_emoji: playStyle.icon_emoji } : {}),
+        ...(playStyle.icon_image_url !== undefined ? { icon_image_url: playStyle.icon_image_url } : {}),
         icon_type: playStyle.icon_type,
         category: playStyle.category,
         is_active: playStyle.is_active ?? true,
-        created_by: (await supabase.auth.getUser()).data.user?.id,
-        updated_by: (await supabase.auth.getUser()).data.user?.id,
+        ...(createdBy !== undefined ? { created_by: createdBy } : {}),
+        ...(updatedBy !== undefined ? { updated_by: updatedBy } : {}),
       })
       .select()
       .single();
@@ -88,11 +90,12 @@ export const playStylesService = {
 
   // Admin-only: Update existing play style
   updatePlayStyle: async (id: string, updates: Partial<PlayStyle>): Promise<PlayStyle | null> => {
+    const updatedBy = (await supabase.auth.getUser()).data.user?.id;
     const { data, error } = await supabase
       .from('play_styles')
       .update({
         ...updates,
-        updated_by: (await supabase.auth.getUser()).data.user?.id,
+        ...(updatedBy !== undefined ? { updated_by: updatedBy } : {}),
         updated_at: new Date().toISOString(),
       })
       .eq('id', id)
@@ -109,11 +112,12 @@ export const playStylesService = {
 
   // Admin-only: Delete (soft delete) play style
   deletePlayStyle: async (id: string): Promise<boolean> => {
+    const updatedBy = (await supabase.auth.getUser()).data.user?.id;
     const { error } = await supabase
       .from('play_styles')
       .update({ 
         is_active: false,
-        updated_by: (await supabase.auth.getUser()).data.user?.id,
+        ...(updatedBy !== undefined ? { updated_by: updatedBy } : {}),
         updated_at: new Date().toISOString(),
       })
       .eq('id', id);

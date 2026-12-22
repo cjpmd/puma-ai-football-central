@@ -40,7 +40,7 @@ export const teamsService = {
   async removePlayerFromTeam(playerId: string): Promise<void> {
     const { error } = await supabase
       .from('players')
-      .update({ team_id: null })
+      .update({ team_id: null as unknown as string })
       .eq('id', playerId);
     if (error) throw error;
   },

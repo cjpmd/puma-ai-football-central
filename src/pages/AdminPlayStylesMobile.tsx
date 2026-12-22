@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { PlayStyle, playStylesService } from '@/types/playStyles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -140,10 +140,11 @@ export default function AdminPlayStylesMobile() {
       }
     }
 
+    const { icon_emoji: formIconEmoji, ...formRest } = formData;
     const styleData = {
-      ...formData,
+      ...formRest,
       icon_image_url: iconImageUrl,
-      icon_emoji: formData.icon_type === 'emoji' ? formData.icon_emoji : undefined,
+      ...(formData.icon_type === 'emoji' ? { icon_emoji: formIconEmoji } : {}),
     };
 
     if (editingStyle) {
@@ -191,7 +192,7 @@ export default function AdminPlayStylesMobile() {
     if (!acc[style.category]) {
       acc[style.category] = [];
     }
-    acc[style.category].push(style);
+    acc[style.category]!.push(style);
     return acc;
   }, {} as Record<string, PlayStyle[]>);
 

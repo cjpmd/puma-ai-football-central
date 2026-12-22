@@ -90,7 +90,7 @@ const PlayerMobile = () => {
       const childrenData = await childProgressService.getChildrenForParent(user!.id);
       setChildren(childrenData);
       if (childrenData.length > 0) {
-        setSelectedChild(childrenData[0]);
+        setSelectedChild(childrenData[0]!);
       }
     } catch (error) {
       logger.error('Error loading children data:', error);
@@ -107,11 +107,11 @@ const PlayerMobile = () => {
   // Swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
+    setTouchStart(e.targetTouches[0]!.clientX);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+    setTouchEnd(e.targetTouches[0]!.clientX);
   };
 
   const handleTouchEnd = () => {
@@ -125,9 +125,9 @@ const PlayerMobile = () => {
       const currentIndex = tabs.findIndex(tab => tab.id === activeTab);
 
       if (isLeftSwipe && currentIndex < tabs.length - 1) {
-        setActiveTab(tabs[currentIndex + 1].id);
+        setActiveTab(tabs[currentIndex + 1]!.id);
       } else if (isRightSwipe && currentIndex > 0) {
-        setActiveTab(tabs[currentIndex - 1].id);
+        setActiveTab(tabs[currentIndex - 1]!.id);
       }
     }
   };

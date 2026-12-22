@@ -16,7 +16,7 @@ interface StaffMember {
   email: string;
   role: string;
   isLinked: boolean;
-  linkedUserId?: string;
+  linkedUserId?: string | undefined;
   availabilityStatus?: 'pending' | 'available' | 'unavailable' | 'no_account';
 }
 
@@ -221,7 +221,7 @@ useEffect(() => {
     const updatedStaff = [...staff];
     
     for (let i = 0; i < updatedStaff.length; i++) {
-      const staffMember = updatedStaff[i];
+      const staffMember = updatedStaff[i]!;
       
       if (!staffMember.isLinked || !staffMember.linkedUserId) {
         updatedStaff[i] = { ...staffMember, availabilityStatus: 'no_account' };

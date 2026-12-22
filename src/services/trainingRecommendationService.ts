@@ -162,7 +162,7 @@ export class TrainingRecommendationService {
 
     // Combine all notes
     const recentNotes: string[] = [];
-    recentEvents.forEach(event => {
+    recentEvents!.forEach(event => {
       if (event.coach_notes) recentNotes.push(event.coach_notes);
       if (event.staff_notes) recentNotes.push(event.staff_notes);
       if (event.training_notes) recentNotes.push(event.training_notes);
@@ -170,14 +170,14 @@ export class TrainingRecommendationService {
 
     // Extract recent drill IDs
     const recentDrillIds: string[] = [];
-    recentSessions.forEach(session => {
+    recentSessions!.forEach(session => {
       session.training_session_drills?.forEach((drill: any) => {
         if (drill.drill_id) recentDrillIds.push(drill.drill_id);
       });
     });
 
     return {
-      players: players.map(p => ({
+      players: players!.map(p => ({
         id: p.id,
         name: p.name,
         objectives: typeof p.objectives === 'string' ? p.objectives : '',

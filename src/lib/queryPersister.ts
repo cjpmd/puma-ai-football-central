@@ -106,7 +106,7 @@ export const persistOptions = {
   dehydrateOptions: {
     shouldDehydrateQuery: (query: { state: { status: string }; queryKey: QueryKey; meta?: Record<string, unknown> }) =>
       query.state.status === 'success' &&
-      (isPersistedKey(query.queryKey) || query.meta?.persist === true),
+      (isPersistedKey(query.queryKey) || query.meta?.['persist'] === true),
   },
 };
 

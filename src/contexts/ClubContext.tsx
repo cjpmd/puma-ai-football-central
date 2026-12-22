@@ -32,7 +32,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
 
     // If single club, auto-select it
     if (clubs.length === 1) {
-      setCurrentClubState(clubs[0]);
+      setCurrentClubState(clubs[0]!);
       setIsLoading(false);
       return;
     }
@@ -49,7 +49,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
     }
 
     // Default to first club if no saved selection
-    setCurrentClubState(clubs[0]);
+    setCurrentClubState(clubs[0]!);
     setIsLoading(false);
   }, [clubs]);
 

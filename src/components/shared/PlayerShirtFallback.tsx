@@ -35,12 +35,12 @@ export const PlayerShirtFallback: React.FC<PlayerShirtFallbackProps> = ({
   return (
     <div className="flex items-center justify-center w-full h-full">
       {activeKit ? (
-        <KitShirt design={activeKit} squadNumber={squadNumber} size={SIZE_MAP[size]} />
+        <KitShirt design={activeKit} {...(squadNumber !== undefined ? { squadNumber } : {})} size={SIZE_MAP[size]} />
       ) : (
         <KitShirt
           primary={fallbackPrimary}
           secondary={fallbackAccent}
-          squadNumber={squadNumber}
+          {...(squadNumber !== undefined ? { squadNumber } : {})}
           size={SIZE_MAP[size]}
         />
       )}

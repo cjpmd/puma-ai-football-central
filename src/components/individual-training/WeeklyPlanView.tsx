@@ -88,9 +88,9 @@ export function WeeklyPlanView({
 
   // Group sessions by day of week
   const sessionsByDay = sessions.reduce((acc, session) => {
-    if (session.day_of_week !== null) {
-      if (!acc[session.day_of_week]) acc[session.day_of_week] = [];
-      acc[session.day_of_week].push(session);
+    const dayOfWeek = session.day_of_week;
+    if (dayOfWeek !== null && dayOfWeek !== undefined) {
+      (acc[dayOfWeek] ??= []).push(session);
     }
     return acc;
   }, {} as Record<number, typeof sessions>);
@@ -107,7 +107,7 @@ export function WeeklyPlanView({
   };
 
   const isSessionCompleted = (sessionId: string) => {
-    return !!completions[sessionId];
+    return !!(completions as Record<string, unknown>)[sessionId];
   };
 
   return (
@@ -171,7 +171,7 @@ export function WeeklyPlanView({
               <div className="hidden md:block">
                 <div className="grid grid-cols-7 gap-2 min-h-[400px]">
                   {DAYS_OF_WEEK.map((day, index) => {
-                    const dayDate = weekDates[index];
+                    const dayDate = weekDates[index] ?? addDays(weekStart, index);
                     const isToday = isSameDay(dayDate, new Date());
                     const daySessions = sessionsByDay[day.key] || [];
                     
@@ -302,7 +302,7 @@ export function WeeklyPlanView({
                 {/* Week Grid - All 7 days visible */}
                 <div className="grid grid-cols-7 gap-1 mb-4">
                   {DAYS_OF_WEEK.map((day, index) => {
-                     const dayDate = weekDates[index];
+                     const dayDate = weekDates[index] ?? addDays(weekStart, index);
                      const isToday = isSameDay(dayDate, new Date());
                      const daySessions = sessionsByDay[day.key] || [];
                      const completedSessions = daySessions.filter(s => isSessionCompleted(s.id)).length;
@@ -345,7 +345,7 @@ export function WeeklyPlanView({
                   <Card className="mb-4">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-base flex items-center justify-between">
-                        {DAYS_OF_WEEK[selectedDay]?.label} - {format(weekDates[selectedDay], 'MMM d')}
+                        {DAYS_OF_WEEK[selectedDay]?.label} - {format(weekDates[selectedDay] ?? addDays(weekStart, selectedDay), 'MMM d')}
                         <Button
                           size="sm"
                           onClick={() => {
@@ -436,7 +436,7 @@ export function WeeklyPlanView({
             </div>
 
             {/* Focus Areas */}
-            {plan.focus_areas.length > 0 && (
+            {plan.focus_areas && plan.focus_areas.length > 0 && (
               <div className="flex flex-wrap gap-2 items-center p-4 bg-muted/50 rounded-lg">
                 <span className="text-sm font-medium">Focus Areas:</span>
                 {plan.focus_areas.map((area) => (
@@ -461,7 +461,7 @@ export function WeeklyPlanView({
             open={showSessionCreator}
             onOpenChange={setShowSessionCreator}
             planId={planId}
-            planTitle={plan?.title}
+            {...(plan?.title !== undefined ? { planTitle: plan.title } : {})}
             dayOfWeek={selectedDay}
             onSessionCreated={() => {
               queryClient.invalidateQueries({ queryKey: ['individual-training-sessions', planId] });

@@ -55,7 +55,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, label }) => 
       <Label className="text-sm font-medium">{label}</Label>
       <div className="flex items-center gap-2">
         <label
-          className="relative h-11 w-11 shrink-0 cursor-pointer rounded-md border-2 border-border shadow-sm overflow-hidden"
+          className="relative h-11 w-11 shrink-0 cursor-pointer rounded-md border-2 border-border shadow-xs overflow-hidden"
           style={{ backgroundColor: isValidHex ? value : '#cccccc' }}
         >
           <input

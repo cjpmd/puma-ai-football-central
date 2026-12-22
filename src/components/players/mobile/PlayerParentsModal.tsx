@@ -23,9 +23,9 @@ interface Parent {
   id: string;
   name: string;
   email: string;
-  phone?: string;
+  phone?: string | null;
   linkCode: string;
-  playerId: string;
+  playerId: string | null;
   isLinked?: boolean;
   userId?: string;
   subscriptionType?: string;

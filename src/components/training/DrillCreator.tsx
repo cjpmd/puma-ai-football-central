@@ -77,7 +77,7 @@ export function DrillCreator({ open, onOpenChange }: DrillCreatorProps) {
         age_group: drill.age_group || null,
         external_url: drill.external_url.trim() || null,
         is_public: drill.is_public,
-        created_by: userResult.data.user?.id,
+        ...(userResult.data.user?.id !== undefined ? { created_by: userResult.data.user.id } : {}),
       };
 
       const { data: newDrill, error: drillError } = await supabase
@@ -245,7 +245,7 @@ export function DrillCreator({ open, onOpenChange }: DrillCreatorProps) {
                   key={tag.id}
                   variant="secondary"
                   className="cursor-pointer"
-                  style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                  style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
                   onClick={() => handleTagToggle(tag.id)}
                 >
                   {tag.name}
@@ -261,7 +261,7 @@ export function DrillCreator({ open, onOpenChange }: DrillCreatorProps) {
                 {tags.filter(tag => !selectedTags.includes(tag.id)).map((tag) => (
                   <SelectItem key={tag.id} value={tag.id}>
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: tag.color }} />
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: tag.color ?? undefined }} />
                       {tag.name}
                     </div>
                   </SelectItem>

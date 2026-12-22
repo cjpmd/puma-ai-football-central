@@ -7,11 +7,11 @@ import { KitDesign, NameDisplayOption } from '@/types/team';
 interface SubstituteBenchProps {
   id: string;
   substitutes: SquadPlayer[];
-  globalCaptainId?: string;
+  globalCaptainId?: string | undefined;
   nameDisplayOption?: 'surname' | 'firstName' | 'fullName' | 'initials';
   compact?: boolean;
-  kitDesign?: KitDesign;
-  goalkeeperKitDesign?: KitDesign;
+  kitDesign?: KitDesign | undefined;
+  goalkeeperKitDesign?: KitDesign | undefined;
 }
 
 const getPositionGroupFromType = (type?: 'goalkeeper' | 'outfield'): 'goalkeeper' | 'defender' | 'midfielder' | 'forward' => {
@@ -26,8 +26,8 @@ const DraggableSubstitutePlayer: React.FC<{
   periodId: string;
   isCaptain: boolean;
   nameDisplayOption?: NameDisplayOption;
-  kitDesign?: KitDesign;
-  goalkeeperKitDesign?: KitDesign;
+  kitDesign?: KitDesign | undefined;
+  goalkeeperKitDesign?: KitDesign | undefined;
 }> = ({ player, periodId, isCaptain, nameDisplayOption = 'surname', kitDesign, goalkeeperKitDesign }) => {
   const dragId = `${periodId}|substitutes|${player.id}`;
   const positionGroup = getPositionGroupFromType(player.type);
@@ -51,8 +51,8 @@ const DraggableSubstitutePlayer: React.FC<{
         positionGroup={positionGroup}
         isCaptain={isCaptain}
         size="bench"
-        kitDesign={kitDesign}
-        goalkeeperKitDesign={goalkeeperKitDesign}
+        {...(kitDesign !== undefined ? { kitDesign } : {})}
+        {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
         nameDisplayOption={nameDisplayOption}
       />
     </div>

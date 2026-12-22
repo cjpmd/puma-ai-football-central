@@ -53,10 +53,10 @@ export const PlayerHistoryModal: React.FC<PlayerHistoryModalProps> = ({
     queryKey: ['player-attribute-history', player.id],
     queryFn: async () => {
       // For demonstration, just get history for first attribute
-      const sample = player.attributes[0]?.name || 'Pace';
+      const sample = player.attributes?.[0]?.name || 'Pace';
       return playersService.getAttributeHistory(player.id, sample);
     },
-    enabled: isOpen && player.attributes.length > 0,
+    enabled: isOpen && (player.attributes?.length ?? 0) > 0,
   });
 
   // Load team names for transfers
@@ -69,8 +69,8 @@ export const PlayerHistoryModal: React.FC<PlayerHistoryModalProps> = ({
       ].filter(Boolean));
       
       // Filter out teams we already know about
-      const unknownTeamIds = Array.from(teamIds).filter(id => 
-        id && !teams.some(team => team.id === id));
+      const unknownTeamIds = Array.from(teamIds).filter((id): id is string => 
+        !!id && !teams.some(team => team.id === id));
       
       if (unknownTeamIds.length === 0) {
         // All team names are already known
@@ -285,7 +285,7 @@ export const PlayerHistoryModal: React.FC<PlayerHistoryModalProps> = ({
                 <CardTitle className="text-lg">Attribute History</CardTitle>
               </CardHeader>
               <CardContent>
-                {player.attributes.length === 0 ? (
+                {(player.attributes?.length ?? 0) === 0 ? (
                   <div className="text-center py-4 text-muted-foreground">
                     No attributes have been set for this player.
                   </div>

@@ -34,7 +34,7 @@ export const getPlayerAvailabilityForEvents = async (
       .in('event_id', eventIds)
       .eq('role', 'player');
     
-    return data || [];
+    return (data || []) as Array<{ event_id: string; status: string; player_id: string }>;
   } catch (error) {
     logger.error('Error getting player availability:', error);
     return [];

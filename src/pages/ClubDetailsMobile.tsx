@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Button } from '@/components/ui/button';
@@ -60,12 +60,13 @@ export default function ClubDetailsMobile() {
       setClub({
         id: data.id,
         name: data.name,
-        serialNumber: data.serial_number,
-        referenceNumber: data.reference_number,
+        ...(data.serial_number !== null ? { serialNumber: data.serial_number } : {}),
+        ...(data.reference_number !== null ? { referenceNumber: data.reference_number } : {}),
         subscriptionType: (data.subscription_type || 'free') as Club['subscriptionType'],
         logoUrl: data.logo_url,
-        createdAt: data.created_at,
-        updatedAt: data.updated_at
+        // clubs.created_at / updated_at are DB-defaulted timestamps; typed nullable by the generated types only.
+        createdAt: data.created_at as string,
+        updatedAt: data.updated_at as string
       });
       setUserGroupTier(data.user_group_tier as UserGroupTier | undefined);
 
@@ -133,7 +134,7 @@ export default function ClubDetailsMobile() {
         </button>
 
         {/* Club Header */}
-        <div className="flex items-center gap-4 p-4 bg-white/[0.06] rounded-xl shadow-sm">
+        <div className="flex items-center gap-4 p-4 bg-white/[0.06] rounded-xl shadow-xs">
           <Avatar className="h-16 w-16">
             {club.logoUrl ? (
               <AvatarImage src={club.logoUrl} alt={club.name} />

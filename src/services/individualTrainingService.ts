@@ -1,5 +1,6 @@
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { format } from 'date-fns';
 import type { 
   IndividualTrainingPlan, 
@@ -62,10 +63,10 @@ export class IndividualTrainingService {
     const { data, error } = await supabase
       .from('individual_training_plans')
       .insert({
-        player_id: isGroupPlan ? null : planData.player_id,
-        coach_id: planData.coach_id,
+        player_id: (isGroupPlan ? null : planData.player_id) as string,
+        ...(planData.coach_id !== undefined ? { coach_id: planData.coach_id } : {}),
         title: planData.title,
-        objective_text: planData.objective_text,
+        ...(planData.objective_text !== undefined ? { objective_text: planData.objective_text } : {}),
         plan_type: planData.plan_type,
         status: 'active', // New plans are active by default
         start_date: planData.start_date,
@@ -164,7 +165,7 @@ export class IndividualTrainingService {
   static async updatePlan(planId: string, updates: Partial<IndividualTrainingPlan>): Promise<IndividualTrainingPlan> {
     const { data, error } = await supabase
       .from('individual_training_plans')
-      .update(updates)
+      .update(updates as TablesUpdate<'individual_training_plans'>)
       .eq('id', planId)
       .select()
       .single();
@@ -421,7 +422,7 @@ export class IndividualTrainingService {
     return filteredData.map(drill => ({
       ...drill,
       drill_tags: drill.drill_tags?.map((dt: any) => dt.tag).filter(Boolean) || []
-    }));
+    })) as DrillWithTags[];
   }
 
   // Phase 2: Coach Assignment & AI Integration Methods
@@ -433,7 +434,7 @@ export class IndividualTrainingService {
       .insert({
         plan_id: planId,
         assigned_by: assignedBy,
-        coach_notes: coachNotes
+        ...(coachNotes !== undefined ? { coach_notes: coachNotes } : {})
       })
       .select()
       .single();
@@ -458,7 +459,7 @@ export class IndividualTrainingService {
       .from('individual_plan_assignments')
       .update({
         status,
-        player_feedback: feedback
+        ...(feedback !== undefined ? { player_feedback: feedback } : {})
       })
       .eq('id', assignmentId)
       .select()
@@ -484,8 +485,8 @@ export class IndividualTrainingService {
         focus_areas: recommendationData.focus_areas,
         difficulty_level: recommendationData.difficulty_level,
         recommended_drills: recommendationData.recommended_drills,
-        reasoning: recommendationData.reasoning,
-        confidence_score: recommendationData.confidence_score
+        ...(recommendationData.reasoning !== undefined ? { reasoning: recommendationData.reasoning } : {}),
+        ...(recommendationData.confidence_score !== undefined ? { confidence_score: recommendationData.confidence_score } : {})
       })
       .select()
       .single();
@@ -841,7 +842,7 @@ export class IndividualTrainingService {
     return calendarEvents;
   }
 
-  private static getSessionDatesInRange(dayOfWeek: number, startDate: Date, endDate: Date): Date[] {
+  private static getSessionDatesInRange(dayOfWeek: number | null, startDate: Date, endDate: Date): Date[] {
     const dates = [];
     const current = new Date(startDate);
     
@@ -859,9 +860,9 @@ export class IndividualTrainingService {
     return dates;
   }
 
-  private static calculateEndTime(startTime: string, durationMinutes: number): string {
-    const [hours, minutes] = startTime.split(':').map(Number);
-    const totalMinutes = hours * 60 + minutes + durationMinutes;
+  private static calculateEndTime(startTime: string, durationMinutes: number | null): string {
+    const [hours, minutes] = startTime.split(':').map(Number) as [number, number];
+    const totalMinutes = hours * 60 + minutes + (durationMinutes ?? 0);
     const endHours = Math.floor(totalMinutes / 60) % 24;
     const endMinutes = totalMinutes % 60;
     return `${endHours.toString().padStart(2, '0')}:${endMinutes.toString().padStart(2, '0')}`;

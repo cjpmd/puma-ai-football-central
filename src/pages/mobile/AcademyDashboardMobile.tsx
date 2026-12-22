@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -81,7 +81,7 @@ function resolveAvailability(
   summary: Record<string, any> | null,
   fallback: string | null,
 ): 'available' | 'unavailable' | 'unknown' {
-  const raw = (summary?.availability_status ?? fallback ?? '').toString().toLowerCase();
+  const raw = (summary?.["availability_status"] ?? fallback ?? '').toString().toLowerCase();
   if (raw === 'green' || raw === 'available') return 'available';
   if (raw === 'red'   || raw === 'unavailable') return 'unavailable';
   return 'unknown';
@@ -157,7 +157,7 @@ const AcademyDashboardMobile = () => {
           .from('club_teams')
           .select('team_id')
           .eq('club_id', clubId);
-        const teamIds = (ct ?? []).map((r) => r.team_id as string);
+        const teamIds = (ct ?? []).map((r: { team_id: string | null }) => r.team_id as string);
 
         if (teamIds.length > 0) {
           // Year groups
@@ -170,7 +170,7 @@ const AcademyDashboardMobile = () => {
           const ygIds = [
             ...new Set(
               (teamsData ?? [])
-                .map((t) => t.year_group_id as string)
+                .map((t: { year_group_id: string | null }) => t.year_group_id as string)
                 .filter(Boolean),
             ),
           ];
@@ -183,7 +183,7 @@ const AcademyDashboardMobile = () => {
               .order('name');
             const groups = (ygs ?? []) as YearGroup[];
             setYearGroups(groups);
-            if (groups.length > 0) setSelectedYgId(groups[0].id);
+            if (groups.length > 0) setSelectedYgId(groups[0]!.id);
           }
         }
       }
@@ -344,7 +344,7 @@ const AcademyDashboardMobile = () => {
         )}
         {yearGroups.length === 1 && (
           <Badge variant="outline" className="border-white/20 text-white/70">
-            {yearGroups[0].name}
+            {yearGroups[0]!.name}
           </Badge>
         )}
 
@@ -358,7 +358,7 @@ const AcademyDashboardMobile = () => {
             ) : (
               players.map((player) => {
                 const avStatus = resolveAvailability(player.performance_summary, player.availability);
-                const overallRating = player.performance_summary?.overall_rating as number | undefined;
+                const overallRating = player.performance_summary?.["overall_rating"] as number | undefined;
                 return (
                   <Card key={player.id} className="bg-white/5 border-white/10">
                     <CardContent className="p-3 flex items-center gap-3">

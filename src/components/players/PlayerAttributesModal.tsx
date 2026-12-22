@@ -222,7 +222,7 @@ export const PlayerAttributesModal: React.FC<PlayerAttributesModalProps> = ({
                             max={10}
                             step={1}
                             value={[attribute.value]}
-                            onValueChange={([value]) => handleAttributeValueChange(attribute.id, value)}
+                            onValueChange={([value]) => { if (value !== undefined) handleAttributeValueChange(attribute.id, value); }}
                             disabled={!attribute.enabled}
                             className={attribute.enabled ? '' : 'opacity-50'}
                           />

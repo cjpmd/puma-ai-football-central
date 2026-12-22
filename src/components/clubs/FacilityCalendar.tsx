@@ -14,9 +14,9 @@ interface FacilityBooking {
   startTime: string;
   endTime: string;
   isAvailable: boolean;
-  bookedByTeamId?: string;
-  eventType?: string;
-  teamName?: string;
+  bookedByTeamId?: string | null;
+  eventType?: string | null;
+  teamName?: string | undefined;
 }
 
 interface FacilityCalendarProps {

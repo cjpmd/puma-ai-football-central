@@ -15,7 +15,7 @@ interface Player {
 interface KitIssue {
   id: string;
   kit_item_name: string;
-  kit_size?: string;
+  kit_size?: string | null;
   quantity: number;
   date_issued: string;
   issued_by: string;

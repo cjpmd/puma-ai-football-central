@@ -74,7 +74,7 @@ export const StaffManagementDashboard: React.FC = () => {
 
       if (error) throw error;
 
-      const staffData = data || [];
+      const staffData = (data || []) as StaffMember[];
       setStaff(staffData);
 
       // Generate team summaries

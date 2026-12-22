@@ -28,7 +28,7 @@ interface EnhancedUserProfile {
   id: string;
   name: string;
   email: string;
-  phone?: string;
+  phone?: string | null;
   roles: string[];
   created_at: string;
   roleContexts: {
@@ -189,7 +189,7 @@ export const EnhancedUserManagement = () => {
           email: profile.email || '',
           phone: profile.phone,
           roles: profile.roles || [],
-          created_at: profile.created_at,
+          created_at: profile.created_at as string,
           roleContexts
         });
       }

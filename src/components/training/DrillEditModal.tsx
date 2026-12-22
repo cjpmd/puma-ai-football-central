@@ -242,7 +242,7 @@ export function DrillEditModal({ drill, open, onOpenChange }: DrillEditModalProp
                   key={tag.id}
                   variant="secondary"
                   className="cursor-pointer"
-                  style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                  style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
                   onClick={() => handleTagToggle(tag.id)}
                 >
                   {tag.name}
@@ -258,7 +258,7 @@ export function DrillEditModal({ drill, open, onOpenChange }: DrillEditModalProp
                 {tags.filter(tag => !selectedTags.includes(tag.id)).map((tag) => (
                   <SelectItem key={tag.id} value={tag.id}>
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: tag.color }} />
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: tag.color ?? undefined }} />
                       {tag.name}
                     </div>
                   </SelectItem>
@@ -269,7 +269,7 @@ export function DrillEditModal({ drill, open, onOpenChange }: DrillEditModalProp
 
           <DrillMediaManager
             drillId={drill.id}
-            existingMedia={drill.drill_media}
+            {...(drill.drill_media !== undefined ? { existingMedia: drill.drill_media } : {})}
             disabled={isSubmitting}
           />
 

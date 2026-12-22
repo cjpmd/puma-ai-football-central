@@ -92,6 +92,7 @@ export function DrillMediaManager({
     if (!files || files.length === 0) return;
 
     const file = files[0];
+    if (!file) return;
 
     if (!Object.keys(acceptedTypes).includes(file.type)) {
       toast.error('Unsupported file type. Please upload images, PDF, PowerPoint, Word documents, or videos.');

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Building2, Users, ChevronDown, LogOut } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {

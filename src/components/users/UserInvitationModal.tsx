@@ -46,7 +46,7 @@ export const UserInvitationModal: React.FC<UserInvitationModalProps> = ({
 }) => {
   const { teams } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<InvitationFormErrors>({});
+  const [fieldErrors, setFieldErrors] = useState<{ [K in keyof InvitationFormErrors]?: InvitationFormErrors[K] | undefined }>({});
   const [formData, setFormData] = useState({
     email: '',
     name: '',
@@ -126,9 +126,9 @@ export const UserInvitationModal: React.FC<UserInvitationModalProps> = ({
         email: sanitizedEmail,
         name: sanitizedName,
         role: formData.role,
-        teamId: formData.teamId || undefined,
-        playerId: prefilledData?.playerId,
-        staffId: prefilledData?.staffId
+        ...(formData.teamId ? { teamId: formData.teamId } : {}),
+        ...(prefilledData?.playerId !== undefined ? { playerId: prefilledData.playerId } : {}),
+        ...(prefilledData?.staffId !== undefined ? { staffId: prefilledData.staffId } : {})
       };
 
       await userInvitationService.inviteUser(inviteData);

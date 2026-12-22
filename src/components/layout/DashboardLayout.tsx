@@ -18,7 +18,7 @@ import {
   Zap,
   BookOpen
 } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from '@/lib/router-compat';
 import { RoleDebugPanel } from '@/components/debug/RoleDebugPanel';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
 
@@ -99,8 +99,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         if (connectedPlayers.length > 0) {
           return {
             type: 'team' as const,
-            name: connectedPlayers[0].team.name,
-            logoUrl: connectedPlayers[0].team.logoUrl
+            name: connectedPlayers[0]!.team.name,
+            logoUrl: connectedPlayers[0]!.team.logoUrl
           };
         }
         break;
@@ -109,8 +109,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         if (teams.length > 0) {
           return {
             type: 'team' as const,
-            name: teams[0].name,
-            logoUrl: teams[0].logoUrl
+            name: teams[0]!.name,
+            logoUrl: teams[0]!.logoUrl
           };
         }
         break;
@@ -118,8 +118,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         if (clubs.length > 0) {
           return {
             type: 'club' as const,
-            name: clubs[0].name,
-            logoUrl: clubs[0].logoUrl
+            name: clubs[0]!.name,
+            logoUrl: clubs[0]!.logoUrl
           };
         }
         break;

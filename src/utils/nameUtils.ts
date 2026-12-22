@@ -10,21 +10,21 @@ export const formatPlayerName = (fullName: string, displayOption: NameDisplayOpt
       return nameParts[0] || 'Unknown';
     
     case 'surname':
-      return nameParts.length > 1 ? nameParts[nameParts.length - 1] : nameParts[0];
+      return nameParts.length > 1 ? nameParts[nameParts.length - 1]! : nameParts[0]!;
     
     case 'fullName':
       return fullName;
     
     case 'initials':
       if (nameParts.length === 1) {
-        return nameParts[0].charAt(0).toUpperCase() + '.';
+        return nameParts[0]!.charAt(0).toUpperCase() + '.';
       }
-      const firstInitial = nameParts[0].charAt(0).toUpperCase();
-      const lastInitial = nameParts[nameParts.length - 1].charAt(0).toUpperCase();
+      const firstInitial = nameParts[0]!.charAt(0).toUpperCase();
+      const lastInitial = nameParts[nameParts.length - 1]!.charAt(0).toUpperCase();
       return `${firstInitial}${lastInitial}`;
     
     default:
-      return nameParts.length > 1 ? nameParts[nameParts.length - 1] : nameParts[0];
+      return nameParts.length > 1 ? nameParts[nameParts.length - 1]! : nameParts[0]!;
   }
 };
 
@@ -59,8 +59,8 @@ export const getPersonalizedGreeting = (
   
   if (userEmail) {
     // Extract name from email if no profile name (e.g., "john.doe@email.com" -> "John")
-    const emailName = userEmail.split('@')[0];
-    const firstName = emailName.split('.')[0];
+    const emailName = userEmail.split('@')[0]!;
+    const firstName = emailName.split('.')[0]!;
     return firstName.charAt(0).toUpperCase() + firstName.slice(1);
   }
   

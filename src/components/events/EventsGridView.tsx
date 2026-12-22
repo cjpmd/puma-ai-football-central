@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -84,7 +84,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
       const { data: availabilityData, error } = await supabase
         .from('event_availability')
         .select('event_id, status, role')
-        .eq('user_id', (await supabase.auth.getUser()).data.user?.id);
+        .eq('user_id', (await supabase.auth.getUser()).data.user?.id as string);
 
       if (error) {
         logger.error('Error loading user availability:', error);
@@ -162,7 +162,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
         }
         const categoryName = (selection.performance_categories as any)?.name;
         if (categoryName) {
-          categoryMap[selection.event_id][selection.team_number.toString()] = categoryName;
+          categoryMap[selection.event_id]![selection.team_number!.toString()] = categoryName;
         }
       });
 
@@ -387,7 +387,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                         
                         {eventTimeContexts[event.id] && (
                           <p className="text-lg font-medium text-primary">
-                            {formatEventTimeDisplay(eventTimeContexts[event.id])}
+                            {formatEventTimeDisplay(eventTimeContexts[event.id]!)}
                           </p>
                         )}
                       </div>
@@ -525,7 +525,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                 {/* Time Display - now shows team-specific times */}
                 {eventTimeContexts[event.id] && (
                   <p className="text-sm text-muted-foreground">
-                    {formatEventTimeDisplay(eventTimeContexts[event.id])}
+                    {formatEventTimeDisplay(eventTimeContexts[event.id]!)}
                   </p>
                 )}
                 

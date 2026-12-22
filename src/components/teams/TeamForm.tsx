@@ -23,7 +23,7 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, clubs, onSubmit, onCan
     ageGroup: team?.ageGroup || '',
     seasonStart: team?.seasonStart || '',
     seasonEnd: team?.seasonEnd || '',
-    clubId: team?.clubId || '',
+    clubId: (team?.clubId || '') as string | null,
     yearGroupId: team?.yearGroupId || '',
     gameFormat: (team?.gameFormat || '11-a-side') as GameFormat,
     subscriptionType: (team?.subscriptionType || 'free') as SubscriptionType,
@@ -40,7 +40,7 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, clubs, onSubmit, onCan
       clubId: formData.clubId === 'independent' ? null : formData.clubId,
       yearGroupId: formData.yearGroupId === 'none' ? null : formData.yearGroupId
     };
-    onSubmit(submitData);
+    onSubmit(submitData as Partial<Team>);
   };
 
   // Load year groups when club is selected
@@ -85,7 +85,7 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, clubs, onSubmit, onCan
         createdAt: item.created_at,
         updatedAt: item.updated_at
       }));
-      setYearGroups(transformedData);
+      setYearGroups(transformedData as YearGroup[]);
     } catch (error) {
       logger.error('Error loading year groups:', error);
       setYearGroups([]);

@@ -8,10 +8,10 @@ export interface ChildProgressData {
   photo?: string;
   age: number;
   squadNumber?: number;
-  position?: string;
+  position?: string | null;
   teamName: string;
   teamId: string;
-  clubName?: string;
+  clubName?: string | null | undefined;
   performanceTrend: 'improving' | 'maintaining' | 'needs-work';
   performance_summary?: {
     availability_status?: string;
@@ -29,8 +29,8 @@ export interface ChildProgressData {
     captainGames: number;
     playerOfTheMatchCount: number;
     trainingCompletionRate: number;
-    lastMatchDate?: string;
-    nextMatchDate?: string;
+    lastMatchDate?: string | undefined;
+    nextMatchDate?: string | undefined;
   };
   recentAchievements: Array<{
     type: 'captain' | 'potm' | 'training_milestone' | 'goal_achieved';
@@ -43,8 +43,8 @@ export interface ChildProgressData {
     title: string;
     type: 'match' | 'training' | 'session';
     date: string;
-    time?: string;
-    location?: string;
+    time?: string | null;
+    location?: string | null;
   }>;
   matchHistory: any[];
   trainingAnalytics?: any;
@@ -221,7 +221,7 @@ export const childProgressService = {
         const childData: ChildProgressData = {
           id: player.id,
           name: player.name,
-          photo: player.photo_url,
+          ...(player.photo_url !== null ? { photo: player.photo_url } : {}),
           age,
           squadNumber: player.squad_number,
           position: player.play_style,

@@ -46,7 +46,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
   const [showSettings, setShowSettings] = useState(false);
   const photoFileInputRef = useRef<HTMLInputElement>(null);
 
-  const getAvailabilityColor = (availability: string) => {
+  const getAvailabilityColor = (availability: string | undefined) => {
     switch (availability) {
       case 'green': return 'bg-green-500';
       case 'amber': return 'bg-yellow-500';
@@ -119,8 +119,8 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
       .slice(0, 2); // Show top 2 positions to save space
   };
 
-  const isCaptain = player.matchStats?.captainGames > 0;
-  const isPOTM = player.matchStats?.playerOfTheMatchCount > 0;
+  const isCaptain = (player.matchStats?.captainGames ?? 0) > 0;
+  const isPOTM = (player.matchStats?.playerOfTheMatchCount ?? 0) > 0;
   const topPositions = getTotalMinutesByPosition();
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {

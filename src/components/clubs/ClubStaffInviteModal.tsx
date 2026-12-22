@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesInsert } from '@/integrations/supabase/types';
 import { Loader2 } from 'lucide-react';
 
 interface ClubStaffInviteModalProps {
@@ -92,7 +93,7 @@ export function ClubStaffInviteModal({
             status: 'pending',
             invited_by: user?.id || '',
             expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-          });
+          } as TablesInsert<'user_invitations'>);
 
         if (inviteError) throw inviteError;
 

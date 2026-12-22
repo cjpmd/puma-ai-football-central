@@ -87,6 +87,7 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
 
   const loadConnectedPlayers = async () => {
     try {
+      if (!user) throw new Error('User not authenticated');
       const { data, error } = await supabase
         .from('user_players')
         .select(`
@@ -165,6 +166,7 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
       }
 
       // Add user to club with default role
+      if (!user) throw new Error('User not authenticated');
       const { error: linkError } = await supabase
         .from('user_clubs')
         .insert({

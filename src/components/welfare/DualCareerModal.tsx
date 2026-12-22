@@ -43,7 +43,7 @@ export default function DualCareerModal({ playerId, playerName, existingPlan, on
   function updateExamPeriod(i: number, field: keyof ExamPeriod, value: string) {
     setForm(f => {
       const eps = [...f.exam_periods];
-      eps[i] = { ...eps[i], [field]: value };
+      eps[i] = { ...eps[i], [field]: value } as ExamPeriod;
       return { ...f, exam_periods: eps };
     });
   }

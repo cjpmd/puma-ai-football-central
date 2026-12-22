@@ -109,7 +109,7 @@ export function SessionExecutionMode({
       return IndividualTrainingService.completeSession({
         session_id: sessionId,
         player_id: planData.player_id,
-        completed_date: new Date().toISOString().split('T')[0],
+        completed_date: new Date().toISOString().split('T')[0] as string,
         actual_duration_minutes: completionData.actual_duration_minutes,
         rpe: completionData.rpe,
         notes: completionData.notes,

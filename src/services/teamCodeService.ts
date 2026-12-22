@@ -6,8 +6,8 @@ export interface TeamCodeUsage {
   code_used: string;
   user_id: string | null;
   role_joined: string;
-  joined_at: string;
-  created_at: string;
+  joined_at: string | null;
+  created_at: string | null;
   ip_address: string | null;
   user_agent: string | null;
 }
@@ -119,7 +119,7 @@ export const teamCodeService = {
         .insert({
           team_id: team.id,
           name: additionalData.playerName,
-          date_of_birth: new Date().toISOString().split('T')[0], // Default to today, should be updated
+          date_of_birth: new Date().toISOString().split('T')[0] ?? '', // Default to today, should be updated
           squad_number: 999, // Default, should be updated
           type: 'player'
         });
@@ -194,6 +194,9 @@ export const teamCodeService = {
     
     return data?.map(team => ({
       ...team,
+      // TeamWithCode declares this as `string`, but the column is nullable; the value is
+      // passed through unchanged (as before) so existing consumers keep their behaviour.
+      team_join_code_expires_at: team.team_join_code_expires_at as string,
       club_name: team.clubs?.name || null
     })) || [];
   },

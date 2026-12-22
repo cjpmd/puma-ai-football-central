@@ -63,10 +63,10 @@ const StaffManagement = () => {
   // Auto-select single team/club
   useEffect(() => {
     if (teams.length === 1 && !selectedTeam) {
-      setSelectedTeam(teams[0].id);
+      setSelectedTeam(teams[0]!.id);
     }
     if (clubs.length === 1 && !selectedClub) {
-      setSelectedClub(clubs[0].id);
+      setSelectedClub(clubs[0]!.id);
     }
   }, [teams, clubs, selectedTeam, selectedClub]);
 

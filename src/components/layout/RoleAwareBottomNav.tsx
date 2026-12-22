@@ -1,10 +1,10 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
   name: string;
   href: string;
-  icon: (active: boolean) => JSX.Element;
+  icon: (active: boolean) => React.JSX.Element;
 }
 
 const PURPLE_ACTIVE = '#b89fff';

@@ -15,7 +15,7 @@ interface TeamAssociation {
   user_id: string;
   team_id: string;
   role: string;
-  created_at: string;
+  created_at: string | null;
   team_name?: string;
 }
 
@@ -312,7 +312,7 @@ export const AdminAssociationManager: React.FC<AdminAssociationManagerProps> = (
                       </Select>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {new Date(assoc.created_at).toLocaleDateString()}
+                      {new Date(assoc.created_at ?? 0).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
                       <Button

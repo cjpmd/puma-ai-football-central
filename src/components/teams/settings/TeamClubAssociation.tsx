@@ -20,7 +20,7 @@ interface TeamClubAssociationProps {
 interface ClubInfo {
   id: string;
   name: string;
-  serial_number: string;
+  serial_number: string | null;
   logo_url: string | null;
 }
 
@@ -154,7 +154,9 @@ export const TeamClubAssociation: React.FC<TeamClubAssociationProps> = ({ team, 
 
       const clubName = linkedClub.name;
       setLinkedClub(null);
-      onUpdate({ clubId: undefined });
+      // `clubId: undefined` deliberately clears the club on the parent's copy of the team.
+      const clearedClub: { clubId?: string | undefined } = { clubId: undefined };
+      onUpdate(clearedClub as Partial<Team>);
 
       toast({
         title: 'Team unlinked from club',

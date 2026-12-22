@@ -193,14 +193,14 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
         email: record.email || '',
         phone: record.phone || '',
         role: record.role as TeamStaff['role'],
-        user_id: record.user_id || undefined,
+        ...(record.user_id ? { user_id: record.user_id } : {}),
         pvgChecked: record.pvg_checked || false,
-        pvgCheckedBy: record.pvg_checked_by || undefined,
-        pvgCheckedAt: record.pvg_checked_at || undefined,
+        ...(record.pvg_checked_by ? { pvgCheckedBy: record.pvg_checked_by } : {}),
+        ...(record.pvg_checked_at ? { pvgCheckedAt: record.pvg_checked_at } : {}),
         coachingBadges: [],
         certificates: [],
-        createdAt: record.created_at,
-        updatedAt: record.updated_at
+        createdAt: record.created_at as string,
+        updatedAt: record.updated_at as string
       }));
 
       // Also fetch staff-role users from user_teams who might not be in team_staff
@@ -369,7 +369,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
             .insert({
               team_id: team.id,
               name: newStaff.name.trim(),
-              email: newStaff.email.trim() || null,
+              email: (newStaff.email.trim() || null) as string,
               phone: newStaff.phone.trim() || null,
               role: newStaff.role,
               user_id: userId,
@@ -383,7 +383,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
           .insert({
             team_id: team.id,
             name: newStaff.name.trim(),
-            email: null,
+            email: null as unknown as string,
             phone: newStaff.phone.trim() || null,
             role: newStaff.role,
             user_id: userId,
@@ -454,7 +454,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
         .from('team_staff')
         .update({
           name: newStaff.name.trim(),
-          email: newStaff.email.trim() || null,
+          email: (newStaff.email.trim() || null) as string,
           phone: newStaff.phone.trim() || null,
           role: newStaff.role,
           updated_at: new Date().toISOString()
@@ -548,7 +548,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
         .update({ 
           status: 'approved',
           reviewed_at: new Date().toISOString(),
-          reviewed_by: user?.id
+          ...(user?.id !== undefined ? { reviewed_by: user.id } : {})
         })
         .eq('id', request.id);
       
@@ -582,7 +582,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
         .update({ 
           status: 'rejected',
           reviewed_at: new Date().toISOString(),
-          reviewed_by: user?.id
+          ...(user?.id !== undefined ? { reviewed_by: user.id } : {})
         })
         .eq('id', request.id);
       

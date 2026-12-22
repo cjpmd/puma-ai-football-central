@@ -5,8 +5,8 @@ export interface UserRole {
   role: 'player' | 'staff';
   sourceId: string;
   sourceType: string;
-  playerName?: string;
-  staffName?: string;
+  playerName?: string | undefined;
+  staffName?: string | undefined;
 }
 
 export interface AvailabilityStatus {

@@ -26,13 +26,13 @@ interface EventData {
   id: string;
   title: string;
   date: string;
-  start_time: string;
+  start_time: string | null;
   team_id: string;
-  opponent?: string;
+  opponent?: string | null;
   scores?: any;
-  player_of_match_id?: string;
-  coach_notes?: string;
-  staff_notes?: string;
+  player_of_match_id?: string | null;
+  coach_notes?: string | null;
+  staff_notes?: string | null;
 }
 
 interface Player {
@@ -76,7 +76,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
   const [scores, setScores] = useState<Scores>({});
   const [coachNotes, setCoachNotes] = useState('');
   const [staffNotes, setStaffNotes] = useState('');
-  const [performanceAnalysis, setPerformanceAnalysis] = useState({
+  const [performanceAnalysis, setPerformanceAnalysis] = useState<NonNullable<Scores['performance_analysis']>>({
     positives: { on_ball: [], off_ball: [] },
     challenges: { on_ball: [], off_ball: [] }
   });
@@ -260,7 +260,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
       Object.keys(scores).forEach(key => {
         const m = /^team_(\d+)$/.exec(key);
         if (!m) return;
-        const n = parseInt(m[1], 10);
+        const n = parseInt(m[1]!, 10);
         if (!uniqueTeamsMap.has(n)) missingTeamNumbers.push(n);
       });
 
@@ -299,7 +299,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
         .order('name');
       
       if (error) throw error;
-      setDrillTags(tags || []);
+      setDrillTags((tags || []) as DrillTag[]);
     } catch (error) {
       logger.error('Error loading drill tags:', error);
     }

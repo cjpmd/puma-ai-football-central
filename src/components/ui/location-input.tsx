@@ -231,7 +231,7 @@ export const LocationInput: React.FC<LocationInputProps> = ({
         </div>
       )}
       
-      {process.env.NODE_ENV === 'development' && (
+      {process.env['NODE_ENV'] === 'development' && (
         <div className="text-xs text-muted-foreground">
           Status: {isLoading ? 'Loading...' : isLoaded ? 'Ready' : 'Not loaded'}
           {window.google ? ' | Google API: ✅' : ' | Google API: ❌'}

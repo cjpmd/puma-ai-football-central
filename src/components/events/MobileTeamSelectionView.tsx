@@ -37,10 +37,10 @@ interface MobileTeamSelectionViewProps {
 
 interface TeamSelection {
   teamNumber: number;
-  performanceCategory?: string;
+  performanceCategory?: string | undefined;
   periods: any[];
   squadPlayers: number;
-  formation?: string;
+  formation?: string | undefined;
   staffIds: string[];
 }
 
@@ -226,10 +226,10 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
               staffIds,
             };
           }
-          acc[teamNum].periods.push(selection);
+          acc[teamNum]!.periods.push(selection);
           // Use the first period's formation as the team's formation label
-          if (!acc[teamNum].formation && selection.period_number === 1) {
-            acc[teamNum].formation = selection.formation || undefined;
+          if (!acc[teamNum]!.formation && selection.period_number === 1) {
+            acc[teamNum]!.formation = selection.formation || undefined;
           }
           return acc;
         }, {} as Record<number, TeamSelection>);
@@ -266,7 +266,7 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
         Object.keys(scores).forEach(key => {
           const m = /^team_(\d+)$/.exec(key);
           if (!m) return;
-          const n = parseInt(m[1], 10);
+          const n = parseInt(m[1]!, 10);
           if (haveTeamNumbers.has(n)) return;
           const cat = orderedCategories[n - 1];
           groupedSelections[n] = {
@@ -511,7 +511,7 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
                 <span className="flex items-center gap-0.5 truncate max-w-[140px]">
                   <UserCheck className="h-3 w-3 shrink-0" />
                   <span className="truncate">
-                    {staffNames[currentTeam.staffIds[0]] || '…'}
+                    {staffNames[currentTeam.staffIds[0]!] || '…'}
                     {currentTeam.staffIds.length > 1 && ` +${currentTeam.staffIds.length - 1}`}
                   </span>
                 </span>

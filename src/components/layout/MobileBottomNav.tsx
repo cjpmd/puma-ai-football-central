@@ -1,5 +1,5 @@
 
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 
 const ACTIVE_COLOR = '#b89fff';

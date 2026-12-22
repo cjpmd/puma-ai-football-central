@@ -93,7 +93,7 @@ export const useSquadManagement = (teamId: string, eventId?: string) => {
         throw new Error('You are not a member of this team');
       }
 
-      const userRole = userTeams[0].role;
+      const userRole = userTeams[0]!.role;
       logger.log('User role:', userRole);
 
       if (!['manager', 'coach', 'admin', 'team_manager', 'team_coach'].includes(userRole)) {

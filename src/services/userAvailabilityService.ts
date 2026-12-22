@@ -5,7 +5,7 @@ export interface UserAvailabilityStatus {
   eventId: string;
   status: 'pending' | 'available' | 'unavailable';
   source: 'player' | 'staff';
-  playerId?: string;
+  playerId?: string | null;
 }
 
 export const userAvailabilityService = {

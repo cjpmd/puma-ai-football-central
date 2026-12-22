@@ -18,7 +18,7 @@ export interface AuthValidationResult {
 
 export interface RateLimitResult {
   isBlocked: boolean;
-  blockedUntil?: number;
+  blockedUntil?: number | undefined;
   violationCount: number;
   maxAttempts: number;
 }
@@ -60,8 +60,8 @@ export const securityService = {
 
       // Call database validation function if available
       const { data, error } = await supabase.rpc('validate_authentication_input', {
-        email: email || null,
-        password: password || null,
+        email: (email || null) as string,
+        password: (password || null) as string,
         action_type: actionType
       });
 
@@ -130,7 +130,7 @@ export const securityService = {
         details: event.details || {},
         risk_level: event.riskLevel || 'low',
         ip_address: event.ipAddress || null,
-        user_agent: event.userAgent || null
+        user_agent: (event.userAgent || null) as string
       });
 
       if (error) {
@@ -171,10 +171,10 @@ export const securityService = {
       }
 
       if (data && data.length > 0) {
-        const lockRecord = data[0];
+        const lockRecord = data[0]!;
         return {
           isLocked: true,
-          lockedUntil: new Date(lockRecord.blocked_until),
+          lockedUntil: new Date(lockRecord.blocked_until ?? 0),
           reason: 'Multiple failed authentication attempts'
         };
       }
@@ -277,7 +277,7 @@ export const securityService = {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase.rpc('check_rate_limit_enhanced', {
         p_action_type: actionType,
-        p_user_id: user?.id || null,
+        p_user_id: (user?.id || null) as string,
         p_ip_address: ipAddress || null
       });
 
@@ -313,7 +313,7 @@ export const securityService = {
         p_user_id: user.id,
         p_required_role: requiredRole,
         p_resource_type: resourceType,
-        p_resource_id: resourceId || null
+        p_resource_id: (resourceId || null) as string
       });
 
       if (error) {

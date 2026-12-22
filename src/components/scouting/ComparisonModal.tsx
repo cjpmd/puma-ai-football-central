@@ -24,7 +24,7 @@ function avgAttributes(reports: any[]): Record<string, number> {
     }
   }
   const result: Record<string, number> = {};
-  for (const k of Object.keys(sums)) result[k] = sums[k] / counts[k];
+  for (const k of Object.keys(sums)) result[k] = sums[k]! / counts[k]!;
   return result;
 }
 

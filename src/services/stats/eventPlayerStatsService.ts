@@ -63,7 +63,7 @@ export const eventPlayerStatsService = {
     
     if (eventDateObj.toDateString() === today.toDateString() && endTime) {
       const now = new Date();
-      const [hours, minutes] = endTime.split(':').map(Number);
+      const [hours = NaN, minutes = NaN] = endTime.split(':').map(Number);
       const eventEndTime = new Date();
       eventEndTime.setHours(hours, minutes, 0, 0);
       

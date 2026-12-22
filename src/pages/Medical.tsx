@@ -176,7 +176,7 @@ function StatCard({ label, value, icon, onClick, active }: {
 function PlayerRow({ player, injury, acwr, onRefresh }: {
   player: any;
   injury?: any;
-  acwr?: number;
+  acwr?: number | undefined;
   onRefresh: () => void;
 }) {
   async function advanceRtp() {

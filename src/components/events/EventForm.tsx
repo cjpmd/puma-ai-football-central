@@ -134,10 +134,10 @@ export const EventForm: React.FC<EventFormProps> = ({
             setInvitationType('pick_squad');
             const playerIds = invitations
               .filter(inv => inv.invitee_type === 'player' && inv.player_id)
-              .map(inv => inv.player_id);
+              .map(inv => inv.player_id as string);
             const staffIds = invitations
               .filter(inv => inv.invitee_type === 'staff' && inv.staff_id)
-              .map(inv => inv.staff_id);
+              .map(inv => inv.staff_id as string);
             
             setSelectedPlayerIds(playerIds);
             setSelectedStaffIds(staffIds);
@@ -285,7 +285,7 @@ export const EventForm: React.FC<EventFormProps> = ({
   const calculateMeetingTime = (startTime: string): string => {
     if (!startTime) return '';
     
-    const [hours, minutes] = startTime.split(':').map(Number);
+    const [hours, minutes] = startTime.split(':').map(Number) as [number, number];
     const startDate = new Date();
     startDate.setHours(hours, minutes, 0, 0);
     
@@ -525,8 +525,7 @@ export const EventForm: React.FC<EventFormProps> = ({
         // Create new event using the service with invitation data
         const result = await eventsService.createEvent(cleanEventData, {
           type: invitationType,
-          selectedPlayerIds: invitationType === 'pick_squad' ? selectedPlayerIds : undefined,
-          selectedStaffIds: invitationType === 'pick_squad' ? selectedStaffIds : undefined
+          ...(invitationType === 'pick_squad' ? { selectedPlayerIds, selectedStaffIds } : {})
         });
         
         const eventCount = cleanEventData.isRecurring ? (result as any).createdCount || 1 : 1;
@@ -658,7 +657,7 @@ export const EventForm: React.FC<EventFormProps> = ({
   ];
 
   return (
-    <Card className="w-full max-w-2xl mx-auto border-0 shadow-none bg-transparent sm:border sm:shadow-sm sm:bg-card">
+    <Card className="w-full max-w-2xl mx-auto border-0 shadow-none bg-transparent sm:border sm:shadow-xs sm:bg-card">
       <CardHeader className="max-sm:hidden">
         <CardTitle className="flex items-center gap-2">
           <Calendar className="h-5 w-5" />

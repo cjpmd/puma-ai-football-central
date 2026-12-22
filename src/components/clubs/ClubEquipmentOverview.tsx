@@ -10,7 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 interface TeamEquipment {
   id: string;
   name: string;
-  description?: string;
+  description?: string | null;
   quantity: number;
   condition: 'excellent' | 'good' | 'fair' | 'poor';
   teamName: string;

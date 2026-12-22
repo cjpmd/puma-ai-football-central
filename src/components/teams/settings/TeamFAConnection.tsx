@@ -51,7 +51,7 @@ export const TeamFAConnection: React.FC<TeamFAConnectionProps> = ({
       isConnected: false,
       syncEnabled: false,
       lastSync: undefined
-    }));
+    }) as unknown as typeof prev);
     onUpdate({ faConnection: { ...faConnection, isConnected: false, syncEnabled: false } });
   };
 

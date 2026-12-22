@@ -10,11 +10,11 @@ interface ClubEvent {
   id: string;
   title: string;
   date: string;
-  startTime?: string;
-  endTime?: string;
+  startTime?: string | null | undefined;
+  endTime?: string | null | undefined;
   eventType: string;
-  location?: string;
-  opponent?: string;
+  location?: string | null | undefined;
+  opponent?: string | null | undefined;
   teamName: string;
   teamId: string;
 }

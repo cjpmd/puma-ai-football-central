@@ -219,7 +219,7 @@ export const getPlayerMatchHistory = async (playerId: string) => {
   }
 };
 
-function isEventCompleted(eventDate: string, endTime?: string): boolean {
+function isEventCompleted(eventDate: string, endTime?: string | null): boolean {
   const today = new Date();
   const eventDateObj = new Date(eventDate);
   
@@ -233,7 +233,7 @@ function isEventCompleted(eventDate: string, endTime?: string): boolean {
     const now = new Date();
     const [hours, minutes] = endTime.split(':').map(Number);
     const eventEndTime = new Date();
-    eventEndTime.setHours(hours, minutes, 0, 0);
+    eventEndTime.setHours(hours ?? NaN, minutes ?? NaN, 0, 0);
     
     return now > eventEndTime;
   }

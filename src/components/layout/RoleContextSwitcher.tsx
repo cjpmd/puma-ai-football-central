@@ -42,7 +42,7 @@ export function RoleContextSwitcher() {
     return (
       <div className="flex items-center gap-2">
         <Badge variant="secondary" className="gap-1">
-          <CurrentIcon className="h-3 w-3" />
+          {CurrentIcon && <CurrentIcon className="h-3 w-3" />}
           {getViewLabel(currentView)}
         </Badge>
       </div>
@@ -55,7 +55,7 @@ export function RoleContextSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="gap-2 h-8">
-          <CurrentIcon className="h-4 w-4" />
+          {CurrentIcon && <CurrentIcon className="h-4 w-4" />}
           <span className="text-sm">Viewing as: {getViewLabel(currentView)}</span>
           <ChevronDown className="h-3 w-3" />
         </Button>
@@ -76,7 +76,7 @@ export function RoleContextSwitcher() {
               onClick={() => setCurrentView(view)}
               className={`gap-2 ${isActive ? 'bg-accent' : ''}`}
             >
-              <Icon className="h-4 w-4" />
+              {Icon && <Icon className="h-4 w-4" />}
               <span className="flex-1">{getViewLabel(view)}</span>
               {isPrimary && (
                 <Badge variant="outline" className="text-xs">

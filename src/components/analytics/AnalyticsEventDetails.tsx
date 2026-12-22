@@ -84,7 +84,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
           setPotmPlayer(playerData.name);
         }
       } else if (eventData.scores && typeof eventData.scores === 'object' && 'potm_team_1' in eventData.scores) {
-        setPotmPlayer(eventData.scores.potm_team_1 as string);
+        setPotmPlayer(eventData.scores['potm_team_1'] as string);
       }
 
     } catch (error) {

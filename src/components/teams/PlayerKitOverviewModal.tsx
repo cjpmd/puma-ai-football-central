@@ -109,22 +109,22 @@ export const PlayerKitOverviewModal: React.FC<PlayerKitOverviewModalProps> = ({
     
     // Check for category matches
     if (lowerItemName.includes('shirt') || lowerItemName.includes('top')) {
-      return kitSizes.shirt || kitSizes.training_top || 'Not set';
+      return kitSizes['shirt'] || kitSizes['training_top'] || 'Not set';
     }
     if (lowerItemName.includes('shorts')) {
-      return kitSizes.shorts || 'Not set';
+      return kitSizes['shorts'] || 'Not set';
     }
     if (lowerItemName.includes('boots')) {
-      return kitSizes.boots || 'Not set';
+      return kitSizes['boots'] || 'Not set';
     }
     if (lowerItemName.includes('socks')) {
-      return kitSizes.socks || 'Not set';
+      return kitSizes['socks'] || 'Not set';
     }
     if (lowerItemName.includes('tracksuit')) {
-      return kitSizes.tracksuit || 'Not set';
+      return kitSizes['tracksuit'] || 'Not set';
     }
     if (lowerItemName.includes('goalkeeper')) {
-      return kitSizes.goalkeeper_kit || 'Not set';
+      return kitSizes['goalkeeper_kit'] || 'Not set';
     }
     
     return 'Not set';

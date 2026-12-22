@@ -21,7 +21,7 @@ export const PlayerTrainingPlansModal: React.FC<PlayerTrainingPlansModalProps> =
   const playerData = [{
     id: player.id,
     name: player.name,
-    team_id: player.teamId
+    team_id: player.teamId as string
   }];
 
   return (

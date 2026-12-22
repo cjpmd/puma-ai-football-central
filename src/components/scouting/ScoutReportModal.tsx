@@ -54,8 +54,7 @@ export default function ScoutReportModal({ prospect, onClose, onSaved }: Props) 
   const attrMap: Record<string, string[]> = {};
   if (attrDefs.length > 0) {
     for (const d of attrDefs) {
-      if (!attrMap[d.category]) attrMap[d.category] = [];
-      attrMap[d.category].push(d.name);
+      (attrMap[d.category] ??= []).push(d.name);
     }
   } else {
     Object.assign(attrMap, DEFAULT_ATTRIBUTES);
@@ -71,7 +70,7 @@ export default function ScoutReportModal({ prospect, onClose, onSaved }: Props) 
         counts[k]  = (counts[k]  ?? 0) + 1;
       }
     }
-    for (const k of Object.keys(prevAvg)) prevAvg[k] /= counts[k];
+    for (const k of Object.keys(prevAvg)) prevAvg[k] = prevAvg[k]! / counts[k]!;
   }
 
   function setAttr(name: string, val: number) {

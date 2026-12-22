@@ -28,13 +28,13 @@ function formatSeasonLabel(startDateStr: string, endDateStr: string): string {
 function shiftYears(dateStr: string, years: number): string {
   const d = new Date(dateStr);
   d.setFullYear(d.getFullYear() + years);
-  return d.toISOString().split('T')[0];
+  return d.toISOString().split('T')[0]!;
 }
 
 function addDays(dateStr: string, days: number): string {
   const d = new Date(dateStr);
   d.setDate(d.getDate() + days);
-  return d.toISOString().split('T')[0];
+  return d.toISOString().split('T')[0]!;
 }
 
 function buildAllSeasons(baseStart: string, baseEnd: string, today: string): Season[] {
@@ -85,7 +85,7 @@ export function useSeasonContext(
   seasonStart: string | null | undefined,
   seasonEnd: string | null | undefined,
 ): SeasonContextResult {
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split('T')[0]!;
   const [selectedSeason, setSelectedSeason] = useState<Season | null>(null);
 
   const { allSeasons, currentSeason, seasonState, nextSeasonStart } = useMemo(() => {

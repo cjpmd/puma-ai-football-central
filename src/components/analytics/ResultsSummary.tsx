@@ -21,7 +21,7 @@ interface EventResult {
   id: string;
   date: string;
   title: string;
-  opponent?: string;
+  opponent?: string | null;
   eventType: string;
   teams: Array<{
     teamNumber: number;
@@ -134,12 +134,14 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
       // Create category map
       const categoryMap: { [eventId: string]: { [teamNumber: string]: string } } = {};
       selections?.forEach(selection => {
-        if (!categoryMap[selection.event_id]) {
-          categoryMap[selection.event_id] = {};
+        let eventCategoryMap = categoryMap[selection.event_id];
+        if (!eventCategoryMap) {
+          eventCategoryMap = {};
+          categoryMap[selection.event_id] = eventCategoryMap;
         }
         const categoryName = (selection.performance_categories as any)?.name;
-        if (categoryName) {
-          categoryMap[selection.event_id][selection.team_number.toString()] = categoryName;
+        if (categoryName && selection.team_number !== null) {
+          eventCategoryMap[selection.team_number.toString()] = categoryName;
         }
       });
 
@@ -270,10 +272,12 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
           totalGoalsAgainst: 0
         };
       }
+      const eventStats = stats[eventType];
+      if (!eventStats) return;
 
       result.teams.forEach(team => {
-        if (!stats[eventType].teams[team.teamName]) {
-          stats[eventType].teams[team.teamName] = {
+        if (!eventStats.teams[team.teamName]) {
+          eventStats.teams[team.teamName] = {
             teamName: team.teamName,
             wins: 0,
             draws: 0,
@@ -284,25 +288,26 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
           };
         }
 
-        const teamStats = stats[eventType].teams[team.teamName];
+        const teamStats = eventStats.teams[team.teamName];
+        if (!teamStats) return;
         teamStats.totalGames++;
         teamStats.goalsFor += team.ourScore;
         teamStats.goalsAgainst += team.opponentScore;
 
         if (team.outcome === 'win') {
           teamStats.wins++;
-          stats[eventType].totalWins++;
+          eventStats.totalWins++;
         } else if (team.outcome === 'loss') {
           teamStats.losses++;
-          stats[eventType].totalLosses++;
+          eventStats.totalLosses++;
         } else if (team.outcome === 'draw') {
           teamStats.draws++;
-          stats[eventType].totalDraws++;
+          eventStats.totalDraws++;
         }
 
-        stats[eventType].totalGames++;
-        stats[eventType].totalGoalsFor += team.ourScore;
-        stats[eventType].totalGoalsAgainst += team.opponentScore;
+        eventStats.totalGames++;
+        eventStats.totalGoalsFor += team.ourScore;
+        eventStats.totalGoalsAgainst += team.opponentScore;
       });
     });
 
@@ -397,7 +402,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <PerformanceAnalytics 
               teamId={selectedTeamId} 
-              data={performanceData || undefined} 
+              {...(performanceData ? { data: performanceData } : {})}
             />
             <TrainingRecommendationsCard 
               recommendations={trainingRecommendations}

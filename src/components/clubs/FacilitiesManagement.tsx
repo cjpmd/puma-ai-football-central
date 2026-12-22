@@ -49,7 +49,7 @@ export const FacilitiesManagement = ({ clubId, onRefreshClub }: FacilitiesManage
         id: facility.id,
         clubId: facility.club_id,
         name: facility.name,
-        description: facility.description,
+        description: facility.description as string,
         bookableUnits: facility.bookable_units,
         createdAt: facility.created_at,
         updatedAt: facility.updated_at
@@ -200,7 +200,7 @@ export const FacilitiesManagement = ({ clubId, onRefreshClub }: FacilitiesManage
             clubId={clubId} 
             onSuccess={handleFormSuccess} 
             onCancel={() => setIsFormOpen(false)} 
-            facility={selectedFacility}
+            {...(selectedFacility !== undefined ? { facility: selectedFacility } : {})}
           />
         </DialogContent>
       </Dialog>

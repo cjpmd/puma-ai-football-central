@@ -45,10 +45,10 @@ interface PitchPlayerProps {
   onEventSelect: (playerId: string, eventType: MatchEventType) => void;
   onEventDelete: () => void;
   onSubstitution: (playerOffId: string, playerOnId: string, playerOffName: string, playerOnName: string) => void;
-  kitDesign?: KitDesign;
-  goalkeeperKitDesign?: KitDesign;
-  gameFormat?: string;
-  isMobile?: boolean;
+  kitDesign?: KitDesign | undefined;
+  goalkeeperKitDesign?: KitDesign | undefined;
+  gameFormat?: string | undefined;
+  isMobile?: boolean | undefined;
 }
 
 // Separate component to properly use hooks for each player
@@ -114,12 +114,12 @@ const PitchPlayer: React.FC<PitchPlayerProps> = ({
             name={pos.playerName}
             squadNumber={pos.squadNumber}
             positionGroup={pos.positionGroup}
-            isCaptain={pos.isCaptain}
+            {...(pos.isCaptain !== undefined ? { isCaptain: pos.isCaptain } : {})}
             size="pitch"
-            kitDesign={kitDesign}
-            goalkeeperKitDesign={goalkeeperKitDesign}
-            gameFormat={gameFormat}
-            isMobile={isMobile}
+            {...(kitDesign !== undefined ? { kitDesign } : {})}
+            {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
+            {...(gameFormat !== undefined ? { gameFormat } : {})}
+            {...(isMobile !== undefined ? { isMobile } : {})}
           />
         </div>
       </div>

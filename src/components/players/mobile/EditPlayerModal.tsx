@@ -204,7 +204,7 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
                 player={{
                   id: player.id,
                   team_id: player.team_id || player.teamId || '',
-                  kit_sizes: player.kit_sizes
+                  ...(player.kit_sizes !== undefined ? { kit_sizes: player.kit_sizes } : {})
                 }}
                 onUpdate={() => {}}
               />

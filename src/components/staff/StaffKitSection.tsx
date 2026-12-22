@@ -22,7 +22,7 @@ interface StaffRecord {
 interface KitIssue {
   id: string;
   kit_item_name: string;
-  kit_size?: string;
+  kit_size?: string | null | undefined;
   quantity: number;
   date_issued: string;
 }
@@ -342,10 +342,10 @@ export const StaffKitSection: React.FC<StaffKitSectionProps> = ({ userId, onUpda
                 {/* Kit Sizes Input */}
                 <div className="space-y-3">
                   <Label className="text-sm font-medium">My Kit Sizes</Label>
-                  {kitItems[record.team_id]?.length > 0 ? (
+                  {(kitItems[record.team_id]?.length ?? 0) > 0 ? (
                     <>
                       <div className="grid grid-cols-2 gap-3">
-                        {kitItems[record.team_id].map(item => (
+                        {kitItems[record.team_id]!.map(item => (
                           <div key={item.id} className="space-y-1">
                             <Label className="text-xs text-muted-foreground">{item.name}</Label>
                             <Select
@@ -380,11 +380,11 @@ export const StaffKitSection: React.FC<StaffKitSectionProps> = ({ userId, onUpda
                 </div>
 
                 {/* Issued Kit */}
-                {kitIssues[record.id]?.length > 0 && (
+                {(kitIssues[record.id]?.length ?? 0) > 0 && (
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Kit Issued to You</Label>
                     <div className="space-y-2">
-                      {kitIssues[record.id].map(issue => (
+                      {kitIssues[record.id]!.map(issue => (
                         <div key={issue.id} className="flex items-center justify-between p-2 bg-muted rounded text-sm">
                           <div className="flex items-center gap-2">
                             <Package className="h-4 w-4" />

@@ -80,10 +80,10 @@ export const YearGroupManagement = ({ clubId, onTeamManagement }: YearGroupManag
         id: yg.id,
         clubId: yg.club_id,
         name: yg.name,
-        ageYear: yg.age_year,
-        playingFormat: yg.playing_format,
-        softPlayerLimit: yg.soft_player_limit,
-        description: yg.description,
+        ...(yg.age_year !== null ? { ageYear: yg.age_year } : {}),
+        ...(yg.playing_format !== null ? { playingFormat: yg.playing_format } : {}),
+        ...(yg.soft_player_limit !== null ? { softPlayerLimit: yg.soft_player_limit } : {}),
+        ...(yg.description !== null ? { description: yg.description } : {}),
         createdAt: yg.created_at,
         updatedAt: yg.updated_at,
         teamCount: yg.teams?.length || 0,
@@ -123,11 +123,11 @@ export const YearGroupManagement = ({ clubId, onTeamManagement }: YearGroupManag
       
       const payload = {
         club_id: clubId,
-        name: data.name,
-        age_year: data.ageYear,
-        playing_format: data.playingFormat,
-        soft_player_limit: data.softPlayerLimit,
-        description: data.description,
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.ageYear !== undefined ? { age_year: data.ageYear } : {}),
+        ...(data.playingFormat !== undefined ? { playing_format: data.playingFormat } : {}),
+        ...(data.softPlayerLimit !== undefined ? { soft_player_limit: data.softPlayerLimit } : {}),
+        ...(data.description !== undefined ? { description: data.description } : {}),
       };
 
       if (editingYearGroup) {
@@ -143,9 +143,17 @@ export const YearGroupManagement = ({ clubId, onTeamManagement }: YearGroupManag
           description: "Year group updated successfully",
         });
       } else {
+        if (data.name === undefined) throw new Error('Year group name is required');
         const { error } = await supabase
           .from('year_groups')
-          .insert([payload]);
+          .insert([{
+            club_id: clubId,
+            name: data.name,
+            age_year: data.ageYear ?? null,
+            playing_format: data.playingFormat ?? null,
+            soft_player_limit: data.softPlayerLimit ?? null,
+            description: data.description ?? null,
+          }]);
         
         if (error) throw error;
         

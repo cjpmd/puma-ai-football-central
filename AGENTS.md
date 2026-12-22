@@ -1,0 +1,9 @@
+# Architecture notes
+
+- The web app runs on TanStack Start with file-based routes in `src/routes/` (one file per URL; `src/routeTree.gen.ts` is generated). Why: migrated from Vite + React Router so a native mobile app can live beside it.
+- Routing imports go through `@/lib/router-compat` (React Router call conventions over TanStack Router), not `react-router-dom`. Why: keeps the existing call sites working and type-checked.
+- The whole app tree renders client-side only (`ClientOnly` in `src/routes/__root.tsx`). Why: session, team context and the offline query cache all live in browser storage.
+- Styling is Tailwind v4, configured in `src/styles.css` (`@theme inline`), with no `tailwind.config.ts`. Colour variables stay HSL triplets wrapped as `hsl(var(--x))` in `@theme`.
+- Sign-in protection is `<ProtectedRoute>` wrapped around the page in each route file, never in `__root.tsx`.
+- Server-side logic stays in Supabase edge functions (`supabase/functions/`). Why: installed phone builds and a database schedule call them at fixed addresses.
+- TypeScript is strict; fix type errors at the call site, never with `@ts-nocheck`.

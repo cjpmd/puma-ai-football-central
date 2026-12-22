@@ -32,11 +32,12 @@ export const YearGroupForm = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const { ageYear, softPlayerLimit, ...rest } = formData;
     onSubmit({
-      ...formData,
+      ...rest,
       clubId,
-      ageYear: formData.ageYear ? Number(formData.ageYear) : undefined,
-      softPlayerLimit: formData.softPlayerLimit ? Number(formData.softPlayerLimit) : undefined,
+      ...(ageYear ? { ageYear: Number(ageYear) } : {}),
+      ...(softPlayerLimit ? { softPlayerLimit: Number(softPlayerLimit) } : {}),
     });
   };
 

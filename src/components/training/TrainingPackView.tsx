@@ -341,7 +341,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
     <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
       <div className="safe-area-root min-h-dvh py-8">
         {/* Control Bar */}
-        <div className="no-print sticky top-0 bg-white border-b shadow-sm p-4 mb-6 z-10">
+        <div className="no-print sticky top-0 bg-white border-b shadow-xs p-4 mb-6 z-10">
           <div className="container mx-auto flex justify-between items-center">
             <h2 className="text-xl font-bold">Training Pack - {event.title}</h2>
             <div className="flex gap-2">

@@ -55,7 +55,7 @@ export const comprehensiveDataCheck = async (eventTitle: string): Promise<DataRe
       };
     }
 
-    const targetEvent = events[0];
+    const targetEvent = events[0]!;
     logger.log('Target event:', targetEvent);
 
     // Check for existing event selections
@@ -121,7 +121,7 @@ export const comprehensiveDataCheck = async (eventTitle: string): Promise<DataRe
 
     return {
       event: targetEvent,
-      selections: selections || [],
+      selections: (selections || []) as EventSelectionData[],
       playerStats: playerStats || [],
       deletionLogs: [], // We don't have deletion logs in current schema
       recentSelections: recentSelections || []

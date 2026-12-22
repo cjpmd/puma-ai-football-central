@@ -15,7 +15,7 @@ interface ClubOfficial {
   profile?: {
     name: string;
     email: string;
-  };
+  } | undefined;
 }
 
 interface LinkedClubCardProps {

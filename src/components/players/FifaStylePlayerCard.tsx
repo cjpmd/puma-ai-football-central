@@ -247,7 +247,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
 
   }, [user, profile, player, team, hasPermission, authLoading, authzLoading]);
 
-  const currentDesign = cardDesigns[selectedDesign] || cardDesigns.goldBallon;
+  const currentDesign = cardDesigns[selectedDesign] || cardDesigns["goldBallon"]!;
 
   // Calculate age from date of birth
   const calculateAge = (dateOfBirth: string) => {
@@ -362,7 +362,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
   const topPositions = getTopPositions();
   const missingInfoAlerts = getMissingInfoAlerts();
   const hasAlerts = missingInfoAlerts.length > 0;
-  const isCaptain = player.matchStats?.captainGames > 0;
+  const isCaptain = (player.matchStats?.captainGames ?? 0) > 0;
   const captainCount = player.matchStats?.captainGames || 0;
   const potmCount = player.matchStats?.playerOfTheMatchCount || 0;
 
@@ -373,7 +373,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
   if (nameOnShirtValue && nameOnShirtValue.trim() !== "") {
     const playerFullNameParts = player.name ? player.name.split(' ') : [];
     // Handle cases where player.name might be just a surname or single name
-    const playerLastName = playerFullNameParts.length > 0 ? playerFullNameParts[playerFullNameParts.length - 1] : '';
+    const playerLastName = playerFullNameParts.length > 0 ? playerFullNameParts[playerFullNameParts.length - 1]! : '';
     
     // Use nameOnShirt if it's different from the extracted last name, 
     // OR if player.name is a single word (suggesting nameOnShirt is a deliberate choice like a nickname).
@@ -549,7 +549,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
               variant="ghost"
               size="sm"
               onClick={() => setFlipped(true)}
-              className="absolute top-3 right-3 w-8 h-8 p-0 bg-black/30 hover:bg-black/40 rounded-full z-20 backdrop-blur-sm"
+              className="absolute top-3 right-3 w-8 h-8 p-0 bg-black/30 hover:bg-black/40 rounded-full z-20 backdrop-blur-xs"
               title="Manage Player Card"
             >
               <Settings className="h-4 w-4 text-white" />
@@ -561,7 +561,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
               variant="ghost"
               size="sm"
               onClick={(e) => { e.stopPropagation(); onClose(); }}
-              className="absolute top-3 right-14 w-8 h-8 p-0 bg-black/50 hover:bg-black/60 rounded-full z-30 backdrop-blur-sm border border-white/20"
+              className="absolute top-3 right-14 w-8 h-8 p-0 bg-black/50 hover:bg-black/60 rounded-full z-30 backdrop-blur-xs border border-white/20"
             >
               <X className="h-4 w-4 text-white" />
             </Button>
@@ -902,7 +902,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
                               type="button"
                               title={style.label}
                               onClick={() => !disabled && togglePlayStyle(style.value)}
-                              className={`rounded-full transition-all focus:outline-none ${
+                              className={`rounded-full transition-all focus:outline-hidden ${
                                 selected
                                   ? 'ring-2 ring-white ring-offset-1 ring-offset-gray-900 scale-110'
                                   : disabled

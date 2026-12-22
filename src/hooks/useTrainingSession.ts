@@ -123,8 +123,8 @@ export const useTrainingSession = () => {
 
         // Save subgroups for each drill
         for (let i = 0; i < drills.length; i++) {
-          const drill = drills[i];
-          const savedDrill = savedDrills[i];
+          const drill = drills[i]!;
+          const savedDrill = savedDrills[i]!;
           
           if (drill.subgroups && drill.subgroups.length > 0) {
             const subgroupsToInsert = drill.subgroups.map(subgroup => ({
@@ -142,8 +142,8 @@ export const useTrainingSession = () => {
 
             // Save player assignments for each subgroup
             for (let j = 0; j < drill.subgroups.length; j++) {
-              const subgroup = drill.subgroups[j];
-              const savedSubgroup = savedSubgroups[j];
+              const subgroup = drill.subgroups[j]!;
+              const savedSubgroup = savedSubgroups[j]!;
               
               if (subgroup.players && subgroup.players.length > 0) {
                 const playersToInsert = subgroup.players.map(playerId => ({

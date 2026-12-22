@@ -8,6 +8,7 @@
 // an "injured" player's RSVP records are retained for historical accuracy.
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesInsert } from '@/integrations/supabase/types';
 import { Player, Parent, PlayerTransfer, AttributeHistory } from '@/types';
 import { prepareImageForUpload, isHeicFormat, isSupportedImageFormat, formatFileSize } from '@/utils/imageUtils';
 
@@ -15,33 +16,33 @@ import { prepareImageForUpload, isHeicFormat, isSupportedImageFormat, formatFile
 const transformPlayer = (dbPlayer: Record<string, unknown>): Player | null => {
   if (!dbPlayer) return null;
   return {
-    id: dbPlayer.id as string,
-    name: dbPlayer.name as string,
-    team_id: dbPlayer.team_id as string,
-    teamId: dbPlayer.team_id as string,
-    squadNumber: dbPlayer.squad_number as number,
-    dateOfBirth: dbPlayer.date_of_birth as string,
-    subscriptionType: dbPlayer.subscription_type as 'full_squad' | 'training' | 'trialist',
-    subscriptionStatus: dbPlayer.subscription_status as 'active' | 'inactive' | 'pending' | 'paused',
-    kit_sizes: (dbPlayer.kit_sizes as any) || {},
-    kitSizes: (dbPlayer.kit_sizes as any) || {},
-    matchStats: (dbPlayer.match_stats as any) || {},
-    leaveDate: dbPlayer.leave_date as string,
-    leaveComments: dbPlayer.leave_comments as string,
-    cardDesignId: dbPlayer.card_design_id as string,
-    funStats: (dbPlayer.fun_stats as Record<string, number>) || {},
-    playStyle: dbPlayer.play_style as string,
-    createdAt: dbPlayer.created_at as string,
-    updatedAt: dbPlayer.updated_at as string,
-    type: dbPlayer.type as 'goalkeeper' | 'outfield',
-    availability: dbPlayer.availability as 'green' | 'amber' | 'red',
-    attributes: (dbPlayer.attributes as any) || [],
-    objectives: (dbPlayer.objectives as any) || [],
-    comments: (dbPlayer.comments as any) || [],
-    photoUrl: dbPlayer.photo_url as string,
-    position: dbPlayer.position as string,
-    squad_number: dbPlayer.squad_number as number,
-    photo_url: dbPlayer.photo_url as string,
+    id: dbPlayer["id"] as string,
+    name: dbPlayer["name"] as string,
+    team_id: dbPlayer["team_id"] as string,
+    teamId: dbPlayer["team_id"] as string,
+    squadNumber: dbPlayer["squad_number"] as number,
+    dateOfBirth: dbPlayer["date_of_birth"] as string,
+    subscriptionType: dbPlayer["subscription_type"] as 'full_squad' | 'training' | 'trialist',
+    subscriptionStatus: dbPlayer["subscription_status"] as 'active' | 'inactive' | 'pending' | 'paused',
+    kit_sizes: (dbPlayer["kit_sizes"] as any) || {},
+    kitSizes: (dbPlayer["kit_sizes"] as any) || {},
+    matchStats: (dbPlayer["match_stats"] as any) || {},
+    leaveDate: dbPlayer["leave_date"] as string,
+    leaveComments: dbPlayer["leave_comments"] as string,
+    cardDesignId: dbPlayer["card_design_id"] as string,
+    funStats: (dbPlayer["fun_stats"] as Record<string, number>) || {},
+    playStyle: dbPlayer["play_style"] as string,
+    createdAt: dbPlayer["created_at"] as string,
+    updatedAt: dbPlayer["updated_at"] as string,
+    type: dbPlayer["type"] as 'goalkeeper' | 'outfield',
+    availability: dbPlayer["availability"] as 'green' | 'amber' | 'red',
+    attributes: (dbPlayer["attributes"] as any) || [],
+    objectives: (dbPlayer["objectives"] as any) || [],
+    comments: (dbPlayer["comments"] as any) || [],
+    photoUrl: dbPlayer["photo_url"] as string,
+    position: dbPlayer["position"] as string,
+    squad_number: dbPlayer["squad_number"] as number,
+    photo_url: dbPlayer["photo_url"] as string,
   } as Player;
 };
 
@@ -101,7 +102,7 @@ export const playersService = {
 
     const player = transformPlayer(data);
     logger.log('Player created successfully:', player);
-    return player;
+    return player as Player;
   },
 
   async updatePlayer(id: string, playerData: Partial<Player>): Promise<Player> {
@@ -144,7 +145,7 @@ export const playersService = {
 
     const player = transformPlayer(data);
     logger.log('Player updated successfully:', player);
-    return player;
+    return player as Player;
   },
 
   async deletePlayer(id: string): Promise<void> {
@@ -337,7 +338,7 @@ export const playersService = {
 
     const allParents = [...parents, ...linkedParents];
     logger.log('All parents fetched successfully:', allParents);
-    return allParents;
+    return allParents as Parent[];
   },
 
   async removeLinkedParent(playerId: string, userId: string): Promise<void> {
@@ -372,7 +373,7 @@ export const playersService = {
     
     const { data, error } = await supabase
       .from('parents')
-      .insert([dbData])
+      .insert([dbData as TablesInsert<'parents'>])
       .select()
       .single();
 
@@ -392,7 +393,7 @@ export const playersService = {
     };
 
     logger.log('Parent created successfully:', parent);
-    return parent;
+    return parent as Parent;
   },
 
   async updateParent(id: string, parentData: Partial<Parent>): Promise<Parent> {
@@ -428,7 +429,7 @@ export const playersService = {
     };
 
     logger.log('Parent updated successfully:', parent);
-    return parent;
+    return parent as Parent;
   },
 
   async deleteParent(id: string): Promise<void> {
@@ -506,7 +507,7 @@ export const playersService = {
     }));
 
     logger.log('Transfer history fetched successfully:', transfers);
-    return transfers;
+    return transfers as PlayerTransfer[];
   },
 
   async getAttributeHistory(playerId: string, attributeName: string): Promise<AttributeHistory[]> {
@@ -535,7 +536,7 @@ export const playersService = {
     }));
 
     logger.log('Attribute history fetched successfully:', history);
-    return history;
+    return history as AttributeHistory[];
   },
 
   async deletePlayerPhoto(player: Player): Promise<Player> {
@@ -588,7 +589,7 @@ export const playersService = {
     
     const updatedPlayer = transformPlayer(data);
     logger.log('Player photo URL cleared successfully:', updatedPlayer);
-    return updatedPlayer;
+    return updatedPlayer as Player;
   },
 
   async removePlayerFromSquad(playerId: string): Promise<void> {

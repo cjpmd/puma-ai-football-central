@@ -39,8 +39,7 @@ const createDefaultPeriod = (gameFormat: string, gameDuration: number = 50): For
     formation: defaultFormation,
     duration: gameDuration,
     positions: [], // Will be populated by DragDropFormationEditor
-    substitutes: [],
-    captainId: undefined
+    substitutes: []
   };
 };
 
@@ -96,7 +95,8 @@ const applyFormationChange = (
       const grp = getPositionGroupFromName(oldPos.positionName);
       idx = newPositions.findIndex(p => getPositionGroupFromName(p.positionName) === grp && !p.playerId);
     }
-    if (idx !== -1) newPositions[idx].playerId = oldPos.playerId;
+    const targetPos = idx !== -1 ? newPositions[idx] : undefined;
+    if (targetPos) targetPos.playerId = oldPos.playerId;
   });
 
   const assigned = new Set(newPositions.filter(p => p.playerId).map(p => p.playerId));
@@ -114,10 +114,10 @@ interface TeamSelection {
   teamNumber: number;
   squadPlayers: SquadPlayer[];
   periods: FormationPeriod[];
-  globalCaptainId?: string;
-  performanceCategory?: string;
-  isPositionsLocked?: boolean;
-  selectedStaff?: string[];
+  globalCaptainId?: string | undefined;
+  performanceCategory?: string | undefined;
+  isPositionsLocked?: boolean | undefined;
+  selectedStaff?: string[] | undefined;
 }
 
 interface EnhancedTeamSelectionManagerProps {
@@ -235,6 +235,9 @@ const { data: teamData } = useQuery({
     const designs = teamData.kit_designs as { goalkeeper?: any };
     return designs.goalkeeper;
   };
+
+  const eventKitDesign = getEventKitDesign();
+  const goalkeeperKitDesign = getGoalkeeperKitDesign();
 
   // Initialize teams and load existing data
   useEffect(() => {
@@ -390,12 +393,12 @@ const { data: teamData } = useQuery({
                   duration: selection.duration_minutes,
                   positions,
                   substitutes: selection.substitute_players || [],
-                  captainId: selection.captain_id || undefined
+                  ...(selection.captain_id ? { captainId: selection.captain_id } : {})
                 };
               });
 
               initialTeamSelections[teamIndex] = {
-                ...initialTeamSelections[teamIndex],
+                ...initialTeamSelections[teamIndex]!,
                 periods,
                 globalCaptainId: periods[0]?.captainId,
                 performanceCategory: selections[0]?.performance_category_id || 'none',
@@ -407,12 +410,12 @@ const { data: teamData } = useQuery({
 
         // Ensure teams without periods get a default period with the first formation
         for (let i = 0; i < initialTeamSelections.length; i++) {
-          if (initialTeamSelections[i].periods.length === 0) {
+          if (initialTeamSelections[i]!.periods.length === 0) {
             const defaultPeriod = createDefaultPeriod(
               event.game_format || '7-a-side', 
               event.game_duration || 50
             );
-            initialTeamSelections[i].periods = [defaultPeriod];
+            initialTeamSelections[i]!.periods = [defaultPeriod];
           }
         }
 
@@ -422,8 +425,8 @@ const { data: teamData } = useQuery({
         logger.error('Error loading existing selections:', error);
         toast.error('Failed to load existing team selections');
         for (let i = 0; i < initialTeamSelections.length; i++) {
-          if (initialTeamSelections[i].periods.length === 0) {
-            initialTeamSelections[i].periods = [createDefaultPeriod(event.game_format || '7-a-side', event.game_duration || 50)];
+          if (initialTeamSelections[i]!.periods.length === 0) {
+            initialTeamSelections[i]!.periods = [createDefaultPeriod(event.game_format || '7-a-side', event.game_duration || 50)];
           }
         }
         setTeamSelections(initialTeamSelections);
@@ -753,10 +756,10 @@ const { data: teamData } = useQuery({
   const handleCaptainChange = (captainId: string) => {
     const actualCaptainId = captainId === 'no-captain' ? undefined : captainId;
     
-    const updatedPeriods = getCurrentTeam()?.periods.map(period => ({
-      ...period,
-      captainId: actualCaptainId
-    })) || [];
+    const updatedPeriods: FormationPeriod[] = getCurrentTeam()?.periods.map(period => {
+      const { captainId: _previousCaptainId, ...rest } = period;
+      return actualCaptainId !== undefined ? { ...rest, captainId: actualCaptainId } : rest;
+    }) || [];
     
     updateCurrentTeam({ 
       globalCaptainId: actualCaptainId,
@@ -791,7 +794,7 @@ const { data: teamData } = useQuery({
       .filter(player => !assignedPlayerIds.has(player.id))
       .map(player => player.id);
     
-    if (unassignedPlayers.length > 0) {
+    if (period1 && unassignedPlayers.length > 0) {
       period1.substitutes = [...period1.substitutes, ...unassignedPlayers];
     }
     
@@ -951,7 +954,7 @@ const { data: teamData } = useQuery({
             formation: period.formation,
             duration_minutes: period.duration,
             captain_id: team.globalCaptainId || null,
-            performance_category_id: team.performanceCategory === 'none' ? null : team.performanceCategory,
+            performance_category_id: (team.performanceCategory === 'none' ? null : team.performanceCategory) ?? null,
             player_positions: playerPositions,
             substitute_players: period.substitutes,
             staff_selection: (team.selectedStaff || []).map(staffId => ({ staffId }))
@@ -1266,7 +1269,7 @@ return (
                     key={`team-${currentTeamIndex}`}
                     teamId={teamId}
                     eventId={event.id}
-                    globalCaptainId={currentTeam.globalCaptainId}
+                    {...(currentTeam.globalCaptainId !== undefined ? { globalCaptainId: currentTeam.globalCaptainId } : {})}
                     onSquadChange={handleSquadChange}
                     onCaptainChange={(captainId) => {
                       const actualCaptainId = captainId === '' ? undefined : captainId;
@@ -1305,7 +1308,7 @@ return (
                       eventId={event.id}
                       squadPlayers={currentTeam.squadPlayers}
                       teamNumber={currentTeam.teamNumber}
-                      performanceCategoryId={currentTeam.performanceCategory}
+                      {...(currentTeam.performanceCategory !== undefined ? { performanceCategoryId: currentTeam.performanceCategory } : {})}
                     />
                   )}
                 </TabsContent>
@@ -1329,15 +1332,15 @@ return (
                       squadPlayers={currentTeam.squadPlayers}
                       periods={currentTeam.periods}
                       gameFormat={event.game_format || '7-a-side'}
-                      globalCaptainId={currentTeam.globalCaptainId}
+                      {...(currentTeam.globalCaptainId !== undefined ? { globalCaptainId: currentTeam.globalCaptainId } : {})}
                       nameDisplayOption={nameDisplayOption as any}
                       onPeriodsChange={handlePeriodsChange}
                       onCaptainChange={handleCaptainChange}
                       gameDuration={event.game_duration || 50}
                       isPositionsLocked={currentTeam.isPositionsLocked || false}
                       eventType={event.event_type}
-                      kitDesign={getEventKitDesign()}
-                      goalkeeperKitDesign={getGoalkeeperKitDesign()}
+                      {...(eventKitDesign !== undefined ? { kitDesign: eventKitDesign } : {})}
+                      {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
                       readOnly={isFormationReadOnly}
                     />
                   )}
@@ -1380,7 +1383,7 @@ return (
         gameDuration={event.game_duration || 90}
         teamNumber={currentTeam.teamNumber}
         squadPlayers={currentTeam.squadPlayers}
-        currentFormation={currentTeam.periods[0]?.formation}
+        {...(currentTeam.periods[0]?.formation !== undefined ? { currentFormation: currentTeam.periods[0].formation } : {})}
       />
     )}
   </>

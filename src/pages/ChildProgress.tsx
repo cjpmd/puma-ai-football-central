@@ -71,7 +71,7 @@ const ChildProgress = () => {
       const childrenData = await childProgressService.getChildrenForParent(user!.id);
       setChildren(childrenData);
       if (childrenData.length > 0) {
-        setSelectedChild(childrenData[0]);
+        setSelectedChild(childrenData[0]!);
       }
     } catch (error) {
       logger.error('Error loading children data:', error);

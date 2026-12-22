@@ -103,7 +103,7 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
       if (sizesError) throw sizesError;
 
       // Transform the data to match our interface
-      const transformedItems: KitItem[] = (itemsData || []).map((item: DbKitItem) => ({
+      const transformedItems: KitItem[] = (itemsData || []).map((item) => ({
         id: item.id,
         name: item.name,
         category: item.category,
@@ -433,7 +433,7 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
         </TabsContent>
 
         <TabsContent value="design" className="space-y-4">
-          <TeamKitSettings team={team} onUpdate={onUpdate} />
+          <TeamKitSettings team={team} onUpdate={onUpdate as React.ComponentProps<typeof TeamKitSettings>['onUpdate']} />
         </TabsContent>
 
         <TabsContent value="items" className="space-y-4">

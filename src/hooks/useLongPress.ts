@@ -13,8 +13,8 @@ export const useLongPress = (
 ) => {
   const { delay = 500, onStart, onFinish, onCancel } = options;
   const [longPressTriggered, setLongPressTriggered] = useState(false);
-  const timeout = useRef<NodeJS.Timeout>();
-  const target = useRef<EventTarget>();
+  const timeout = useRef<NodeJS.Timeout>(undefined);
+  const target = useRef<EventTarget>(undefined);
 
   const start = useCallback(
     (event: React.TouchEvent | React.MouseEvent) => {

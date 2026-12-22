@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -85,7 +85,7 @@ function resolveAvailability(
   summary: Record<string, any> | null,
   fallback: string | null,
 ): AvailStatus {
-  const raw = (summary?.availability_status ?? fallback ?? '').toString().toLowerCase();
+  const raw = (summary?.['availability_status'] ?? fallback ?? '').toString().toLowerCase();
   if (raw === 'green' || raw === 'available') return 'available';
   if (raw === 'red' || raw === 'unavailable') return 'unavailable';
   return 'unknown';
@@ -144,7 +144,7 @@ async function fetchYearGroupsForAcademy(academyId: string): Promise<YearGroup[]
     .select('team_id')
     .eq('club_id', clubId);
   if (e2) throw e2;
-  const teamIds = (ct ?? []).map((r) => r.team_id as string);
+  const teamIds = (ct ?? []).map((r: { team_id: string }) => r.team_id as string);
   if (teamIds.length === 0) return [];
 
   const { data: teams, error: e3 } = await supabase
@@ -153,7 +153,7 @@ async function fetchYearGroupsForAcademy(academyId: string): Promise<YearGroup[]
     .in('id', teamIds)
     .not('year_group_id', 'is', null);
   if (e3) throw e3;
-  const ygIds = [...new Set((teams ?? []).map((t) => t.year_group_id as string))];
+  const ygIds = [...new Set((teams ?? []).map((t: { year_group_id: string | null }) => t.year_group_id as string))];
   if (ygIds.length === 0) return [];
 
   const { data: ygs, error: e4 } = await supabase
@@ -178,7 +178,7 @@ async function fetchAllTeamsForAcademy(academyId: string): Promise<AcademyTeam[]
     .from('club_teams')
     .select('team_id')
     .eq('club_id', clubId);
-  const teamIds = (ct ?? []).map((r) => r.team_id as string);
+  const teamIds = (ct ?? []).map((r: { team_id: string }) => r.team_id as string);
   if (teamIds.length === 0) return [];
 
   const { data: teams } = await supabase
@@ -233,7 +233,7 @@ async function fetchPastEvents(teamIds: string[]): Promise<CalEvent[]> {
 
 function PlayerCard({ player }: { player: AcademyPlayer }) {
   const avStatus = resolveAvailability(player.performance_summary, player.availability);
-  const overallRating = player.performance_summary?.overall_rating as number | undefined;
+  const overallRating = player.performance_summary?.['overall_rating'] as number | undefined;
 
   return (
     <Card className="hover:shadow-md transition-shadow">
@@ -343,7 +343,7 @@ export default function AcademyDashboard() {
   // Set first year group as default once data arrives
   useEffect(() => {
     if (yearGroups.length > 0 && !selectedYearGroupId) {
-      setSelectedYearGroupId(yearGroups[0].id);
+      setSelectedYearGroupId(yearGroups[0]!.id);
     }
   }, [yearGroups, selectedYearGroupId]);
 
@@ -517,9 +517,9 @@ export default function AcademyDashboard() {
           </div>
         ) : yearGroups.length === 1 ? (
           <div className="flex items-center gap-2">
-            <Badge variant="secondary">{yearGroups[0].name}</Badge>
-            {yearGroups[0].playing_format && (
-              <span className="text-xs text-muted-foreground">{yearGroups[0].playing_format}</span>
+            <Badge variant="secondary">{yearGroups[0]!.name}</Badge>
+            {yearGroups[0]!.playing_format && (
+              <span className="text-xs text-muted-foreground">{yearGroups[0]!.playing_format}</span>
             )}
           </div>
         ) : null}

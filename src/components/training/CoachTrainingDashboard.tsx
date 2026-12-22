@@ -195,7 +195,7 @@ export const CoachTrainingDashboard: React.FC<CoachTrainingDashboardProps> = ({
                           <p className="text-sm text-muted-foreground mt-1">
                             {groupedPlan.playerCount === 1 
                               ? `Player: ${groupedPlan.players[0]?.name || 'Unknown'}`
-                              : `Players: ${groupedPlan.players.map(p => p.name).join(', ')}`
+                              : `Players: ${groupedPlan.players.map((p: { name: string }) => p.name).join(', ')}`
                             } • {groupedPlan.status}
                           </p>
                         </div>

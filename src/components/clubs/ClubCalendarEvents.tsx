@@ -12,15 +12,15 @@ interface Event {
   id: string;
   title: string;
   date: string;
-  startTime?: string;
-  endTime?: string;
-  location?: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  location?: string | null;
   eventType: string;
-  opponent?: string;
+  opponent?: string | null;
   teamId: string;
   teamName: string;
   ageGroup: string;
-  isHome?: boolean;
+  isHome?: boolean | null;
   scores?: any;
 }
 
@@ -63,7 +63,7 @@ export const ClubCalendarEvents: React.FC<ClubCalendarEventsProps> = ({
       const { data: availabilityData, error } = await supabase
         .from('event_availability')
         .select('event_id, status')
-        .eq('user_id', (await supabase.auth.getUser()).data.user?.id);
+        .eq('user_id', (await supabase.auth.getUser()).data.user?.id as string);
 
       if (error) {
         logger.error('Error loading user availability:', error);

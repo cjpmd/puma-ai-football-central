@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -204,7 +204,7 @@ export default function TrainingMobile() {
           {/* 7-day mini bar chart */}
           <div className="flex items-end justify-between gap-1.5 h-16 pt-2">
             {weekDays.map((day, i) => {
-              const duration = dayDurations[i];
+              const duration = dayDurations[i]!;
               const heightPct = duration > 0 ? Math.max(15, (duration / maxDuration) * 100) : 6;
               const isCurrentDay = isToday(day);
               const hasSession = duration > 0;

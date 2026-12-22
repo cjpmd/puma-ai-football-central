@@ -28,7 +28,7 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
   onSave,
   isSaving
 }) => {
-  const [yearGroup, setYearGroup] = useState<YearGroup | null>(null);
+  const [yearGroup, setYearGroup] = useState<{ [K in keyof YearGroup]: YearGroup[K] | null } | null>(null);
   const [isClubTeam, setIsClubTeam] = useState(!!team.clubId);
 
   // Check if team belongs to a club and load year group info
@@ -133,7 +133,7 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
       logger.log('Saving team data:', formData);
       
       // Call parent's onUpdate with form data first
-      onUpdate(formData);
+      onUpdate(formData as Partial<Team>);
       
       await teamsService.updateTeam(team.id, {
         name: formData.name,
@@ -163,7 +163,7 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
 
   return (
     <div className="space-y-6 min-w-0 max-w-full">
-      <Card className="border-0 shadow-none bg-transparent sm:border sm:shadow-sm sm:bg-card">
+      <Card className="border-0 shadow-none bg-transparent sm:border sm:shadow-xs sm:bg-card">
         <CardHeader className="px-0 sm:px-6">
           <CardTitle>Basic Information</CardTitle>
         </CardHeader>
@@ -281,7 +281,7 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
         </CardContent>
       </Card>
 
-      <Card className="border-0 shadow-none bg-transparent sm:border sm:shadow-sm sm:bg-card">
+      <Card className="border-0 shadow-none bg-transparent sm:border sm:shadow-xs sm:bg-card">
         <CardHeader className="px-0 sm:px-6">
           <CardTitle>Manager Information</CardTitle>
         </CardHeader>

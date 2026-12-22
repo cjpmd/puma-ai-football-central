@@ -192,7 +192,7 @@ export function PlayerParentLinkManager({
             user_id: existingProfile.id,
             player_id: playerId,
             relationship: 'parent',
-            created_by: user?.id,
+            ...(user?.id !== undefined ? { created_by: user.id } : {}),
             creation_method: 'manager_direct'
           });
 

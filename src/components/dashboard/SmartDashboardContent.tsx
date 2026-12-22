@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { useSmartView } from '@/contexts/SmartViewContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSmartNavigation } from '@/hooks/useSmartNavigation';
@@ -25,7 +25,7 @@ export function SmartDashboardContent() {
 
   // Get personalized greeting
   // Get personalized greeting
-  const firstName = getPersonalizedGreeting(profile, user?.email);
+  const firstName = getPersonalizedGreeting(profile?.name ? { name: profile.name } : null, user?.email);
 
   const getWelcomeMessage = () => {
     const viewLabels = getViewLabel(currentView);

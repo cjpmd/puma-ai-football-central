@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { User, Camera } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useToast } from '@/hooks/use-toast';
 import { PushNotificationSetup } from '@/components/notifications/PushNotificationSetup';
 import { MobileImageEditor } from '@/components/players/MobileImageEditor';
@@ -184,14 +185,14 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
       const updateData: Record<string, any> = {
         updated_at: new Date().toISOString(),
       };
-      if (formData.name !== undefined) updateData.name = formData.name || null;
-      if (formData.phone !== undefined) updateData.phone = formData.phone || null;
-      if (avatarUrl !== (profile?.avatar_url ?? null)) updateData.avatar_url = avatarUrl;
+      if (formData.name !== undefined) updateData['name'] = formData.name || null;
+      if (formData.phone !== undefined) updateData['phone'] = formData.phone || null;
+      if (avatarUrl !== (profile?.avatar_url ?? null)) updateData['avatar_url'] = avatarUrl;
 
-      if (Object.keys(updateData).length > 1 || updateData.avatar_url !== undefined) {
+      if (Object.keys(updateData).length > 1 || updateData['avatar_url'] !== undefined) {
         const { data: updatedRow, error: profileError } = await supabase
           .from('profiles')
-          .update(updateData)
+          .update(updateData as TablesUpdate<'profiles'>)
           .eq('id', profileId)
           .select('id, avatar_url, updated_at')
           .maybeSingle();

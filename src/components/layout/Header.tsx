@@ -6,7 +6,7 @@ import { UserSignupModal } from "@/components/modals/UserSignupModal";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Logo } from "./Logo";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { EntityHeader } from "@/components/shared/EntityHeader";
 
 export function Header() {
@@ -33,7 +33,7 @@ export function Header() {
         {showTeamLogo && currentTeam && (
           <div className="flex items-center ml-4 pl-4 border-l">
             <EntityHeader 
-              logoUrl={currentTeam.logoUrl}
+              {...(currentTeam.logoUrl ? { logoUrl: currentTeam.logoUrl } : {})}
               entityName={currentTeam.name}
               entityType="team"
               className="text-sm"

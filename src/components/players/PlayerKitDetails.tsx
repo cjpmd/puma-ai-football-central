@@ -151,7 +151,7 @@ export const PlayerKitDetails: React.FC<PlayerKitDetailsProps> = ({
           <Label htmlFor="nameOnShirt">Name on Shirt</Label>
           <Input
             id="nameOnShirt"
-            value={kitDetails.nameOnShirt || ''}
+            value={kitDetails['nameOnShirt'] || ''}
             onChange={(e) => handleDetailChange('nameOnShirt', e.target.value)}
             placeholder="Name to appear on shirt"
           />

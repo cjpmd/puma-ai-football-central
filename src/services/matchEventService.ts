@@ -41,9 +41,9 @@ export const matchEventService = {
         player_id: eventData.playerId,
         team_id: eventData.teamId,
         event_type: finalEventType,
-        minute: eventData.minute,
-        period_number: eventData.periodNumber,
-        notes: finalNotes
+        ...(eventData.minute !== undefined ? { minute: eventData.minute } : {}),
+        ...(eventData.periodNumber !== undefined ? { period_number: eventData.periodNumber } : {}),
+        ...(finalNotes !== undefined ? { notes: finalNotes } : {})
       }])
       .select(`
         *,
@@ -206,8 +206,8 @@ export const matchEventService = {
         player_id: eventData.playerOffId, // Player going off
         team_id: eventData.teamId,
         event_type: 'substitution',
-        minute: eventData.minute,
-        period_number: eventData.periodNumber,
+        ...(eventData.minute !== undefined ? { minute: eventData.minute } : {}),
+        ...(eventData.periodNumber !== undefined ? { period_number: eventData.periodNumber } : {}),
         notes: JSON.stringify(substitutionData)
       }])
       .select(`

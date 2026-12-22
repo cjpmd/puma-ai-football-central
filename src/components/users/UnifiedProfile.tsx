@@ -178,7 +178,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
       
       // Set default active role
       if (roles.length > 0) {
-        setActiveRole(roles[0].id);
+        setActiveRole(roles[0]!.id);
       }
 
     } catch (error: any) {
@@ -411,7 +411,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
 
         <TabsContent value="calendar">
           <RoleAwareCalendar 
-            userId={effectiveUserId}
+            userId={effectiveUserId as string}
             activeRole={activeRole}
             userRoles={userRoles}
           />
