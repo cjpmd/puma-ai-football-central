@@ -325,3 +325,90 @@ export function attributesAfterRating(existing: unknown, ratings: { name: string
     return value === undefined ? attribute : { ...attribute, value };
   });
 }
+
+export interface AnalyticsInput {
+  /** The team's past events in the season. */
+  events: { id: string; type: string }[];
+  /** A player's minutes in an event at a position, from the picked team. */
+  played: { eventId: string; playerId: string; minutes: number; position: string | null; captain: boolean }[];
+  /** A player who confirmed they were available for an event. */
+  confirmed: { eventId: string; playerId: string }[];
+  /** What Game Day recorded against a player; any kind of event counts, including kinds added later. */
+  recorded: { playerId: string; type: string }[];
+}
+
+export interface PlayerAnalytics {
+  playerId: string;
+  appearances: number;
+  minutes: number;
+  captain: number;
+  /** Game Day events by kind: goal, assist, save, yellow_card and so on. */
+  recorded: Record<string, number>;
+  positions: { position: string; minutes: number }[];
+}
+
+/**
+ * A team's season in numbers. A player attended an event when they confirmed they were available or were picked and played in it,
+ * counted once per event either way.
+ */
+export function teamAnalytics(input: AnalyticsInput) {
+  const typeOf = new Map(input.events.map((event) => [event.id, event.type]));
+  const players = new Map<string, PlayerAnalytics & { events: Set<string>; byPosition: Map<string, number> }>();
+  const player = (id: string) => {
+    let entry = players.get(id);
+    if (!entry) {
+      entry = { playerId: id, appearances: 0, minutes: 0, captain: 0, recorded: {}, positions: [], events: new Set(), byPosition: new Map() };
+      players.set(id, entry);
+    }
+    return entry;
+  };
+
+  const attended = new Set<string>();
+  const captained = new Set<string>();
+  for (const row of input.played) {
+    if (row.minutes <= 0 || !typeOf.has(row.eventId)) continue;
+    const entry = player(row.playerId);
+    entry.minutes += row.minutes;
+    if (row.position) entry.byPosition.set(row.position, (entry.byPosition.get(row.position) ?? 0) + row.minutes);
+    // Captain of a match counts once, however many periods they wore the armband.
+    if (row.captain) captained.add(`${row.eventId}:${row.playerId}`);
+    attended.add(`${row.eventId}:${row.playerId}`);
+    entry.events.add(row.eventId);
+  }
+  for (const row of input.confirmed) {
+    if (!typeOf.has(row.eventId)) continue;
+    attended.add(`${row.eventId}:${row.playerId}`);
+    player(row.playerId).events.add(row.eventId);
+  }
+  for (const key of captained) player(key.split(":")[1] ?? "").captain += 1;
+
+  const gameDay = new Map<string, number>();
+  for (const row of input.recorded) {
+    const entry = player(row.playerId);
+    entry.recorded[row.type] = (entry.recorded[row.type] ?? 0) + 1;
+    gameDay.set(row.type, (gameDay.get(row.type) ?? 0) + 1);
+  }
+
+  const byType = new Map<string, number>();
+  for (const key of attended) {
+    const type = typeOf.get(key.split(":")[0] ?? "") ?? "unknown";
+    byType.set(type, (byType.get(type) ?? 0) + 1);
+  }
+  const total = attended.size;
+
+  return {
+    attendance: {
+      total,
+      captain: captained.size,
+      byType: [...byType].map(([type, count]) => ({ type, count, percent: total > 0 ? Math.round((count / total) * 100) : 0 })).sort((a, b) => b.count - a.count),
+    },
+    gameDay: [...gameDay].map(([type, count]) => ({ type, count })).sort((a, b) => b.count - a.count),
+    players: [...players.values()]
+      .map(({ events, byPosition, ...entry }) => ({
+        ...entry,
+        appearances: events.size,
+        positions: [...byPosition].map(([position, minutes]) => ({ position, minutes })).sort((a, b) => b.minutes - a.minutes),
+      }))
+      .sort((a, b) => b.appearances - a.appearances || b.minutes - a.minutes),
+  };
+}

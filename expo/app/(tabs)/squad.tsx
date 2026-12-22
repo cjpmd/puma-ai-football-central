@@ -155,6 +155,11 @@ export default function SquadScreen() {
             </Button>
           </View>
         ) : null}
+        {team.isStaff ? (
+          <Button variant="tinted" className="mt-stack" onPress={() => router.push("/analytics")}>
+            Team analytics
+          </Button>
+        ) : null}
         {current.players.length === 0 ? (
           <Text className="mt-group text-[17px] leading-[22px] text-muted-foreground">This team has no players yet.</Text>
         ) : null}

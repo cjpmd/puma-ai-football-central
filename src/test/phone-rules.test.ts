@@ -22,6 +22,7 @@ import {
   parseScores,
   rolesAfterJoining,
   seasonRecord,
+  teamAnalytics,
 } from "@/lib/phone-rules";
 
 describe("score visibility", () => {
@@ -292,5 +293,73 @@ describe("managing a player", () => {
       { id: "tech-0", name: "First Touch", group: "technical", value: 10, enabled: true },
       { id: "tech-1", name: "Passing", group: "technical", value: 8, enabled: false },
     ]);
+  });
+});
+
+describe("team analytics", () => {
+  const events = [
+    { id: "m1", type: "fixture" },
+    { id: "t1", type: "training" },
+    { id: "t2", type: "training" },
+  ];
+
+  it("counts attendance from confirmed availability or from playing, once per event", () => {
+    const { attendance, players } = teamAnalytics({
+      events,
+      played: [
+        { eventId: "m1", playerId: "a", minutes: 25, position: "Defender Left", captain: true },
+        { eventId: "m1", playerId: "a", minutes: 25, position: "Midfielder Right", captain: true },
+      ],
+      confirmed: [
+        { eventId: "m1", playerId: "a" },
+        { eventId: "t1", playerId: "a" },
+        { eventId: "t1", playerId: "b" },
+        { eventId: "t2", playerId: "b" },
+      ],
+      recorded: [],
+    });
+    expect(attendance.total).toBe(4);
+    expect(attendance.byType).toEqual([
+      { type: "training", count: 3, percent: 75 },
+      { type: "fixture", count: 1, percent: 25 },
+    ]);
+    expect(attendance.captain).toBe(1);
+    const a = players.find((player) => player.playerId === "a");
+    expect(a).toMatchObject({ appearances: 2, minutes: 50, captain: 1 });
+    expect(a?.positions).toEqual([
+      { position: "Defender Left", minutes: 25 },
+      { position: "Midfielder Right", minutes: 25 },
+    ]);
+  });
+
+  it("counts a player picked without a reply as attending, and ignores a selection with no minutes", () => {
+    const { attendance } = teamAnalytics({
+      events,
+      played: [
+        { eventId: "m1", playerId: "c", minutes: 50, position: null, captain: false },
+        { eventId: "m1", playerId: "d", minutes: 0, position: null, captain: false },
+      ],
+      confirmed: [],
+      recorded: [],
+    });
+    expect(attendance.total).toBe(1);
+  });
+
+  it("groups Game Day events by kind, including a kind added later", () => {
+    const { gameDay, players } = teamAnalytics({
+      events,
+      played: [],
+      confirmed: [],
+      recorded: [
+        { playerId: "a", type: "goal" },
+        { playerId: "a", type: "goal" },
+        { playerId: "b", type: "tackle" },
+      ],
+    });
+    expect(gameDay).toEqual([
+      { type: "goal", count: 2 },
+      { type: "tackle", count: 1 },
+    ]);
+    expect(players.find((player) => player.playerId === "a")?.recorded).toEqual({ goal: 2 });
   });
 });

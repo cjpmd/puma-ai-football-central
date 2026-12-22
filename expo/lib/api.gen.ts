@@ -447,6 +447,58 @@ export function getSquad(input: GetSquadInput): Promise<GetSquadOutput> {
   return api.get<GetSquadOutput>(`/api/public/squad` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetTeamAnalyticsInput {
+  teamId: string;
+}
+export interface GetTeamAnalyticsOutput {
+  seasonStart: string | null;
+  seasonEnd: string | null;
+  events: number;
+  record: {
+    played: number;
+    won: number;
+    drawn: number;
+    lost: number;
+    scored: number;
+    conceded: number;
+  } | null;
+  attendance: {
+    total: number;
+    captain: number;
+    byType: {
+      type: string;
+      label: string;
+      count: number;
+      percent: number;
+    }[];
+  };
+  gameDay: {
+    type: string;
+    label: string;
+    count: number;
+  }[];
+  players: {
+    id: string;
+    name: string;
+    appearances: number;
+    minutes: number;
+    captain: number;
+    recorded: {
+      type: string;
+      label: string;
+      count: number;
+    }[];
+    positions: {
+      position: string;
+      minutes: number;
+    }[];
+  }[];
+}
+/** A team's season in numbers: results, attendance by event type, Game Day stats, and each player's appearances and minutes; the team's staff only */
+export function getTeamAnalytics(input: GetTeamAnalyticsInput): Promise<GetTeamAnalyticsOutput> {
+  return api.get<GetTeamAnalyticsOutput>(`/api/public/analytics` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface JoinTeamInput {
   teamCode: string;
   as: "parent" | "player" | "staff";

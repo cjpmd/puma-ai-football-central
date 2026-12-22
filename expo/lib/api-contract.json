@@ -2279,6 +2279,250 @@
       }
     },
     {
+      "name": "getTeamAnalytics",
+      "method": "GET",
+      "path": "/api/public/analytics",
+      "file": "src/routes/api/public/analytics.ts",
+      "summary": "A team's season in numbers: results, attendance by event type, Game Day stats, and each player's appearances and minutes; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "seasonStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seasonEnd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "type": "number"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "played": {
+                    "type": "number"
+                  },
+                  "won": {
+                    "type": "number"
+                  },
+                  "drawn": {
+                    "type": "number"
+                  },
+                  "lost": {
+                    "type": "number"
+                  },
+                  "scored": {
+                    "type": "number"
+                  },
+                  "conceded": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "played",
+                  "won",
+                  "drawn",
+                  "lost",
+                  "scored",
+                  "conceded"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attendance": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "captain": {
+                "type": "number"
+              },
+              "byType": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "number"
+                    },
+                    "percent": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "label",
+                    "count",
+                    "percent"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "total",
+              "captain",
+              "byType"
+            ],
+            "additionalProperties": false
+          },
+          "gameDay": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "type",
+                "label",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "appearances": {
+                  "type": "number"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "captain": {
+                  "type": "number"
+                },
+                "recorded": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "label",
+                      "count"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "positions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "position": {
+                        "type": "string"
+                      },
+                      "minutes": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "position",
+                      "minutes"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "appearances",
+                "minutes",
+                "captain",
+                "recorded",
+                "positions"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "seasonStart",
+          "seasonEnd",
+          "events",
+          "record",
+          "attendance",
+          "gameDay",
+          "players"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "joinTeam",
       "method": "POST",
       "path": "/api/public/join",
@@ -5314,10 +5558,11 @@
     "src/lib/api-schemas/phone.ts": "sha256:a2edaac6f80b8951f8003de98716c80c03e51ef014c6b6d938c5cf15709a9d47",
     "src/lib/phone-data.server.ts": "sha256:9323b0d5a0c34fc32d02e35b0fb69c4c03ef529cb1dff7e8a4628911dd4e0421",
     "src/lib/phone-match.server.ts": "sha256:c9a36d658a12437a0bce167dc25c8861cfa42f0cf4f7610894d842a7dbc76473",
-    "src/lib/phone-rules.ts": "sha256:0855db8cfe3f63e044171cab80239a36c7b5736bca17dd196e2f3449a4e2ce43",
+    "src/lib/phone-rules.ts": "sha256:794533c4dd67d6089df81b7f5e76be49377c4e300fd2a707b4a38228a093009f",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
+    "src/routes/api/public/analytics.ts": "sha256:9e772fa1da2b82891b1f913d8cb975e165245c19e57dd04e84031c9dc8da38a9",
     "src/routes/api/public/availability.ts": "sha256:6607c01961889c71ab2344fc4d165794d30aea24a20e3473c33adbb3050908f2",
     "src/routes/api/public/calendar.ts": "sha256:b6537826b2a21e098816f5f107d08914559f44ba89b86cc2f8f2ecf9fc9a39f7",
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",

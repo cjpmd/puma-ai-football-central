@@ -50,6 +50,7 @@ import { Route as PlayersIndexRouteImport } from './routes/players/index'
 import { Route as PlayersIdRouteImport } from './routes/players/$id'
 import { Route as TeamSettingsIdRouteImport } from './routes/team-settings/$id'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicAnalyticsRouteImport } from './routes/api/public/analytics'
 import { Route as ApiPublicAvailabilityRouteImport } from './routes/api/public/availability'
 import { Route as ApiPublicCalendarRouteImport } from './routes/api/public/calendar'
 import { Route as ApiPublicDevicesRouteImport } from './routes/api/public/devices'
@@ -276,6 +277,11 @@ const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
   path: '/api/public/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAnalyticsRoute = ApiPublicAnalyticsRouteImport.update({
+  id: '/api/public/analytics',
+  path: '/api/public/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAvailabilityRoute = ApiPublicAvailabilityRouteImport.update({
   id: '/api/public/availability',
   path: '/api/public/availability',
@@ -415,6 +421,7 @@ export interface FileRoutesByFullPath {
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
   '/api/public/devices': typeof ApiPublicDevicesRoute
@@ -477,6 +484,7 @@ export interface FileRoutesByTo {
   '/clubs': typeof ClubsIndexRoute
   '/players': typeof PlayersIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
   '/api/public/devices': typeof ApiPublicDevicesRoute
@@ -540,6 +548,7 @@ export interface FileRoutesById {
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
   '/api/public/calendar': typeof ApiPublicCalendarRoute
   '/api/public/devices': typeof ApiPublicDevicesRoute
@@ -604,6 +613,7 @@ export interface FileRouteTypes {
     | '/clubs/'
     | '/players/'
     | '/api/public/account'
+    | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
     | '/api/public/devices'
@@ -666,6 +676,7 @@ export interface FileRouteTypes {
     | '/clubs'
     | '/players'
     | '/api/public/account'
+    | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
     | '/api/public/devices'
@@ -728,6 +739,7 @@ export interface FileRouteTypes {
     | '/clubs/'
     | '/players/'
     | '/api/public/account'
+    | '/api/public/analytics'
     | '/api/public/availability'
     | '/api/public/calendar'
     | '/api/public/devices'
@@ -791,6 +803,7 @@ export interface RootRouteChildren {
   ClubsIndexRoute: typeof ClubsIndexRoute
   PlayersIndexRoute: typeof PlayersIndexRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicAnalyticsRoute: typeof ApiPublicAnalyticsRoute
   ApiPublicAvailabilityRoute: typeof ApiPublicAvailabilityRoute
   ApiPublicCalendarRoute: typeof ApiPublicCalendarRoute
   ApiPublicDevicesRoute: typeof ApiPublicDevicesRoute
@@ -1099,6 +1112,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/analytics': {
+      id: '/api/public/analytics'
+      path: '/api/public/analytics'
+      fullPath: '/api/public/analytics'
+      preLoaderRoute: typeof ApiPublicAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/availability': {
       id: '/api/public/availability'
       path: '/api/public/availability'
@@ -1299,6 +1319,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClubsIndexRoute: ClubsIndexRoute,
   PlayersIndexRoute: PlayersIndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicAnalyticsRoute: ApiPublicAnalyticsRoute,
   ApiPublicAvailabilityRoute: ApiPublicAvailabilityRoute,
   ApiPublicCalendarRoute: ApiPublicCalendarRoute,
   ApiPublicDevicesRoute: ApiPublicDevicesRoute,
