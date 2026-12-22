@@ -7,3 +7,4 @@
 - Sign-in protection is `<ProtectedRoute>` wrapped around the page in each route file, never in `__root.tsx`.
 - Server-side logic stays in Supabase edge functions (`supabase/functions/`). Why: installed phone builds and a database schedule call them at fixed addresses.
 - TypeScript is strict; fix type errors at the call site, never with `@ts-nocheck`.
+- The native iPhone and Android app is the Expo app under `expo/`; it replaces the Capacitor wrapper builds. Its data goes through typed operations declared in the public API routes folder (expo-backend-api skill), never direct table calls from phone code. Why: installed builds keep calling what they shipped with.
