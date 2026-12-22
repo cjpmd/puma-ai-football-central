@@ -2,18 +2,40 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { Fixture, SquadReplies } from "@/lib/api-schemas/phone";
-import { EVENT_COLUMNS, isTeamStaff, loadCaller, loadReplies, scoresVisible, toFixture, type EventRow } from "@/lib/phone-data.server";
+import { Fixture, Lineup, SquadAnswer, SquadReplies } from "@/lib/api-schemas/phone";
+import { EVENT_COLUMNS, loadCaller, loadReplies, requireTeamAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
+import { goingFromStatus } from "@/lib/phone-rules";
+
+interface Placed {
+  x?: number;
+  y?: number;
+  playerId?: string;
+  player_id?: string;
+  position?: string;
+  abbreviation?: string;
+  isSubstitute?: boolean;
+}
 
 export const Route = createFileRoute("/api/public/fixtures/$id")({
   server: {
     handlers: apiHandlers(
       apiGet({
         name: "getFixture",
-        summary: "One event, with how the squad has replied when the caller is staff of its team",
+        summary: "One event: the caller's replies, the line-up when they may see it, and for the team's staff who has replied",
         input: z.object({ id: z.uuid() }),
-        // Null for parents and players: only a team's staff see how the whole squad has replied.
-        output: z.object({ fixture: Fixture, squadReplies: SquadReplies.nullable() }),
+        output: z.object({
+          fixture: Fixture,
+          // Null for parents and players: only a team's staff see how the whole squad has replied.
+          squadReplies: SquadReplies.nullable(),
+          // Each squad member's reply by name; empty unless the caller is staff of the team.
+          squadAnswers: z.array(SquadAnswer).default([]),
+          // Empty when no team has been picked yet, or the team hides its line-up from the caller.
+          lineups: z.array(Lineup).default([]),
+          // The team's staff may change or remove the event.
+          canManage: z.boolean().default(false),
+          // The event as it was typed, for the staff's edit form.
+          entered: z.object({ type: z.string(), title: z.string() }).nullable().default(null),
+        }),
         handler: async ({ input, supabase, userId }) => {
           const found = await supabase.from("events").select(EVENT_COLUMNS).eq("id", input.id).maybeSingle();
           if (found.error) throw found.error;
@@ -21,25 +43,105 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           const event = found.data as EventRow;
 
           const caller = await loadCaller(supabase, userId);
-          const [replies, showScores] = await Promise.all([
-            loadReplies(supabase, caller, [event.id]),
-            scoresVisible(supabase, caller, event.team_id),
+          requireTeamAccess(caller, event.team_id);
+          const [replies, view] = await Promise.all([loadReplies(supabase, caller, [event.id]), teamView(supabase, caller, event.team_id)]);
+
+          const needSquad = view.staff || view.lineup;
+          const [answers, squad, selections] = await Promise.all([
+            view.staff
+              ? supabase.from("event_availability").select("player_id, status").eq("event_id", event.id).eq("role", "player")
+              : Promise.resolve({ data: [], error: null }),
+            needSquad
+              ? supabase.from("players").select("id, name, squad_number, status").eq("team_id", event.team_id).limit(300)
+              : Promise.resolve({ data: [], error: null }),
+            view.lineup
+              ? supabase
+                  .from("event_selections")
+                  .select("team_number, period_number, formation, player_positions, substitute_players, captain_id, performance_category_id, duration_minutes")
+                  .eq("event_id", event.id)
+                  .order("team_number")
+                  .order("period_number")
+              : Promise.resolve({ data: [], error: null }),
           ]);
+          if (answers.error) throw answers.error;
+          if (squad.error) throw squad.error;
+          if (selections.error) throw selections.error;
+
+          const byId = new Map(squad.data.map((player) => [player.id, player]));
+          const person = (id: string | null | undefined) => {
+            const player = id ? byId.get(id) : undefined;
+            return player ? { name: player.name, squadNumber: player.squad_number } : null;
+          };
 
           let squadReplies: z.input<typeof SquadReplies> | null = null;
-          if (caller.isAdmin || isTeamStaff(caller, event.team_id)) {
-            const [answers, squad] = await Promise.all([
-              supabase.from("event_availability").select("status").eq("event_id", event.id).eq("role", "player"),
-              supabase.from("players").select("id", { count: "exact", head: true }).eq("team_id", event.team_id).neq("status", "left"),
-            ]);
-            if (answers.error) throw answers.error;
-            if (squad.error) throw squad.error;
-            const going = answers.data.filter((row) => row.status === "available").length;
-            const out = answers.data.filter((row) => row.status === "unavailable").length;
-            squadReplies = { going, out, waiting: Math.max(0, (squad.count ?? 0) - going - out) };
+          let squadAnswers: z.input<typeof SquadAnswer>[] = [];
+          if (view.staff) {
+            const replied = new Map(answers.data.map((row) => [row.player_id, goingFromStatus(row.status)]));
+            squadAnswers = squad.data
+              .filter((player) => player.status !== "left")
+              .map((player) => ({ name: player.name, squadNumber: player.squad_number, going: replied.get(player.id) ?? null }))
+              .sort((a, b) => a.squadNumber - b.squadNumber);
+            const going = squadAnswers.filter((answer) => answer.going === true).length;
+            const out = squadAnswers.filter((answer) => answer.going === false).length;
+            squadReplies = { going, out, waiting: squadAnswers.length - going - out };
           }
 
-          return { fixture: toFixture(event, caller, replies, showScores), squadReplies };
+          const lineups: z.input<typeof Lineup>[] = [];
+          if (selections.data.length > 0) {
+            const categoryIds = [...new Set(selections.data.map((row) => row.performance_category_id).filter((id): id is string => !!id))];
+            const categories =
+              categoryIds.length > 0
+                ? await supabase.from("performance_categories").select("id, name").in("id", categoryIds)
+                : { data: [], error: null };
+            if (categories.error) throw categories.error;
+            const several = new Set(selections.data.map((row) => row.team_number)).size > 1;
+            for (const row of selections.data) {
+              const placed = (Array.isArray(row.player_positions) ? row.player_positions : []) as Placed[];
+              const starters = placed.flatMap((spot) => {
+                const id = spot.playerId ?? spot.player_id;
+                const who = person(id);
+                if (!who || spot.isSubstitute) return [];
+                return [
+                  {
+                    ...who,
+                    position: spot.abbreviation ?? spot.position ?? "",
+                    x: typeof spot.x === "number" ? spot.x : 50,
+                    y: typeof spot.y === "number" ? spot.y : 50,
+                    captain: id === row.captain_id,
+                  },
+                ];
+              });
+              const substitutes = (Array.isArray(row.substitute_players) ? (row.substitute_players as unknown[]) : []).flatMap((id) => {
+                const who = typeof id === "string" ? person(id) : null;
+                return who ? [who] : [];
+              });
+              if (starters.length === 0 && substitutes.length === 0) continue;
+              const label =
+                categories.data.find((category) => category.id === row.performance_category_id)?.name ?? (several ? `Team ${row.team_number}` : "Line-up");
+              let lineup = lineups.find((existing) => existing.label === label);
+              if (!lineup) {
+                lineup = { label, periods: [] };
+                lineups.push(lineup);
+              }
+              lineup.periods.push({
+                number: row.period_number,
+                formation: row.formation,
+                minutes: row.duration_minutes,
+                captain: person(row.captain_id)?.name ?? null,
+                starters,
+                substitutes,
+              });
+            }
+          }
+
+          return {
+            fixture: toFixture(event, caller, replies, view.scores),
+            squadReplies,
+            squadAnswers,
+            lineups,
+            canManage: view.staff,
+            entered: view.staff ? { type: event.event_type, title: event.title } : null,
+          };
         },
       }),
     ),

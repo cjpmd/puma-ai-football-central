@@ -141,6 +141,16 @@ export default function FixturesScreen() {
             </>
           )}
         </View>
+        <View className="mt-group flex-row gap-stack px-margin">
+          <Button variant="tinted" className="flex-1" onPress={() => router.push("/calendar")}>
+            Calendar
+          </Button>
+          {team.isStaff ? (
+            <Button variant="tinted" className="flex-1" onPress={() => router.push("/event/edit")}>
+              Add event
+            </Button>
+          ) : null}
+        </View>
         {later.length > 0 ? (
           <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
             COMING UP

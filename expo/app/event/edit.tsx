@@ -1,0 +1,237 @@
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { DateField, SegmentedControl, Toggle } from "@/components/native";
+import { ListSkeleton } from "@/components/ScreenStates";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { useToast } from "@/components/ui/Toast";
+import { ApiError, getFixture, saveEvent } from "@/lib/api.gen";
+import { useClub } from "@/lib/club";
+import { atTime } from "@/lib/format";
+import { readable } from "@/lib/layout";
+import { space } from "@/lib/theme";
+
+const TYPES = [
+  { value: "training", label: "Training" },
+  { value: "fixture", label: "Fixture" },
+  { value: "friendly", label: "Friendly" },
+  { value: "tournament", label: "Tournament" },
+  { value: "festival", label: "Festival" },
+] as const;
+type EventType = (typeof TYPES)[number]["value"];
+
+const two = (n: number) => String(n).padStart(2, "0");
+const dayOf = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+const clockOf = (d: Date) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+
+function Label({ children }: { children: string }) {
+  return <Text className="mb-stack mt-group font-display-semi text-[15px] leading-[20px] text-muted-foreground">{children}</Text>;
+}
+
+/** A time that may be left unset: off means "to be confirmed". */
+function OptionalTime({ label, day, value, fallback, onChange }: { label: string; day: string; value: string | null; fallback: string; onChange: (v: string | null) => void }) {
+  return (
+    <View>
+      <Toggle label={label} value={value !== null} onChange={(on) => onChange(on ? fallback : null)} />
+      {value !== null ? <DateField label="Time" mode="time" value={atTime(day, value)} onChange={(d) => onChange(clockOf(d))} /> : null}
+    </View>
+  );
+}
+
+/** The staff's form for a new event or a change to one. Everyone in the team is invited to a new event. */
+export default function EditEventScreen() {
+  const params = useLocalSearchParams<{ id?: string; date?: string }>();
+  const id = params.id || null;
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const toast = useToast();
+  const { team, refresh } = useClub();
+
+  const [ready, setReady] = useState(!id);
+  const [teamId, setTeamId] = useState(team?.id ?? null);
+  const [type, setType] = useState<EventType>("training");
+  const [title, setTitle] = useState("");
+  const [opponent, setOpponent] = useState("");
+  const [date, setDate] = useState(params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : dayOf(new Date()));
+  const [startTime, setStartTime] = useState<string | null>("18:00");
+  const [endTime, setEndTime] = useState<string | null>(null);
+  const [meetTime, setMeetTime] = useState<string | null>(null);
+  const [place, setPlace] = useState("");
+  const [home, setHome] = useState<"home" | "away">("home");
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    getFixture({ id })
+      .then(({ fixture, entered }) => {
+        if (!live) return;
+        const known = TYPES.find((option) => option.value === entered?.type);
+        setTeamId(fixture.teamId);
+        setType(known ? known.value : fixture.isMatch ? "fixture" : "training");
+        setTitle(entered?.title ?? "");
+        setOpponent(fixture.opponent ?? "");
+        setDate(fixture.date);
+        setStartTime(fixture.startTime);
+        setEndTime(fixture.endTime);
+        setMeetTime(fixture.meetTime);
+        setPlace(fixture.place ?? "");
+        setHome(fixture.home === false ? "away" : "home");
+        setNotes(fixture.notes ?? "");
+        setReady(true);
+      })
+      .catch(() => {
+        if (live) setProblem("This event couldn't be opened. Check your connection and go back to try again.");
+      });
+    return () => {
+      live = false;
+    };
+  }, [id]);
+
+  const game = type !== "training";
+
+  const save = async () => {
+    if (!teamId) return;
+    if (endTime && startTime && endTime <= startTime) {
+      setProblem("The finish time is before the start time.");
+      return;
+    }
+    setBusy(true);
+    setProblem(null);
+    try {
+      await saveEvent({
+        ...(id ? { id } : {}),
+        teamId,
+        type,
+        title,
+        opponent,
+        date,
+        startTime,
+        endTime,
+        meetTime,
+        place,
+        home: home === "home",
+        notes,
+      });
+      void refresh();
+      toast.show({ message: id ? "Event updated" : "Event added. Everyone in the team is invited." });
+      router.back();
+    } catch (error) {
+      setProblem(
+        error instanceof ApiError && error.status === 403
+          ? "Only the team's manager and coaches can change its events."
+          : "That wasn't saved. Check your connection and try again.",
+      );
+      setBusy(false);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <ScrollView
+        className="flex-1 bg-background"
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group, paddingHorizontal: space.margin }]}
+      >
+        <Text accessibilityRole="header" className="font-display text-[40px] leading-[46px] text-foreground">
+          {id ? "EDIT EVENT" : "NEW EVENT"}
+        </Text>
+        {team && !id ? <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{team.name}</Text> : null}
+
+        {!ready ? (
+          problem ? (
+            <Text className="mt-group text-[17px] leading-[22px] text-destructive">{problem}</Text>
+          ) : (
+            <View className="-mx-margin mt-group">
+              <ListSkeleton hero={false} />
+            </View>
+          )
+        ) : (
+          <>
+            <Label>TYPE</Label>
+            <View className="flex-row flex-wrap gap-stack">
+              {TYPES.map((option) => {
+                const on = option.value === type;
+                return (
+                  <Pressable
+                    key={option.value}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => setType(option.value)}
+                    className={
+                      on
+                        ? "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-primary px-4"
+                        : "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-secondary px-4 active:bg-primary/15"
+                    }
+                  >
+                    <Text className={on ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>{option.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {game ? (
+              <>
+                <Label>OPPONENT</Label>
+                <Input accessibilityLabel="Opponent" value={opponent} onChangeText={setOpponent} placeholder="Who you're playing" autoCapitalize="words" />
+                <View className="mt-item">
+                  <SegmentedControl
+                    options={[
+                      { label: "Home", value: "home" },
+                      { label: "Away", value: "away" },
+                    ]}
+                    value={home}
+                    onChange={setHome}
+                  />
+                </View>
+              </>
+            ) : null}
+
+            <Label>WHEN</Label>
+            <DateField label="Date" value={atTime(date, null)} onChange={(d) => setDate(dayOf(d))} />
+            <OptionalTime label="Start time" day={date} value={startTime} fallback="18:00" onChange={setStartTime} />
+            <OptionalTime label="Finish time" day={date} value={endTime} fallback="19:00" onChange={setEndTime} />
+            <OptionalTime label="Meet time" day={date} value={meetTime} fallback="17:30" onChange={setMeetTime} />
+
+            <Label>WHERE</Label>
+            <Input accessibilityLabel="Place" value={place} onChangeText={setPlace} placeholder="Pitch or address" />
+
+            <Label>TITLE (OPTIONAL)</Label>
+            <Input
+              accessibilityLabel="Title"
+              value={title}
+              onChangeText={setTitle}
+              placeholder={game ? (opponent.trim() ? `vs ${opponent.trim()}` : "Match") : "Training"}
+            />
+
+            <Label>NOTES</Label>
+            <Input
+              accessibilityLabel="Notes"
+              value={notes}
+              onChangeText={setNotes}
+              placeholder="What to bring, where to park"
+              multiline
+              className="min-h-[96px]"
+              style={{ textAlignVertical: "top" }}
+            />
+
+            {problem ? (
+              <Text accessibilityLiveRegion="polite" className="mt-inset text-[15px] leading-[20px] text-destructive">
+                {problem}
+              </Text>
+            ) : null}
+            <Button className="mt-group min-h-[52px]" disabled={busy} accessibilityState={{ disabled: busy }} onPress={() => void save()}>
+              {busy ? "Saving…" : id ? "Save changes" : "Add event"}
+            </Button>
+          </>
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

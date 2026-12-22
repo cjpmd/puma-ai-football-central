@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
-import { canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
+import { canSeeLineup, canSeePlayerStats, canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
 
 type Db = SupabaseClient<Database>;
 
@@ -88,6 +88,46 @@ export async function scoresVisible(supabase: Db, caller: Caller, teamId: string
     showScoresToParents: settings.data?.show_scores_to_parents ?? true,
     showScoresToPlayers: settings.data?.show_scores_to_players ?? true,
   });
+}
+
+function viewerOf(caller: Caller, teamId: string) {
+  const roles = caller.teamRoles.get(teamId) ?? [];
+  const linked = caller.players.filter((player) => player.teamId === teamId);
+  return {
+    staff: caller.isAdmin || roles.some(isStaffRole),
+    parent: roles.includes("team_parent") || roles.includes("parent") || linked.some((player) => player.relationship !== "self"),
+    player: roles.includes("team_player") || roles.includes("player") || linked.some((player) => player.relationship === "self"),
+  };
+}
+
+/** What the caller may see in a team, from their place in it and the team's privacy settings. */
+export async function teamView(supabase: Db, caller: Caller, teamId: string) {
+  const viewer = viewerOf(caller, teamId);
+  if (viewer.staff) return { staff: true, scores: true, lineup: true, playerStats: true };
+  const settings = await supabase
+    .from("team_privacy_settings")
+    .select("show_scores_to_parents, show_scores_to_players, show_player_stats_to_parents, show_player_stats_to_players, hide_formation_from_parents, hide_formation_from_players")
+    .eq("team_id", teamId)
+    .maybeSingle();
+  if (settings.error) throw settings.error;
+  const s = settings.data;
+  return {
+    staff: false,
+    scores: canSeeScores(viewer, { showScoresToParents: s?.show_scores_to_parents ?? true, showScoresToPlayers: s?.show_scores_to_players ?? true }),
+    lineup: canSeeLineup(viewer, {
+      hideFormationFromParents: s?.hide_formation_from_parents ?? true,
+      hideFormationFromPlayers: s?.hide_formation_from_players ?? true,
+    }),
+    playerStats: canSeePlayerStats(viewer, {
+      showPlayerStatsToParents: s?.show_player_stats_to_parents ?? true,
+      showPlayerStatsToPlayers: s?.show_player_stats_to_players ?? true,
+    }),
+  };
+}
+
+/** Stops anyone who does not run the team: only its manager, assistant manager, coaches and admins change its events. */
+export function requireTeamStaff(caller: Caller, teamId: string): void {
+  if (!caller.isAdmin && !isTeamStaff(caller, teamId)) throw apiError(403, "Only the team's staff can do this");
 }
 
 export const EVENT_COLUMNS =

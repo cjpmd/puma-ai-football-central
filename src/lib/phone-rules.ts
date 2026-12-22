@@ -160,3 +160,44 @@ export function rolesAfterJoining(current: string[] | null | undefined, role: st
   if (role === "pending_staff") return roles;
   return roles.includes(role) ? roles : [...roles, role];
 }
+
+export interface LineupPrivacy {
+  hideFormationFromParents: boolean;
+  hideFormationFromPlayers: boolean;
+}
+
+/** Staff always see the line-up, even when they are also a parent or player; a team hides it from parents and players unless it says otherwise. */
+export function canSeeLineup(viewer: ScoreViewer, privacy: LineupPrivacy): boolean {
+  if (viewer.staff) return true;
+  if (viewer.parent && privacy.hideFormationFromParents) return false;
+  if (viewer.player && privacy.hideFormationFromPlayers) return false;
+  return viewer.parent || viewer.player;
+}
+
+export interface PlayerStatsPrivacy {
+  showPlayerStatsToParents: boolean;
+  showPlayerStatsToPlayers: boolean;
+}
+
+/** Staff see every player's match numbers; a parent or player sees their own player's unless the team has turned that off. */
+export function canSeePlayerStats(viewer: ScoreViewer, privacy: PlayerStatsPrivacy): boolean {
+  if (viewer.staff) return true;
+  if (viewer.parent && !privacy.showPlayerStatsToParents) return false;
+  if (viewer.player && !privacy.showPlayerStatsToPlayers) return false;
+  return viewer.parent || viewer.player;
+}
+
+export const EVENT_TYPES = ["training", "fixture", "friendly", "tournament", "festival"] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+
+/** A title is optional when creating an event: training is "Training", a game is "vs <opponent>" or "Match". */
+export function eventTitle(type: string, title: string | null | undefined, opponent: string | null | undefined): string {
+  const typed = (title ?? "").trim();
+  if (typed) return typed;
+  if (type === "training") return "Training";
+  if ((EVENT_TYPES as readonly string[]).includes(type)) {
+    const against = (opponent ?? "").trim();
+    return against ? `vs ${against}` : "Match";
+  }
+  return "Event";
+}

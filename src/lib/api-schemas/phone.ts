@@ -41,3 +41,21 @@ export const Fixture = z.object({
 });
 
 export const SquadReplies = z.object({ going: z.number(), out: z.number(), waiting: z.number() });
+
+const LineupPlayer = z.object({ name: z.string(), squadNumber: z.number().nullable() });
+
+// One team's selection for one period of an event, as the staff set it on the pitch.
+export const LineupPeriod = z.object({
+  number: z.number(),
+  formation: z.string().nullable(),
+  minutes: z.number().nullable(),
+  captain: z.string().nullable(),
+  // x and y are percentages of the pitch, 0,0 top left, the team's own goal at the bottom.
+  starters: z.array(LineupPlayer.extend({ position: z.string(), x: z.number(), y: z.number(), captain: z.boolean() })),
+  substitutes: z.array(LineupPlayer),
+});
+
+export const Lineup = z.object({ label: z.string(), periods: z.array(LineupPeriod) });
+
+// One squad member's reply to an event, for the team's staff.
+export const SquadAnswer = z.object({ name: z.string(), squadNumber: z.number(), going: z.boolean().nullable() });

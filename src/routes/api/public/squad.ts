@@ -2,13 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { loadCaller, requireTeamAccess, scoresVisible } from "@/lib/phone-data.server";
+import { isTeamStaff, loadCaller, requireTeamAccess, scoresVisible } from "@/lib/phone-data.server";
 import { parseScores, seasonRecord } from "@/lib/phone-rules";
 
 const Squad = z.object({
   players: z.array(
-    z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), photoUrl: z.string().nullable() }),
+    z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), photoUrl: z.string().nullable(), profile: z.boolean().default(false) }),
   ),
+  // profile: the caller may open this player's profile (the team's staff, or the account linked to the player).
   // The team's matches this season added up; null with no scored matches or when the team hides scores from the caller.
   record: z
     .object({ played: z.number(), won: z.number(), drawn: z.number(), lost: z.number(), scored: z.number(), conceded: z.number() })
@@ -61,6 +62,7 @@ export const Route = createFileRoute("/api/public/squad")({
                 squadNumber: player.squad_number,
                 goalkeeper: player.type === "goalkeeper",
                 photoUrl: player.photo_url,
+                profile: caller.isAdmin || isTeamStaff(caller, input.teamId) || caller.players.some((linked) => linked.id === player.id),
               })),
             record,
           };

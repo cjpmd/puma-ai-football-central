@@ -1,6 +1,7 @@
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, RefreshControl, SectionList, Text, View } from "react-native";
+import { Platform, Pressable, RefreshControl, SectionList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -9,16 +10,23 @@ import { getSquad, type GetSquadOutput } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Player = GetSquadOutput["players"][number];
 
 function PlayerRow({ player, mine }: { player: Player; mine: boolean }) {
+  const c = useThemeColors();
+  // A profile opens for the team's staff and for the player's own family; the rest of the squad is a list of names.
+  const Row = player.profile ? Pressable : View;
   return (
-    <View
+    <Row
       accessible
+      accessibilityRole={player.profile ? "button" : undefined}
       accessibilityLabel={`Number ${player.squadNumber}, ${player.name}`}
-      className="min-h-[52px] flex-row items-center gap-inset px-margin"
+      accessibilityHint={player.profile ? "Opens the player's profile" : undefined}
+      onPress={player.profile ? () => router.push({ pathname: "/player/[id]", params: { id: player.id } }) : undefined}
+      className={player.profile ? "min-h-[52px] flex-row items-center gap-inset px-margin active:bg-secondary" : "min-h-[52px] flex-row items-center gap-inset px-margin"}
     >
       <Text
         className={
@@ -36,7 +44,8 @@ function PlayerRow({ player, mine }: { player: Player; mine: boolean }) {
       >
         {player.name}
       </Text>
-    </View>
+      {player.profile ? <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={c.mutedForeground} /> : null}
+    </Row>
   );
 }
 

@@ -51,7 +51,9 @@ import { Route as PlayersIdRouteImport } from './routes/players/$id'
 import { Route as TeamSettingsIdRouteImport } from './routes/team-settings/$id'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicAvailabilityRouteImport } from './routes/api/public/availability'
+import { Route as ApiPublicCalendarRouteImport } from './routes/api/public/calendar'
 import { Route as ApiPublicDevicesRouteImport } from './routes/api/public/devices'
+import { Route as ApiPublicEventsRouteImport } from './routes/api/public/events'
 import { Route as ApiPublicFixturesRouteImport } from './routes/api/public/fixtures'
 import { Route as ApiPublicJoinRouteImport } from './routes/api/public/join'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
@@ -60,6 +62,7 @@ import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privac
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicFixturesIdRouteImport } from './routes/api/public/fixtures.$id'
+import { Route as ApiPublicPlayersIdRouteImport } from './routes/api/public/players.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -272,9 +275,19 @@ const ApiPublicAvailabilityRoute = ApiPublicAvailabilityRouteImport.update({
   path: '/api/public/availability',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCalendarRoute = ApiPublicCalendarRouteImport.update({
+  id: '/api/public/calendar',
+  path: '/api/public/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDevicesRoute = ApiPublicDevicesRouteImport.update({
   id: '/api/public/devices',
   path: '/api/public/devices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicEventsRoute = ApiPublicEventsRouteImport.update({
+  id: '/api/public/events',
+  path: '/api/public/events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFixturesRoute = ApiPublicFixturesRouteImport.update({
@@ -316,6 +329,11 @@ const ApiPublicFixturesIdRoute = ApiPublicFixturesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ApiPublicFixturesRoute,
+} as any)
+const ApiPublicPlayersIdRoute = ApiPublicPlayersIdRouteImport.update({
+  id: '/api/public/players/$id',
+  path: '/api/public/players/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -361,7 +379,9 @@ export interface FileRoutesByFullPath {
   '/players/': typeof PlayersIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
+  '/api/public/calendar': typeof ApiPublicCalendarRoute
   '/api/public/devices': typeof ApiPublicDevicesRoute
+  '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -370,6 +390,7 @@ export interface FileRoutesByFullPath {
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
+  '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -414,7 +435,9 @@ export interface FileRoutesByTo {
   '/players': typeof PlayersIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
+  '/api/public/calendar': typeof ApiPublicCalendarRoute
   '/api/public/devices': typeof ApiPublicDevicesRoute
+  '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -423,6 +446,7 @@ export interface FileRoutesByTo {
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
+  '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -468,7 +492,9 @@ export interface FileRoutesById {
   '/players/': typeof PlayersIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
+  '/api/public/calendar': typeof ApiPublicCalendarRoute
   '/api/public/devices': typeof ApiPublicDevicesRoute
+  '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -477,6 +503,7 @@ export interface FileRoutesById {
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
+  '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -523,7 +550,9 @@ export interface FileRouteTypes {
     | '/players/'
     | '/api/public/account'
     | '/api/public/availability'
+    | '/api/public/calendar'
     | '/api/public/devices'
+    | '/api/public/events'
     | '/api/public/fixtures'
     | '/api/public/join'
     | '/api/public/links'
@@ -532,6 +561,7 @@ export interface FileRouteTypes {
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
+    | '/api/public/players/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -576,7 +606,9 @@ export interface FileRouteTypes {
     | '/players'
     | '/api/public/account'
     | '/api/public/availability'
+    | '/api/public/calendar'
     | '/api/public/devices'
+    | '/api/public/events'
     | '/api/public/fixtures'
     | '/api/public/join'
     | '/api/public/links'
@@ -585,6 +617,7 @@ export interface FileRouteTypes {
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
+    | '/api/public/players/$id'
   id:
     | '__root__'
     | '/'
@@ -629,7 +662,9 @@ export interface FileRouteTypes {
     | '/players/'
     | '/api/public/account'
     | '/api/public/availability'
+    | '/api/public/calendar'
     | '/api/public/devices'
+    | '/api/public/events'
     | '/api/public/fixtures'
     | '/api/public/join'
     | '/api/public/links'
@@ -638,6 +673,7 @@ export interface FileRouteTypes {
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
+    | '/api/public/players/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -683,7 +719,9 @@ export interface RootRouteChildren {
   PlayersIndexRoute: typeof PlayersIndexRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicAvailabilityRoute: typeof ApiPublicAvailabilityRoute
+  ApiPublicCalendarRoute: typeof ApiPublicCalendarRoute
   ApiPublicDevicesRoute: typeof ApiPublicDevicesRoute
+  ApiPublicEventsRoute: typeof ApiPublicEventsRoute
   ApiPublicFixturesRoute: typeof ApiPublicFixturesRouteWithChildren
   ApiPublicJoinRoute: typeof ApiPublicJoinRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
@@ -691,6 +729,7 @@ export interface RootRouteChildren {
   ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicPlayersIdRoute: typeof ApiPublicPlayersIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -989,11 +1028,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAvailabilityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/calendar': {
+      id: '/api/public/calendar'
+      path: '/api/public/calendar'
+      fullPath: '/api/public/calendar'
+      preLoaderRoute: typeof ApiPublicCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/devices': {
       id: '/api/public/devices'
       path: '/api/public/devices'
       fullPath: '/api/public/devices'
       preLoaderRoute: typeof ApiPublicDevicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/events': {
+      id: '/api/public/events'
+      path: '/api/public/events'
+      fullPath: '/api/public/events'
+      preLoaderRoute: typeof ApiPublicEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/fixtures': {
@@ -1052,6 +1105,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFixturesIdRouteImport
       parentRoute: typeof ApiPublicFixturesRoute
     }
+    '/api/public/players/$id': {
+      id: '/api/public/players/$id'
+      path: '/api/public/players/$id'
+      fullPath: '/api/public/players/$id'
+      preLoaderRoute: typeof ApiPublicPlayersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1109,7 +1169,9 @@ const rootRouteChildren: RootRouteChildren = {
   PlayersIndexRoute: PlayersIndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicAvailabilityRoute: ApiPublicAvailabilityRoute,
+  ApiPublicCalendarRoute: ApiPublicCalendarRoute,
   ApiPublicDevicesRoute: ApiPublicDevicesRoute,
+  ApiPublicEventsRoute: ApiPublicEventsRoute,
   ApiPublicFixturesRoute: ApiPublicFixturesRouteWithChildren,
   ApiPublicJoinRoute: ApiPublicJoinRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
@@ -1117,6 +1179,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicPlayersIdRoute: ApiPublicPlayersIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   availabilityStatus,
+  canSeeLineup,
+  canSeePlayerStats,
   canSeeScores,
+  eventTitle,
   goingFromStatus,
   isAccountReplyClash,
   isStaffRole,
@@ -124,5 +127,56 @@ describe("joining a team with a code", () => {
     expect(rolesAfterJoining(["coach"], "parent")).toEqual(["coach", "parent"]);
     expect(rolesAfterJoining(["coach", "parent"], "parent")).toEqual(["coach", "parent"]);
     expect(rolesAfterJoining(["coach"], "pending_staff")).toEqual(["coach"]);
+  });
+});
+
+describe("line-up visibility", () => {
+  const hidden = { hideFormationFromParents: true, hideFormationFromPlayers: true };
+  const shown = { hideFormationFromParents: false, hideFormationFromPlayers: false };
+
+  it("always shows the line-up to staff, even when they are also a parent or player", () => {
+    expect(canSeeLineup({ staff: true, parent: true, player: true }, hidden)).toBe(true);
+  });
+
+  it("hides the line-up from parents and players until the team shows it", () => {
+    expect(canSeeLineup({ staff: false, parent: true, player: false }, hidden)).toBe(false);
+    expect(canSeeLineup({ staff: false, parent: false, player: true }, hidden)).toBe(false);
+    expect(canSeeLineup({ staff: false, parent: true, player: false }, shown)).toBe(true);
+    expect(canSeeLineup({ staff: false, parent: false, player: true }, shown)).toBe(true);
+  });
+
+  it("sets parents and players separately", () => {
+    const parentsOnly = { hideFormationFromParents: false, hideFormationFromPlayers: true };
+    expect(canSeeLineup({ staff: false, parent: true, player: false }, parentsOnly)).toBe(true);
+    expect(canSeeLineup({ staff: false, parent: false, player: true }, parentsOnly)).toBe(false);
+  });
+});
+
+describe("player match numbers", () => {
+  it("shows them to staff whatever the team's setting", () => {
+    expect(canSeePlayerStats({ staff: true, parent: false, player: false }, { showPlayerStatsToParents: false, showPlayerStatsToPlayers: false })).toBe(true);
+  });
+
+  it("follows the team's setting for parents and for players", () => {
+    const parentsOff = { showPlayerStatsToParents: false, showPlayerStatsToPlayers: true };
+    expect(canSeePlayerStats({ staff: false, parent: true, player: false }, parentsOff)).toBe(false);
+    expect(canSeePlayerStats({ staff: false, parent: false, player: true }, parentsOff)).toBe(true);
+  });
+
+  it("shows nothing to someone with no place in the team", () => {
+    expect(canSeePlayerStats({ staff: false, parent: false, player: false }, { showPlayerStatsToParents: true, showPlayerStatsToPlayers: true })).toBe(false);
+  });
+});
+
+describe("event titles", () => {
+  it("keeps a title that was typed", () => {
+    expect(eventTitle("training", "  Indoor session ", null)).toBe("Indoor session");
+  });
+
+  it("names an untitled event from its type and opponent", () => {
+    expect(eventTitle("training", "", null)).toBe("Training");
+    expect(eventTitle("fixture", null, "Riverside")).toBe("vs Riverside");
+    expect(eventTitle("friendly", "", "")).toBe("Match");
+    expect(eventTitle("social", "", null)).toBe("Event");
   });
 });

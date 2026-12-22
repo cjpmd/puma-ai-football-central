@@ -14,6 +14,17 @@ export function deleteAccount(): Promise<DeleteAccountOutput> {
   return api.delete<DeleteAccountOutput>(`/api/public/account`);
 }
 
+export interface DeleteEventInput {
+  id: string;
+}
+export interface DeleteEventOutput {
+  deleted: boolean;
+}
+/** Removes an event from a team's calendar; the team's staff only */
+export function deleteEvent(input: DeleteEventInput): Promise<DeleteEventOutput> {
+  return api.delete<DeleteEventOutput>(`/api/public/events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface FindTeamByCodeInput {
   code: string;
 }
@@ -74,8 +85,39 @@ export interface GetFixtureOutput {
     out: number;
     waiting: number;
   } | null;
+  squadAnswers: {
+    name: string;
+    squadNumber: number;
+    going: boolean | null;
+  }[];
+  lineups: {
+    label: string;
+    periods: {
+      number: number;
+      formation: string | null;
+      minutes: number | null;
+      captain: string | null;
+      starters: {
+        name: string;
+        squadNumber: number | null;
+        position: string;
+        x: number;
+        y: number;
+        captain: boolean;
+      }[];
+      substitutes: {
+        name: string;
+        squadNumber: number | null;
+      }[];
+    }[];
+  }[];
+  canManage: boolean;
+  entered: {
+    type: string;
+    title: string;
+  } | null;
 }
-/** One event, with how the squad has replied when the caller is staff of its team */
+/** One event: the caller's replies, the line-up when they may see it, and for the team's staff who has replied */
 export function getFixture(input: GetFixtureInput): Promise<GetFixtureOutput> {
   const { id, ...rest } = input;
   return api.get<GetFixtureOutput>(`/api/public/fixtures/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
@@ -105,6 +147,74 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
 }
 
+export interface GetPlayerInput {
+  id: string;
+}
+export interface GetPlayerOutput {
+  id: string;
+  name: string;
+  squadNumber: number;
+  goalkeeper: boolean;
+  photoUrl: string | null;
+  fitness: string | null;
+  totals: {
+    games: number;
+    minutes: number;
+    goals: number;
+    assists: number;
+    saves: number;
+    yellowCards: number;
+    redCards: number;
+    captain: number;
+    playerOfTheMatch: number;
+  } | null;
+  positions: {
+    position: string;
+    minutes: number;
+  }[];
+  games: {
+    id: string;
+    date: string;
+    opponent: string | null;
+    minutes: number;
+    goals: number;
+    assists: number;
+    saves: number;
+    captain: boolean;
+    playerOfTheMatch: boolean;
+    substitute: boolean;
+    positions: {
+      position: string;
+      minutes: number;
+    }[];
+  }[];
+  attributes: {
+    group: string;
+    name: string;
+    value: number;
+  }[];
+  objectives: {
+    title: string;
+    description: string | null;
+    status: string | null;
+    reviewDate: string | null;
+  }[];
+  comments: {
+    text: string;
+    by: string | null;
+    date: string | null;
+  }[];
+  medical: {
+    conditions: string | null;
+    treatment: string | null;
+  } | null;
+}
+/** One player's profile: match numbers, recent games, attributes, objectives and coach comments. Staff of the team, or the account linked to the player */
+export function getPlayer(input: GetPlayerInput): Promise<GetPlayerOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetPlayerOutput>(`/api/public/players/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetPrivacyPolicyOutput {
   updated: string;
   url: string;
@@ -128,6 +238,7 @@ export interface GetSquadOutput {
     squadNumber: number;
     goalkeeper: boolean;
     photoUrl: string | null;
+    profile: boolean;
   }[];
   record: {
     played: number;
@@ -156,6 +267,45 @@ export interface JoinTeamOutput {
 /** Joins a team with its code: a parent or player links to a player with that player's code, staff ask the team to approve them */
 export function joinTeam(input: JoinTeamInput): Promise<JoinTeamOutput> {
   return api.post<JoinTeamOutput>(`/api/public/join`, input);
+}
+
+export interface ListCalendarInput {
+  teamId: string;
+  from: string;
+  to: string;
+}
+export interface ListCalendarOutput {
+  events: {
+    id: string;
+    teamId: string;
+    isMatch: boolean;
+    typeLabel: string;
+    title: string;
+    opponent: string | null;
+    date: string;
+    startTime: string | null;
+    endTime: string | null;
+    meetTime: string | null;
+    home: boolean | null;
+    place: string | null;
+    kit: string | null;
+    notes: string | null;
+    replies: {
+      key: string;
+      playerId: string | null;
+      name: string;
+      going: boolean | null;
+    }[];
+    scores: {
+      label: string | null;
+      scored: number;
+      conceded: number;
+    }[];
+  }[];
+}
+/** Every event a team has between two days, past or coming, with the caller's replies */
+export function listCalendar(input: ListCalendarInput): Promise<ListCalendarOutput> {
+  return api.get<ListCalendarOutput>(`/api/public/calendar` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListFixturesInput {
@@ -234,6 +384,28 @@ export interface RegisterPushDeviceOutput {
 /** Saves this phone's notification address against the signed-in account */
 export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
   return api.post<RegisterPushDeviceOutput>(`/api/public/devices`, input);
+}
+
+export interface SaveEventInput {
+  id?: string;
+  teamId: string;
+  type: "training" | "fixture" | "friendly" | "tournament" | "festival";
+  title?: string;
+  opponent?: string;
+  date: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  meetTime?: string | null;
+  place?: string;
+  home?: boolean;
+  notes?: string;
+}
+export interface SaveEventOutput {
+  id: string;
+}
+/** Creates an event for a team and invites everyone in it, or changes an existing event; the team's staff only */
+export function saveEvent(input: SaveEventInput): Promise<SaveEventOutput> {
+  return api.post<SaveEventOutput>(`/api/public/events`, input);
 }
 
 export interface SetAvailabilityInput {

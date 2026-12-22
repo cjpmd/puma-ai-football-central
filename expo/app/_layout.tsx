@@ -89,6 +89,9 @@ function Screens() {
           name="event/[id]"
           options={pushed("Fixtures")}
         />
+        <Stack.Screen name="event/edit" options={pushed("Back")} />
+        <Stack.Screen name="calendar" options={pushed("Fixtures")} />
+        <Stack.Screen name="player/[id]" options={pushed("Squad")} />
         <Stack.Screen name="join" options={pushed("Back")} />
         <Stack.Screen name="delete-account" options={pushed("Me")} />
       </Stack.Protected>
