@@ -67,6 +67,7 @@ import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPlayerDevelopmentRouteImport } from './routes/api/public/player-development'
 import { Route as ApiPublicPlayersRouteImport } from './routes/api/public/players'
 import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privacy'
+import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
 import { Route as ApiPublicSelectionRouteImport } from './routes/api/public/selection'
 import { Route as ApiPublicSessionPlanRouteImport } from './routes/api/public/session-plan'
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
@@ -367,6 +368,11 @@ const ApiPublicPrivacyRoute = ApiPublicPrivacyRouteImport.update({
   path: '/api/public/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicProfileRoute = ApiPublicProfileRouteImport.update({
+  id: '/api/public/profile',
+  path: '/api/public/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSelectionRoute = ApiPublicSelectionRouteImport.update({
   id: '/api/public/selection',
   path: '/api/public/selection',
@@ -462,6 +468,7 @@ export interface FileRoutesByFullPath {
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
+  '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -529,6 +536,7 @@ export interface FileRoutesByTo {
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
+  '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -597,6 +605,7 @@ export interface FileRoutesById {
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
+  '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
@@ -666,6 +675,7 @@ export interface FileRouteTypes {
     | '/api/public/player-development'
     | '/api/public/players'
     | '/api/public/privacy'
+    | '/api/public/profile'
     | '/api/public/selection'
     | '/api/public/session-plan'
     | '/api/public/squad'
@@ -733,6 +743,7 @@ export interface FileRouteTypes {
     | '/api/public/player-development'
     | '/api/public/players'
     | '/api/public/privacy'
+    | '/api/public/profile'
     | '/api/public/selection'
     | '/api/public/session-plan'
     | '/api/public/squad'
@@ -800,6 +811,7 @@ export interface FileRouteTypes {
     | '/api/public/player-development'
     | '/api/public/players'
     | '/api/public/privacy'
+    | '/api/public/profile'
     | '/api/public/selection'
     | '/api/public/session-plan'
     | '/api/public/squad'
@@ -868,6 +880,7 @@ export interface RootRouteChildren {
   ApiPublicPlayerDevelopmentRoute: typeof ApiPublicPlayerDevelopmentRoute
   ApiPublicPlayersRoute: typeof ApiPublicPlayersRouteWithChildren
   ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
+  ApiPublicProfileRoute: typeof ApiPublicProfileRoute
   ApiPublicSelectionRoute: typeof ApiPublicSelectionRoute
   ApiPublicSessionPlanRoute: typeof ApiPublicSessionPlanRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
@@ -1283,6 +1296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/profile': {
+      id: '/api/public/profile'
+      path: '/api/public/profile'
+      fullPath: '/api/public/profile'
+      preLoaderRoute: typeof ApiPublicProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/selection': {
       id: '/api/public/selection'
       path: '/api/public/selection'
@@ -1416,6 +1436,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPlayerDevelopmentRoute: ApiPublicPlayerDevelopmentRoute,
   ApiPublicPlayersRoute: ApiPublicPlayersRouteWithChildren,
   ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,
+  ApiPublicProfileRoute: ApiPublicProfileRoute,
   ApiPublicSelectionRoute: ApiPublicSelectionRoute,
   ApiPublicSessionPlanRoute: ApiPublicSessionPlanRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,

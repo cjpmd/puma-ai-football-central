@@ -168,6 +168,7 @@ export default function ProfileScreen() {
           <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
             SETTINGS
           </Text>
+          <LinkRow label="Edit profile" detail="Name, phone, photo, coaching kit and linked players" onPress={() => router.push("/edit-profile")} />
           <NotificationsRow />
           <View className="mx-margin h-hairline bg-border" />
           <LinkRow label="Join a team" detail="With the code its staff gave you" onPress={() => router.push("/join")} />

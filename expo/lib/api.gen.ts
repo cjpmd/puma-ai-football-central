@@ -461,6 +461,32 @@ export function getPrivacyPolicy(): Promise<GetPrivacyPolicyOutput> {
   return api.get<GetPrivacyPolicyOutput>(`/api/public/privacy`);
 }
 
+export interface GetProfileOutput {
+  name: string;
+  email: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
+  kits: {
+    staffId: string;
+    teamName: string;
+    items: {
+      name: string;
+      sizes: string[];
+      size: string | null;
+    }[];
+  }[];
+  links: {
+    playerId: string;
+    name: string;
+    teamName: string;
+    relationship: string;
+  }[];
+}
+/** The signed-in person's own details, coaching kit sizes and linked players */
+export function getProfile(): Promise<GetProfileOutput> {
+  return api.get<GetProfileOutput>(`/api/public/profile`);
+}
+
 export interface GetSelectionInput {
   eventId: string;
 }
@@ -1069,6 +1095,43 @@ export function savePlayer(input: SavePlayerInput): Promise<SavePlayerOutput> {
   return api.post<SavePlayerOutput>(`/api/public/players`, input);
 }
 
+export interface SaveProfileInput {
+  name?: string;
+  phone?: string;
+  photoBase64?: string;
+  kit?: {
+    staffId: string;
+    sizes: {
+      [k: string]: string | undefined;
+    };
+  };
+}
+export interface SaveProfileOutput {
+  name: string;
+  email: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
+  kits: {
+    staffId: string;
+    teamName: string;
+    items: {
+      name: string;
+      sizes: string[];
+      size: string | null;
+    }[];
+  }[];
+  links: {
+    playerId: string;
+    name: string;
+    teamName: string;
+    relationship: string;
+  }[];
+}
+/** Changes the signed-in person's name, phone number, photo or coaching kit sizes */
+export function saveProfile(input: SaveProfileInput = {}): Promise<SaveProfileOutput> {
+  return api.post<SaveProfileOutput>(`/api/public/profile`, input);
+}
+
 export interface SaveSelectionInput {
   eventId: string;
   /**
@@ -1255,6 +1318,35 @@ export interface SetMatchTimerOutput {
 /** Starts, pauses or resets a match's shared clock, which keeps running for everyone recording the match */
 export function setMatchTimer(input: SetMatchTimerInput): Promise<SetMatchTimerOutput> {
   return api.post<SetMatchTimerOutput>(`/api/public/match-timer`, input);
+}
+
+export interface UnlinkPlayerInput {
+  playerId: string;
+}
+export interface UnlinkPlayerOutput {
+  name: string;
+  email: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
+  kits: {
+    staffId: string;
+    teamName: string;
+    items: {
+      name: string;
+      sizes: string[];
+      size: string | null;
+    }[];
+  }[];
+  links: {
+    playerId: string;
+    name: string;
+    teamName: string;
+    relationship: string;
+  }[];
+}
+/** Removes the link between the signed-in account and a player; the player's record stays with the team */
+export function unlinkPlayer(input: UnlinkPlayerInput): Promise<UnlinkPlayerOutput> {
+  return api.delete<UnlinkPlayerOutput>(`/api/public/profile` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface UnregisterPushDeviceInput {

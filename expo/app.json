@@ -29,7 +29,15 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Origin Sports uses a photo you choose as your profile picture.",
+          "cameraPermission": "Origin Sports uses the camera to take your profile picture.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "android": {
       "package": "app.originsports.f6n5sp"
