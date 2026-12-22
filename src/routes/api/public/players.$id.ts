@@ -3,7 +3,8 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { loadCaller, teamView } from "@/lib/phone-data.server";
-import { parentAccess, playerPlayStyles } from "@/lib/phone-rules";
+import { attributesToRate, parentAccess, playerPlayStyles, teamAttributeGroups } from "@/lib/phone-rules";
+import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
 
 const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 const str = (value: unknown) => (typeof value === "string" && value.trim() !== "" ? value.trim() : null);
@@ -58,6 +59,8 @@ const Player = z.object({
     }),
   ),
   attributes: z.array(z.object({ group: z.string(), name: z.string(), value: z.number() })),
+  // What staff rate this player on: the attributes the team has switched on, with the rating so far or null. Empty for families.
+  rateable: z.array(z.object({ group: z.string(), name: z.string(), value: z.number().nullable() })).default([]),
   objectives: z.array(z.object({ id: z.string().default(""), title: z.string(), description: z.string().nullable(), status: z.string().nullable(), reviewDate: z.string().nullable() })),
   comments: z.array(z.object({ text: z.string(), by: z.string().nullable(), date: z.string().nullable() })),
   // Up to three play styles the staff gave the player; emoji or imageUrl is the style's badge.
@@ -108,6 +111,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
           // A profile is for the team's staff and for the player's own family, never for the rest of the squad.
           if (!view.staff && !caller.players.some((linked) => linked.id === player.id)) throw apiError(403, "This player's profile is not shared with you");
 
+          const teamAttributes = await supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle();
           const access = parentAccess({ staff: view.staff, relationship: caller.players.find((linked) => linked.id === player.id)?.relationship ?? null });
           let parents: { name: string; email: string | null; phone: string | null; linked: boolean }[] = [];
           if (access !== "none") {
@@ -172,6 +176,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
                     positions: minutesByPosition(game["minutesByPosition"]),
                   }))
               : [],
+            rateable: view.staff ? attributesToRate(player.attributes, teamAttributeGroups(teamAttributes.data?.player_attributes, STANDARD_PLAYER_ATTRIBUTES)).map(({ group, name, value }) => ({ group, name, value })) : [],
             attributes: list(player.attributes)
               .filter((attribute) => attribute["enabled"] !== false && str(attribute["name"]))
               .map((attribute) => ({ group: str(attribute["group"]) ?? "other", name: str(attribute["name"]) ?? "", value: count(attribute["value"]) })),

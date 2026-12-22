@@ -469,3 +469,44 @@ describe("play styles", () => {
     expect(playerPlayStyles(null, ["engine"])).toEqual([]);
   });
 });
+
+describe("team set-up", () => {
+  it("reads an older kit design that only says it has stripes", async () => {
+    const { kitDesignOf, kitDesignToStore } = await import("@/lib/phone-rules");
+    const design = kitDesignOf({ shirtColor: "#DC2626", hasStripes: true });
+    expect(design.pattern).toBe("stripes");
+    expect(design.shirtColor).toBe("#dc2626");
+    expect(design.sleeveColor).toBe("#dc2626");
+    expect(kitDesignToStore({ ...design, pattern: "hoops" }).hasStripes).toBe(false);
+  });
+  it("gives a team that never chose the standard attributes, all on, and keeps a team's own choices", async () => {
+    const { teamAttributeGroups } = await import("@/lib/phone-rules");
+    const standard = [{ id: "passing", name: "Passing", group: "technical" }];
+    const fresh = teamAttributeGroups(null, standard);
+    expect(fresh.map((entry) => entry.group)).toEqual(["goalkeeping", "technical", "physical", "mental"]);
+    expect(fresh[1]?.items).toEqual([{ id: "passing", name: "Passing", enabled: true }]);
+    const chosen = teamAttributeGroups({ technical: [{ id: "x", name: "Weak foot", enabled: false }] }, standard);
+    expect(chosen[1]?.items).toEqual([{ id: "x", name: "Weak foot", enabled: false }]);
+  });
+});
+
+describe("rating a player on the team's attributes", () => {
+  it("offers only what the team has switched on, with the player's rating where there is one", async () => {
+    const { attributesToRate } = await import("@/lib/phone-rules");
+    const team = [{ group: "technical", items: [{ id: "p", name: "Passing", enabled: true }, { id: "d", name: "Dribbling", enabled: false }, { id: "w", name: "Weak foot", enabled: true }] }];
+    expect(attributesToRate([{ name: "Passing", value: 8 }, { name: "Dribbling", value: 6 }], team)).toEqual([
+      { id: "p", group: "technical", name: "Passing", value: 8 },
+      { id: "w", group: "technical", name: "Weak foot", value: null },
+    ]);
+  });
+  it("adds a first rating for a team attribute the player did not have, and ignores names the team does not rate", async () => {
+    const { attributesAfterRating } = await import("@/lib/phone-rules");
+    const after = attributesAfterRating([{ id: "p", name: "Passing", group: "technical", value: 5 }], [{ name: "Passing", value: 7 }, { name: "Weak foot", value: 12 }, { name: "Made up", value: 3 }], [
+      { id: "w", name: "Weak foot", group: "technical" },
+    ]);
+    expect(after).toEqual([
+      { id: "p", name: "Passing", group: "technical", value: 7 },
+      { id: "w", name: "Weak foot", group: "technical", value: 10, enabled: true },
+    ]);
+  });
+});

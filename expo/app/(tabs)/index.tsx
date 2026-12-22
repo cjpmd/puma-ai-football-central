@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback } from "react";
-import { FlatList, Platform, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AvailabilityControls } from "@/components/AvailabilityControl";
@@ -19,6 +19,7 @@ import { readable } from "@/lib/layout";
 import { space, useThemeColors } from "@/lib/theme";
 
 function ResultRows({ fixture }: { fixture: Fixture }) {
+  const router = useRouter();
   const date = fixtureStart(fixture);
   return (
     <>
@@ -26,11 +27,12 @@ function ResultRows({ fixture }: { fixture: Fixture }) {
         const outcome = score.scored > score.conceded ? "W" : score.scored === score.conceded ? "D" : "L";
         const word = outcome === "W" ? "Won" : outcome === "D" ? "Drew" : "Lost";
         return (
-          <View
+          <Pressable
             key={index}
-            accessible
-            accessibilityLabel={`${word} ${score.scored} ${score.conceded} against ${fixture.title}${score.label ? `, ${score.label}` : ""}, ${date.getDate()} ${monthShort(date)}`}
-            className="min-h-[52px] flex-row items-center gap-inset px-margin"
+            accessibilityRole="button"
+            accessibilityLabel={`${word} ${score.scored} ${score.conceded} against ${fixture.title}${score.label ? `, ${score.label}` : ""}, ${date.getDate()} ${monthShort(date)}. Open`}
+            onPress={() => router.push({ pathname: "/event/[id]", params: { id: fixture.id } })}
+            className="min-h-[52px] flex-row items-center gap-inset px-margin active:bg-secondary"
           >
             <Text
               className={
@@ -53,7 +55,7 @@ function ResultRows({ fixture }: { fixture: Fixture }) {
             <Text className="text-[15px] leading-[20px] text-muted-foreground">
               {date.getDate()} {monthShort(date)}
             </Text>
-          </View>
+          </Pressable>
         );
       })}
     </>
@@ -193,6 +195,17 @@ export default function FixturesScreen() {
               {results.map((fixture) => (
                 <ResultRows key={fixture.id} fixture={fixture} />
               ))}
+              <View className="mt-inset px-margin">
+                <Button variant="tinted" onPress={() => router.push("/past")}>
+                  All past events
+                </Button>
+              </View>
+            </View>
+          ) : status === "ready" && team ? (
+            <View className="mt-group px-margin">
+              <Button variant="tinted" onPress={() => router.push("/past")}>
+                Past events
+              </Button>
             </View>
           ) : undefined
         }

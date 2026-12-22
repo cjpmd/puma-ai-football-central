@@ -494,6 +494,879 @@
       }
     },
     {
+      "name": "changeTeamSetup",
+      "method": "POST",
+      "path": "/api/public/team-setup",
+      "file": "src/routes/api/public/team-setup.ts",
+      "summary": "Makes one change to a team's set-up (logo, header, a kit design, attributes, a category, equipment, kit, a kit issue or its club); the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "logo"
+                  },
+                  "photoBase64": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 100,
+                        "maxLength": 1500000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "photoBase64"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "header"
+                  },
+                  "display": {
+                    "type": "string",
+                    "enum": [
+                      "logo_and_name",
+                      "logo_only",
+                      "none",
+                      "custom_image"
+                    ]
+                  },
+                  "photoBase64": {
+                    "type": "string",
+                    "minLength": 100,
+                    "maxLength": 1500000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "display"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "kit"
+                  },
+                  "which": {
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "away",
+                      "training",
+                      "goalkeeper"
+                    ]
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "shirtColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "sleeveColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "stripeColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "shortsColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "socksColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "collarColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "enum": [
+                          "solid",
+                          "stripes",
+                          "hoops",
+                          "halves",
+                          "sash"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "shirtColor",
+                      "sleeveColor",
+                      "stripeColor",
+                      "shortsColor",
+                      "socksColor",
+                      "collarColor",
+                      "pattern"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "which",
+                  "design"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "attributes"
+                  },
+                  "groups": {
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "group": {
+                          "type": "string",
+                          "enum": [
+                            "goalkeeping",
+                            "technical",
+                            "physical",
+                            "mental"
+                          ]
+                        },
+                        "items": {
+                          "maxItems": 60,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "enabled"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "group",
+                        "items"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "groups"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "category"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "description"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "removeCategory"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "equipment"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9999
+                  },
+                  "condition": {
+                    "type": "string",
+                    "enum": [
+                      "excellent",
+                      "good",
+                      "fair",
+                      "poor"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "description",
+                  "quantity",
+                  "condition"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "removeEquipment"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "kitItem"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "clothing",
+                      "boots",
+                      "equipment"
+                    ]
+                  },
+                  "kitType": {
+                    "type": "string",
+                    "enum": [
+                      "playing",
+                      "coaching",
+                      "both"
+                    ]
+                  },
+                  "sizes": {
+                    "maxItems": 40,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "category",
+                  "kitType",
+                  "sizes"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "removeKitItem"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "issueKit"
+                  },
+                  "itemId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "size": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                  },
+                  "playerIds": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    }
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "itemId",
+                  "size",
+                  "quantity",
+                  "playerIds",
+                  "date"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "removeKitIssue"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "linkClub"
+                  },
+                  "serialNumber": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "kind",
+                  "serialNumber"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "unlinkClub"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "teamId",
+          "change"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headerDisplay": {
+            "type": "string"
+          },
+          "headerImageUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "design": {
+                  "type": "object",
+                  "properties": {
+                    "shirtColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "sleeveColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "stripeColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "shortsColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "socksColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "collarColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "pattern": {
+                      "type": "string",
+                      "enum": [
+                        "solid",
+                        "stripes",
+                        "hoops",
+                        "halves",
+                        "sash"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "shirtColor",
+                    "sleeveColor",
+                    "stripeColor",
+                    "shortsColor",
+                    "socksColor",
+                    "collarColor",
+                    "pattern"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "design"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "group",
+                "label",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "condition": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "quantity",
+                "condition"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kitItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "kitType": {
+                  "type": "string"
+                },
+                "sizes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "category",
+                "kitType",
+                "sizes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "category"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kitIssues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "itemName": {
+                  "type": "string"
+                },
+                "size": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "people": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "itemName",
+                "size",
+                "quantity",
+                "date",
+                "people"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "club": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "serialNumber": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "serialNumber"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "teamId",
+          "canEdit",
+          "logoUrl",
+          "headerDisplay",
+          "headerImageUrl",
+          "kits",
+          "attributes",
+          "categories",
+          "equipment",
+          "kitItems",
+          "sizes",
+          "kitIssues",
+          "players",
+          "club"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "changeTeamStaff",
       "method": "POST",
       "path": "/api/public/staff",
@@ -2910,6 +3783,37 @@
               "additionalProperties": false
             }
           },
+          "rateable": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "group",
+                "name",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
           "objectives": {
             "type": "array",
             "items": {
@@ -3214,6 +4118,7 @@
           "positions",
           "games",
           "attributes",
+          "rateable",
           "objectives",
           "comments",
           "playStyles",
@@ -4302,6 +5207,411 @@
       }
     },
     {
+      "name": "getTeamSetup",
+      "method": "GET",
+      "path": "/api/public/team-setup",
+      "file": "src/routes/api/public/team-setup.ts",
+      "summary": "A team's logo and header, kit designs, rated attributes, performance categories, equipment, kit and who it was issued to, and its club",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headerDisplay": {
+            "type": "string"
+          },
+          "headerImageUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "design": {
+                  "type": "object",
+                  "properties": {
+                    "shirtColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "sleeveColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "stripeColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "shortsColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "socksColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "collarColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "pattern": {
+                      "type": "string",
+                      "enum": [
+                        "solid",
+                        "stripes",
+                        "hoops",
+                        "halves",
+                        "sash"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "shirtColor",
+                    "sleeveColor",
+                    "stripeColor",
+                    "shortsColor",
+                    "socksColor",
+                    "collarColor",
+                    "pattern"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "design"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "group",
+                "label",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "condition": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "quantity",
+                "condition"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kitItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "kitType": {
+                  "type": "string"
+                },
+                "sizes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "category",
+                "kitType",
+                "sizes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "category"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kitIssues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "itemName": {
+                  "type": "string"
+                },
+                "size": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "people": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "itemName",
+                "size",
+                "quantity",
+                "date",
+                "people"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "club": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "serialNumber": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "serialNumber"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "teamId",
+          "canEdit",
+          "logoUrl",
+          "headerDisplay",
+          "headerImageUrl",
+          "kits",
+          "attributes",
+          "categories",
+          "equipment",
+          "kitItems",
+          "sizes",
+          "kitIssues",
+          "players",
+          "club"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "joinTeam",
       "method": "POST",
       "path": "/api/public/join",
@@ -5273,6 +6583,250 @@
         "required": [
           "upcoming",
           "recent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listPastEvents",
+      "method": "GET",
+      "path": "/api/public/fixtures-past",
+      "file": "src/routes/api/public/fixtures-past.ts",
+      "summary": "A team's past matches, training and other events, newest first, a page at a time",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "teamId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "isMatch": {
+                  "type": "boolean"
+                },
+                "typeLabel": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "opponent": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "type": "string"
+                },
+                "startTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "meetTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "home": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "place": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "replies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "playerId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "going": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "playerId",
+                      "name",
+                      "going"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "scores": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "scored": {
+                        "type": "number"
+                      },
+                      "conceded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "scored",
+                      "conceded"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "teamId",
+                "isMatch",
+                "typeLabel",
+                "title",
+                "opponent",
+                "date",
+                "startTime",
+                "endTime",
+                "meetTime",
+                "home",
+                "place",
+                "kit",
+                "notes",
+                "replies",
+                "scores"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "events",
+          "more"
         ],
         "additionalProperties": false
       }
@@ -9217,7 +10771,7 @@
     "src/lib/api-schemas/phone.ts": "sha256:a2edaac6f80b8951f8003de98716c80c03e51ef014c6b6d938c5cf15709a9d47",
     "src/lib/phone-data.server.ts": "sha256:9323b0d5a0c34fc32d02e35b0fb69c4c03ef529cb1dff7e8a4628911dd4e0421",
     "src/lib/phone-match.server.ts": "sha256:c9a36d658a12437a0bce167dc25c8861cfa42f0cf4f7610894d842a7dbc76473",
-    "src/lib/phone-rules.ts": "sha256:6092eec99fadfc136ec46ac5cef1ff84d4a2cc512dab9fc5a0df483fc761daed",
+    "src/lib/phone-rules.ts": "sha256:4fd2a2d3e9ac8c010212cf65ea1994d4d4945e211416a76269694e397960fd92",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
@@ -9230,6 +10784,7 @@
     "src/routes/api/public/drill-video.ts": "sha256:560734db91341a6ac6ebcf2fe7ec99cf03c78459aa1ffed5555847435b84bb9a",
     "src/routes/api/public/drills.ts": "sha256:792ca0178cbd6bc7cf7d3f1c1cafe1465b5a08a25099f40867675b0caf53e29f",
     "src/routes/api/public/events.ts": "sha256:788eb5f621ae32334310198586ed78441ac0bfd58567fc6418f0eb783db2b509",
+    "src/routes/api/public/fixtures-past.ts": "sha256:71b5346b41097b67ec50f1fc4c39260d1dd38983c1748ee03c80179a3d9c9937",
     "src/routes/api/public/fixtures.$id.ts": "sha256:825632349291c097ad634b7f16a9234d467e706e6f282d25eb960194997282f3",
     "src/routes/api/public/fixtures.ts": "sha256:c442d484958cc05482c6a868668e653eb63378eb7244e96f3b729f858f6c8f92",
     "src/routes/api/public/join.ts": "sha256:d2a0453e2531d96314984dc182edf286f984a5ccabc618345a9ea7927ee03f36",
@@ -9239,9 +10794,9 @@
     "src/routes/api/public/match.ts": "sha256:3f9d5a8705e49bad8927d41d4858041dded21bc547f9ae8c6f6df6511dfa1948",
     "src/routes/api/public/me.ts": "sha256:46577c5be998880228368f7c53b63bd1ec9b5b99aee999cf47910dd55ac61ff2",
     "src/routes/api/public/play-styles.ts": "sha256:3c4a0dd273a719c9056333289fd2faec8bceec92be9047078eab591185b5d38b",
-    "src/routes/api/public/player-development.ts": "sha256:f2b8347d142cdc30d0342b905447e6a2bb2b3d14639ccac760c962d45bd6afbf",
+    "src/routes/api/public/player-development.ts": "sha256:65fafb9b82b5060267e4e2a05721525aebedae27337eb06b40043ca7a9bcb47b",
     "src/routes/api/public/player-play-styles.ts": "sha256:4a9eea991c8b82ae56bd41203b94236c0f2d91d306c7edb4c9122f85c3e3ad2e",
-    "src/routes/api/public/players.$id.ts": "sha256:d1f7588b07871bcdbeee09b0c953522519d21fe8dd6925eb0b79e26e6556d35b",
+    "src/routes/api/public/players.$id.ts": "sha256:831afe3e59030f1a5d7e1942c88c2e146708c14577ba776ae44da5797c061522",
     "src/routes/api/public/players.ts": "sha256:98814db5255aa7c48a8f469d299c1727af648458f82d06c29c04a50f200f7455",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:ccdd841ad477bf3f6191679f536290e9d337a02e7d3d18512a693cecf8d932bc",
@@ -9250,10 +10805,12 @@
     "src/routes/api/public/squad.ts": "sha256:0ee9ac5f0ceaecff58952f5206543e5e68a4855f0d9fc6ed5cfbb12087c58c7c",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
     "src/routes/api/public/team-settings.ts": "sha256:3307911c7174ebf07843a72bdbc0802f3090aca494e69b0ee400fd864d677bff",
+    "src/routes/api/public/team-setup.ts": "sha256:46997bb70058556d95d633c502e9836ba45df6c935de5bc7c95c623bb28255fb",
     "src/routes/api/public/training-plans.ts": "sha256:d89e320d035159bd4f3ecd84541a3ac6164ce8dc129ac9b68e48e2a0770ef9f0",
     "src/routes/api/public/users.ts": "sha256:129714e06d8831831a71268b5c231188c49f5876beeae315c8aa2e50445c2593",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/weather.ts": "sha256:f1f062b32412f84e34ef04b9b90ac4a4546c406b4ce44bdae394d93c39797dd0",
+    "src/types/playerAttributes.ts": "sha256:eaaec205226b88f79e7d99b2b79c38bf946cae8464d391885dada3c5f6f03b45",
     "src/utils/formationUtils.ts": "sha256:0641f0d5a56d07ad38b17948e1dde238f62a9bc9fd48b82668b3df977dc58fe3"
   }
 }

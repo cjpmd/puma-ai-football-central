@@ -25,9 +25,10 @@ const textVariantStyles = {
   ghost: "text-primary",
 };
 
+/** A button that can't be pressed right now is dimmed, so it never looks ready when it isn't. */
 export function Button({ variant = "default", children, className, ...props }: ButtonProps) {
   return (
-    <Pressable accessibilityRole="button" className={cn(baseStyles, variantStyles[variant], className)} {...props}>
+    <Pressable accessibilityRole="button" className={cn(baseStyles, variantStyles[variant], className, props.disabled ? "opacity-50" : undefined)} {...props}>
       <Text className={textVariantStyles[variant]}>{children}</Text>
     </Pressable>
   );

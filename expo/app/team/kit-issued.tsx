@@ -1,0 +1,142 @@
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+
+import { MenuButton, Stepper } from "@/components/native";
+import { RemoveButton, SetupFrame, SetupLabel, SetupProblem, type TeamSetup, useTeamSetup } from "@/components/TeamSetup";
+import { Button } from "@/components/ui/Button";
+import { atTime, monthShort } from "@/lib/format";
+
+const two = (n: number) => String(n).padStart(2, "0");
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+};
+
+/** Kit handed to players: record who got what, and see what has gone out. */
+export default function KitIssuedScreen() {
+  const router = useRouter();
+  const state = useTeamSetup();
+  const { change, busy, problem, setProblem, setup } = state;
+  const [itemId, setItemId] = useState<string | null>(null);
+  const [size, setSize] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
+
+  const items = setup?.kitItems ?? [];
+  const item = items.find((entry) => entry.id === itemId) ?? null;
+  const players = setup?.players ?? [];
+  const ready = item !== null && chosen.length > 0 && (item.sizes.length === 0 || size !== null);
+
+  const header = (
+    <View className="mb-inset">
+      {items.length === 0 ? (
+        <View>
+          <Text className="mt-stack text-[17px] leading-[22px] text-muted-foreground">Add the team's kit items first, then record who they go to.</Text>
+          <Button variant="tinted" className="mt-inset min-h-[48px]" onPress={() => router.push("/team/kit-items")}>
+            Add kit items
+          </Button>
+        </View>
+      ) : (
+        <View>
+          <SetupLabel>HAND OUT KIT</SetupLabel>
+          <View className="min-h-[48px] flex-row items-center justify-between" style={{ zIndex: 3 }}>
+            <Text className="text-[17px] leading-[22px] text-foreground">Item</Text>
+            <MenuButton
+              label={item?.name ?? "Choose"}
+              actions={items.map((entry) => ({
+                label: entry.name,
+                onPress: () => {
+                  setProblem(null);
+                  setItemId(entry.id);
+                  setSize(null);
+                },
+              }))}
+            />
+          </View>
+          {item && item.sizes.length > 0 ? (
+            <View className="min-h-[48px] flex-row items-center justify-between" style={{ zIndex: 2 }}>
+              <Text className="text-[17px] leading-[22px] text-foreground">Size</Text>
+              <MenuButton label={size ?? "Choose"} actions={item.sizes.map((entry) => ({ label: entry, onPress: () => setSize(entry) }))} />
+            </View>
+          ) : null}
+          <Stepper label="How many each" value={quantity} min={1} max={20} onChange={setQuantity} />
+          <SetupLabel>TO</SetupLabel>
+          <View className="flex-row flex-wrap gap-stack">
+            {players.map((player) => {
+              const on = chosen.includes(player.id);
+              return (
+                <Pressable
+                  key={player.id}
+                  accessibilityRole="checkbox"
+                  aria-checked={on}
+                  accessibilityLabel={player.name}
+                  onPress={() => setChosen((before) => (on ? before.filter((id) => id !== player.id) : [...before, player.id]))}
+                  className={on ? "min-h-[44px] justify-center rounded-control bg-primary px-4 active:opacity-80" : "min-h-[44px] justify-center rounded-control bg-secondary px-4 active:opacity-80"}
+                >
+                  <Text className={on ? "text-[15px] font-semibold leading-[20px] text-primary-foreground" : "text-[15px] leading-[20px] text-foreground"}>{player.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {players.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">The team has no players yet.</Text> : null}
+          <SetupProblem problem={problem} />
+          <Button
+            className="mt-inset min-h-[52px]"
+            disabled={busy || !ready}
+            accessibilityState={{ disabled: busy || !ready }}
+            onPress={() => {
+              if (!item) return;
+              void change({ kind: "issueKit", itemId: item.id, size, quantity, playerIds: chosen, date: today() }, "Kit recorded as handed out").then((ok) => {
+                if (ok) setChosen([]);
+              });
+            }}
+          >
+            {busy ? "Saving…" : chosen.length > 1 ? `Record for ${chosen.length} players` : "Record"}
+          </Button>
+        </View>
+      )}
+      <SetupLabel>HANDED OUT</SetupLabel>
+    </View>
+  );
+
+  return (
+    <SetupFrame<TeamSetup["kitIssues"][number]>
+      title="KIT HANDED OUT"
+      state={state}
+      what="the team's kit"
+      data={setup?.kitIssues ?? []}
+      keyOf={(issue) => issue.id}
+      header={header}
+      empty="Nothing has been recorded yet."
+      row={(issue) => {
+        const date = atTime(issue.date, null);
+        return (
+          <View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: open === issue.id }}
+              onPress={() => setOpen(open === issue.id ? null : issue.id)}
+              className="min-h-[56px] justify-center py-2 active:bg-secondary"
+            >
+              <Text className="text-[17px] leading-[22px] text-foreground">
+                {issue.itemName}
+                {issue.size ? `, ${issue.size}` : ""}
+                {issue.quantity > 1 ? ` × ${issue.quantity}` : ""}
+              </Text>
+              <Text className="text-[15px] leading-[20px] text-muted-foreground">
+                {date.getDate()} {monthShort(date)} {date.getFullYear()} · {issue.people.join(", ") || "Nobody named"}
+              </Text>
+            </Pressable>
+            {open === issue.id ? (
+              <View className="pb-item">
+                <RemoveButton label="Remove this record" confirmLabel="Remove" busy={busy} onRemove={() => void change({ kind: "removeKitIssue", id: issue.id }, "Record removed")} />
+              </View>
+            ) : null}
+          </View>
+        );
+      }}
+    />
+  );
+}

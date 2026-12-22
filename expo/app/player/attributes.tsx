@@ -19,7 +19,7 @@ export default function PlayerAttributesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const toast = useToast();
-  const [attributes, setAttributes] = useState<GetPlayerOutput["attributes"] | null>(null);
+  const [attributes, setAttributes] = useState<GetPlayerOutput["rateable"] | null>(null);
   const [changed, setChanged] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -28,7 +28,8 @@ export default function PlayerAttributesScreen() {
     let live = true;
     getPlayer({ id })
       .then((player) => {
-        if (live) setAttributes(player.attributes);
+        // The team's own list, with this player's ratings so far; an older server only knows the ratings.
+        if (live) setAttributes(player.rateable.length > 0 ? player.rateable : player.attributes);
       })
       .catch(() => {
         if (live) setProblem("The attributes couldn't be opened. Check your connection and go back to try again.");
@@ -73,7 +74,7 @@ export default function PlayerAttributesScreen() {
         )
       ) : attributes.length === 0 ? (
         <Text className="mt-group text-[17px] leading-[22px] text-muted-foreground">
-          This player has no attributes yet. They are set up for the team in its settings on the website.
+          The team has every attribute switched off. Switch some on in Team settings, under Player attributes.
         </Text>
       ) : (
         <>
@@ -88,7 +89,8 @@ export default function PlayerAttributesScreen() {
                   <Stepper
                     key={attribute.name}
                     label={attribute.name}
-                    value={changed[attribute.name] ?? Math.min(10, Math.max(1, Math.round(attribute.value)))}
+                    {...(attribute.value === null && changed[attribute.name] === undefined ? { detail: "Not rated yet" } : {})}
+                    value={changed[attribute.name] ?? Math.min(10, Math.max(1, Math.round(attribute.value ?? 5)))}
                     min={1}
                     max={10}
                     onChange={(value) => setChanged((before) => ({ ...before, [attribute.name]: value }))}

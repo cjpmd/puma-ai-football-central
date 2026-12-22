@@ -114,6 +114,16 @@ function Screens() {
         <Stack.Screen name="users" options={pushed("Clubs")} />
         <Stack.Screen name="staff" options={pushed("Me")} />
         <Stack.Screen name="team-settings" options={pushed("Me")} />
+        <Stack.Screen name="team/look" options={pushed("Settings")} />
+        <Stack.Screen name="team/kits" options={pushed("Settings")} />
+        <Stack.Screen name="team/kit-items" options={pushed("Settings")} />
+        <Stack.Screen name="team/kit-issued" options={pushed("Settings")} />
+        <Stack.Screen name="team/equipment" options={pushed("Settings")} />
+        <Stack.Screen name="team/categories" options={pushed("Settings")} />
+        <Stack.Screen name="team/attributes" options={pushed("Settings")} />
+        <Stack.Screen name="team/club" options={pushed("Settings")} />
+        <Stack.Screen name="past" options={pushed("Fixtures")} />
+        <Stack.Screen name="change-password" options={pushed("Me")} />
         <Stack.Screen name="join" options={pushed("Back")} />
         <Stack.Screen name="delete-account" options={pushed("Me")} />
       </Stack.Protected>

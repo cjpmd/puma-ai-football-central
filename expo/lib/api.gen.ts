@@ -6,6 +6,35 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+// An enum value in a response that this build was not generated with reaches screens as this literal.
+export const UNKNOWN_ENUM_VALUE = "__unknown__";
+
+interface EnumShape {
+  enum?: unknown[];
+  props?: Record<string, EnumShape>;
+  items?: EnumShape;
+  anyOf?: Record<string, EnumShape>;
+}
+
+function _knownEnums(value: unknown, shape: EnumShape): unknown {
+  if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
+  if (shape.anyOf) {
+    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    return branch ? _knownEnums(value, branch) : value;
+  }
+  if (Array.isArray(value)) {
+    const items = shape.items;
+    return items ? value.map((item) => _knownEnums(item, items)) : value;
+  }
+  if (value !== null && typeof value === "object" && shape.props) {
+    const record = value as Record<string, unknown>;
+    for (const [key, prop] of Object.entries(shape.props)) {
+      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
+    }
+  }
+  return value;
+}
+
 export interface ChangeClubMemberInput {
   id: string;
   change:
@@ -111,6 +140,184 @@ export interface ChangePlayerRecordOutput {
 /** One change to a player by the team's staff: a coach comment, an objective, attribute ratings, a new linking code, or a move to another of their teams */
 export function changePlayerRecord(input: ChangePlayerRecordInput): Promise<ChangePlayerRecordOutput> {
   return api.post<ChangePlayerRecordOutput>(`/api/public/player-development`, input);
+}
+
+export interface ChangeTeamSetupInput {
+  teamId: string;
+  change:
+    | {
+        kind: "logo";
+        photoBase64: string | null;
+      }
+    | {
+        kind: "header";
+        display: "logo_and_name" | "logo_only" | "none" | "custom_image";
+        photoBase64?: string;
+      }
+    | {
+        kind: "kit";
+        which: "home" | "away" | "training" | "goalkeeper";
+        design: {
+          shirtColor: string;
+          sleeveColor: string;
+          stripeColor: string;
+          shortsColor: string;
+          socksColor: string;
+          collarColor: string;
+          pattern: "solid" | "stripes" | "hoops" | "halves" | "sash";
+        };
+      }
+    | {
+        kind: "attributes";
+        /**
+         * @minItems 4
+         * @maxItems 4
+         */
+        groups: {
+          group: "goalkeeping" | "technical" | "physical" | "mental";
+          /**
+           * @maxItems 60
+           */
+          items: {
+            id: string;
+            name: string;
+            enabled: boolean;
+          }[];
+        }[];
+      }
+    | {
+        kind: "category";
+        id?: string;
+        name: string;
+        description: string;
+      }
+    | {
+        kind: "removeCategory";
+        id: string;
+      }
+    | {
+        kind: "equipment";
+        id?: string;
+        name: string;
+        description: string;
+        quantity: number;
+        condition: "excellent" | "good" | "fair" | "poor";
+      }
+    | {
+        kind: "removeEquipment";
+        id: string;
+      }
+    | {
+        kind: "kitItem";
+        id?: string;
+        name: string;
+        category: "clothing" | "boots" | "equipment";
+        kitType: "playing" | "coaching" | "both";
+        /**
+         * @maxItems 40
+         */
+        sizes: string[];
+      }
+    | {
+        kind: "removeKitItem";
+        id: string;
+      }
+    | {
+        kind: "issueKit";
+        itemId: string;
+        size: string | null;
+        quantity: number;
+        /**
+         * @minItems 1
+         * @maxItems 100
+         */
+        playerIds: string[];
+        date: string;
+      }
+    | {
+        kind: "removeKitIssue";
+        id: string;
+      }
+    | {
+        kind: "linkClub";
+        serialNumber: string;
+      }
+    | {
+        kind: "unlinkClub";
+      };
+}
+export interface ChangeTeamSetupOutput {
+  teamId: string;
+  canEdit: boolean;
+  logoUrl: string | null;
+  headerDisplay: string;
+  headerImageUrl: string | null;
+  kits: {
+    key: string;
+    label: string;
+    design: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern: "solid" | "stripes" | "hoops" | "halves" | "sash" | "__unknown__";
+    };
+  }[];
+  attributes: {
+    group: string;
+    label: string;
+    items: {
+      id: string;
+      name: string;
+      enabled: boolean;
+    }[];
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    description: string;
+  }[];
+  equipment: {
+    id: string;
+    name: string;
+    description: string;
+    quantity: number;
+    condition: string;
+  }[];
+  kitItems: {
+    id: string;
+    name: string;
+    category: string;
+    kitType: string;
+    sizes: string[];
+  }[];
+  sizes: {
+    name: string;
+    category: string;
+  }[];
+  kitIssues: {
+    id: string;
+    itemName: string;
+    size: string | null;
+    quantity: number;
+    date: string;
+    people: string[];
+  }[];
+  players: {
+    id: string;
+    name: string;
+  }[];
+  club: {
+    id: string;
+    name: string;
+    serialNumber: string | null;
+  } | null;
+}
+/** Makes one change to a team's set-up (logo, header, a kit design, attributes, a category, equipment, kit, a kit issue or its club); the team's staff only */
+export function changeTeamSetup(input: ChangeTeamSetupInput): Promise<ChangeTeamSetupOutput> {
+  return api.post<ChangeTeamSetupOutput>(`/api/public/team-setup`, input).then((data) => _knownEnums(data, {"props":{"kits":{"items":{"props":{"design":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash"]}}}}}}}}) as ChangeTeamSetupOutput);
 }
 
 export interface ChangeTeamStaffInput {
@@ -586,6 +793,11 @@ export interface GetPlayerOutput {
     name: string;
     value: number;
   }[];
+  rateable: {
+    group: string;
+    name: string;
+    value: number | null;
+  }[];
   objectives: {
     id: string;
     title: string;
@@ -851,6 +1063,83 @@ export function getTeamSettings(input: GetTeamSettingsInput): Promise<GetTeamSet
   return api.get<GetTeamSettingsOutput>(`/api/public/team-settings` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetTeamSetupInput {
+  teamId: string;
+}
+export interface GetTeamSetupOutput {
+  teamId: string;
+  canEdit: boolean;
+  logoUrl: string | null;
+  headerDisplay: string;
+  headerImageUrl: string | null;
+  kits: {
+    key: string;
+    label: string;
+    design: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern: "solid" | "stripes" | "hoops" | "halves" | "sash" | "__unknown__";
+    };
+  }[];
+  attributes: {
+    group: string;
+    label: string;
+    items: {
+      id: string;
+      name: string;
+      enabled: boolean;
+    }[];
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    description: string;
+  }[];
+  equipment: {
+    id: string;
+    name: string;
+    description: string;
+    quantity: number;
+    condition: string;
+  }[];
+  kitItems: {
+    id: string;
+    name: string;
+    category: string;
+    kitType: string;
+    sizes: string[];
+  }[];
+  sizes: {
+    name: string;
+    category: string;
+  }[];
+  kitIssues: {
+    id: string;
+    itemName: string;
+    size: string | null;
+    quantity: number;
+    date: string;
+    people: string[];
+  }[];
+  players: {
+    id: string;
+    name: string;
+  }[];
+  club: {
+    id: string;
+    name: string;
+    serialNumber: string | null;
+  } | null;
+}
+/** A team's logo and header, kit designs, rated attributes, performance categories, equipment, kit and who it was issued to, and its club */
+export function getTeamSetup(input: GetTeamSetupInput): Promise<GetTeamSetupOutput> {
+  return api.get<GetTeamSetupOutput>(`/api/public/team-setup` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"kits":{"items":{"props":{"design":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash"]}}}}}}}}) as GetTeamSetupOutput);
+}
+
 export interface JoinTeamInput {
   teamCode: string;
   as: "parent" | "player" | "staff";
@@ -1010,6 +1299,45 @@ export interface ListFixturesOutput {
 /** A team's coming events with the caller's availability replies, and its recent matches */
 export function listFixtures(input: ListFixturesInput): Promise<ListFixturesOutput> {
   return api.get<ListFixturesOutput>(`/api/public/fixtures` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListPastEventsInput {
+  teamId: string;
+  offset?: number;
+}
+export interface ListPastEventsOutput {
+  events: {
+    id: string;
+    teamId: string;
+    isMatch: boolean;
+    typeLabel: string;
+    title: string;
+    opponent: string | null;
+    date: string;
+    startTime: string | null;
+    endTime: string | null;
+    meetTime: string | null;
+    home: boolean | null;
+    place: string | null;
+    kit: string | null;
+    notes: string | null;
+    replies: {
+      key: string;
+      playerId: string | null;
+      name: string;
+      going: boolean | null;
+    }[];
+    scores: {
+      label: string | null;
+      scored: number;
+      conceded: number;
+    }[];
+  }[];
+  more: boolean;
+}
+/** A team's past matches, training and other events, newest first, a page at a time */
+export function listPastEvents(input: ListPastEventsInput): Promise<ListPastEventsOutput> {
+  return api.get<ListPastEventsOutput>(`/api/public/fixtures-past` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListPlayStylesOutput {

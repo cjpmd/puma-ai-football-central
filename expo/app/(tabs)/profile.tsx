@@ -141,11 +141,12 @@ export default function ProfileScreen() {
             PLAYERS
           </Text>
           {me.players.map((player) => (
-            <View
+            <Pressable
               key={player.id}
-              accessible
-              accessibilityLabel={`${player.name}, number ${player.squadNumber}`}
-              className="min-h-[52px] flex-row items-center gap-inset px-margin"
+              accessibilityRole="button"
+              accessibilityLabel={`${player.name}, number ${player.squadNumber}. Open profile`}
+              onPress={() => router.push({ pathname: "/player/[id]", params: { id: player.id } })}
+              className="min-h-[56px] flex-row items-center gap-inset px-margin active:bg-secondary"
             >
               <Text className="w-[44px] text-right font-display text-[28px] leading-[32px] text-primary" style={{ fontVariant: ["tabular-nums"] }}>
                 {player.squadNumber}
@@ -158,7 +159,8 @@ export default function ProfileScreen() {
                   {me.teams.find((t) => t.id === player.teamId)?.name ?? "Linked to your account"}
                 </Text>
               </View>
-            </View>
+              <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+            </Pressable>
           ))}
         </View>
       ) : null}
@@ -170,7 +172,7 @@ export default function ProfileScreen() {
           </Text>
           <LinkRow label="Team staff" detail="Who coaches the team, and requests to join" onPress={() => router.push("/staff")} />
           <View className="mx-margin h-hairline bg-border" />
-          <LinkRow label="Team settings" detail="Details, join code and who sees what" onPress={() => router.push("/team-settings")} />
+          <LinkRow label="Team settings" detail="Details, logo, kit, equipment, categories, privacy and the join code" onPress={() => router.push("/team-settings")} />
         </View>
       ) : null}
 
@@ -180,6 +182,8 @@ export default function ProfileScreen() {
             SETTINGS
           </Text>
           <LinkRow label="Edit profile" detail="Name, phone, photo, coaching kit and linked players" onPress={() => router.push("/edit-profile")} />
+          <View className="mx-margin h-hairline bg-border" />
+          <LinkRow label="Change password" onPress={() => router.push("/change-password")} />
           <View className="mx-margin h-hairline bg-border" />
           <NotificationsRow />
           <View className="mx-margin h-hairline bg-border" />

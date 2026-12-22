@@ -4,7 +4,8 @@ import { z } from "zod/v4";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
-import { attributesAfterRating } from "@/lib/phone-rules";
+import { attributesAfterRating, teamAttributeGroups } from "@/lib/phone-rules";
+import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
 
 const list = (value: unknown): Record<string, Json>[] => (Array.isArray(value) ? value.filter((item): item is Record<string, Json> => !!item && typeof item === "object" && !Array.isArray(item)) : []);
 const MONTH = 30 * 24 * 60 * 60 * 1000;
@@ -62,7 +63,10 @@ export const Route = createFileRoute("/api/public/player-development")({
           } else if (change.kind === "removeObjective") {
             patch = { objectives: list(found.data.objectives).filter((objective) => objective["id"] !== change.id) };
           } else if (change.kind === "attributes") {
-            patch = { attributes: attributesAfterRating(found.data.attributes, change.ratings) as Json };
+            // The team's own list decides what can be rated, so a first rating adds the attribute to the player.
+            const team = await supabase.from("teams").select("player_attributes").eq("id", found.data.team_id).maybeSingle();
+            const known = teamAttributeGroups(team.data?.player_attributes, STANDARD_PLAYER_ATTRIBUTES).flatMap((entry) => entry.items.filter((item) => item.enabled).map((item) => ({ id: item.id, name: item.name, group: entry.group })));
+            patch = { attributes: attributesAfterRating(found.data.attributes, change.ratings, known) as Json };
           } else if (change.kind === "renewParentCode") {
             const code = await supabase.rpc("generate_parent_linking_code");
             if (code.error || !code.data) throw code.error ?? apiError(500, "No code could be made");

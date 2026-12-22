@@ -1,5 +1,7 @@
+import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DateField, MenuButton, Stepper, Toggle } from "@/components/native";
@@ -12,7 +14,8 @@ import { useClub } from "@/lib/club";
 import { atTime, monthShort } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
-import { space } from "@/lib/theme";
+import { symbolProps } from "@/lib/symbols";
+import { space, useThemeColors } from "@/lib/theme";
 
 const FORMATS = ["3-a-side", "4-a-side", "5-a-side", "7-a-side", "9-a-side", "11-a-side"] as const;
 type Format = (typeof FORMATS)[number];
@@ -30,10 +33,23 @@ function Label({ children }: { children: string }) {
   return <Text className="mb-stack mt-group font-display-semi text-[15px] leading-[20px] text-muted-foreground">{children}</Text>;
 }
 
+const MORE = [
+  { path: "/team/look", label: "Logo and header", detail: "The team's badge and the top of its website pages" },
+  { path: "/team/kits", label: "Kit designs", detail: "Home, away, training and goalkeeper kits" },
+  { path: "/team/kit-items", label: "Kit items and sizes", detail: "What the team hands out, and the sizes it comes in" },
+  { path: "/team/kit-issued", label: "Kit handed out", detail: "Who has been given what" },
+  { path: "/team/equipment", label: "Equipment", detail: "Balls, bibs, cones and their condition" },
+  { path: "/team/categories", label: "Performance categories", detail: "The groups a game's teams are picked into" },
+  { path: "/team/attributes", label: "Player attributes", detail: "What coaches rate players on" },
+  { path: "/team/club", label: "Club", detail: "Join a club with its serial number, or leave it" },
+] as const;
+
 /** A team's settings for its staff: its details, how names are shown, the join code and who sees what. */
 export default function TeamSettingsScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const router = useRouter();
+  const c = useThemeColors();
   const { team, refresh } = useClub();
   const teamId = team?.id ?? null;
   const [settings, setSettings] = useState<GetTeamSettingsOutput | null>(null);
@@ -114,6 +130,20 @@ export default function TeamSettingsScreen() {
         <Text accessibilityRole="header" className="font-display text-[40px] leading-[46px] text-foreground">
           TEAM SETTINGS
         </Text>
+
+        <Label>MORE SETTINGS</Label>
+        {MORE.map((entry, index) => (
+          <View key={entry.path}>
+            {index > 0 ? <View className="h-hairline bg-border" /> : null}
+            <Pressable accessibilityRole="button" onPress={() => router.push(entry.path)} className="min-h-[56px] flex-row items-center gap-item py-2 active:bg-secondary">
+              <View className="flex-1">
+                <Text className="text-[17px] leading-[22px] text-foreground">{entry.label}</Text>
+                <Text className="text-[15px] leading-[20px] text-muted-foreground">{entry.detail}</Text>
+              </View>
+              <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+            </Pressable>
+          </View>
+        ))}
 
         <Label>TEAM NAME</Label>
         <Input accessibilityLabel="Team name" value={draft.name} onChangeText={(name) => edit({ name })} />
@@ -202,7 +232,7 @@ export default function TeamSettingsScreen() {
             }}
           />
         ))}
-        <Text className="mt-item text-[15px] leading-[20px] text-muted-foreground">Staff always see everything. Kit design, the team logo, equipment and splitting a team are on the website.</Text>
+        <Text className="mt-item text-[15px] leading-[20px] text-muted-foreground">Staff always see everything. Splitting a team into two is on the website.</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

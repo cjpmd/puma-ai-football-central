@@ -59,6 +59,7 @@ import { Route as ApiPublicDrillVideoRouteImport } from './routes/api/public/dri
 import { Route as ApiPublicDrillsRouteImport } from './routes/api/public/drills'
 import { Route as ApiPublicEventsRouteImport } from './routes/api/public/events'
 import { Route as ApiPublicFixturesRouteImport } from './routes/api/public/fixtures'
+import { Route as ApiPublicFixturesPastRouteImport } from './routes/api/public/fixtures-past'
 import { Route as ApiPublicJoinRouteImport } from './routes/api/public/join'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
@@ -76,6 +77,7 @@ import { Route as ApiPublicSessionPlanRouteImport } from './routes/api/public/se
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
 import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
 import { Route as ApiPublicTeamSettingsRouteImport } from './routes/api/public/team-settings'
+import { Route as ApiPublicTeamSetupRouteImport } from './routes/api/public/team-setup'
 import { Route as ApiPublicTrainingPlansRouteImport } from './routes/api/public/training-plans'
 import { Route as ApiPublicUsersRouteImport } from './routes/api/public/users'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -335,6 +337,11 @@ const ApiPublicFixturesRoute = ApiPublicFixturesRouteImport.update({
   path: '/api/public/fixtures',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFixturesPastRoute = ApiPublicFixturesPastRouteImport.update({
+  id: '/api/public/fixtures-past',
+  path: '/api/public/fixtures-past',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJoinRoute = ApiPublicJoinRouteImport.update({
   id: '/api/public/join',
   path: '/api/public/join',
@@ -420,6 +427,11 @@ const ApiPublicStaffRoute = ApiPublicStaffRouteImport.update({
 const ApiPublicTeamSettingsRoute = ApiPublicTeamSettingsRouteImport.update({
   id: '/api/public/team-settings',
   path: '/api/public/team-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTeamSetupRoute = ApiPublicTeamSetupRouteImport.update({
+  id: '/api/public/team-setup',
+  path: '/api/public/team-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTrainingPlansRoute = ApiPublicTrainingPlansRouteImport.update({
@@ -509,6 +521,7 @@ export interface FileRoutesByFullPath {
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
+  '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
@@ -526,6 +539,7 @@ export interface FileRoutesByFullPath {
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
+  '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -585,6 +599,7 @@ export interface FileRoutesByTo {
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
+  '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
@@ -602,6 +617,7 @@ export interface FileRoutesByTo {
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
+  '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -662,6 +678,7 @@ export interface FileRoutesById {
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
+  '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
@@ -679,6 +696,7 @@ export interface FileRoutesById {
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
+  '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -740,6 +758,7 @@ export interface FileRouteTypes {
     | '/api/public/drills'
     | '/api/public/events'
     | '/api/public/fixtures'
+    | '/api/public/fixtures-past'
     | '/api/public/join'
     | '/api/public/links'
     | '/api/public/match'
@@ -757,6 +776,7 @@ export interface FileRouteTypes {
     | '/api/public/squad'
     | '/api/public/staff'
     | '/api/public/team-settings'
+    | '/api/public/team-setup'
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
@@ -816,6 +836,7 @@ export interface FileRouteTypes {
     | '/api/public/drills'
     | '/api/public/events'
     | '/api/public/fixtures'
+    | '/api/public/fixtures-past'
     | '/api/public/join'
     | '/api/public/links'
     | '/api/public/match'
@@ -833,6 +854,7 @@ export interface FileRouteTypes {
     | '/api/public/squad'
     | '/api/public/staff'
     | '/api/public/team-settings'
+    | '/api/public/team-setup'
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
@@ -892,6 +914,7 @@ export interface FileRouteTypes {
     | '/api/public/drills'
     | '/api/public/events'
     | '/api/public/fixtures'
+    | '/api/public/fixtures-past'
     | '/api/public/join'
     | '/api/public/links'
     | '/api/public/match'
@@ -909,6 +932,7 @@ export interface FileRouteTypes {
     | '/api/public/squad'
     | '/api/public/staff'
     | '/api/public/team-settings'
+    | '/api/public/team-setup'
     | '/api/public/training-plans'
     | '/api/public/users'
     | '/api/public/version'
@@ -969,6 +993,7 @@ export interface RootRouteChildren {
   ApiPublicDrillsRoute: typeof ApiPublicDrillsRoute
   ApiPublicEventsRoute: typeof ApiPublicEventsRoute
   ApiPublicFixturesRoute: typeof ApiPublicFixturesRouteWithChildren
+  ApiPublicFixturesPastRoute: typeof ApiPublicFixturesPastRoute
   ApiPublicJoinRoute: typeof ApiPublicJoinRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMatchRoute: typeof ApiPublicMatchRoute
@@ -986,6 +1011,7 @@ export interface RootRouteChildren {
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
   ApiPublicStaffRoute: typeof ApiPublicStaffRoute
   ApiPublicTeamSettingsRoute: typeof ApiPublicTeamSettingsRoute
+  ApiPublicTeamSetupRoute: typeof ApiPublicTeamSetupRoute
   ApiPublicTrainingPlansRoute: typeof ApiPublicTrainingPlansRoute
   ApiPublicUsersRoute: typeof ApiPublicUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -1344,6 +1370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFixturesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/fixtures-past': {
+      id: '/api/public/fixtures-past'
+      path: '/api/public/fixtures-past'
+      fullPath: '/api/public/fixtures-past'
+      preLoaderRoute: typeof ApiPublicFixturesPastRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/join': {
       id: '/api/public/join'
       path: '/api/public/join'
@@ -1461,6 +1494,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/team-settings'
       fullPath: '/api/public/team-settings'
       preLoaderRoute: typeof ApiPublicTeamSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/team-setup': {
+      id: '/api/public/team-setup'
+      path: '/api/public/team-setup'
+      fullPath: '/api/public/team-setup'
+      preLoaderRoute: typeof ApiPublicTeamSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/training-plans': {
@@ -1600,6 +1640,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDrillsRoute: ApiPublicDrillsRoute,
   ApiPublicEventsRoute: ApiPublicEventsRoute,
   ApiPublicFixturesRoute: ApiPublicFixturesRouteWithChildren,
+  ApiPublicFixturesPastRoute: ApiPublicFixturesPastRoute,
   ApiPublicJoinRoute: ApiPublicJoinRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMatchRoute: ApiPublicMatchRoute,
@@ -1617,6 +1658,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSquadRoute: ApiPublicSquadRoute,
   ApiPublicStaffRoute: ApiPublicStaffRoute,
   ApiPublicTeamSettingsRoute: ApiPublicTeamSettingsRoute,
+  ApiPublicTeamSetupRoute: ApiPublicTeamSetupRoute,
   ApiPublicTrainingPlansRoute: ApiPublicTrainingPlansRoute,
   ApiPublicUsersRoute: ApiPublicUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

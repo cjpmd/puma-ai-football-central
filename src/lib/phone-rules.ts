@@ -317,13 +317,26 @@ export interface StoredAttribute {
 }
 
 /** New ratings laid over a player's attributes by name, each held to the 1–10 scale; attributes not named are left as they were. */
-export function attributesAfterRating(existing: unknown, ratings: { name: string; value: number }[]): StoredAttribute[] {
+export function attributesAfterRating(
+  existing: unknown,
+  ratings: { name: string; value: number }[],
+  /** The attributes the team rates: a rating for one the player doesn't have yet adds it. */
+  team: { id: string; name: string; group: string }[] = [],
+): StoredAttribute[] {
   const current = (Array.isArray(existing) ? existing : []).filter((item): item is StoredAttribute => !!item && typeof item === "object");
   const next = new Map(ratings.map((rating) => [rating.name, Math.min(10, Math.max(1, Math.round(rating.value)))]));
-  return current.map((attribute) => {
-    const value = attribute.name ? next.get(attribute.name) : undefined;
-    return value === undefined ? attribute : { ...attribute, value };
+  const have = new Set(current.map((attribute) => attribute.name));
+  const added = team.flatMap((attribute) => {
+    const value = next.get(attribute.name);
+    return value === undefined || have.has(attribute.name) ? [] : [{ id: attribute.id, name: attribute.name, group: attribute.group, value, enabled: true }];
   });
+  return [
+    ...current.map((attribute) => {
+      const value = attribute.name ? next.get(attribute.name) : undefined;
+      return value === undefined ? attribute : { ...attribute, value };
+    }),
+    ...added,
+  ];
 }
 
 export interface AnalyticsInput {
@@ -542,4 +555,85 @@ export function playerPlayStyles(stored: unknown, existing: Iterable<string>): s
   const keys = Array.isArray(raw) ? raw : typeof raw === "string" && raw.trim() ? [raw.trim()] : [];
   const valid = new Set(existing);
   return [...new Set(keys.filter((key): key is string => typeof key === "string"))].filter((key) => valid.has(key)).slice(0, MAX_PLAY_STYLES);
+}
+
+/* ---------- Team set-up: kit designs, rated attributes, equipment ---------- */
+
+export const KIT_KEYS = ["home", "away", "training", "goalkeeper"] as const;
+export type KitKey = (typeof KIT_KEYS)[number];
+export const KIT_PATTERNS = ["solid", "stripes", "hoops", "halves", "sash"] as const;
+export type KitPatternName = (typeof KIT_PATTERNS)[number];
+export interface KitDesignShape {
+  shirtColor: string;
+  sleeveColor: string;
+  stripeColor: string;
+  shortsColor: string;
+  socksColor: string;
+  collarColor: string;
+  pattern: KitPatternName;
+}
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const colour = (value: unknown, fallback: string) => (typeof value === "string" && HEX.test(value) ? value.toLowerCase() : fallback);
+
+/** A stored kit design with every part filled in; older designs only say whether they have stripes. */
+export function kitDesignOf(stored: unknown): KitDesignShape {
+  const d = (stored && typeof stored === "object" ? stored : {}) as Record<string, unknown>;
+  const shirtColor = colour(d["shirtColor"], "#3b82f6");
+  const named = KIT_PATTERNS.find((pattern) => pattern === d["pattern"]);
+  return {
+    shirtColor,
+    sleeveColor: colour(d["sleeveColor"], shirtColor),
+    stripeColor: colour(d["stripeColor"], "#ffffff"),
+    shortsColor: colour(d["shortsColor"], "#1e40af"),
+    socksColor: colour(d["socksColor"], "#1e40af"),
+    collarColor: colour(d["collarColor"], "#ffffff"),
+    pattern: named ?? (d["hasStripes"] === true ? "stripes" : "solid"),
+  };
+}
+
+/** What is stored for a design: the website still reads `hasStripes` on older screens. */
+export function kitDesignToStore(design: KitDesignShape) {
+  return { ...design, hasStripes: design.pattern === "stripes" };
+}
+
+export const ATTRIBUTE_GROUPS = ["goalkeeping", "technical", "physical", "mental"] as const;
+export type AttributeGroup = (typeof ATTRIBUTE_GROUPS)[number];
+export interface RatedAttribute {
+  id: string;
+  name: string;
+  enabled: boolean;
+}
+
+/** The attributes a team rates, by group; a team that never chose gets the standard list, all on. */
+export function teamAttributeGroups(
+  stored: unknown,
+  standard: readonly { id: string; name: string; group: string }[],
+): { group: AttributeGroup; items: RatedAttribute[] }[] {
+  const saved = stored && typeof stored === "object" && !Array.isArray(stored) ? (stored as Record<string, unknown>) : null;
+  return ATTRIBUTE_GROUPS.map((group) => {
+    const list = saved?.[group];
+    const items: RatedAttribute[] = Array.isArray(list)
+      ? list.flatMap((entry) => {
+          const e = entry as Record<string, unknown> | null;
+          return e && typeof e["id"] === "string" && typeof e["name"] === "string" ? [{ id: e["id"], name: e["name"], enabled: e["enabled"] !== false }] : [];
+        })
+      : standard.filter((entry) => entry.group === group).map((entry) => ({ id: entry.id, name: entry.name, enabled: true }));
+    return { group, items };
+  });
+}
+
+export const EQUIPMENT_CONDITIONS = ["excellent", "good", "fair", "poor"] as const;
+export const HEADER_DISPLAYS = ["logo_and_name", "logo_only", "none", "custom_image"] as const;
+
+/** What a coach rates a player on: the attributes the team has switched on, each with the player's rating so far, if any. */
+export function attributesToRate(
+  playerStored: unknown,
+  teamGroups: { group: string; items: RatedAttribute[] }[],
+): { id: string; group: string; name: string; value: number | null }[] {
+  const rated = new Map<string, number>();
+  for (const item of Array.isArray(playerStored) ? playerStored : []) {
+    const a = item as StoredAttribute | null;
+    if (a && typeof a.name === "string" && typeof a.value === "number") rated.set(a.name, a.value);
+  }
+  return teamGroups.flatMap((entry) => entry.items.filter((item) => item.enabled).map((item) => ({ id: item.id, group: entry.group, name: item.name, value: rated.get(item.name) ?? null })));
 }
