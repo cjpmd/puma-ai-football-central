@@ -55,6 +55,85 @@ export function changePlayerRecord(input: ChangePlayerRecordInput): Promise<Chan
   return api.post<ChangePlayerRecordOutput>(`/api/public/player-development`, input);
 }
 
+export interface ChangeTrainingPlanInput {
+  playerId: string;
+  change:
+    | {
+        kind: "plan";
+        title: string;
+        objective?: string;
+        startDate: string;
+        endDate: string;
+        weeklySessions: number;
+      }
+    | {
+        kind: "session";
+        planId: string;
+        title: string;
+        description?: string;
+        plannedDate?: string;
+        minutes: number;
+        intensity: number;
+        location: "home" | "pitch" | "gym";
+        /**
+         * @maxItems 30
+         */
+        drillIds: string[];
+      }
+    | {
+        kind: "done";
+        sessionId: string;
+        done: boolean;
+        minutes?: number;
+        effort?: number;
+        notes?: string;
+      }
+    | {
+        kind: "archive";
+        planId: string;
+      };
+}
+export interface ChangeTrainingPlanOutput {
+  playerId: string;
+  playerName: string;
+  asCoach: boolean;
+  plans: {
+    id: string;
+    title: string;
+    objective: string | null;
+    setBy: string;
+    status: string;
+    startDate: string;
+    endDate: string;
+    weeklySessions: number | null;
+    progress: {
+      done: number;
+      total: number;
+      percent: number;
+    };
+    sessions: {
+      id: string;
+      title: string;
+      description: string | null;
+      plannedDate: string | null;
+      minutes: number | null;
+      intensity: number;
+      location: string;
+      drills: {
+        drillId: string | null;
+        name: string;
+        minutes: number | null;
+      }[];
+      done: boolean;
+      doneDate: string | null;
+    }[];
+  }[];
+}
+/** One change to a player's individual training: a new plan, a new session in a plan, a session marked done or not done, or a plan archived */
+export function changeTrainingPlan(input: ChangeTrainingPlanInput): Promise<ChangeTrainingPlanOutput> {
+  return api.post<ChangeTrainingPlanOutput>(`/api/public/training-plans`, input);
+}
+
 export interface DeleteAccountOutput {
   deleted: boolean;
 }
@@ -96,6 +175,17 @@ export interface GetAppLinksOutput {
 /** Pages of the Origin Sports website the phone app sends people to */
 export function getAppLinks(): Promise<GetAppLinksOutput> {
   return api.get<GetAppLinksOutput>(`/api/public/links`);
+}
+
+export interface GetDrillVideoInput {
+  drillId: string;
+}
+export interface GetDrillVideoOutput {
+  url: string;
+}
+/** A link to a drill's video that works for an hour, for a drill the caller may see */
+export function getDrillVideo(input: GetDrillVideoInput): Promise<GetDrillVideoOutput> {
+  return api.get<GetDrillVideoOutput>(`/api/public/drill-video` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetFixtureInput {
@@ -421,6 +511,29 @@ export function getSelection(input: GetSelectionInput): Promise<GetSelectionOutp
   return api.get<GetSelectionOutput>(`/api/public/selection` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetSessionPlanInput {
+  eventId: string;
+}
+export interface GetSessionPlanOutput {
+  eventId: string;
+  title: string;
+  date: string;
+  canEdit: boolean;
+  objectives: string;
+  intensity: string | null;
+  totalMinutes: number;
+  drills: {
+    drillId: string | null;
+    name: string;
+    minutes: number;
+    notes: string;
+  }[];
+}
+/** The plan for a training session: what it is for, how hard, and its drills in order */
+export function getSessionPlan(input: GetSessionPlanInput): Promise<GetSessionPlanOutput> {
+  return api.get<GetSessionPlanOutput>(`/api/public/session-plan` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetSquadInput {
   teamId: string;
 }
@@ -553,6 +666,32 @@ export function listCalendar(input: ListCalendarInput): Promise<ListCalendarOutp
   return api.get<ListCalendarOutput>(`/api/public/calendar` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListDrillsOutput {
+  drills: {
+    id: string;
+    name: string;
+    description: string | null;
+    minutes: number | null;
+    difficulty: string | null;
+    ageGroup: string | null;
+    practiceDesign: string | null;
+    howToPlay: string | null;
+    coachTips: string[];
+    playerTips: string[];
+    variations: string[];
+    equipment: string[];
+    tags: {
+      id: string;
+      name: string;
+    }[];
+    hasVideo: boolean;
+  }[];
+}
+/** The drill library the caller may see: the club's shared drills and their own */
+export function listDrills(): Promise<ListDrillsOutput> {
+  return api.get<ListDrillsOutput>(`/api/public/drills`);
+}
+
 export interface ListFixturesInput {
   teamId: string;
 }
@@ -615,6 +754,50 @@ export interface ListFixturesOutput {
 /** A team's coming events with the caller's availability replies, and its recent matches */
 export function listFixtures(input: ListFixturesInput): Promise<ListFixturesOutput> {
   return api.get<ListFixturesOutput>(`/api/public/fixtures` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListTrainingPlansInput {
+  playerId: string;
+}
+export interface ListTrainingPlansOutput {
+  playerId: string;
+  playerName: string;
+  asCoach: boolean;
+  plans: {
+    id: string;
+    title: string;
+    objective: string | null;
+    setBy: string;
+    status: string;
+    startDate: string;
+    endDate: string;
+    weeklySessions: number | null;
+    progress: {
+      done: number;
+      total: number;
+      percent: number;
+    };
+    sessions: {
+      id: string;
+      title: string;
+      description: string | null;
+      plannedDate: string | null;
+      minutes: number | null;
+      intensity: number;
+      location: string;
+      drills: {
+        drillId: string | null;
+        name: string;
+        minutes: number | null;
+      }[];
+      done: boolean;
+      doneDate: string | null;
+    }[];
+  }[];
+}
+/** A player's individual training plans with their sessions and what has been done; staff of the team, or the account linked to the player */
+export function listTrainingPlans(input: ListTrainingPlansInput): Promise<ListTrainingPlansOutput> {
+  return api.get<ListTrainingPlansOutput>(`/api/public/training-plans` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface RecordMatchEventInput {
@@ -963,6 +1146,40 @@ export interface SaveSelectionOutput {
 /** Saves the teams picked for an event: each period's formation, who plays where, the bench and the captain */
 export function saveSelection(input: SaveSelectionInput): Promise<SaveSelectionOutput> {
   return api.post<SaveSelectionOutput>(`/api/public/selection`, input);
+}
+
+export interface SaveSessionPlanInput {
+  eventId: string;
+  objectives: string;
+  intensity: ("low" | "medium" | "high") | null;
+  /**
+   * @maxItems 40
+   */
+  drills: {
+    drillId: string | null;
+    name: string;
+    minutes: number;
+    notes: string;
+  }[];
+}
+export interface SaveSessionPlanOutput {
+  eventId: string;
+  title: string;
+  date: string;
+  canEdit: boolean;
+  objectives: string;
+  intensity: string | null;
+  totalMinutes: number;
+  drills: {
+    drillId: string | null;
+    name: string;
+    minutes: number;
+    notes: string;
+  }[];
+}
+/** Saves the plan for a training session; the team's staff only */
+export function saveSessionPlan(input: SaveSessionPlanInput): Promise<SaveSessionPlanOutput> {
+  return api.post<SaveSessionPlanOutput>(`/api/public/session-plan`, input);
 }
 
 export interface SetAvailabilityInput {

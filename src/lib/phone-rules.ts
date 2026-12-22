@@ -412,3 +412,16 @@ export function teamAnalytics(input: AnalyticsInput) {
       .sort((a, b) => b.appearances - a.appearances || b.minutes - a.minutes),
   };
 }
+
+/** How far through a training plan a player is: sessions done out of sessions set, as a whole percentage. */
+export function planProgress(sessions: { done: boolean }[]): { done: number; total: number; percent: number } {
+  const done = sessions.filter((session) => session.done).length;
+  return { done, total: sessions.length, percent: sessions.length > 0 ? Math.round((done / sessions.length) * 100) : 0 };
+}
+
+/** What is wrong with a session plan's drills, in words; null when it can be saved. */
+export function sessionPlanProblem(drills: { name: string; minutes: number }[]): string | null {
+  if (drills.some((drill) => drill.name.trim() === "")) return "Every drill needs a name";
+  if (drills.some((drill) => !Number.isInteger(drill.minutes) || drill.minutes < 1 || drill.minutes > 180)) return "Each drill runs between 1 and 180 minutes";
+  return null;
+}

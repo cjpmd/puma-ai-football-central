@@ -12,6 +12,7 @@ import {
   nextMatchTimer,
   parentAccess,
   periodProblem,
+  planProgress,
   positionGroup,
   positionShort,
   scoresAfterReport,
@@ -22,6 +23,7 @@ import {
   parseScores,
   rolesAfterJoining,
   seasonRecord,
+  sessionPlanProblem,
   teamAnalytics,
 } from "@/lib/phone-rules";
 
@@ -361,5 +363,18 @@ describe("team analytics", () => {
       { type: "tackle", count: 1 },
     ]);
     expect(players.find((player) => player.playerId === "a")?.recorded).toEqual({ goal: 2 });
+  });
+});
+
+describe("training", () => {
+  it("measures a plan by the sessions done", () => {
+    expect(planProgress([{ done: true }, { done: false }, { done: true }])).toEqual({ done: 2, total: 3, percent: 67 });
+    expect(planProgress([])).toEqual({ done: 0, total: 0, percent: 0 });
+  });
+
+  it("refuses a session plan with an unnamed drill or an impossible length", () => {
+    expect(sessionPlanProblem([{ name: "Rondo", minutes: 15 }])).toBeNull();
+    expect(sessionPlanProblem([{ name: " ", minutes: 15 }])).toMatch(/name/);
+    expect(sessionPlanProblem([{ name: "Rondo", minutes: 0 }])).toMatch(/between 1 and 180/);
   });
 });

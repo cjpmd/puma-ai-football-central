@@ -221,6 +221,12 @@ export default function EventScreen() {
         </>
       ) : null}
 
+      {!fixture.isMatch ? (
+        <Button variant="tinted" className="mt-group min-h-[52px]" onPress={() => router.push({ pathname: "/session-plan/[id]", params: { id } })}>
+          Session plan
+        </Button>
+      ) : null}
+
       {detail?.canManage ? (
         <View className="mt-pause gap-stack">
           {fixture.isMatch ? (

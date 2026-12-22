@@ -261,6 +261,10 @@ export default function PlayerScreen() {
         );
       })}
 
+      <Button variant="tinted" className="mt-pause min-h-[52px]" onPress={() => router.push({ pathname: "/training/[playerId]", params: { playerId: id } })}>
+        Individual training
+      </Button>
+
       {player.parents.length > 0 || staff ? <Heading>PARENTS AND GUARDIANS</Heading> : null}
       {player.parents.map((parent, index) => (
         <View key={`${parent.name}-${index}`} accessible className="py-stack">
