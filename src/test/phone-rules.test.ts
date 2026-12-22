@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { availabilityStatus, canSeeScores, goingFromStatus, isStaffRole, parseScores, seasonRecord } from "@/lib/phone-rules";
+import {
+  availabilityStatus,
+  canSeeScores,
+  goingFromStatus,
+  isAccountReplyClash,
+  isStaffRole,
+  joinGrants,
+  parseScores,
+  rolesAfterJoining,
+  seasonRecord,
+} from "@/lib/phone-rules";
 
 describe("score visibility", () => {
   const hidden = { showScoresToParents: false, showScoresToPlayers: false };
@@ -75,5 +85,44 @@ describe("availability replies", () => {
     expect(goingFromStatus("available")).toBe(true);
     expect(goingFromStatus("unavailable")).toBe(false);
     expect(goingFromStatus("pending")).toBe(null);
+  });
+});
+
+describe("a parent replying for two children in one event", () => {
+  it("recognises the second child's reply being refused because the account already replied", () => {
+    expect(
+      isAccountReplyClash({
+        code: "23505",
+        message: 'duplicate key value violates unique constraint "event_availability_event_id_user_id_role_key"',
+      }),
+    ).toBe(true);
+  });
+
+  it("does not mistake a reply that already exists for that player, or any other failure", () => {
+    expect(isAccountReplyClash({ code: "23505", message: 'duplicate key value violates unique constraint "event_availability_player_unique"' })).toBe(false);
+    expect(isAccountReplyClash({ code: "42501", message: "new row violates row-level security policy" })).toBe(false);
+    expect(isAccountReplyClash(null)).toBe(false);
+  });
+});
+
+describe("joining a team with a code", () => {
+  it("links a parent as a parent and a player as themselves", () => {
+    expect(joinGrants("parent")).toEqual({ teamRole: "team_parent", profileRole: "parent", relationship: "parent" });
+    expect(joinGrants("player")).toEqual({ teamRole: "team_player", profileRole: "player", relationship: "self" });
+  });
+
+  it("gives staff no place in the team until the team approves them", () => {
+    expect(joinGrants("staff")).toEqual({ teamRole: null, profileRole: "pending_staff", relationship: null });
+  });
+
+  it("gives a new account the role it joined with", () => {
+    expect(rolesAfterJoining(["player"], "parent")).toEqual(["parent"]);
+    expect(rolesAfterJoining(null, "pending_staff")).toEqual(["pending_staff"]);
+  });
+
+  it("keeps the roles an existing account already has", () => {
+    expect(rolesAfterJoining(["coach"], "parent")).toEqual(["coach", "parent"]);
+    expect(rolesAfterJoining(["coach", "parent"], "parent")).toEqual(["coach", "parent"]);
+    expect(rolesAfterJoining(["coach"], "pending_staff")).toEqual(["coach"]);
   });
 });

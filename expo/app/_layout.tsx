@@ -12,6 +12,7 @@ import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovableApiGate } from "../components/lovable-api-gate";
+import { Notifier } from "../components/Notifier";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -59,6 +60,16 @@ export const unstable_settings = {
 };
 
 // Signed-out people get the sign-in screen and nothing else; the club's screens need an account.
+// A screen reached from another: a bar with the way back, in the app's own colours.
+const pushed = (back: string) => ({
+  headerShown: true,
+  title: "",
+  headerBackTitle: back,
+  headerShadowVisible: false,
+  headerTintColor: palette.dark.primary,
+  headerStyle: Platform.OS === "ios" ? undefined : { backgroundColor: palette.dark.background },
+});
+
 function Screens() {
   const { sessionLoading, signedIn } = useClub();
   // The saved session is read in a moment; the ground is drawn meanwhile, never the wrong screen.
@@ -71,23 +82,22 @@ function Screens() {
         contentStyle: { backgroundColor: palette.dark.background },
       }}
     >
-      <Stack.Protected guard={signedIn}>
+      {/* Signed out, the club's screens send people to sign in rather than to whichever screen is left. */}
+      <Stack.Protected guard={signedIn} redirectTo="/sign-in">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="event/[id]"
-          options={{
-            headerShown: true,
-            title: "",
-            headerBackTitle: "Fixtures",
-            headerShadowVisible: false,
-            headerTintColor: palette.dark.primary,
-            headerStyle: Platform.OS === "ios" ? undefined : { backgroundColor: palette.dark.background },
-          }}
+          options={pushed("Fixtures")}
         />
+        <Stack.Screen name="join" options={pushed("Back")} />
+        <Stack.Screen name="delete-account" options={pushed("Me")} />
       </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={!signedIn} redirectTo="/">
         <Stack.Screen name="sign-in" />
+        <Stack.Screen name="sign-up" options={pushed("Sign in")} />
       </Stack.Protected>
+      {/* Readable with or without an account. */}
+      <Stack.Screen name="privacy" options={pushed("Back")} />
     </Stack>
   );
 }
@@ -131,6 +141,7 @@ export default function RootLayout() {
                     <ExpandHost>
                       <Screens />
                     </ExpandHost>
+                    <Notifier />
                   </LovableApiGate>
                 </ClubProvider>
                 <ToastHost />

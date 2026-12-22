@@ -26,7 +26,7 @@ interface AvailabilityRecord {
   id: string;
   status: string;
   role: string;
-  user_id: string;
+  user_id: string | null;
 }
 
 export default function AvailabilityConfirmation() {

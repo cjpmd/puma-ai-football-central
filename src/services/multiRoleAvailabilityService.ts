@@ -1,3 +1,4 @@
+import { insertPlayerAvailability } from '@/services/playerAvailabilityInsert';
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -153,9 +154,7 @@ export const multiRoleAvailabilityService = {
         if (error) throw error;
       } else {
         // Create new record
-        const { error } = await supabase
-          .from('event_availability')
-          .insert({
+        const { error } = await insertPlayerAvailability({
             event_id: eventId,
             user_id: userId,
             player_id: userPlayer.player_id,
@@ -209,6 +208,8 @@ export const multiRoleAvailabilityService = {
       .eq('event_id', eventId)
       .eq('user_id', userId)
       .eq('role', 'player')
+      .is('player_id', null)
+      .limit(1)
       .maybeSingle();
 
     if (existingByUser) {
@@ -222,9 +223,7 @@ export const multiRoleAvailabilityService = {
     }
 
     // Create new pending record
-    const { error } = await supabase
-      .from('event_availability')
-      .insert({
+    const { error } = await insertPlayerAvailability({
         event_id: eventId,
         user_id: userId,
         player_id: playerId,

@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
 import { isTeamStaff, loadCaller } from "@/lib/phone-data.server";
-import { availabilityStatus } from "@/lib/phone-rules";
+import { availabilityStatus, isAccountReplyClash } from "@/lib/phone-rules";
 
 export const Route = createFileRoute("/api/public/availability")({
   server: {
@@ -49,15 +49,17 @@ export const Route = createFileRoute("/api/public/availability")({
                 .eq("id", existing.data.id);
               if (saved.error) throw saved.error;
             } else if (input.going !== null) {
-              const saved = await supabase.from("event_availability").insert({
+              const row = {
                 event_id: input.eventId,
-                user_id: userId,
                 player_id: player.id,
                 role: "player",
                 status,
                 last_updated_by: userId,
                 responded_at: respondedAt,
-              });
+              };
+              let saved = await supabase.from("event_availability").insert({ ...row, user_id: userId });
+              // A parent's second child in the same event: the reply belongs to the player, so it is saved without an owning account.
+              if (isAccountReplyClash(saved.error)) saved = await supabase.from("event_availability").insert({ ...row, user_id: null });
               if (saved.error) throw saved.error;
             }
 

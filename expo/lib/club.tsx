@@ -4,9 +4,12 @@ import { AppState } from "react-native";
 
 import { useNow } from "@/components/native";
 
-import { getMe, listFixtures, setAvailability, type GetMeOutput, type ListFixturesOutput } from "./api.gen";
+import { supabase } from "@/integrations/supabase/client";
+
+import { deleteAccount as removeAccount, getMe, listFixtures, setAvailability, type GetMeOutput, type ListFixturesOutput } from "./api.gen";
 import { fixtureEnd } from "./format";
 import { BackendUnavailableError } from "./lovable-api";
+import { forgetThisPhone } from "./push";
 import { signOut as endSession, useSession } from "./supabase-auth";
 
 export type Fixture = ListFixturesOutput["upcoming"][number];
@@ -45,6 +48,8 @@ interface Club {
   /** Saves a reply, shown at once; false when it could not be saved and was put back. */
   reply: (fixtureId: string, key: string, going: boolean | null) => Promise<boolean>;
   signOut: () => Promise<void>;
+  /** Deletes the account for good; false when it could not be deleted and nothing changed. */
+  deleteAccount: () => Promise<boolean>;
   now: Date;
 }
 
@@ -191,8 +196,22 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // While still signed in: this phone stops getting the account's alerts.
+    await forgetThisPhone();
     await endSession();
     await AsyncStorage.removeItem(CACHE).catch(() => undefined);
+  }, []);
+
+  const deleteAccount = useCallback(async () => {
+    try {
+      await removeAccount();
+    } catch {
+      return false;
+    }
+    await AsyncStorage.multiRemove([CACHE, "origin.push.token"]).catch(() => undefined);
+    // The account is gone, so there is nothing to sign out of on the server: only this phone's copy is cleared.
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    return true;
   }, []);
 
   const value = useMemo<Club>(() => {
@@ -212,9 +231,10 @@ export function ClubProvider({ children }: { children: ReactNode }) {
       refreshIfStale,
       reply,
       signOut,
+      deleteAccount,
       now,
     };
-  }, [sessionLoading, userId, status, me, teamId, data, selectTeam, refreshing, refresh, refreshIfStale, reply, signOut, now]);
+  }, [sessionLoading, userId, status, me, teamId, data, selectTeam, refreshing, refresh, refreshIfStale, reply, signOut, deleteAccount, now]);
 
   return <ClubContext.Provider value={value}>{children}</ClubContext.Provider>;
 }

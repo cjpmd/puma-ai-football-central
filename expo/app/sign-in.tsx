@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,6 +21,7 @@ function signInProblem(error: unknown): string {
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const c = useThemeColors();
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
@@ -134,9 +136,15 @@ export default function SignInScreen() {
           </Button>
         </View>
 
-        <Text className="mt-group text-center text-[15px] leading-[20px] text-muted-foreground">
-          New accounts are created on the Origin Sports website.
-        </Text>
+        <View className="mt-group gap-stack">
+          <Text className="text-center text-[15px] leading-[20px] text-muted-foreground">New to Origin Sports?</Text>
+          <Button variant="tinted" className="min-h-[52px]" disabled={busy !== null} onPress={() => router.push("/sign-up")}>
+            Create an account
+          </Button>
+          <Button variant="ghost" onPress={() => router.push("/privacy")}>
+            Privacy policy
+          </Button>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );

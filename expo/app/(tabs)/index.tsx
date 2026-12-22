@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback } from "react";
 import { FlatList, Platform, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,6 +9,7 @@ import { FixtureHero } from "@/components/FixtureHero";
 import { FixtureRow, FixtureSeparator } from "@/components/FixtureRow";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { MenuButton } from "@/components/native";
+import { NotificationPrimer } from "@/components/os/NotificationPrimer";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -64,6 +65,7 @@ export default function FixturesScreen() {
   const clearance = useTabBarClearance();
   const c = useThemeColors();
   const toast = useToast();
+  const router = useRouter();
   const { status, me, team, selectTeam, upcoming, results, refresh, refreshing, refreshIfStale } = useClub();
   const next = upcoming[0];
   const later = upcoming.slice(1);
@@ -108,9 +110,12 @@ export default function FixturesScreen() {
           NO TEAM YET
         </Text>
         <Text className="text-[17px] leading-[22px] text-muted-foreground">
-          Once your account is part of a team, its matches and training appear here.
+          Once your account is part of a team, its matches and training appear here. Your team's staff can give you its code.
         </Text>
-        <Button className="mt-stack" onPress={pulled}>
+        <Button className="mt-stack min-h-[52px]" onPress={() => router.push("/join")}>
+          Join a team with a code
+        </Button>
+        <Button variant="ghost" onPress={pulled}>
           Check again
         </Button>
       </View>
@@ -147,6 +152,13 @@ export default function FixturesScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      {/* Asked once, after the first reply: the moment a reminder about the fixture makes sense. */}
+      <NotificationPrimer
+        when={upcoming.some((fixture) => fixture.replies.some((reply) => reply.going !== null))}
+        symbol="bell.badge"
+        title="Fixture reminders"
+        body="A reminder before each match and training you're going to, and a nudge the evening before when a reply is still needed."
+      />
       {/* Floodlight from above the pitch: the ground is lit at the top, where the next fixture stands. */}
       <LinearGradient pointerEvents="none" colors={[`${c.primary}38`, `${c.primary}00`]} style={[StyleSheet.absoluteFill, { height: 360 }]} />
       <FlatList

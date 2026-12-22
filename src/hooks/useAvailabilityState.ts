@@ -1,3 +1,4 @@
+import { insertPlayerAvailability } from '@/services/playerAvailabilityInsert';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -82,7 +83,7 @@ export const useAvailabilityState = (eventId?: string) => {
             role: 'player',
             status: playerAvailability.status as 'pending' | 'available' | 'unavailable',
             playerId,
-            userId: playerAvailability.user_id
+            userId: playerAvailability.user_id ?? userId
           });
           logger.log('Set player availability:', key, playerAvailability.status);
         }
@@ -181,6 +182,8 @@ export const useAvailabilityState = (eventId?: string) => {
             .eq('event_id', eventId)
             .eq('user_id', userId)
             .eq('role', 'player')
+            .is('player_id', null)
+            .limit(1)
             .maybeSingle();
 
           if (existingByUser) {
@@ -199,9 +202,7 @@ export const useAvailabilityState = (eventId?: string) => {
             logger.log('Updated existing player availability record (backfilled player_id)');
           } else {
             // Create new player-based record
-            const { error } = await supabase
-              .from('event_availability')
-              .insert({
+            const { error } = await insertPlayerAvailability({
                 event_id: eventId,
                 user_id: userId,
                 player_id: playerId,

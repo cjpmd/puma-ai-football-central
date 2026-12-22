@@ -304,7 +304,7 @@ async function createAPNsJwt(teamId: string, keyId: string, privateKey: CryptoKe
 }
 
 // Send APNs notification directly via HTTP/2 (no FCM relay)
-async function sendAPNsNotification(
+async function sendAPNsOnce(
   deviceToken: string,
   title: string,
   body: string,
@@ -350,6 +350,93 @@ async function sendAPNsNotification(
   }
 }
 
+// A phone build made for testing registers with Apple's sandbox, a store build with production. The token
+// does not say which, so a token the configured service does not know is tried once on the other.
+async function sendAPNsNotification(
+  deviceToken: string,
+  title: string,
+  body: string,
+  eventId: string | undefined,
+  apnsKeyId: string,
+  apnsTeamId: string,
+  apnsAuthKey: string,
+  apnsBundleId: string,
+  sandbox: boolean
+): Promise<{ success: boolean; error?: string; statusCode?: number }> {
+  const first = await sendAPNsOnce(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, sandbox);
+  if (first.success || first.statusCode !== 400 || !(first.error ?? '').includes('BadDeviceToken')) return first;
+  return await sendAPNsOnce(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, !sandbox);
+}
+
+// Google's current sending service (HTTP v1), used when FIREBASE_SERVICE_ACCOUNT holds a service account JSON.
+let fcmAccess: { token: string; expires: number } | null = null;
+
+async function fcmAccessToken(account: { client_email: string; private_key: string }): Promise<string> {
+  if (fcmAccess && fcmAccess.expires > Date.now() + 60_000) return fcmAccess.token;
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64UrlEncode(stringToUint8Array(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
+  const claims = base64UrlEncode(stringToUint8Array(JSON.stringify({
+    iss: account.client_email,
+    scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now,
+    exp: now + 3600
+  })));
+  const pem = account.private_key.replace(/-----[A-Z ]+-----/g, '').replace(/\s+/g, '');
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    Uint8Array.from(atob(pem), c => c.charCodeAt(0)).buffer,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, stringToUint8Array(`${header}.${claims}`));
+  const assertion = `${header}.${claims}.${base64UrlEncode(new Uint8Array(signature))}`;
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=${encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer')}&assertion=${assertion}`
+  });
+  if (!response.ok) throw new Error(`Google token ${response.status}: ${await response.text()}`);
+  const data = await response.json();
+  fcmAccess = { token: data.access_token, expires: Date.now() + (data.expires_in ?? 3600) * 1000 };
+  return fcmAccess.token;
+}
+
+async function sendFCMv1(
+  pushToken: string,
+  title: string,
+  body: string,
+  eventId: string | undefined,
+  serviceAccountJson: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const account = JSON.parse(serviceAccountJson);
+    const accessToken = await fcmAccessToken(account);
+    const response = await fetch(`https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: {
+          token: pushToken,
+          notification: { title, body },
+          data: { eventId: eventId || '', type: 'availability_request' },
+          android: { priority: 'high' }
+        }
+      })
+    });
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('FCM v1 error:', response.status, errorText);
+      return { success: false, error: `FCM ${response.status}: ${errorText}` };
+    }
+    return { success: true };
+  } catch (error) {
+    console.error('FCM v1 exception:', error);
+    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+  }
+}
+
 // Send FCM notification
 async function sendFCMNotification(
   pushToken: string, 
@@ -358,6 +445,8 @@ async function sendFCMNotification(
   eventId: string | undefined,
   fcmServerKey: string
 ): Promise<{ success: boolean; error?: string }> {
+  const serviceAccount = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
+  if (serviceAccount) return await sendFCMv1(pushToken, title, body, eventId, serviceAccount);
   try {
     const payload = {
       to: pushToken,
@@ -593,7 +682,7 @@ serve(async (req) => {
     console.log('[Push] Target user IDs:', targetUserIds);
 
     // Get environment variables
-    const fcmServerKey = Deno.env.get('FCM_SERVER_KEY')
+    const fcmServerKey = Deno.env.get('FCM_SERVER_KEY') ?? (Deno.env.get('FIREBASE_SERVICE_ACCOUNT') ? 'v1' : undefined)
     const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY')
     const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY')
     const apnsKeyId = Deno.env.get('APNS_KEY_ID')
@@ -620,7 +709,7 @@ serve(async (req) => {
     // Fetch native device tokens from device_tokens table (multi-device, primary for iOS/Android)
     const { data: deviceTokenRows, error: deviceTokensError } = await supabaseClient
       .from('device_tokens')
-      .select('user_id, token, platform')
+      .select('user_id, token, platform, app_id')
       .in('user_id', targetUserIds)
 
     if (deviceTokensError) {
@@ -632,7 +721,7 @@ serve(async (req) => {
 
     // Build unified work list: native device tokens first, then web push from profiles
     type NotificationJob =
-      | { source: 'device_tokens'; userId: string; token: string; platform: 'ios' | 'android' }
+      | { source: 'device_tokens'; userId: string; token: string; platform: 'ios' | 'android'; appId?: string | null }
       | { source: 'profiles'; userId: string; pushToken: string };
 
     const jobs: NotificationJob[] = [];
@@ -641,7 +730,7 @@ serve(async (req) => {
     const coveredNative = new Set<string>();
 
     for (const row of deviceTokenRows ?? []) {
-      jobs.push({ source: 'device_tokens', userId: row.user_id, token: row.token, platform: row.platform });
+      jobs.push({ source: 'device_tokens', userId: row.user_id, token: row.token, platform: row.platform, appId: row.app_id });
       coveredNative.add(`${row.user_id}:${row.platform}`);
     }
 
@@ -683,13 +772,15 @@ serve(async (req) => {
         if (job.platform === 'ios') {
           method = 'apns';
           console.log('[Push] APNs → user:', userId);
-          if (apnsKeyId && apnsTeamId && apnsAuthKey && apnsBundleId) {
-            const result = await sendAPNsNotification(job.token, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, apnsSandbox);
+          // A phone says which app it registered from; older rows fall back to the configured app.
+          const apnsTopic = job.appId || apnsBundleId;
+          if (apnsKeyId && apnsTeamId && apnsAuthKey && apnsTopic) {
+            const result = await sendAPNsNotification(job.token, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsTopic, apnsSandbox);
             success = result.success;
             errorMessage = result.error;
             statusCode = result.statusCode;
           } else {
-            errorMessage = 'APNs credentials not configured (need APNS_KEY_ID, APNS_TEAM_ID, APNS_AUTH_KEY, APNS_BUNDLE_ID)';
+            errorMessage = 'APNs credentials not configured (need APNS_KEY_ID, APNS_TEAM_ID, APNS_AUTH_KEY)';
           }
         } else {
           method = 'fcm_android';

@@ -10,10 +10,10 @@ export const Route = createFileRoute("/api/public/links")({
         name: "getAppLinks",
         summary: "Pages of the Origin Sports website the phone app sends people to",
         public: true,
-        output: z.object({ resetPasswordUrl: z.string() }),
+        output: z.object({ resetPasswordUrl: z.string(), privacyUrl: z.string(), siteUrl: z.string() }),
         handler: ({ request }) => {
           const site = (process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin).replace(/\/+$/, "");
-          return { resetPasswordUrl: `${site}/reset-password` };
+          return { resetPasswordUrl: `${site}/reset-password`, privacyUrl: `${site}/privacy`, siteUrl: `${site}/` };
         },
       }),
     ),

@@ -133,3 +133,30 @@ export function teamRoleLabel(roles: string[]): string {
   if (top) return ROLE_LABELS[top] ?? "Member";
   return "Member";
 }
+
+// The database lets one account hold one reply per event and role. A parent's second child in the same event
+// trips that rule, so that child's shared reply is saved without an owning account.
+export const ACCOUNT_REPLY_CONSTRAINT = "event_availability_event_id_user_id_role_key";
+
+/** True when a new reply was refused only because the account already holds a reply in the event. */
+export function isAccountReplyClash(error: { code?: string | null; message?: string | null; details?: string | null } | null | undefined): boolean {
+  if (!error || error.code !== "23505") return false;
+  return `${error.message ?? ""} ${error.details ?? ""}`.includes(ACCOUNT_REPLY_CONSTRAINT);
+}
+
+export type JoinAs = "parent" | "player" | "staff";
+
+/** What joining a team with a code gives the account: staff wait for the team's approval, as on the website. */
+export function joinGrants(as: JoinAs): { teamRole: string | null; profileRole: string; relationship: "parent" | "self" | null } {
+  if (as === "parent") return { teamRole: "team_parent", profileRole: "parent", relationship: "parent" };
+  if (as === "player") return { teamRole: "team_player", profileRole: "player", relationship: "self" };
+  return { teamRole: null, profileRole: "pending_staff", relationship: null };
+}
+
+/** A brand-new account (no roles, or only the default "player") takes the new role; an existing one keeps what it has. */
+export function rolesAfterJoining(current: string[] | null | undefined, role: string): string[] {
+  const roles = current ?? [];
+  if (roles.length === 0 || (roles.length === 1 && roles[0] === "player")) return [role];
+  if (role === "pending_staff") return roles;
+  return roles.includes(role) ? roles : [...roles, role];
+}

@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -10,11 +11,52 @@ import { Button } from "@/components/ui/Button";
 import { useClub } from "@/lib/club";
 import { initials } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { useNotificationPermission } from "@/lib/os/notifications";
+import { pushCapable } from "@/lib/push";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
+function LinkRow({ label, detail, onPress, destructive }: { label: string; detail?: string; onPress: () => void; destructive?: boolean }) {
+  const c = useThemeColors();
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-[52px] flex-row items-center gap-item px-margin py-2 active:bg-secondary">
+      <View className="flex-1">
+        <Text className={destructive ? "text-[17px] leading-[22px] text-destructive" : "text-[17px] leading-[22px] text-foreground"}>{label}</Text>
+        {detail ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{detail}</Text> : null}
+      </View>
+      <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+    </Pressable>
+  );
+}
+
+function NotificationsRow() {
+  const { state, allowed, ask, openSettings } = useNotificationPermission();
+  if (!pushCapable) {
+    return (
+      <View className="min-h-[52px] justify-center px-margin py-2">
+        <Text className="text-[17px] leading-[22px] text-foreground">Fixture reminders</Text>
+        <Text className="text-[15px] leading-[20px] text-muted-foreground">Available in the app installed on your phone.</Text>
+      </View>
+    );
+  }
+  if (allowed) {
+    return (
+      <View accessible className="min-h-[52px] justify-center px-margin py-2">
+        <Text className="text-[17px] leading-[22px] text-foreground">Fixture reminders are on</Text>
+        <Text className="text-[15px] leading-[20px] text-muted-foreground">Before fixtures you're going to, and when a reply is still needed.</Text>
+      </View>
+    );
+  }
+  return state === "denied" ? (
+    <LinkRow label="Fixture reminders are off" detail="Turn notifications on in Settings" onPress={() => void openSettings()} />
+  ) : (
+    <LinkRow label="Turn on fixture reminders" detail="Before fixtures, and when a reply is still needed" onPress={() => void ask()} />
+  );
+}
+
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const clearance = useTabBarClearance();
   const c = useThemeColors();
   const { me, team, status, selectTeam, refresh, signOut } = useClub();
@@ -118,6 +160,21 @@ export default function ProfileScreen() {
               </View>
             </View>
           ))}
+        </View>
+      ) : null}
+
+      {me ? (
+        <View>
+          <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
+            SETTINGS
+          </Text>
+          <NotificationsRow />
+          <View className="mx-margin h-hairline bg-border" />
+          <LinkRow label="Join a team" detail="With the code its staff gave you" onPress={() => router.push("/join")} />
+          <View className="mx-margin h-hairline bg-border" />
+          <LinkRow label="Privacy policy" onPress={() => router.push("/privacy")} />
+          <View className="mx-margin h-hairline bg-border" />
+          <LinkRow label="Delete account" destructive onPress={() => router.push("/delete-account")} />
         </View>
       ) : null}
 

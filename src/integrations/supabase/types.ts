@@ -254,7 +254,7 @@ export type Database = {
           club_id: string
           code: string
           created_at: string
-          created_by: string
+          created_by: string | null
           current_uses: number | null
           expires_at: string
           id: string
@@ -267,7 +267,7 @@ export type Database = {
           club_id: string
           code: string
           created_at?: string
-          created_by: string
+          created_by?: string | null
           current_uses?: number | null
           expires_at?: string
           id?: string
@@ -279,7 +279,7 @@ export type Database = {
           club_id?: string
           code?: string
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           current_uses?: number | null
           expires_at?: string
           id?: string
@@ -572,6 +572,7 @@ export type Database = {
       }
       device_tokens: {
         Row: {
+          app_id: string | null
           created_at: string
           device_name: string | null
           id: string
@@ -582,6 +583,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          app_id?: string | null
           created_at?: string
           device_name?: string | null
           id?: string
@@ -591,6 +593,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          app_id?: string | null
           created_at?: string
           device_name?: string | null
           id?: string
@@ -1019,7 +1022,7 @@ export type Database = {
           role: string
           status: string
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1033,7 +1036,7 @@ export type Database = {
           role: string
           status?: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -1046,7 +1049,7 @@ export type Database = {
           role?: string
           status?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -1795,7 +1798,7 @@ export type Database = {
       individual_plan_assignments: {
         Row: {
           assigned_at: string
-          assigned_by: string
+          assigned_by: string | null
           coach_notes: string | null
           created_at: string
           id: string
@@ -1807,7 +1810,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assigned_at?: string
-          assigned_by: string
+          assigned_by?: string | null
           coach_notes?: string | null
           created_at?: string
           id?: string
@@ -1818,7 +1821,7 @@ export type Database = {
         }
         Update: {
           assigned_at?: string
-          assigned_by?: string
+          assigned_by?: string | null
           coach_notes?: string | null
           created_at?: string
           id?: string
@@ -3478,7 +3481,7 @@ export type Database = {
         Row: {
           action_required: boolean
           addressed_at: string | null
-          coach_id: string
+          coach_id: string | null
           created_at: string
           expires_at: string | null
           id: string
@@ -3491,7 +3494,7 @@ export type Database = {
         Insert: {
           action_required?: boolean
           addressed_at?: string | null
-          coach_id: string
+          coach_id?: string | null
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -3503,7 +3506,7 @@ export type Database = {
         Update: {
           action_required?: boolean
           addressed_at?: string | null
-          coach_id?: string
+          coach_id?: string | null
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -3667,7 +3670,7 @@ export type Database = {
       team_individual_training_overview: {
         Row: {
           analytics_summary: NonNullable<Json>
-          coach_id: string
+          coach_id: string | null
           created_at: string
           focus_areas_summary: NonNullable<Json>
           id: string
@@ -3678,7 +3681,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           analytics_summary?: NonNullable<Json>
-          coach_id: string
+          coach_id?: string | null
           created_at?: string
           focus_areas_summary?: NonNullable<Json>
           id?: string
@@ -3688,7 +3691,7 @@ export type Database = {
         }
         Update: {
           analytics_summary?: NonNullable<Json>
-          coach_id?: string
+          coach_id?: string | null
           created_at?: string
           focus_areas_summary?: NonNullable<Json>
           id?: string
@@ -4789,7 +4792,7 @@ export type Database = {
           expires_at: string
           id: string
           invitation_code: string
-          invited_by: string
+          invited_by: string | null
           name: string
           player_id: string | null
           role: string
@@ -4807,7 +4810,7 @@ export type Database = {
           expires_at?: string
           id?: string
           invitation_code?: string
-          invited_by: string
+          invited_by?: string | null
           name: string
           player_id?: string | null
           role: string
@@ -4824,7 +4827,7 @@ export type Database = {
           expires_at?: string
           id?: string
           invitation_code?: string
-          invited_by?: string
+          invited_by?: string | null
           name?: string
           player_id?: string | null
           role?: string
@@ -5619,6 +5622,14 @@ export type Database = {
       }
       debug_player_positions: {
         Args: { p_player_id: string; p_player_name?: string }
+        Returns: undefined
+      }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      detach_account_references: {
+        Args: { p_user_id: string }
         Returns: undefined
       }
       format_file_size: { Args: { size_bytes: number }; Returns: string }

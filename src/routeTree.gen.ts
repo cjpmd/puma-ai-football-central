@@ -26,6 +26,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MedicalRouteImport } from './routes/medical'
 import { Route as MyTeamRouteImport } from './routes/my-team'
 import { Route as PlayerRouteImport } from './routes/player'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReportBuilderRouteImport } from './routes/report-builder'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -48,10 +49,14 @@ import { Route as LogRpeTokenRouteImport } from './routes/log-rpe/$token'
 import { Route as PlayersIndexRouteImport } from './routes/players/index'
 import { Route as PlayersIdRouteImport } from './routes/players/$id'
 import { Route as TeamSettingsIdRouteImport } from './routes/team-settings/$id'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicAvailabilityRouteImport } from './routes/api/public/availability'
+import { Route as ApiPublicDevicesRouteImport } from './routes/api/public/devices'
 import { Route as ApiPublicFixturesRouteImport } from './routes/api/public/fixtures'
+import { Route as ApiPublicJoinRouteImport } from './routes/api/public/join'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privacy'
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicFixturesIdRouteImport } from './routes/api/public/fixtures.$id'
@@ -140,6 +145,11 @@ const MyTeamRoute = MyTeamRouteImport.update({
 const PlayerRoute = PlayerRouteImport.update({
   id: '/player',
   path: '/player',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -252,14 +262,29 @@ const TeamSettingsIdRoute = TeamSettingsIdRouteImport.update({
   path: '/team-settings/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAvailabilityRoute = ApiPublicAvailabilityRouteImport.update({
   id: '/api/public/availability',
   path: '/api/public/availability',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDevicesRoute = ApiPublicDevicesRouteImport.update({
+  id: '/api/public/devices',
+  path: '/api/public/devices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFixturesRoute = ApiPublicFixturesRouteImport.update({
   id: '/api/public/fixtures',
   path: '/api/public/fixtures',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJoinRoute = ApiPublicJoinRouteImport.update({
+  id: '/api/public/join',
+  path: '/api/public/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
@@ -270,6 +295,11 @@ const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   id: '/api/public/me',
   path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPrivacyRoute = ApiPublicPrivacyRouteImport.update({
+  id: '/api/public/privacy',
+  path: '/api/public/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicSquadRoute = ApiPublicSquadRouteImport.update({
@@ -306,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/medical': typeof MedicalRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/report-builder': typeof ReportBuilderRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -328,10 +359,14 @@ export interface FileRoutesByFullPath {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
+  '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
+  '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -354,6 +389,7 @@ export interface FileRoutesByTo {
   '/medical': typeof MedicalRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/report-builder': typeof ReportBuilderRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -376,10 +412,14 @@ export interface FileRoutesByTo {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs': typeof ClubsIndexRoute
   '/players': typeof PlayersIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
+  '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
+  '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -403,6 +443,7 @@ export interface FileRoutesById {
   '/medical': typeof MedicalRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/report-builder': typeof ReportBuilderRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -425,10 +466,14 @@ export interface FileRoutesById {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
+  '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
+  '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
@@ -453,6 +498,7 @@ export interface FileRouteTypes {
     | '/medical'
     | '/my-team'
     | '/player'
+    | '/privacy'
     | '/profile'
     | '/report-builder'
     | '/reset-password'
@@ -475,10 +521,14 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs/'
     | '/players/'
+    | '/api/public/account'
     | '/api/public/availability'
+    | '/api/public/devices'
     | '/api/public/fixtures'
+    | '/api/public/join'
     | '/api/public/links'
     | '/api/public/me'
+    | '/api/public/privacy'
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -501,6 +551,7 @@ export interface FileRouteTypes {
     | '/medical'
     | '/my-team'
     | '/player'
+    | '/privacy'
     | '/profile'
     | '/report-builder'
     | '/reset-password'
@@ -523,10 +574,14 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs'
     | '/players'
+    | '/api/public/account'
     | '/api/public/availability'
+    | '/api/public/devices'
     | '/api/public/fixtures'
+    | '/api/public/join'
     | '/api/public/links'
     | '/api/public/me'
+    | '/api/public/privacy'
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -549,6 +604,7 @@ export interface FileRouteTypes {
     | '/medical'
     | '/my-team'
     | '/player'
+    | '/privacy'
     | '/profile'
     | '/report-builder'
     | '/reset-password'
@@ -571,10 +627,14 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs/'
     | '/players/'
+    | '/api/public/account'
     | '/api/public/availability'
+    | '/api/public/devices'
     | '/api/public/fixtures'
+    | '/api/public/join'
     | '/api/public/links'
     | '/api/public/me'
+    | '/api/public/privacy'
     | '/api/public/squad'
     | '/api/public/version'
     | '/api/public/fixtures/$id'
@@ -598,6 +658,7 @@ export interface RootRouteChildren {
   MedicalRoute: typeof MedicalRoute
   MyTeamRoute: typeof MyTeamRoute
   PlayerRoute: typeof PlayerRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ReportBuilderRoute: typeof ReportBuilderRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -620,10 +681,14 @@ export interface RootRouteChildren {
   TeamSettingsIdRoute: typeof TeamSettingsIdRoute
   ClubsIndexRoute: typeof ClubsIndexRoute
   PlayersIndexRoute: typeof PlayersIndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicAvailabilityRoute: typeof ApiPublicAvailabilityRoute
+  ApiPublicDevicesRoute: typeof ApiPublicDevicesRoute
   ApiPublicFixturesRoute: typeof ApiPublicFixturesRouteWithChildren
+  ApiPublicJoinRoute: typeof ApiPublicJoinRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -747,6 +812,13 @@ declare module '@tanstack/react-router' {
       path: '/player'
       fullPath: '/player'
       preLoaderRoute: typeof PlayerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -903,6 +975,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamSettingsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/availability': {
       id: '/api/public/availability'
       path: '/api/public/availability'
@@ -910,11 +989,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAvailabilityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/devices': {
+      id: '/api/public/devices'
+      path: '/api/public/devices'
+      fullPath: '/api/public/devices'
+      preLoaderRoute: typeof ApiPublicDevicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/fixtures': {
       id: '/api/public/fixtures'
       path: '/api/public/fixtures'
       fullPath: '/api/public/fixtures'
       preLoaderRoute: typeof ApiPublicFixturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/join': {
+      id: '/api/public/join'
+      path: '/api/public/join'
+      fullPath: '/api/public/join'
+      preLoaderRoute: typeof ApiPublicJoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/links': {
@@ -929,6 +1022,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/me'
       fullPath: '/api/public/me'
       preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/privacy': {
+      id: '/api/public/privacy'
+      path: '/api/public/privacy'
+      fullPath: '/api/public/privacy'
+      preLoaderRoute: typeof ApiPublicPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/squad': {
@@ -984,6 +1084,7 @@ const rootRouteChildren: RootRouteChildren = {
   MedicalRoute: MedicalRoute,
   MyTeamRoute: MyTeamRoute,
   PlayerRoute: PlayerRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ReportBuilderRoute: ReportBuilderRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -1006,10 +1107,14 @@ const rootRouteChildren: RootRouteChildren = {
   TeamSettingsIdRoute: TeamSettingsIdRoute,
   ClubsIndexRoute: ClubsIndexRoute,
   PlayersIndexRoute: PlayersIndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicAvailabilityRoute: ApiPublicAvailabilityRoute,
+  ApiPublicDevicesRoute: ApiPublicDevicesRoute,
   ApiPublicFixturesRoute: ApiPublicFixturesRouteWithChildren,
+  ApiPublicJoinRoute: ApiPublicJoinRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }

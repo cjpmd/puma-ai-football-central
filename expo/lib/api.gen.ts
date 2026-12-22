@@ -6,8 +6,32 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface DeleteAccountOutput {
+  deleted: boolean;
+}
+/** Deletes the signed-in person's account. Club records stay, without naming them. */
+export function deleteAccount(): Promise<DeleteAccountOutput> {
+  return api.delete<DeleteAccountOutput>(`/api/public/account`);
+}
+
+export interface FindTeamByCodeInput {
+  code: string;
+}
+export interface FindTeamByCodeOutput {
+  teamId: string;
+  teamName: string;
+  clubName: string | null;
+  expired: boolean;
+}
+/** The team a join code belongs to, so the person can check it before joining */
+export function findTeamByCode(input: FindTeamByCodeInput): Promise<FindTeamByCodeOutput> {
+  return api.get<FindTeamByCodeOutput>(`/api/public/join` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetAppLinksOutput {
   resetPasswordUrl: string;
+  privacyUrl: string;
+  siteUrl: string;
 }
 /** Pages of the Origin Sports website the phone app sends people to */
 export function getAppLinks(): Promise<GetAppLinksOutput> {
@@ -81,6 +105,19 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
 }
 
+export interface GetPrivacyPolicyOutput {
+  updated: string;
+  url: string;
+  sections: {
+    heading: string;
+    paragraphs: string[];
+  }[];
+}
+/** The Origin Sports privacy policy, the same text the website shows at /privacy */
+export function getPrivacyPolicy(): Promise<GetPrivacyPolicyOutput> {
+  return api.get<GetPrivacyPolicyOutput>(`/api/public/privacy`);
+}
+
 export interface GetSquadInput {
   teamId: string;
 }
@@ -104,6 +141,21 @@ export interface GetSquadOutput {
 /** A team's current players and its record this season */
 export function getSquad(input: GetSquadInput): Promise<GetSquadOutput> {
   return api.get<GetSquadOutput>(`/api/public/squad` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface JoinTeamInput {
+  teamCode: string;
+  as: "parent" | "player" | "staff";
+  playerCode?: string;
+}
+export interface JoinTeamOutput {
+  teamName: string;
+  pending: boolean;
+  playerName: string | null;
+}
+/** Joins a team with its code: a parent or player links to a player with that player's code, staff ask the team to approve them */
+export function joinTeam(input: JoinTeamInput): Promise<JoinTeamOutput> {
+  return api.post<JoinTeamOutput>(`/api/public/join`, input);
 }
 
 export interface ListFixturesInput {
@@ -170,6 +222,20 @@ export function listFixtures(input: ListFixturesInput): Promise<ListFixturesOutp
   return api.get<ListFixturesOutput>(`/api/public/fixtures` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RegisterPushDeviceInput {
+  token: string;
+  platform: "ios" | "android";
+  appId?: string;
+  deviceName?: string;
+}
+export interface RegisterPushDeviceOutput {
+  registered: boolean;
+}
+/** Saves this phone's notification address against the signed-in account */
+export function registerPushDevice(input: RegisterPushDeviceInput): Promise<RegisterPushDeviceOutput> {
+  return api.post<RegisterPushDeviceOutput>(`/api/public/devices`, input);
+}
+
 export interface SetAvailabilityInput {
   eventId: string;
   playerId?: string | null;
@@ -181,4 +247,15 @@ export interface SetAvailabilityOutput {
 /** Saves whether a linked player, or the caller as staff, is going to an event */
 export function setAvailability(input: SetAvailabilityInput): Promise<SetAvailabilityOutput> {
   return api.post<SetAvailabilityOutput>(`/api/public/availability`, input);
+}
+
+export interface UnregisterPushDeviceInput {
+  token: string;
+}
+export interface UnregisterPushDeviceOutput {
+  registered: boolean;
+}
+/** Stops notifications to this phone for the signed-in account */
+export function unregisterPushDevice(input: UnregisterPushDeviceInput): Promise<UnregisterPushDeviceOutput> {
+  return api.delete<UnregisterPushDeviceOutput>(`/api/public/devices` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }

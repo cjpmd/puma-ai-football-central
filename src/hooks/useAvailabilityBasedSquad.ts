@@ -135,7 +135,7 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
           ] = await Promise.all([
             supabase
               .from('event_availability')
-              .select('user_id, status, role')
+              .select('user_id, player_id, status, role')
               .eq('event_id', eventId),
             supabase
               .from('user_players')
@@ -164,9 +164,17 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
 
             // Build a Map<userId, availabilityRecord> for O(1) lookups
             const availByUser = new Map<string, { status: string; role: string }>();
+            // A reply saved for a player is that player's answer, whichever linked account saved it.
+            const availByPlayer = new Map<string, { status: string; role: string }>();
             eventAvailability?.forEach(a => {
-              // Only store player-role availability; use first match per user
-              if (a.role === 'player' && !availByUser.has(a.user_id)) {
+              if (a.role !== 'player') return;
+              const forPlayer = a.player_id;
+              if (forPlayer) {
+                if (!availByPlayer.has(forPlayer)) availByPlayer.set(forPlayer, a);
+                return;
+              }
+              // Replies from before they were tied to a player: first match per user
+              if (a.user_id && !availByUser.has(a.user_id)) {
                 availByUser.set(a.user_id, a);
               }
             });
@@ -174,6 +182,12 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
             playersWithAvailability = allPlayers.map(player => {
               const userRelationships = relsByPlayer.get(player.id) ?? [];
               let availabilityStatus: 'available' | 'unavailable' | 'pending' = 'pending';
+
+              const own = availByPlayer.get(player.id);
+              if (own) {
+                const status = own.status === 'available' || own.status === 'unavailable' ? own.status : 'pending';
+                return { ...player, availabilityStatus: status };
+              }
 
               for (const rel of userRelationships) {
                 const userAvail = availByUser.get(rel.user_id);

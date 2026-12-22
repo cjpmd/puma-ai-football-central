@@ -1,3 +1,4 @@
+import { insertPlayerAvailability } from '@/services/playerAvailabilityInsert';
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -128,9 +129,7 @@ export const userAvailabilityService = {
         if (error) throw error;
       } else {
         // Create new record
-        const { error } = await supabase
-          .from('event_availability')
-          .insert({
+        const { error } = await insertPlayerAvailability({
             event_id: eventId,
             user_id: userId,
             player_id: userPlayer.player_id,
