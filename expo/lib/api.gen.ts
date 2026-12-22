@@ -598,6 +598,12 @@ export interface GetPlayerOutput {
     by: string | null;
     date: string | null;
   }[];
+  playStyles: {
+    value: string;
+    label: string;
+    emoji: string | null;
+    imageUrl: string | null;
+  }[];
   manage: {
     teamId: string;
     dateOfBirth: string;
@@ -1006,6 +1012,22 @@ export function listFixtures(input: ListFixturesInput): Promise<ListFixturesOutp
   return api.get<ListFixturesOutput>(`/api/public/fixtures` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListPlayStylesOutput {
+  canManage: boolean;
+  styles: {
+    id: string;
+    value: string;
+    label: string;
+    category: string;
+    emoji: string | null;
+    imageUrl: string | null;
+  }[];
+}
+/** The play styles a player can be given, by position group; canManage is true for a global admin, who adds, changes and removes them */
+export function listPlayStyles(): Promise<ListPlayStylesOutput> {
+  return api.get<ListPlayStylesOutput>(`/api/public/play-styles`);
+}
+
 export interface ListTeamStaffInput {
   teamId: string;
 }
@@ -1252,6 +1274,17 @@ export function removePlayerFromTeam(input: RemovePlayerFromTeamInput): Promise<
   return api.delete<RemovePlayerFromTeamOutput>(`/api/public/players` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RemovePlayStyleInput {
+  id: string;
+}
+export interface RemovePlayStyleOutput {
+  removed: boolean;
+}
+/** Removes a play style from the list; players who carried it no longer show it. Global admins only */
+export function removePlayStyle(input: RemovePlayStyleInput): Promise<RemovePlayStyleOutput> {
+  return api.delete<RemovePlayStyleOutput>(`/api/public/play-styles` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface SaveClubInput {
   id?: string;
   name: string;
@@ -1406,6 +1439,21 @@ export interface SavePlayerOutput {
 /** Adds a player to a team or changes a player's details; the team's staff only */
 export function savePlayer(input: SavePlayerInput): Promise<SavePlayerOutput> {
   return api.post<SavePlayerOutput>(`/api/public/players`, input);
+}
+
+export interface SavePlayStyleInput {
+  id?: string;
+  label: string;
+  category: "attacker" | "midfielder" | "defender" | "goalkeeper";
+  emoji?: string;
+  imageBase64?: string;
+}
+export interface SavePlayStyleOutput {
+  id: string;
+}
+/** Adds a play style or changes one; global admins only */
+export function savePlayStyle(input: SavePlayStyleInput): Promise<SavePlayStyleOutput> {
+  return api.post<SavePlayStyleOutput>(`/api/public/play-styles`, input);
 }
 
 export interface SaveProfileInput {
@@ -1694,6 +1742,21 @@ export interface SetMatchTimerOutput {
 /** Starts, pauses or resets a match's shared clock, which keeps running for everyone recording the match */
 export function setMatchTimer(input: SetMatchTimerInput): Promise<SetMatchTimerOutput> {
   return api.post<SetMatchTimerOutput>(`/api/public/match-timer`, input);
+}
+
+export interface SetPlayerPlayStylesInput {
+  playerId: string;
+  /**
+   * @maxItems 3
+   */
+  values: string[];
+}
+export interface SetPlayerPlayStylesOutput {
+  values: string[];
+}
+/** Sets the play styles a player carries, three at most; the team's staff only */
+export function setPlayerPlayStyles(input: SetPlayerPlayStylesInput): Promise<SetPlayerPlayStylesOutput> {
+  return api.post<SetPlayerPlayStylesOutput>(`/api/public/player-play-styles`, input);
 }
 
 export interface UnlinkPlayerInput {

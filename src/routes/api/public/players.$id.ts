@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { loadCaller, teamView } from "@/lib/phone-data.server";
-import { parentAccess } from "@/lib/phone-rules";
+import { parentAccess, playerPlayStyles } from "@/lib/phone-rules";
 
 const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 const str = (value: unknown) => (typeof value === "string" && value.trim() !== "" ? value.trim() : null);
@@ -60,6 +60,8 @@ const Player = z.object({
   attributes: z.array(z.object({ group: z.string(), name: z.string(), value: z.number() })),
   objectives: z.array(z.object({ id: z.string().default(""), title: z.string(), description: z.string().nullable(), status: z.string().nullable(), reviewDate: z.string().nullable() })),
   comments: z.array(z.object({ text: z.string(), by: z.string().nullable(), date: z.string().nullable() })),
+  // Up to three play styles the staff gave the player; emoji or imageUrl is the style's badge.
+  playStyles: z.array(z.object({ value: z.string(), label: z.string(), emoji: z.string().nullable(), imageUrl: z.string().nullable() })).default([]),
   // What the team's staff see and change. Null for everyone else.
   manage: z
     .object({
@@ -93,7 +95,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
           const found = await supabase
             .from("players")
             .select(
-              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, medical_conditions, medical_treatment, date_of_birth, subscription_type, kit_sizes, linking_code, parent_linking_code, parent_linking_code_expires_at",
+              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, medical_conditions, medical_treatment, date_of_birth, subscription_type, kit_sizes, play_style, linking_code, parent_linking_code, parent_linking_code_expires_at",
             )
             .eq("id", input.id)
             .maybeSingle();
@@ -123,6 +125,9 @@ export const Route = createFileRoute("/api/public/players/$id")({
               ...listed.data.map((parent) => ({ name: str(parent.name) ?? "Parent", email: access === "manage" ? str(parent.email) : null, phone: access === "manage" ? str(parent.phone) : null, linked: false })),
             ];
           }
+          const styles = await supabase.from("play_styles").select("value, label, icon_type, icon_emoji, icon_image_url").eq("is_active", true);
+          if (styles.error) throw styles.error;
+          const styleByValue = new Map(styles.data.map((style) => [style.value, style]));
           const kit = (player.kit_sizes && typeof player.kit_sizes === "object" ? player.kit_sizes : {}) as Record<string, unknown>;
 
           const stats = (player.match_stats && typeof player.match_stats === "object" ? player.match_stats : {}) as Record<string, unknown>;
@@ -183,6 +188,12 @@ export const Route = createFileRoute("/api/public/players/$id")({
               .filter((comment) => str(comment["text"]))
               .map((comment) => ({ text: str(comment["text"]) ?? "", by: str(comment["createdBy"]), date: str(comment["createdAt"]) }))
               .reverse(),
+            playStyles: playerPlayStyles(player.play_style, styleByValue.keys()).flatMap((value) => {
+              const style = styleByValue.get(value);
+              if (!style) return [];
+              const image = style.icon_type === "image" ? str(style.icon_image_url) : null;
+              return [{ value, label: style.label, emoji: image ? null : str(style.icon_emoji), imageUrl: image }];
+            }),
             manage: view.staff
               ? {
                   teamId: player.team_id,

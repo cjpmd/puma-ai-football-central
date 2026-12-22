@@ -20,7 +20,7 @@
 - [x] Phone app: staff management with approving staff requests; team settings (kit, privacy, name display, codes)
 - [x] Phone app: clubs (teams, people and their roles, academies, year groups, club details) and the accounts list for global admins; the plan is shown as a word only, with no prices or purchase on the phone
 - [x] Phone app: repeating events, games with several teams, inviting a picked squad, the forecast on an event
-- [ ] Phone app: admin play styles — still on the website only; waits on the owner saying whether it is wanted on the phone
+- [x] Phone app: play styles (a global admin adds, changes and removes them; staff give a player up to three; shown on the player profile)
 - [ ] Try the phone app signed in with a real account — waits on someone with an account signing in (no test account can be made for this backend from here)
 - [ ] Publish the project so store builds reach the new operations and the website gets /privacy and the two-children fix — waits on the owner checking the upgraded web app first
 - [ ] Alerts sent by the club (new event, availability request) reaching the new phone app — waits on: the Apple push key (APNS_KEY_ID, APNS_TEAM_ID, APNS_AUTH_KEY) stored in the backend, the push capability switched on in the iPhone build (expo-notifications plugin in expo/app.json, needs a paid Apple developer team), and for Android a Firebase project (google-services.json in the app, FIREBASE_SERVICE_ACCOUNT in the backend)

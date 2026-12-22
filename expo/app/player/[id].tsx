@@ -5,6 +5,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MenuButton } from "@/components/native";
+import { StyleBadge } from "@/components/StyleBadge";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -213,6 +214,18 @@ export default function PlayerScreen() {
 
   const footer = (
     <View className="px-margin">
+      {player.playStyles.length > 0 ? <Heading>PLAY STYLES</Heading> : null}
+      {player.playStyles.length > 0 ? (
+        <View className="flex-row flex-wrap gap-stack">
+          {player.playStyles.map((style) => (
+            <View key={style.value} accessible accessibilityLabel={style.label} className="min-h-[40px] flex-row items-center gap-inline rounded-control bg-secondary px-4">
+              <StyleBadge emoji={style.emoji} imageUrl={style.imageUrl} size={22} />
+              <Text className="text-[15px] leading-[20px] text-foreground">{style.label}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
       {groups.map((group) => (
         <View key={group}>
           <Heading>{`${words(group).toUpperCase()} ATTRIBUTES`}</Heading>
@@ -310,6 +323,9 @@ export default function PlayerScreen() {
             </Button>
             <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/player/attributes", params: { id } })}>
               Rate attributes
+            </Button>
+            <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/player/styles", params: { id } })}>
+              Choose play styles
             </Button>
             <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/player/note", params: { id, kind: "objective" } })}>
               Add objective

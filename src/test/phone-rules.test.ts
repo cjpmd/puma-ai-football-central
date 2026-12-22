@@ -14,6 +14,8 @@ import {
   matchClockSeconds,
   nextMatchTimer,
   parentAccess,
+  playerPlayStyles,
+  playStyleValue,
   periodProblem,
   planProgress,
   positionGroup,
@@ -447,5 +449,23 @@ describe("the forecast", () => {
     expect(forecastInReach("2026-05-10", "2026-05-05")).toBe(true);
     expect(forecastInReach("2026-05-11", "2026-05-05")).toBe(false);
     expect(forecastInReach("2026-05-04", "2026-05-05")).toBe(false);
+  });
+});
+
+describe("play styles", () => {
+  it("makes a new style's key from its name", () => {
+    expect(playStyleValue("  Box-to-Box Engine! ")).toBe("box_to_box_engine");
+    expect(playStyleValue("🔥")).toBe("");
+  });
+
+  it("reads a player's styles from a stored list, keeping three at most", () => {
+    const all = ["engine", "guardian", "rock", "finisher"];
+    expect(playerPlayStyles('["engine","guardian","rock","finisher"]', all)).toEqual(["engine", "guardian", "rock"]);
+  });
+
+  it("drops repeats and styles that no longer exist, and reads an older single key", () => {
+    expect(playerPlayStyles('["engine","engine","gone"]', ["engine"])).toEqual(["engine"]);
+    expect(playerPlayStyles("engine", ["engine"])).toEqual(["engine"]);
+    expect(playerPlayStyles(null, ["engine"])).toEqual([]);
   });
 });

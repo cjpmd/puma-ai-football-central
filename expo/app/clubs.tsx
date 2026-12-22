@@ -135,6 +135,11 @@ export default function ClubsScreen() {
                   All accounts
                 </Button>
               ) : null}
+              {data.globalAdmin ? (
+                <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push("/play-styles")}>
+                  Play styles
+                </Button>
+              ) : null}
             </View>
           ) : undefined
         }

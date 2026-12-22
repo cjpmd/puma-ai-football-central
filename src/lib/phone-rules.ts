@@ -510,3 +510,36 @@ export function forecastInReach(eventDate: string, today: string): boolean {
   const days = Math.round((Date.parse(`${eventDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
   return days >= 0 && days <= 5;
 }
+
+export const PLAY_STYLE_CATEGORIES = ["attacker", "midfielder", "defender", "goalkeeper"] as const;
+export type PlayStyleCategory = (typeof PLAY_STYLE_CATEGORIES)[number];
+
+/** A player carries at most this many play styles, as on the website. */
+export const MAX_PLAY_STYLES = 3;
+
+/** The stored key of a new play style, made from its name: lower case, with anything but letters and digits turned into single underscores. */
+export function playStyleValue(label: string): string {
+  return label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+/**
+ * The play styles a player carries, read from what is stored: a JSON list, or a single key from older records.
+ * Repeats and styles that no longer exist are dropped, and no more than three are kept.
+ */
+export function playerPlayStyles(stored: unknown, existing: Iterable<string>): string[] {
+  let raw: unknown = stored;
+  if (typeof stored === "string") {
+    try {
+      raw = JSON.parse(stored);
+    } catch {
+      raw = stored;
+    }
+  }
+  const keys = Array.isArray(raw) ? raw : typeof raw === "string" && raw.trim() ? [raw.trim()] : [];
+  const valid = new Set(existing);
+  return [...new Set(keys.filter((key): key is string => typeof key === "string"))].filter((key) => valid.has(key)).slice(0, MAX_PLAY_STYLES);
+}

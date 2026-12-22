@@ -97,6 +97,9 @@ function Screens() {
         <Stack.Screen name="player/[id]" options={pushed("Squad")} />
         <Stack.Screen name="player/edit" options={pushed("Back")} />
         <Stack.Screen name="player/note" options={pushed("Back")} />
+        <Stack.Screen name="player/styles" options={pushed("Back")} />
+        <Stack.Screen name="play-styles" options={pushed("Clubs")} />
+        <Stack.Screen name="play-style" options={pushed("Back")} />
         <Stack.Screen name="player/attributes" options={pushed("Back")} />
         <Stack.Screen name="medical" options={pushed("Squad")} />
         <Stack.Screen name="analytics" options={pushed("Squad")} />

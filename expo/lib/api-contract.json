@@ -3000,6 +3000,48 @@
               "additionalProperties": false
             }
           },
+          "playStyles": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "emoji": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "label",
+                "emoji",
+                "imageUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
           "manage": {
             "default": null,
             "anyOf": [
@@ -3174,6 +3216,7 @@
           "attributes",
           "objectives",
           "comments",
+          "playStyles",
           "manage",
           "parents",
           "medical"
@@ -5235,6 +5278,80 @@
       }
     },
     {
+      "name": "listPlayStyles",
+      "method": "GET",
+      "path": "/api/public/play-styles",
+      "file": "src/routes/api/public/play-styles.ts",
+      "summary": "The play styles a player can be given, by position group; canManage is true for a global admin, who adds, changes and removes them",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canManage": {
+            "type": "boolean"
+          },
+          "styles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "emoji": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "value",
+                "label",
+                "category",
+                "emoji",
+                "imageUrl"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "canManage",
+          "styles"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listTeamStaff",
       "method": "GET",
       "path": "/api/public/staff",
@@ -6549,6 +6666,41 @@
       }
     },
     {
+      "name": "removePlayStyle",
+      "method": "DELETE",
+      "path": "/api/public/play-styles",
+      "file": "src/routes/api/public/play-styles.ts",
+      "summary": "Removes a play style from the list; players who carried it no longer show it. Global admins only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "saveClub",
       "method": "POST",
       "path": "/api/public/clubs",
@@ -7307,6 +7459,67 @@
           "goalkeeper",
           "fitness",
           "subscriptionType"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "savePlayStyle",
+      "method": "POST",
+      "path": "/api/public/play-styles",
+      "file": "src/routes/api/public/play-styles.ts",
+      "summary": "Adds a play style or changes one; global admins only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "attacker",
+              "midfielder",
+              "defender",
+              "goalkeeper"
+            ]
+          },
+          "emoji": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "imageBase64": {
+            "type": "string",
+            "maxLength": 700000
+          }
+        },
+        "required": [
+          "label",
+          "category"
         ]
       },
       "output": {
@@ -8760,6 +8973,53 @@
       }
     },
     {
+      "name": "setPlayerPlayStyles",
+      "method": "POST",
+      "path": "/api/public/player-play-styles",
+      "file": "src/routes/api/public/player-play-styles.ts",
+      "summary": "Sets the play styles a player carries, three at most; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "values": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        },
+        "required": [
+          "playerId",
+          "values"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "unlinkPlayer",
       "method": "DELETE",
       "path": "/api/public/profile",
@@ -8957,7 +9217,7 @@
     "src/lib/api-schemas/phone.ts": "sha256:a2edaac6f80b8951f8003de98716c80c03e51ef014c6b6d938c5cf15709a9d47",
     "src/lib/phone-data.server.ts": "sha256:9323b0d5a0c34fc32d02e35b0fb69c4c03ef529cb1dff7e8a4628911dd4e0421",
     "src/lib/phone-match.server.ts": "sha256:c9a36d658a12437a0bce167dc25c8861cfa42f0cf4f7610894d842a7dbc76473",
-    "src/lib/phone-rules.ts": "sha256:2b1b85ea1c64da651be66411c154a6b2e337d5abafe1b740a3ca136b58442f6b",
+    "src/lib/phone-rules.ts": "sha256:6092eec99fadfc136ec46ac5cef1ff84d4a2cc512dab9fc5a0df483fc761daed",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
@@ -8978,8 +9238,10 @@
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
     "src/routes/api/public/match.ts": "sha256:3f9d5a8705e49bad8927d41d4858041dded21bc547f9ae8c6f6df6511dfa1948",
     "src/routes/api/public/me.ts": "sha256:46577c5be998880228368f7c53b63bd1ec9b5b99aee999cf47910dd55ac61ff2",
+    "src/routes/api/public/play-styles.ts": "sha256:3c4a0dd273a719c9056333289fd2faec8bceec92be9047078eab591185b5d38b",
     "src/routes/api/public/player-development.ts": "sha256:f2b8347d142cdc30d0342b905447e6a2bb2b3d14639ccac760c962d45bd6afbf",
-    "src/routes/api/public/players.$id.ts": "sha256:48ab421505b3e4d1a3c89c7d85a763e3e6589ea425678c215a0f18377a97a453",
+    "src/routes/api/public/player-play-styles.ts": "sha256:4a9eea991c8b82ae56bd41203b94236c0f2d91d306c7edb4c9122f85c3e3ad2e",
+    "src/routes/api/public/players.$id.ts": "sha256:d1f7588b07871bcdbeee09b0c953522519d21fe8dd6925eb0b79e26e6556d35b",
     "src/routes/api/public/players.ts": "sha256:98814db5255aa7c48a8f469d299c1727af648458f82d06c29c04a50f200f7455",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:ccdd841ad477bf3f6191679f536290e9d337a02e7d3d18512a693cecf8d932bc",
