@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import React from 'react';
 import { useLongPress } from '@/hooks/useLongPress';
 import { FPLPlayerToken } from './FPLPlayerToken';
@@ -50,7 +51,7 @@ const SubstituteCard: React.FC<{
       )}
       
       <FPLPlayerToken
-        name={player.name}
+        name={shownName(player)}
         squadNumber={player.squad_number}
         positionGroup={positionGroup}
         size="bench"

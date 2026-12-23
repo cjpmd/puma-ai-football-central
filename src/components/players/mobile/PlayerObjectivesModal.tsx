@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -150,7 +151,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
         <SheetHeader className="border-b pb-4">
           <SheetTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />
-            Player Objectives - {player.name}
+            Player Objectives - {shownName(player)}
             {!canEdit && <Lock className="h-4 w-4 text-white/60" />}
           </SheetTitle>
         </SheetHeader>

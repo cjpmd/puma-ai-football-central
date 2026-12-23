@@ -174,7 +174,7 @@ export default function SelectionScreen() {
           }))}
         />
         <MenuButton
-          label={team.captainId ? `Captain ${selection.squad.find((player) => player.id === team.captainId)?.pitchName ?? "Player"}` : "Choose captain"}
+          label={team.captainId ? `Captain ${selection.squad.find((player) => player.id === team.captainId)?.name ?? "Player"}` : "Choose captain"}
           actions={[
             ...captainChoices.map((playerId) => ({ label: nameOf(playerId), onPress: () => editTeam((current) => ({ ...current, captainId: playerId })) })),
             { label: "No captain", onPress: () => editTeam((current) => ({ ...current, captainId: null })) },
@@ -208,7 +208,7 @@ export default function SelectionScreen() {
               x: position.x,
               y: position.y,
               position: position.short,
-              player: player ? { name: player.pitchName, number: player.squadNumber, captain: team.captainId === player.id } : null,
+              player: player ? { name: player.name, number: player.squadNumber, captain: team.captainId === player.id } : null,
             };
           })}
         />

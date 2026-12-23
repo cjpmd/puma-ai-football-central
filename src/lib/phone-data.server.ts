@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
+import { formatPlayerName, nameDisplayOf, squadNames } from "@/utils/nameUtils";
 
 import { apiError } from "./api-route";
 import { canSeeLineup, canSeePlayerStats, canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
@@ -11,6 +12,7 @@ type Db = SupabaseClient<Database>;
 
 export interface LinkedPlayer {
   id: string;
+  /** In the form the player's team chose. */
   name: string;
   squadNumber: number;
   teamId: string;
@@ -43,13 +45,13 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
   let players: LinkedPlayer[] = [];
   const playerIds = links.data.map((link) => link.player_id);
   if (playerIds.length > 0) {
-    const found = await supabase.from("players").select("id, name, squad_number, team_id, status").in("id", playerIds);
+    const found = await supabase.from("players").select("id, name, squad_number, team_id, status, teams(name_display_option)").in("id", playerIds);
     if (found.error) throw found.error;
     players = found.data
       .filter((player) => player.status !== "left")
       .map((player) => ({
         id: player.id,
-        name: player.name,
+        name: formatPlayerName(player.name, nameDisplayOf(player.teams?.name_display_option)),
         squadNumber: player.squad_number,
         teamId: player.team_id,
         relationship: links.data.find((link) => link.player_id === player.id)?.relationship ?? "parent",
@@ -57,6 +59,29 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
   }
 
   return { userId, isAdmin: (profile.data?.roles ?? []).includes("global_admin"), teamRoles, players };
+}
+
+/**
+ * How to show the players of these teams: each in the form their own team chose in its settings. Every operation that
+ * sends a player's name to the phone goes through this, except the staff's form for changing the name itself.
+ */
+export async function playerNames(supabase: Db, teamIds: string[]): Promise<(player: { id: string; name: string; team_id?: string }) => string> {
+  if (teamIds.length === 0) return (player) => formatPlayerName(player.name);
+  const [teams, players] = await Promise.all([
+    supabase.from("teams").select("id, name_display_option").in("id", teamIds),
+    supabase.from("players").select("id, name, team_id, status").in("team_id", teamIds).limit(10000),
+  ]);
+  if (teams.error) throw teams.error;
+  if (players.error) throw players.error;
+  const options = new Map(teams.data.map((team) => [team.id, nameDisplayOf(team.name_display_option)]));
+  const shown = new Map<string, string>();
+  for (const [teamId, option] of options) {
+    const squad = players.data.filter((player) => player.team_id === teamId && player.status !== "left");
+    for (const [id, name] of squadNames(squad, option)) shown.set(id, name);
+  }
+  // Someone who has left still has a name in old matches.
+  const only = teamIds.length === 1 ? teamIds[0]! : null;
+  return (player) => shown.get(player.id) ?? formatPlayerName(player.name, options.get(player.team_id ?? only ?? ""));
 }
 
 export function isTeamStaff(caller: Caller, teamId: string): boolean {
@@ -158,7 +183,7 @@ const filled = (text: string | null) => (text && text.trim() !== "" ? text.trim(
 export function replySubjects(caller: Caller, teamId: string) {
   const subjects = caller.players
     .filter((player) => player.teamId === teamId)
-    .map((player) => ({ key: `player:${player.id}`, playerId: player.id as string | null, name: player.name.split(" ")[0] ?? player.name }));
+    .map((player) => ({ key: `player:${player.id}`, playerId: player.id as string | null, name: player.name }));
   if (isTeamStaff(caller, teamId)) subjects.push({ key: "staff", playerId: null, name: "" });
   return subjects;
 }

@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,6 @@ import { useAvailabilityBasedSquad } from '@/hooks/useAvailabilityBasedSquad';
 import { toast } from 'sonner';
 import { formatPlayerName } from '@/utils/nameUtils';
 import { SquadPlayer } from '@/types/teamSelection';
-import { NameDisplayOption } from '@/types/team';
 
 interface AvailabilityDrivenSquadManagementProps {
   teamId: string;
@@ -22,7 +22,6 @@ interface AvailabilityDrivenSquadManagementProps {
   currentTeamIndex?: number;
   initialSquadPlayers?: SquadPlayer[];
   eventType?: string;
-  nameDisplayOption?: NameDisplayOption;
 }
 
 export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquadManagementProps> = ({
@@ -34,7 +33,6 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
   allTeamSelections = [],
   currentTeamIndex = 0,
   eventType,
-  nameDisplayOption = 'fullName',
 }) => {
   const {
     availablePlayers,
@@ -110,16 +108,16 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
     try {
       logger.log('Adding player to squad:', player.id);
       await assignPlayerToSquad(player.id, 'player');
-      toast.success(`${player.name} added to squad`);
+      toast.success(`${shownName(player)} added to squad`);
     } catch (error: any) {
       logger.error('Error adding player to squad:', error);
-      toast.error(`Failed to add ${player.name}: ${error.message}`);
+      toast.error(`Failed to add ${shownName(player)}: ${error.message}`);
     }
   }, [assignPlayerToSquad]);
 
   const handleRemoveFromSquad = useCallback(async (playerId: string) => {
     try {
-      const playerName = squadPlayers.find(p => p.id === playerId)?.name || 'Player';
+      const playerName = shownName(squadPlayers.find(p => p.id === playerId), 'Player');
       logger.log('Removing player from squad:', playerId);
       await removePlayerFromSquad(playerId);
       toast.success(`${playerName} removed from squad`);
@@ -133,7 +131,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
       }
     } catch (error: any) {
       logger.error('Error removing player from squad:', error);
-      const playerName = squadPlayers.find(p => p.id === playerId)?.name || 'Player';
+      const playerName = shownName(squadPlayers.find(p => p.id === playerId), 'Player');
       toast.error(`Failed to remove ${playerName}: ${error.message}`);
     }
   }, [removePlayerFromSquad, localCaptainId, onCaptainChange, squadPlayers]);
@@ -147,7 +145,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
         onCaptainChange(actualPlayerId);
       }
       
-      const playerName = actualPlayerId ? squadPlayers.find(p => p.id === actualPlayerId)?.name : 'None';
+      const playerName = actualPlayerId ? shownName(squadPlayers.find(p => p.id === actualPlayerId)) : 'None';
       toast.success(`Captain updated: ${playerName}`);
     } catch (error: any) {
       logger.error('Error updating captain:', error);
@@ -230,7 +228,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                       <SelectItem value="no-captain">No Captain</SelectItem>
                       {squadPlayers.map((player) => (
                         <SelectItem key={player.id} value={player.id}>
-                          {player.name} (#{player.squadNumber})
+                          {shownName(player)} (#{player.squadNumber})
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -257,7 +255,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                       </Avatar>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1 flex-wrap">
-                          <span className="font-medium text-xs sm:text-sm truncate text-white">{formatPlayerName(player.name, nameDisplayOption)}</span>
+                          <span className="font-medium text-xs sm:text-sm truncate text-white">{shownName(player)}</span>
                           <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white/85 hover:bg-white/10">#{player.squadNumber}</Badge>
                           {!isTrainingEvent && player.id === localCaptainId && (
                             <Badge className="bg-amber-500 text-white text-[10px] px-1 h-4 hover:bg-amber-500">
@@ -334,7 +332,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1 flex-wrap">
-                        <span className="font-medium text-xs sm:text-sm truncate text-white">{formatPlayerName(player.name, nameDisplayOption)}</span>
+                        <span className="font-medium text-xs sm:text-sm truncate text-white">{shownName(player)}</span>
                         <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white/85 hover:bg-white/10">#{player.squadNumber}</Badge>
                         {isPlayerInOtherTeams(player.id) && (
                           <Badge variant="outline" className="text-blue-300 border-blue-300/40 text-[10px] px-1 h-4">

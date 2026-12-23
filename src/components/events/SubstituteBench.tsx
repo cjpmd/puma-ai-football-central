@@ -1,14 +1,14 @@
+import { shownName } from '@/lib/playerNames';
 import React from 'react';
 import { useDroppable, useDraggable } from '@dnd-kit/core';
 import { FPLPlayerToken } from './FPLPlayerToken';
 import { SquadPlayer } from '@/types/teamSelection';
-import { KitDesign, NameDisplayOption } from '@/types/team';
+import { KitDesign } from '@/types/team';
 
 interface SubstituteBenchProps {
   id: string;
   substitutes: SquadPlayer[];
   globalCaptainId?: string | undefined;
-  nameDisplayOption?: 'surname' | 'firstName' | 'fullName' | 'initials';
   compact?: boolean;
   kitDesign?: KitDesign | undefined;
   goalkeeperKitDesign?: KitDesign | undefined;
@@ -25,10 +25,9 @@ const DraggableSubstitutePlayer: React.FC<{
   player: SquadPlayer;
   periodId: string;
   isCaptain: boolean;
-  nameDisplayOption?: NameDisplayOption;
   kitDesign?: KitDesign | undefined;
   goalkeeperKitDesign?: KitDesign | undefined;
-}> = ({ player, periodId, isCaptain, nameDisplayOption = 'surname', kitDesign, goalkeeperKitDesign }) => {
+}> = ({ player, periodId, isCaptain, kitDesign, goalkeeperKitDesign }) => {
   const dragId = `${periodId}|substitutes|${player.id}`;
   const positionGroup = getPositionGroupFromType(player.type);
   
@@ -46,14 +45,13 @@ const DraggableSubstitutePlayer: React.FC<{
       {...attributes}
     >
       <FPLPlayerToken
-        name={player.name}
+        name={shownName(player)}
         squadNumber={player.squadNumber}
         positionGroup={positionGroup}
         isCaptain={isCaptain}
         size="bench"
         {...(kitDesign !== undefined ? { kitDesign } : {})}
         {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
-        nameDisplayOption={nameDisplayOption}
       />
     </div>
   );
@@ -63,7 +61,6 @@ export const SubstituteBench: React.FC<SubstituteBenchProps> = ({
   id,
   substitutes,
   globalCaptainId,
-  nameDisplayOption = 'surname',
   compact = false,
   kitDesign,
   goalkeeperKitDesign,
@@ -107,7 +104,6 @@ export const SubstituteBench: React.FC<SubstituteBenchProps> = ({
             player={player}
             periodId={periodId}
             isCaptain={player.id === globalCaptainId}
-            nameDisplayOption={nameDisplayOption}
             kitDesign={kitDesign}
             goalkeeperKitDesign={goalkeeperKitDesign}
           />

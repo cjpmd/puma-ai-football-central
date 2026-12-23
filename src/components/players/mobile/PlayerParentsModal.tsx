@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -298,7 +299,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
             <Users className="h-5 w-5" />
             Manage Parents
           </SheetTitle>
-          <p className="text-sm text-white/60">{player.name}</p>
+          <p className="text-sm text-white/60">{shownName(player)}</p>
         </SheetHeader>
         
         <ScrollArea className="flex-1 p-6">

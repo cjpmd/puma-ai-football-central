@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -158,7 +159,7 @@ export const QuickAccountLinking: React.FC = () => {
             <SelectContent>
               {filteredPlayers.map(player => (
                 <SelectItem key={player.id} value={player.id}>
-                  {player.name}
+                  {shownName(player)}
                 </SelectItem>
               ))}
             </SelectContent>

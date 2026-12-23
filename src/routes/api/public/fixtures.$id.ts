@@ -3,8 +3,8 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { Fixture, Lineup, LineupLook, SquadAnswer, SquadReplies } from "@/lib/api-schemas/phone";
-import { EVENT_COLUMNS, loadCaller, loadReplies, requireTeamAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
-import { goingFromStatus, lineupKits, lineupName } from "@/lib/phone-rules";
+import { EVENT_COLUMNS, loadCaller, loadReplies, playerNames, requireTeamAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
+import { goingFromStatus, lineupKits } from "@/lib/phone-rules";
 
 interface Placed {
   x?: number;
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           const [replies, view] = await Promise.all([loadReplies(supabase, caller, [event.id]), teamView(supabase, caller, event.team_id)]);
 
           const needSquad = view.staff || view.lineup;
-          const [answers, squad, selections, team] = await Promise.all([
+          const [answers, squad, selections, team, shown] = await Promise.all([
             view.staff
               ? supabase.from("event_availability").select("player_id, status").eq("event_id", event.id).eq("role", "player")
               : Promise.resolve({ data: [], error: null }),
@@ -65,8 +65,9 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
                   .order("period_number")
               : Promise.resolve({ data: [], error: null }),
             view.lineup
-              ? supabase.from("teams").select("name, game_format, kit_designs, name_display_option").eq("id", event.team_id).maybeSingle()
+              ? supabase.from("teams").select("name, game_format, kit_designs").eq("id", event.team_id).maybeSingle()
               : Promise.resolve({ data: null, error: null }),
+            playerNames(supabase, needSquad ? [event.team_id] : []),
           ]);
           if (answers.error) throw answers.error;
           if (squad.error) throw squad.error;
@@ -76,7 +77,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           const byId = new Map(squad.data.map((player) => [player.id, player]));
           const person = (id: string | null | undefined) => {
             const player = id ? byId.get(id) : undefined;
-            return player ? { name: lineupName(player.name, team.data?.name_display_option), squadNumber: player.squad_number, goalkeeper: player.type === "goalkeeper" } : null;
+            return player ? { name: shown(player), squadNumber: player.squad_number, goalkeeper: player.type === "goalkeeper" } : null;
           };
 
           let squadReplies: z.input<typeof SquadReplies> | null = null;
@@ -85,7 +86,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             const replied = new Map(answers.data.map((row) => [row.player_id, goingFromStatus(row.status)]));
             squadAnswers = squad.data
               .filter((player) => player.status !== "left")
-              .map((player) => ({ name: player.name, squadNumber: player.squad_number, going: replied.get(player.id) ?? null }))
+              .map((player) => ({ name: shown(player), squadNumber: player.squad_number, going: replied.get(player.id) ?? null }))
               .sort((a, b) => a.squadNumber - b.squadNumber);
             const going = squadAnswers.filter((answer) => answer.going === true).length;
             const out = squadAnswers.filter((answer) => answer.going === false).length;

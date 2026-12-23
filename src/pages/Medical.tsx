@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
@@ -124,7 +125,7 @@ export default function Medical() {
                 const player = (players as any[]).find(p => p.id === player_id);
                 return (
                   <div key={player_id} className="flex items-center justify-between text-sm">
-                    <span>{player?.name ?? player_id}</span>
+                    <span>{shownName(player, player_id)}</span>
                     <Badge className={acwr > 1.5 ? 'bg-red-500/20 text-red-300' : 'bg-amber-500/20 text-amber-300'}>
                       ACWR {acwr.toFixed(2)}
                     </Badge>
@@ -194,7 +195,7 @@ function PlayerRow({ player, injury, acwr, onRefresh }: {
     <Card>
       <CardContent className="p-3 flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-sm">{player.name}</p>
+          <p className="font-medium text-sm">{shownName(player)}</p>
           {player.position && <p className="text-xs text-muted-foreground">{player.position}</p>}
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">

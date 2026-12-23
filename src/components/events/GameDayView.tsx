@@ -4,6 +4,7 @@
 // Strategy: serve localStorage instantly on mount via useOfflineAwareQuery,
 //           refresh in background; amber banner shown when serving stale data.
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from '@/lib/router-compat';
@@ -721,7 +722,7 @@ export const GameDayView: React.FC = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div style={{ fontSize: 16, fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }}>
-                              {pos.playerName}
+                              {shownName({ id: pos.playerId, name: pos.playerName })}
                               {pos.isCaptain && (
                                 <span style={{ width: 16, height: 16, borderRadius: 8, background: 'oklch(0.58 0.19 295)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 800, color: '#fff', flexShrink: 0 }}>C</span>
                               )}
@@ -765,7 +766,7 @@ export const GameDayView: React.FC = () => {
                         {sub.squad_number}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div style={{ fontSize: 16, fontWeight: 600, color: '#fff' }}>{sub.name}</div>
+                        <div style={{ fontSize: 16, fontWeight: 600, color: '#fff' }}>{shownName(sub)}</div>
                         <div style={{ fontSize: 13, color: 'rgba(235,235,245,0.55)' }}>Substitute</div>
                       </div>
                     </div>

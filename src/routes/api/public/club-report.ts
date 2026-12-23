@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { clubAccess, clubTeams } from "@/lib/phone-club.server";
+import { playerNames } from "@/lib/phone-data.server";
 import { clubAgeGroups } from "@/lib/phone-rules";
 
 const Report = z.object({
@@ -43,17 +44,18 @@ export const Route = createFileRoute("/api/public/club-report")({
           const teamIds = teams.map((team) => team.id);
           const none = Promise.resolve({ data: [] as never[], error: null });
           // Kit and equipment are the staff's records: a member sees the counts only.
-          const [players, issues, equipment, staff] = await Promise.all([
+          const [players, issues, equipment, staff, shown] = await Promise.all([
             teamIds.length > 0 ? supabase.from("players").select("id, name, team_id, status").in("team_id", teamIds).limit(10000) : none,
             teamIds.length > 0 && access.canManage
               ? supabase.from("team_kit_issues").select("id, team_id, kit_item_name, kit_size, quantity, date_issued, kit_type, player_ids, staff_ids").in("team_id", teamIds).order("date_issued", { ascending: false }).limit(2000)
               : none,
             teamIds.length > 0 && access.canManage ? supabase.from("team_equipment").select("id, team_id, name, quantity, condition").in("team_id", teamIds).order("name").limit(2000) : none,
             teamIds.length > 0 && access.canManage ? supabase.from("team_staff").select("id, name").in("team_id", teamIds).limit(5000) : none,
+            playerNames(supabase, access.canManage ? teamIds : []),
           ]);
           if (players.error) throw players.error;
           const active = (players.data ?? []).filter((player) => player.status !== "left");
-          const names = new Map<string, string>([...(players.data ?? []).map((row) => [row.id, row.name] as const), ...(staff.data ?? []).map((row) => [row.id, row.name] as const)]);
+          const names = new Map<string, string>([...(players.data ?? []).map((row) => [row.id, shown(row)] as const), ...(staff.data ?? []).map((row) => [row.id, row.name] as const)]);
           const ids = (value: unknown) => (Array.isArray(value) ? value.map(String) : []);
           const kitRows = (issues.data ?? []).map((row) => {
             const people = [...ids(row.player_ids), ...ids(row.staff_ids)];

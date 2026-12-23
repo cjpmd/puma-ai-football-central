@@ -7,7 +7,6 @@ interface PositionSlotProps {
   position: PositionSlotType;
   player?: SquadPlayer;
   isCaptain?: boolean;
-  nameDisplayOption?: 'surname' | 'firstName' | 'fullName' | 'initials';
   isLarger?: boolean;
 }
 
@@ -16,7 +15,6 @@ export const PositionSlot: React.FC<PositionSlotProps> = ({
   position,
   player,
   isCaptain = false,
-  nameDisplayOption = 'surname',
   isLarger = false
 }) => {
   const { isOver, setNodeRef } = useDroppable({

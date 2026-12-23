@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -175,7 +176,7 @@ export const EventSquadPicker = ({
                           </Badge>
                         )}
                         <div className="flex-1">
-                          <p className="text-sm font-medium">{player.name}</p>
+                          <p className="text-sm font-medium">{shownName(player)}</p>
                         </div>
                       </label>
                     </div>

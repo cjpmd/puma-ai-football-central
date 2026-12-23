@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
@@ -218,7 +219,7 @@ export default function Welfare() {
                       .filter((a: any) => a.term === termFilter)
                       .map((a: any) => (
                         <tr key={a.id} className="border-t border-border/50">
-                          <td className="p-3 font-medium">{(a as any).players?.name ?? '—'}</td>
+                          <td className="p-3 font-medium">{shownName({ ...(a as any).players, id: (a as any).player_id }, '—')}</td>
                           <td className="p-3 text-muted-foreground">{a.school_name ?? '—'}</td>
                           <td className="p-3">{a.sessions_possible}</td>
                           <td className="p-3">{a.sessions_attended}</td>
@@ -254,7 +255,7 @@ export default function Welfare() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-medium text-sm">{log.players?.name ?? '—'}</span>
+                          <span className="font-medium text-sm">{shownName({ ...log.players, id: log.player_id }, '—')}</span>
                           <Badge variant="outline" className="text-xs capitalize">{log.type?.replace('_',' ')}</Badge>
                           <Badge className={`text-xs ${
                             log.status === 'open' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'
@@ -333,7 +334,7 @@ export default function Welfare() {
                   <CardContent className="p-4 flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-medium text-sm">{player.name}</span>
+                        <span className="font-medium text-sm">{shownName(player)}</span>
                         {inExam && <Badge className="bg-amber-500/20 text-amber-300 text-xs">Exam Period</Badge>}
                       </div>
                       {plan ? (
@@ -377,7 +378,7 @@ export default function Welfare() {
                   <CardContent className="p-4 flex items-center justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm">{player.name}</span>
+                        <span className="font-medium text-sm">{shownName(player)}</span>
                         {unread > 0 && (
                           <Badge className="bg-blue-500/20 text-blue-300 text-xs">{unread} new</Badge>
                         )}
@@ -423,7 +424,7 @@ export default function Welfare() {
       {dualCareerModal && (
         <DualCareerModal
           playerId={dualCareerModal}
-          playerName={(players as any[]).find(p => p.id === dualCareerModal)?.name ?? ''}
+          playerName={shownName((players as any[]).find(p => p.id === dualCareerModal), '')}
           existingPlan={(eduPlans as any[]).find(p => p.player_id === dualCareerModal) ?? null}
           onClose={() => setDualCareerModal(null)}
           onSaved={() => { setDualCareerModal(null); qc.invalidateQueries({ queryKey: ['education-plans'] }); }}
@@ -432,7 +433,7 @@ export default function Welfare() {
       {messageThread && (
         <MessageThreadModal
           playerId={messageThread}
-          playerName={(players as any[]).find(p => p.id === messageThread)?.name ?? ''}
+          playerName={shownName((players as any[]).find(p => p.id === messageThread), '')}
           messages={(messages as any[]).filter(m => m.player_id === messageThread)}
           onClose={() => setMessageThread(null)}
           onSaved={() => { setMessageThread(null); qc.invalidateQueries({ queryKey: ['parent-messages'] }); }}

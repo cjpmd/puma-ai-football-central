@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -380,7 +381,7 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
                     <div className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full flex-shrink-0 ${getAvailabilityColor(player.availability)}`} />
                     <span className="font-semibold text-sm sm:text-base flex-shrink-0">#{player.squadNumber}</span>
                     <div className="min-w-0 flex-1">
-                      <h4 className="font-medium text-sm truncate">{player.name}</h4>
+                      <h4 className="font-medium text-sm truncate">{shownName(player)}</h4>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <span className="truncate">{player.teamName}</span>
                         <span>•</span>
@@ -427,7 +428,7 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
             setSelectedPlayer(null);
           }}
           playerId={selectedPlayer.id}
-          playerName={selectedPlayer.name}
+          playerName={shownName(selectedPlayer)}
           onLinksUpdated={loadClubPlayers}
         />
       )}

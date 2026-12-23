@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -175,7 +176,7 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
           </Button>
           <div>
             <h2 className="text-xl font-bold">
-              {selectedPlayer.first_name} {selectedPlayer.last_name}
+              {shownName({ id: selectedPlayer.id, name: `${selectedPlayer.first_name} ${selectedPlayer.last_name}` })}
             </h2>
             <p className="text-muted-foreground">
               #{selectedPlayer.kit_number} • {selectedPlayer.position}
@@ -185,7 +186,7 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
         
         <PlayerAnalyticsDashboard 
           playerId={selectedPlayer.id}
-          playerName={`${selectedPlayer.first_name} ${selectedPlayer.last_name}`}
+          playerName={shownName({ id: selectedPlayer.id, name: `${selectedPlayer.first_name} ${selectedPlayer.last_name}` })}
         />
       </div>
     );
@@ -295,7 +296,7 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
                           <div className="space-y-2">
                             <div>
                               <div className="font-medium">
-                                {player.first_name} {player.last_name}
+                                {shownName({ id: player.id, name: `${player.first_name} ${player.last_name}` })}
                               </div>
                               <div className="text-sm text-muted-foreground">
                                 #{player.kit_number} • {player.position}

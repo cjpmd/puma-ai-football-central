@@ -1,4 +1,6 @@
 import { logger } from '@/lib/logger';
+import { loadSquads, setTeamNameDisplay } from '@/lib/playerNames';
+import { nameDisplayOf } from '@/utils/nameUtils';
 import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { Capacitor } from '@capacitor/core';
@@ -50,6 +52,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [connectedPlayers, setConnectedPlayers] = useState<ConnectedPlayer[]>([]);
   const [allTeams, setAllTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
+  const [, setNamesLoaded] = useState(0);
   const [initialized, setInitialized] = useState(false);
   // Prevents onAuthStateChange and getSession() from both triggering data loads
   const dataLoadStarted = useRef(false);
@@ -440,7 +443,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             gameDuration: item.teams.game_duration || 90,
             headerDisplayType: item.teams.header_display_type,
             headerImageUrl: item.teams.header_image_url,
-            nameDisplayOption: item.teams.name_display_option || 'surname',
+            nameDisplayOption: nameDisplayOf(item.teams.name_display_option),
             createdAt: item.teams.created_at,
             updatedAt: item.teams.updated_at,
             userRole: item.role, // Include user's role for this team
@@ -500,7 +503,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               gameDuration: item.teams.game_duration || 90,
               headerDisplayType: item.teams.header_display_type,
               headerImageUrl: item.teams.header_image_url,
-              nameDisplayOption: item.teams.name_display_option || 'surname',
+              nameDisplayOption: nameDisplayOf(item.teams.name_display_option),
               createdAt: item.teams.created_at,
               updatedAt: item.teams.updated_at,
               userRole: 'club_member', // Mark as club-based access (no direct team role)
@@ -612,7 +615,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               id, name, age_group, season_start, season_end, club_id, 
               year_group_id, game_format, subscription_type, 
               kit_icons, logo_url, game_duration,
-              header_display_type, header_image_url, created_at, updated_at
+              header_display_type, header_image_url, name_display_option,
+              created_at, updated_at
             )
           )
         `)
@@ -653,6 +657,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             performanceCategories: [],
             headerDisplayType: team.header_display_type,
             headerImageUrl: team.header_image_url,
+            nameDisplayOption: nameDisplayOf(team.name_display_option),
             createdAt: team.created_at,
             updatedAt: team.updated_at,
           } as Team,
@@ -698,7 +703,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     
     const combinedTeams = Array.from(allTeamsMap.values());
+    combinedTeams.forEach(team => setTeamNameDisplay(team.id, team.nameDisplayOption));
     setAllTeams(combinedTeams);
+    // Told apart by an extra initial once the squads are in; the new count redraws the names already on screen.
+    void loadSquads(combinedTeams.map(team => team.id)).then(() => setNamesLoaded(count => count + 1));
     logger.log('All teams updated:', combinedTeams.length);
   };
 

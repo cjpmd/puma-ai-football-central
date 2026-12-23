@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
 import { useParams } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
@@ -240,7 +241,7 @@ function PlayerCard({ player }: { player: AcademyPlayer }) {
       <CardContent className="p-4 flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-border">
           {player.photo_url ? (
-            <img src={player.photo_url} alt={player.name} className="w-full h-full object-cover" />
+            <img src={player.photo_url} alt={shownName(player)} className="w-full h-full object-cover" />
           ) : (
             <span className="text-sm font-bold text-muted-foreground">
               {player.name.charAt(0).toUpperCase()}
@@ -253,7 +254,7 @@ function PlayerCard({ player }: { player: AcademyPlayer }) {
             {player.squad_number != null && (
               <span className="text-muted-foreground mr-1">#{player.squad_number}</span>
             )}
-            {player.name}
+            {shownName(player)}
           </p>
           {player.position && (
             <p className="text-xs text-muted-foreground">{player.position}</p>

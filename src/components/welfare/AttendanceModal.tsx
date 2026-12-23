@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { supabase as supabaseClient } from '@/integrations/supabase/client';
 const supabase = supabaseClient as any;
@@ -55,7 +56,7 @@ export default function AttendanceModal({ players, onClose, onSaved }: Props) {
             <Select value={form.player_id} onValueChange={v => setForm(f => ({ ...f, player_id: v }))}>
               <SelectTrigger><SelectValue placeholder="Select player" /></SelectTrigger>
               <SelectContent>
-                {players.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                {players.map(p => <SelectItem key={p.id} value={p.id}>{shownName(p)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

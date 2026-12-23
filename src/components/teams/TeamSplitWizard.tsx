@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -343,7 +344,7 @@ export const TeamSplitWizard: React.FC<TeamSplitWizardProps> = ({
                             className="flex items-center justify-between p-2 rounded-md border bg-card hover:bg-accent"
                           >
                             <span className="text-sm">
-                              {player.first_name} {player.last_name}
+                              {shownName({ id: player.id, name: `${player.first_name} ${player.last_name}` })}
                             </span>
                             {player.assigned_team && (
                               <Badge variant="secondary" className="text-xs">
@@ -390,7 +391,7 @@ export const TeamSplitWizard: React.FC<TeamSplitWizardProps> = ({
                                     .filter(p => !p.assigned_team || p.assigned_team === newTeam.id)
                                     .map(player => (
                                       <SelectItem key={player.id} value={player.id}>
-                                        {player.first_name} {player.last_name}
+                                        {shownName({ id: player.id, name: `${player.first_name} ${player.last_name}` })}
                                       </SelectItem>
                                     ))}
                                 </SelectContent>

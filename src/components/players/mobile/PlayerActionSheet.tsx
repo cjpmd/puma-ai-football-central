@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -132,7 +133,7 @@ export const PlayerActionSheet: React.FC<PlayerActionSheetProps> = ({
         <SheetHeader className="px-6 py-4 border-b">
           <SheetTitle className="text-xl">Player Management</SheetTitle>
           <SheetDescription>
-            Actions for {player.name}
+            Actions for {shownName(player)}
           </SheetDescription>
         </SheetHeader>
         

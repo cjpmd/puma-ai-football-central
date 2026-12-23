@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -137,7 +138,7 @@ const ChildProgress = () => {
                     <AvatarImage src={child.photo} />
                     <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
                   </Avatar>
-                  {child.name}
+                  {shownName(child)}
                 </Button>
               ))}
             </div>

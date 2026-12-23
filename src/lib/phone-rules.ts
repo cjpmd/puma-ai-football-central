@@ -1,6 +1,5 @@
 // The club rules the phone app's operations apply. Pure functions, shared with the tests in src/test.
 import { readableOn } from "@/lib/shirt";
-import { formatPlayerName } from "@/utils/nameUtils";
 
 // Team roles that act as staff: the same list the database uses when it works out who answers availability as staff.
 export const STAFF_TEAM_ROLES = [
@@ -609,13 +608,6 @@ export function lineupKits(stored: unknown, chosen: string | null): { kit: KitDe
   const designs = (stored && typeof stored === "object" ? stored : {}) as Record<string, unknown>;
   const which = KIT_KEYS.find((key) => key === chosen) ?? "home";
   return { kit: kitDesignOf(designs[which], which), keeperKit: kitDesignOf(designs["goalkeeper"], "goalkeeper") };
-}
-
-export const NAME_DISPLAYS = ["firstName", "surname", "fullName", "initials"] as const;
-
-/** A player's name as the team chose to show it on line-ups; a team that never chose shows first names, as its settings say. */
-export function lineupName(name: string, display: string | null | undefined): string {
-  return formatPlayerName(name, NAME_DISPLAYS.find((option) => option === display) ?? "firstName");
 }
 
 /** What is stored for a design: the website still reads `hasStripes` on older screens. */

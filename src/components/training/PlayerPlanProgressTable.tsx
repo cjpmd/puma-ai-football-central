@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -241,7 +242,7 @@ export const PlayerPlanProgressTable: React.FC<PlayerPlanProgressTableProps> = (
                     <TableCell>
                       <div className="flex items-center gap-2">
                         {getStatusIcon(progress.status)}
-                        <span className="font-medium">{progress.playerName}</span>
+                        <span className="font-medium">{shownName({ id: progress.playerId, name: progress.playerName })}</span>
                       </div>
                     </TableCell>
                     <TableCell>

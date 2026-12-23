@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,7 +26,7 @@ export const PlayerLeaveForm: React.FC<PlayerLeaveFormProps> = ({ player, onSubm
   return (
     <form onSubmit={handleSubmit} className="space-y-4 py-4">
       <p className="text-muted-foreground">
-        You are about to mark {player.name} as having left the team. This will move them to the "Previous Players" section.
+        You are about to mark {shownName(player)} as having left the team. This will move them to the "Previous Players" section.
       </p>
 
       <div className="space-y-2">

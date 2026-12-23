@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { playerNames } from "@/lib/phone-data.server";
 import { joinGrants, rolesAfterJoining } from "@/lib/phone-rules";
 
 const TeamCode = z.string().trim().min(4).max(20);
@@ -96,7 +97,7 @@ export const Route = createFileRoute("/api/public/join")({
             if (!player) throw apiError(404, "No player has that code");
             // A parent is never linked to a player of another team than the one they are joining.
             if (player.team_id !== team.id) throw apiError(400, "That player is in a different team");
-            playerName = player.player_name;
+            playerName = (await playerNames(supabase, [team.id]))({ id: player.player_id, name: player.player_name });
 
             const linked = await supabase.from("user_players").insert({
               user_id: userId,

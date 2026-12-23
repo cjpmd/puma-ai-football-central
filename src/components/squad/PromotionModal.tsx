@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,7 @@ export default function PromotionModal({ players, teams, onClose, onSaved }: Pro
           <div className="space-y-1"><Label>Player</Label>
             <Select value={form.player_id} onValueChange={(v) => set("player_id", v)}>
               <SelectTrigger><SelectValue placeholder="Select player…" /></SelectTrigger>
-              <SelectContent>{players.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+              <SelectContent>{players.map((p) => <SelectItem key={p.id} value={p.id}>{shownName(p)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-1"><Label>From Team</Label>

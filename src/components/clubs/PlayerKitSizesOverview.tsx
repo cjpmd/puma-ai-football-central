@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -91,7 +92,7 @@ export const PlayerKitSizesOverview: React.FC<PlayerKitSizesOverviewProps> = ({ 
     const headers = ['#', 'Player Name', ...kitItems];
     const rows = filteredPlayers.map(player => [
       player.squadNumber || '-',
-      player.name,
+      shownName(player),
       ...kitItems.map(item => player.kitSizes[item] || '-')
     ]);
 
@@ -167,7 +168,7 @@ export const PlayerKitSizesOverview: React.FC<PlayerKitSizesOverviewProps> = ({ 
                     <TableCell className="font-mono text-muted-foreground">
                       {player.squadNumber || '-'}
                     </TableCell>
-                    <TableCell className="font-medium">{player.name}</TableCell>
+                    <TableCell className="font-medium">{shownName(player)}</TableCell>
                     {kitItems.map(item => {
                       const size = player.kitSizes[item] || null;
                       return (

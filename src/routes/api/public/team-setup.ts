@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 import type { Json } from "@/integrations/supabase/types";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { KitDesign } from "@/lib/api-schemas/phone";
-import { isTeamStaff, loadCaller, requireTeamAccess, requireTeamStaff } from "@/lib/phone-data.server";
+import { isTeamStaff, loadCaller, playerNames, requireTeamAccess, requireTeamStaff } from "@/lib/phone-data.server";
 import {
   ATTRIBUTE_GROUPS,
   EQUIPMENT_CONDITIONS,
@@ -77,7 +77,7 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
   const caller = await loadCaller(supabase, userId);
   requireTeamAccess(caller, teamId);
   const staff = caller.isAdmin || isTeamStaff(caller, teamId);
-  const [team, categories, equipment, items, sizes, issues, players, coaches] = await Promise.all([
+  const [team, categories, equipment, items, sizes, issues, players, coaches, shown] = await Promise.all([
     supabase.from("teams").select("logo_url, header_display_type, header_image_url, kit_designs, player_attributes, club_id").eq("id", teamId).maybeSingle(),
     supabase.from("performance_categories").select("id, name, description").eq("team_id", teamId).order("name"),
     supabase.from("team_equipment").select("id, name, description, quantity, condition").eq("team_id", teamId).order("name"),
@@ -86,12 +86,13 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
     supabase.from("team_kit_issues").select("id, kit_item_name, kit_size, quantity, date_issued, kit_type, player_ids, staff_ids").eq("team_id", teamId).order("date_issued", { ascending: false }).limit(200),
     supabase.from("players").select("id, name").eq("team_id", teamId).eq("status", "active").order("name").limit(200),
     supabase.from("team_staff").select("id, name, role").eq("team_id", teamId).order("name").limit(100),
+    playerNames(supabase, [teamId]),
   ]);
   if (team.error) throw team.error;
   if (!team.data) throw apiError(404, "Team not found");
   const club = team.data.club_id ? await supabase.from("clubs").select("id, name, serial_number").eq("id", team.data.club_id).maybeSingle() : null;
   const designs = (team.data.kit_designs && typeof team.data.kit_designs === "object" ? team.data.kit_designs : {}) as Record<string, unknown>;
-  const names = new Map((players.data ?? []).map((player) => [player.id, player.name]));
+  const names = new Map((players.data ?? []).map((player) => [player.id, shown(player)]));
   const staffIds = [...new Set((issues.data ?? []).flatMap((issue) => (Array.isArray(issue.staff_ids) ? issue.staff_ids.map(String) : [])))];
   for (const coach of coaches.data ?? []) names.set(coach.id, coach.name);
   const known = new Set((coaches.data ?? []).map((coach) => coach.id));
@@ -127,7 +128,7 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
         }))
       : [],
     staff: staff ? (coaches.data ?? []).map((coach) => ({ id: coach.id, name: coach.name, role: coach.role })) : [],
-    players: staff ? (players.data ?? []).map((player) => ({ id: player.id, name: player.name })) : [],
+    players: staff ? (players.data ?? []).map((player) => ({ id: player.id, name: shown(player) })) : [],
     club: club?.data ? { id: club.data.id, name: club.data.name, serialNumber: club.data.serial_number } : null,
   };
 }

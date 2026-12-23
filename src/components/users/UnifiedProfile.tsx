@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +24,6 @@ import {
 import { EditProfileModal } from './EditProfileModal';
 import { UnifiedLinkedAccounts } from './UnifiedLinkedAccounts';
 import { RoleAwareCalendar } from './RoleAwareCalendar';
-import { formatPlayerName } from '@/utils/nameUtils';
 import { StaffKitSection } from '@/components/staff/StaffKitSection';
 import { AdminAssociationManager } from './AdminAssociationManager';
 
@@ -109,7 +109,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
               type: 'player',
               id: `player_${player.id}`,
               name: 'Player',
-              context: `${formatPlayerName(player.name, 'firstName')} - ${team.name}`,
+              context: `${shownName(player)} - ${team.name}`,
               entityId: player.id,
               entityName: player.name
             });
@@ -118,7 +118,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
               type: 'parent',
               id: `parent_${player.id}`,
               name: 'Parent',
-              context: `Parent of ${formatPlayerName(player.name, 'firstName')}`,
+              context: `Parent of ${shownName(player)}`,
               entityId: player.id,
               entityName: player.name
             });

@@ -4,8 +4,8 @@ import { z } from "zod/v4";
 import type { Json } from "@/integrations/supabase/types";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { LineupLook } from "@/lib/api-schemas/phone";
-import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
-import { goingFromStatus, lineupKits, lineupName, periodProblem, positionGroup, positionShort } from "@/lib/phone-rules";
+import { loadCaller, playerNames, requireTeamStaff } from "@/lib/phone-data.server";
+import { goingFromStatus, lineupKits, periodProblem, positionGroup, positionShort } from "@/lib/phone-rules";
 import { formations as allFormations } from "@/utils/formationUtils";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
@@ -28,8 +28,7 @@ const Selection = z.object({
   formations: z.array(z.object({ id: z.string(), positions: z.array(z.object({ name: z.string(), short: z.string(), x: z.number(), y: z.number() })) })),
   categories: z.array(z.object({ id: z.uuid(), name: z.string() })),
   // going: the player's reply to this event; null when there is none yet.
-  // pitchName: the name in the form the team chose for line-ups.
-  squad: z.array(z.object({ id: z.uuid(), name: z.string(), pitchName: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), going: z.boolean().nullable(), fitness: z.string().nullable() })),
+  squad: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), going: z.boolean().nullable(), fitness: z.string().nullable() })),
   teams: z.array(Team),
   look: LineupLook,
 });
@@ -50,8 +49,8 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
   const event = found.data;
   requireTeamStaff(await loadCaller(supabase, userId), event.team_id);
 
-  const [team, players, replies, rows, categories] = await Promise.all([
-    supabase.from("teams").select("name, game_format, game_duration, kit_designs, name_display_option").eq("id", event.team_id).maybeSingle(),
+  const [team, players, replies, rows, categories, shown] = await Promise.all([
+    supabase.from("teams").select("name, game_format, game_duration, kit_designs").eq("id", event.team_id).maybeSingle(),
     supabase.from("players").select("id, name, squad_number, type, status, availability").eq("team_id", event.team_id).order("squad_number").limit(300),
     supabase.from("event_availability").select("player_id, status").eq("event_id", eventId).eq("role", "player"),
     supabase
@@ -62,6 +61,7 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
       .order("team_number")
       .order("period_number"),
     supabase.from("performance_categories").select("id, name").eq("team_id", event.team_id).order("name"),
+    playerNames(supabase, [event.team_id]),
   ]);
   for (const result of [team, players, replies, rows, categories]) if (result.error) throw result.error;
 
@@ -124,8 +124,7 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
     categories: categories.data ?? [],
     squad: squad.map((player) => ({
       id: player.id,
-      name: player.name,
-      pitchName: lineupName(player.name, team.data?.name_display_option),
+      name: shown(player),
       squadNumber: player.squad_number,
       goalkeeper: player.type === "goalkeeper",
       going: replied.get(player.id) ?? null,

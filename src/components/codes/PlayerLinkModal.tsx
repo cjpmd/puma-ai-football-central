@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,7 @@ export function PlayerLinkModal({ isOpen, onClose, onSuccess }: PlayerLinkModalP
       
       toast({
         title: "Success",
-        description: `Successfully linked to ${player.name}!`,
+        description: `Successfully linked to ${shownName(player)}!`,
       });
       onSuccess();
       onClose();
@@ -173,7 +174,7 @@ export function PlayerLinkModal({ isOpen, onClose, onSuccess }: PlayerLinkModalP
                 {player.photo_url ? (
                   <img 
                     src={player.photo_url} 
-                    alt={player.name}
+                    alt={shownName(player)}
                     className="w-8 h-8 rounded-full"
                   />
                 ) : (
@@ -182,7 +183,7 @@ export function PlayerLinkModal({ isOpen, onClose, onSuccess }: PlayerLinkModalP
                   </div>
                 )}
                 <div>
-                  <h3 className="font-semibold">{player.name}</h3>
+                  <h3 className="font-semibold">{shownName(player)}</h3>
                   <p className="text-sm text-muted-foreground">#{player.squad_number}</p>
                 </div>
               </div>

@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -190,7 +191,7 @@ const { data: teamData } = useQuery({
   queryFn: async () => {
     const { data, error } = await supabase
       .from('teams')
-      .select('name, name_display_option, kit_designs')
+      .select('name, kit_designs')
       .eq('id', teamId)
       .single();
       
@@ -1003,13 +1004,13 @@ const { data: teamData } = useQuery({
       teamSelections.forEach((team) => {
         const captainPlayer = team.squadPlayers.find(p => p.id === team.globalCaptainId);
         const captainText = captainPlayer 
-          ? `(Captain: ${captainPlayer.name} #${captainPlayer.squadNumber})`
+          ? `(Captain: ${shownName(captainPlayer)} #${captainPlayer.squadNumber})`
           : '';
 
         copyText += `Team ${team.teamNumber} ${captainText}\n`;
         
         team.squadPlayers.forEach((player, index) => {
-          copyText += `${index + 1}. ${player.name} (#${player.squadNumber})\n`;
+          copyText += `${index + 1}. ${shownName(player)} (#${player.squadNumber})\n`;
         });
         
         copyText += `\n`;
@@ -1024,7 +1025,6 @@ const { data: teamData } = useQuery({
   };
 
   const currentTeam = getCurrentTeam();
-  const nameDisplayOption = teamData?.name_display_option || 'surname';
 
 return (
   <>
@@ -1278,7 +1278,6 @@ return (
                     allTeamSelections={teamSelections}
                     currentTeamIndex={currentTeamIndex}
                     eventType={event.event_type}
-                    nameDisplayOption={nameDisplayOption as any}
                   />
                 ) : null}
               </TabsContent>
@@ -1333,7 +1332,6 @@ return (
                       periods={currentTeam.periods}
                       gameFormat={event.game_format || '7-a-side'}
                       {...(currentTeam.globalCaptainId !== undefined ? { globalCaptainId: currentTeam.globalCaptainId } : {})}
-                      nameDisplayOption={nameDisplayOption as any}
                       onPeriodsChange={handlePeriodsChange}
                       onCaptainChange={handleCaptainChange}
                       gameDuration={event.game_duration || 50}

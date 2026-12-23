@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
-import { loadCaller, requireTeamStaff } from "./phone-data.server";
+import { loadCaller, playerNames, requireTeamStaff } from "./phone-data.server";
 
 type Db = SupabaseClient<Database>;
 
@@ -38,7 +38,7 @@ export async function loadMatchEvent(supabase: Db, userId: string, eventId: stri
 
 export async function loadMatch(supabase: Db, userId: string, eventId: string) {
   const event = await loadMatchEvent(supabase, userId, eventId);
-  const [selections, squad, recorded] = await Promise.all([
+  const [selections, squad, recorded, shown] = await Promise.all([
     supabase
       .from("event_selections")
       .select("team_id, team_number, period_number, formation, player_positions, substitute_players, duration_minutes, performance_category_id")
@@ -47,6 +47,7 @@ export async function loadMatch(supabase: Db, userId: string, eventId: string) {
       .order("period_number"),
     supabase.from("players").select("id, name, squad_number").eq("team_id", event.team_id).limit(300),
     supabase.from("match_events").select("id, player_id, event_type, minute, period_number, notes, created_at").eq("event_id", eventId).order("created_at"),
+    playerNames(supabase, [event.team_id]),
   ]);
   if (selections.error) throw selections.error;
   if (squad.error) throw squad.error;
@@ -56,7 +57,7 @@ export async function loadMatch(supabase: Db, userId: string, eventId: string) {
   const categories = categoryIds.length > 0 ? await supabase.from("performance_categories").select("id, name").in("id", categoryIds) : { data: [], error: null };
   if (categories.error) throw categories.error;
 
-  const byId = new Map(squad.data.map((player) => [player.id, player]));
+  const byId = new Map(squad.data.map((player) => [player.id, { ...player, name: shown(player) }]));
   const scores = (event.scores && typeof event.scores === "object" ? event.scores : {}) as Record<string, unknown>;
   const picked = selections.data.map((row) => ({ ...row, team_number: row.team_number ?? 1 }));
   const numbers = [...new Set(picked.map((row) => row.team_number))];
@@ -102,7 +103,7 @@ export async function loadMatch(supabase: Db, userId: string, eventId: string) {
     serverTime: new Date().toISOString(),
     teams,
     // With no team picked yet, the report can still name anyone in the squad.
-    squad: squad.data.map((player) => ({ id: player.id, name: player.name, squadNumber: player.squad_number })).sort((a, b) => a.squadNumber - b.squadNumber),
+    squad: [...byId.values()].map((player) => ({ id: player.id, name: player.name, squadNumber: player.squad_number })).sort((a, b) => a.squadNumber - b.squadNumber),
     events: recorded.data.map((row) => {
       let playerOnId: string | null = null;
       let note = row.notes;

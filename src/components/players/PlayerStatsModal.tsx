@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -208,7 +209,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
         <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
-              <span>Match Statistics - {player.name}</span>
+              <span>Match Statistics - {shownName(player)}</span>
               {(isGlobalAdmin || user?.email === 'chrisjpmcdonald@gmail.com') && (
                 <div className="flex gap-2">
                   <Button

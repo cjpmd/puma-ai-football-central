@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -310,7 +311,7 @@ const Analytics = () => {
                           <Badge variant="outline" className="w-6 h-6 p-0 flex items-center justify-center text-xs">
                             {index + 1}
                           </Badge>
-                          <span className="font-medium">{player.name}</span>
+                          <span className="font-medium">{shownName(player)}</span>
                         </div>
                       </TableCell>
                       <TableCell className="font-medium">
@@ -353,7 +354,7 @@ const Analytics = () => {
                           <Badge variant="outline" className="w-6 h-6 p-0 flex items-center justify-center text-xs">
                             {index + 1}
                           </Badge>
-                          <span className="font-medium">{player.name}</span>
+                          <span className="font-medium">{shownName(player)}</span>
                         </div>
                       </TableCell>
                       <TableCell className="font-medium">
@@ -397,7 +398,7 @@ const Analytics = () => {
                             <Badge variant="outline" className="w-6 h-6 p-0 flex items-center justify-center text-xs">
                               {index + 1}
                             </Badge>
-                            <span className="font-medium">{player.name}</span>
+                            <span className="font-medium">{shownName(player)}</span>
                           </div>
                         </TableCell>
                         <TableCell className="font-medium">
@@ -442,7 +443,7 @@ const Analytics = () => {
                             <Badge variant="outline" className="w-6 h-6 p-0 flex items-center justify-center text-xs">
                               {index + 1}
                             </Badge>
-                            <span className="font-medium">{player.name}</span>
+                            <span className="font-medium">{shownName(player)}</span>
                           </div>
                         </TableCell>
                         <TableCell className="font-medium">
@@ -488,7 +489,7 @@ const Analytics = () => {
                             <Badge variant="outline" className="w-6 h-6 p-0 flex items-center justify-center text-xs">
                               {index + 1}
                             </Badge>
-                            <span className="font-medium">{player.name}</span>
+                            <span className="font-medium">{shownName(player)}</span>
                           </div>
                         </TableCell>
                         <TableCell className="font-medium">
@@ -536,7 +537,7 @@ const Analytics = () => {
                             <Badge variant="outline" className="w-6 h-6 p-0 flex items-center justify-center text-xs">
                               {index + 1}
                             </Badge>
-                            <span className="font-medium">{player.name}</span>
+                            <span className="font-medium">{shownName(player)}</span>
                           </div>
                         </TableCell>
                         <TableCell className="font-medium">
@@ -581,7 +582,7 @@ const Analytics = () => {
                             <Badge variant="outline" className="w-6 h-6 p-0 flex items-center justify-center text-xs">
                               {index + 1}
                             </Badge>
-                            <span className="font-medium">{player.name}</span>
+                            <span className="font-medium">{shownName(player)}</span>
                           </div>
                         </TableCell>
                         <TableCell className="font-medium">
@@ -627,7 +628,7 @@ const Analytics = () => {
                             <Badge variant="outline" className="w-6 h-6 p-0 flex items-center justify-center text-xs">
                               {index + 1}
                             </Badge>
-                            <span className="font-medium">{player.name}</span>
+                            <span className="font-medium">{shownName(player)}</span>
                           </div>
                         </TableCell>
                         <TableCell className="font-medium text-yellow-600">

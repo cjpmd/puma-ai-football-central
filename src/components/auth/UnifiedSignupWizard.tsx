@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -662,7 +663,7 @@ export function UnifiedSignupWizard({ isOpen, onClose, onSuccess, onSwitchToLogi
                     <p className="font-medium text-sm text-green-800 dark:text-green-200">
                       {selectedRole === "player" ? "Linking to:" : "Linking as parent of:"}
                     </p>
-                    <p className="text-sm text-green-700 dark:text-green-300">{matchedPlayer.name}</p>
+                    <p className="text-sm text-green-700 dark:text-green-300">{shownName(matchedPlayer)}</p>
                   </div>
                 </div>
               )}
@@ -697,7 +698,7 @@ export function UnifiedSignupWizard({ isOpen, onClose, onSuccess, onSwitchToLogi
                       {selectedRole === "player" ? "Creating account for:" : "Parent account for:"}
                     </p>
                     <p className="font-medium text-sm text-green-800 dark:text-green-200 truncate">
-                      {matchedPlayer.name}
+                      {shownName(matchedPlayer)}
                     </p>
                   </div>
                 </div>
@@ -778,10 +779,10 @@ export function UnifiedSignupWizard({ isOpen, onClose, onSuccess, onSwitchToLogi
                     <>
                       You've successfully joined as a {selectedRole}.
                       {matchedPlayer && selectedRole === "player" && (
-                        <span className="block mt-1">Your profile is linked to {matchedPlayer.name}.</span>
+                        <span className="block mt-1">Your profile is linked to {shownName(matchedPlayer)}.</span>
                       )}
                       {matchedPlayer && selectedRole === "parent" && (
-                        <span className="block mt-1">You're linked as a parent of {matchedPlayer.name}.</span>
+                        <span className="block mt-1">You're linked as a parent of {shownName(matchedPlayer)}.</span>
                       )}
                     </>
                   )}

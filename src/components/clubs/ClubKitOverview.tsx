@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -121,7 +122,7 @@ export const ClubKitOverview: React.FC<ClubKitOverviewProps> = ({
           const playerIds = Array.isArray(issue.player_ids) ? issue.player_ids as string[] : [];
           const playerNames = playerIds.map(playerId => {
             const player = playersData.find(p => p.id === playerId);
-            return player ? `${player.name} (#${player.squad_number})` : 'Unknown Player';
+            return player ? `${shownName(player)} (#${player.squad_number})` : 'Unknown Player';
           });
 
           return {

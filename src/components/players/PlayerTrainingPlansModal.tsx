@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { IndividualTrainingDashboard } from '@/components/individual-training/IndividualTrainingDashboard';
@@ -29,7 +30,7 @@ export const PlayerTrainingPlansModal: React.FC<PlayerTrainingPlansModalProps> =
       <DialogContent className="max-w-6xl h-[90vh] overflow-hidden">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            Training Plans - {player.name}
+            Training Plans - {shownName(player)}
           </DialogTitle>
         </DialogHeader>
         

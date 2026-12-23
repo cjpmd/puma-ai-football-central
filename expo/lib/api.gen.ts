@@ -1072,6 +1072,7 @@ export interface GetPlayerInput {
 export interface GetPlayerOutput {
   id: string;
   name: string;
+  shownName: string;
   squadNumber: number;
   goalkeeper: boolean;
   photoUrl: string | null;
@@ -1224,7 +1225,6 @@ export interface GetSelectionOutput {
   squad: {
     id: string;
     name: string;
-    pitchName: string;
     squadNumber: number;
     goalkeeper: boolean;
     going: boolean | null;
@@ -2294,7 +2294,6 @@ export interface SaveSelectionOutput {
   squad: {
     id: string;
     name: string;
-    pitchName: string;
     squadNumber: number;
     goalkeeper: boolean;
     going: boolean | null;

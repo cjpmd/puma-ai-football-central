@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -162,13 +163,13 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
       }
       toast({
         title: 'Photo Deleted',
-        description: `Photo for ${updatedPlayer.name} has been successfully deleted.`,
+        description: `Photo for ${shownName(updatedPlayer)} has been successfully deleted.`,
       });
     },
     onError: (error: any, variables) => {
       toast({
         title: 'Error Deleting Photo',
-        description: error.message || `Failed to delete photo for ${variables.name}.`,
+        description: error.message || `Failed to delete photo for ${shownName(variables)}.`,
         variant: 'destructive',
       });
     },
@@ -251,11 +252,11 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
   
   const handleRemoveFromSquad = (player: Player) => {
     logger.log(`[PlayerManagement] handleRemoveFromSquad for player: ${player.name}`);
-    if (window.confirm(`Are you sure you want to remove ${player.name} from the squad? This usually means they are leaving the team.`)) {
+    if (window.confirm(`Are you sure you want to remove ${shownName(player)} from the squad? This usually means they are leaving the team.`)) {
       updatePlayerMutation.mutate({ id: player.id, data: { status: 'inactive' } }); 
        toast({
          title: 'Player Removed (Marked Inactive)',
-         description: `${player.name} has been marked as inactive.`,
+         description: `${shownName(player)} has been marked as inactive.`,
        });
     }
   };
@@ -267,7 +268,7 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
       return;
     }
     try {
-      toast({ title: 'Uploading Photo...', description: `Uploading ${file.name} for ${player.name}.` });
+      toast({ title: 'Uploading Photo...', description: `Uploading ${file.name} for ${shownName(player)}.` });
       const newPhotoUrl = await playersService.uploadPlayerPhoto(player.id, file);
       
       updatePlayerMutation.mutate({ 
@@ -289,13 +290,13 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
 
           toast({
             title: 'Photo Updated',
-            description: `Photo for ${player.name} has been successfully updated.`,
+            description: `Photo for ${shownName(player)} has been successfully updated.`,
           });
         },
         onError: (error: any) => {
           toast({
             title: 'Photo Update Failed',
-            description: error.message || `Failed to save photo URL for ${player.name}.`,
+            description: error.message || `Failed to save photo URL for ${shownName(player)}.`,
             variant: 'destructive',
           });
         }
@@ -617,7 +618,7 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
                         handleModalClose();
                          toast({
                            title: 'Player Left Team',
-                           description: `${selectedPlayer.name} has been marked as left.`,
+                           description: `${shownName(selectedPlayer)} has been marked as left.`,
                          });
                       }
                     });

@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -526,7 +527,7 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
                             }}
                           />
                           <Label htmlFor={`player-${player.id}`} className="flex-1 cursor-pointer">
-                            {player.name}
+                            {shownName(player)}
                           </Label>
                         </div>
                       ))}

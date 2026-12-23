@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -440,7 +441,7 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
                             <div key={playerId} className="flex items-center justify-between p-2 bg-muted rounded-lg">
                               <div className="flex items-center gap-2">
                                 <Users className="h-4 w-4 text-muted-foreground" />
-                                <span>{player.name}</span>
+                                <span>{shownName(player)}</span>
                                 {player.squad_number && <Badge variant="outline">#{player.squad_number}</Badge>}
                               </div>
                               <Select value={String(teamIndex)} onValueChange={v => assignPlayerToTeam(playerId, parseInt(v))}>
@@ -471,7 +472,7 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
                           <div key={player.id} className="flex items-center justify-between p-2 bg-muted rounded-lg">
                             <div className="flex items-center gap-2">
                               <AlertCircle className="h-4 w-4 text-destructive" />
-                              <span>{player.name}</span>
+                              <span>{shownName(player)}</span>
                               {player.squad_number && <Badge variant="outline">#{player.squad_number}</Badge>}
                             </div>
                             <Select onValueChange={v => assignPlayerToTeam(player.id, parseInt(v))}>

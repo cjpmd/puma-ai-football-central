@@ -1,15 +1,14 @@
 
+import { shownName } from '@/lib/playerNames';
 import { useDraggable } from '@dnd-kit/core';
 import { Badge } from '@/components/ui/badge';
 import { Users } from 'lucide-react';
 import { SquadPlayer } from '@/types/teamSelection';
-import { formatPlayerName } from '@/utils/nameUtils';
 
 interface PlayerIconProps {
   player: SquadPlayer;
   isDragging?: boolean;
   isCaptain?: boolean;
-  nameDisplayOption?: 'surname' | 'firstName' | 'fullName' | 'initials';
   isCircular?: boolean;
   positionAbbreviation?: string;
   showPositionLabel?: boolean;
@@ -23,7 +22,6 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
   player, 
   isDragging = false,
   isCaptain = false,
-  nameDisplayOption = 'surname',
   isCircular = false,
   positionAbbreviation,
   showPositionLabel = false,
@@ -49,7 +47,7 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
   });
 
   const getDisplayName = () => {
-    return formatPlayerName(player.name, nameDisplayOption);
+    return shownName(player);
   };
 
   const getAvailabilityStyle = () => {

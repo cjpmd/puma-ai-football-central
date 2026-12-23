@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -137,7 +138,7 @@ export const GameDayPlayerEventMenu: React.FC<GameDayPlayerEventMenuProps> = ({
                       onClick={() => handleSubstituteSelect(sub.id, sub.name)}
                     >
                       <span className="font-medium mr-2">#{sub.squad_number}</span>
-                      <span>{sub.name}</span>
+                      <span>{shownName(sub)}</span>
                       <span className="ml-auto text-xs text-muted-foreground">{sub.position}</span>
                     </Button>
                   ))
@@ -147,7 +148,7 @@ export const GameDayPlayerEventMenu: React.FC<GameDayPlayerEventMenuProps> = ({
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-sm font-semibold">{playerName}</p>
+            <p className="text-sm font-semibold">{shownName({ id: playerId, name: playerName })}</p>
             
             {existingEvents.length > 0 && (
               <div>

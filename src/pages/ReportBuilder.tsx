@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SafeDashboardLayout } from "@/components/layout/SafeDashboardLayout";
@@ -103,7 +104,7 @@ export default function ReportBuilder() {
         {needsPlayer && (
           <Select value={playerId} onValueChange={setPlayerId}>
             <SelectTrigger className="w-64"><SelectValue placeholder="Select player…" /></SelectTrigger>
-            <SelectContent>{(players as any[]).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+            <SelectContent>{(players as any[]).map((p) => <SelectItem key={p.id} value={p.id}>{shownName(p)}</SelectItem>)}</SelectContent>
           </Select>
         )}
 
@@ -132,7 +133,7 @@ function PrintReport({ data }: { data: any }) {
       <div className="border-b pb-4"><h1 className="text-2xl font-bold">EPPP Annual Compliance Pack</h1><p className="text-sm text-gray-500">Generated: {now}</p></div>
       <section><h2 className="text-lg font-semibold mb-2">Squad ({data.players.length} players)</h2>
         <table className="w-full text-sm border-collapse"><thead><tr className="border-b"><th className="text-left py-1">Name</th><th className="text-left py-1">Position</th></tr></thead>
-          <tbody>{data.players.map((p: any) => <tr key={p.id} className="border-b border-gray-100"><td className="py-1">{p.name}</td><td className="py-1 text-gray-500">{p.position}</td></tr>)}</tbody>
+          <tbody>{data.players.map((p: any) => <tr key={p.id} className="border-b border-gray-100"><td className="py-1">{shownName(p)}</td><td className="py-1 text-gray-500">{p.position}</td></tr>)}</tbody>
         </table></section>
       <section><h2 className="text-lg font-semibold mb-2">Injuries</h2><p className="text-sm text-gray-600">{data.injuries.length} records on file.</p></section>
       <section><h2 className="text-lg font-semibold mb-2">Coaching Qualifications</h2>
@@ -147,7 +148,7 @@ function PrintReport({ data }: { data: any }) {
 
   if (data.type === "individual_dev" && data.player) return (
     <div className={base}>
-      <div className="border-b pb-4"><h1 className="text-2xl font-bold">Individual Development Report</h1><h2 className="text-lg mt-1">{data.player.name}</h2><p className="text-sm text-gray-500">{data.player.position} · {now}</p></div>
+      <div className="border-b pb-4"><h1 className="text-2xl font-bold">Individual Development Report</h1><h2 className="text-lg mt-1">{shownName(data.player)}</h2><p className="text-sm text-gray-500">{data.player.position} · {now}</p></div>
       <section><h3 className="font-semibold mb-2">Fitness Tests ({data.fitnessTests.length})</h3>{data.fitnessTests.slice(0,5).map((t: any) => <p key={t.id} className="text-sm">{t.tested_at}: {t.test_type} — {t.value} {t.unit}</p>)}{data.fitnessTests.length === 0 && <p className="text-sm text-gray-500">None on record.</p>}</section>
       <section><h3 className="font-semibold mb-2">Injuries ({data.injuries.length})</h3>{data.injuries.slice(0,5).map((i: any) => <p key={i.id} className="text-sm">{i.injury_date}: {i.body_part} — {i.diagnosis}</p>)}{data.injuries.length === 0 && <p className="text-sm text-gray-500">None on record.</p>}</section>
       <section><h3 className="font-semibold mb-2">Training Load</h3><p className="text-sm text-gray-600">{data.loads.length} sessions in past 28 days.</p></section>
@@ -158,7 +159,7 @@ function PrintReport({ data }: { data: any }) {
     <div className={base}>
       <div className="border-b pb-4"><h1 className="text-2xl font-bold">Attendance Summary</h1><p className="text-sm text-gray-500">{now}</p></div>
       <table className="w-full text-sm border-collapse"><thead><tr className="border-b"><th className="text-left py-1">Player</th><th className="text-left py-1">Term</th><th className="text-left py-1">Days</th><th className="text-left py-1">Total</th><th className="text-left py-1">%</th></tr></thead>
-        <tbody>{data.attendance.map((a: any) => <tr key={a.id} className="border-b border-gray-100"><td className="py-1">{a.player?.name}</td><td className="py-1 text-gray-500">{a.term}</td><td className="py-1">{a.days_attended}</td><td className="py-1">{a.total_days}</td><td className={`py-1 font-medium ${a.attendance_pct < 90 ? "text-red-600" : ""}`}>{a.attendance_pct}%</td></tr>)}
+        <tbody>{data.attendance.map((a: any) => <tr key={a.id} className="border-b border-gray-100"><td className="py-1">{shownName(a.player)}</td><td className="py-1 text-gray-500">{a.term}</td><td className="py-1">{a.days_attended}</td><td className="py-1">{a.total_days}</td><td className={`py-1 font-medium ${a.attendance_pct < 90 ? "text-red-600" : ""}`}>{a.attendance_pct}%</td></tr>)}
         {data.attendance.length === 0 && <tr><td colSpan={5} className="py-4 text-gray-500">No records.</td></tr>}</tbody>
       </table>
     </div>
@@ -168,7 +169,7 @@ function PrintReport({ data }: { data: any }) {
     <div className={base}>
       <div className="border-b pb-4"><h1 className="text-2xl font-bold">Injury Report</h1><p className="text-sm text-gray-500">{now}</p></div>
       <table className="w-full text-sm border-collapse"><thead><tr className="border-b"><th className="text-left py-1">Player</th><th className="text-left py-1">Date</th><th className="text-left py-1">Body Part</th><th className="text-left py-1">Diagnosis</th><th className="text-left py-1">Status</th></tr></thead>
-        <tbody>{data.injuries.map((i: any) => <tr key={i.id} className="border-b border-gray-100"><td className="py-1">{i.player?.name}</td><td className="py-1 text-gray-500">{i.injury_date}</td><td className="py-1">{i.body_part}</td><td className="py-1">{i.diagnosis}</td><td className="py-1">{i.status}</td></tr>)}
+        <tbody>{data.injuries.map((i: any) => <tr key={i.id} className="border-b border-gray-100"><td className="py-1">{shownName(i.player)}</td><td className="py-1 text-gray-500">{i.injury_date}</td><td className="py-1">{i.body_part}</td><td className="py-1">{i.diagnosis}</td><td className="py-1">{i.status}</td></tr>)}
         {data.injuries.length === 0 && <tr><td colSpan={5} className="py-4 text-gray-500">No records.</td></tr>}</tbody>
       </table>
     </div>

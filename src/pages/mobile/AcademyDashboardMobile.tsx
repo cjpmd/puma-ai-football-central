@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from '@/lib/router-compat';
 import { MobileLayout } from '@/components/layout/MobileLayout';
@@ -364,7 +365,7 @@ const AcademyDashboardMobile = () => {
                     <CardContent className="p-3 flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center overflow-hidden shrink-0">
                         {player.photo_url ? (
-                          <img src={player.photo_url} alt={player.name} className="w-full h-full object-cover" />
+                          <img src={player.photo_url} alt={shownName(player)} className="w-full h-full object-cover" />
                         ) : (
                           <span className="text-sm font-bold text-white/60">
                             {player.name.charAt(0).toUpperCase()}
@@ -376,7 +377,7 @@ const AcademyDashboardMobile = () => {
                           {player.squad_number != null && (
                             <span className="text-white/50 mr-1">#{player.squad_number}</span>
                           )}
-                          {player.name}
+                          {shownName(player)}
                         </p>
                         {player.position && (
                           <p className="text-xs text-white/50">{player.position}</p>

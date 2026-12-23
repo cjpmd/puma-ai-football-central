@@ -483,15 +483,6 @@ describe("team set-up", () => {
     expect(lineupKits(designs, null)).toMatchObject({ kit: { shirtColor: "#dc2626" }, keeperKit: { shirtColor: "#facc15" } });
   });
 
-  it("shows line-up names in the form the team chose, first names when it never did", async () => {
-    const { lineupName } = await import("@/lib/phone-rules");
-    expect(lineupName("Rory James Smith", null)).toBe("Rory");
-    expect(lineupName("Rory James Smith", "firstName")).toBe("Rory");
-    expect(lineupName("Rory James Smith", "surname")).toBe("Smith");
-    expect(lineupName("Rory James Smith", "initials")).toBe("RS");
-    expect(lineupName("Rory James Smith", "fullName")).toBe("Rory James Smith");
-  });
-
   it("reads an older kit design that only says it has stripes", async () => {
     const { kitDesignOf, kitDesignToStore } = await import("@/lib/phone-rules");
     const design = kitDesignOf({ shirtColor: "#DC2626", hasStripes: true });

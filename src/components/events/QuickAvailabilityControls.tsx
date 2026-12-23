@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
@@ -240,7 +241,7 @@ export const QuickAvailabilityControls: React.FC<QuickAvailabilityControlsProps>
 
     if (role === 'player') {
       const name = roleEntry?.playerName || userProfile?.linkedPlayer?.name;
-      displayName = name ? formatPlayerName(name, 'firstName') : (userProfile ? formatPlayerName(userProfile.name, 'firstName') : 'Player');
+      displayName = name ? shownName({ id: roleEntry?.sourceId || userProfile?.linkedPlayer?.id, name }) : (userProfile ? shownName({ name: userProfile.name }) : 'Player');
       photoUrl = userProfile?.linkedPlayer?.photo_url || undefined;
     } else if (role === 'staff') {
       const name = roleEntry?.staffName || userProfile?.name;
@@ -351,7 +352,7 @@ export const QuickAvailabilityControls: React.FC<QuickAvailabilityControlsProps>
 
   if (singleRole === 'player') {
     const name = singleRoleEntry.playerName || userProfile?.linkedPlayer?.name;
-    displayName = name ? formatPlayerName(name, 'firstName') : (userProfile ? formatPlayerName(userProfile.name, 'firstName') : 'Player');
+    displayName = name ? shownName({ id: singleRoleEntry.sourceId || userProfile?.linkedPlayer?.id, name }) : (userProfile ? shownName({ name: userProfile.name }) : 'Player');
     photoUrl = userProfile?.linkedPlayer?.photo_url || undefined;
   } else if (singleRole === 'staff') {
     const name = singleRoleEntry.staffName || userProfile?.name;

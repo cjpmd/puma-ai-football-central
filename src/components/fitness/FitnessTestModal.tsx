@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
 import { supabase as supabaseClient } from '@/integrations/supabase/client';
 const supabase = supabaseClient as any;
@@ -76,7 +77,7 @@ export default function FitnessTestModal({ players, benchmarks, bioAgeMap, onClo
             <Label>Player</Label>
             <Select value={form.player_id} onValueChange={v => setForm(f => ({ ...f, player_id: v }))}>
               <SelectTrigger><SelectValue placeholder="Select player" /></SelectTrigger>
-              <SelectContent>{players.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+              <SelectContent>{players.map(p => <SelectItem key={p.id} value={p.id}>{shownName(p)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
 

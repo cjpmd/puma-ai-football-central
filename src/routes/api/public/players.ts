@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import type { Json } from "@/integrations/supabase/types";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
+import { loadCaller, playerNames, requireTeamStaff } from "@/lib/phone-data.server";
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const filled = (value: string | undefined) => (value && value.trim() !== "" ? value.trim() : null);
@@ -26,12 +26,13 @@ export const Route = createFileRoute("/api/public/players")({
             .order("squad_number")
             .limit(300);
           if (found.error) throw found.error;
+          const shown = await playerNames(supabase, [input.teamId]);
           return {
             players: found.data
               .filter((player) => player.status !== "left" && (player.medical_conditions?.trim() || player.medical_treatment?.trim()))
               .map((player) => ({
                 id: player.id,
-                name: player.name,
+                name: shown(player),
                 squadNumber: player.squad_number,
                 conditions: player.medical_conditions?.trim() || null,
                 treatment: player.medical_treatment?.trim() || null,

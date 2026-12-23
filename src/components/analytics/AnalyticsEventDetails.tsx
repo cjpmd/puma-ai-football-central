@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -81,7 +82,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
           .single();
         
         if (playerData) {
-          setPotmPlayer(playerData.name);
+          setPotmPlayer(shownName(playerData));
         }
       } else if (eventData.scores && typeof eventData.scores === 'object' && 'potm_team_1' in eventData.scores) {
         setPotmPlayer(eventData.scores['potm_team_1'] as string);
@@ -284,7 +285,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
                       <div className="space-y-1">
                         {matchEventsSummary.goals.map((goal, idx) => (
                           <div key={idx} className="text-sm flex items-center justify-between">
-                            <span>{goal.playerName}</span>
+                            <span>{shownName({ id: goal.playerId, name: goal.playerName })}</span>
                             <Badge variant="secondary">{goal.count}</Badge>
                           </div>
                         ))}
@@ -298,7 +299,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
                       <div className="space-y-1">
                         {matchEventsSummary.assists.map((assist, idx) => (
                           <div key={idx} className="text-sm flex items-center justify-between">
-                            <span>{assist.playerName}</span>
+                            <span>{shownName({ id: assist.playerId, name: assist.playerName })}</span>
                             <Badge variant="secondary">{assist.count}</Badge>
                           </div>
                         ))}
@@ -312,7 +313,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
                       <div className="space-y-1">
                         {matchEventsSummary.saves.map((save, idx) => (
                           <div key={idx} className="text-sm flex items-center justify-between">
-                            <span>{save.playerName}</span>
+                            <span>{shownName({ id: save.playerId, name: save.playerName })}</span>
                             <Badge variant="secondary">{save.count}</Badge>
                           </div>
                         ))}
@@ -329,7 +330,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
                       <div className="space-y-1">
                         {matchEventsSummary.yellowCards.map((card, idx) => (
                           <div key={idx} className="text-sm flex items-center justify-between">
-                            <span>{card.playerName}</span>
+                            <span>{shownName({ id: card.playerId, name: card.playerName })}</span>
                             <Badge variant="outline" className="bg-warning/10 text-warning">{card.count}</Badge>
                           </div>
                         ))}
@@ -346,7 +347,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
                       <div className="space-y-1">
                         {matchEventsSummary.redCards.map((card, idx) => (
                           <div key={idx} className="text-sm flex items-center justify-between">
-                            <span>{card.playerName}</span>
+                            <span>{shownName({ id: card.playerId, name: card.playerName })}</span>
                             <Badge variant="destructive">{card.count}</Badge>
                           </div>
                         ))}

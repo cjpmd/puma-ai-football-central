@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -55,7 +56,7 @@ export const PlayerCommentsModal: React.FC<PlayerCommentsModalProps> = ({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            Coach Comments - {player.name}
+            Coach Comments - {shownName(player)}
           </DialogTitle>
         </DialogHeader>
         

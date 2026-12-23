@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -136,7 +137,7 @@ export const PlayerHistoryModal: React.FC<PlayerHistoryModalProps> = ({
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            Player History - {player.name}
+            Player History - {shownName(player)}
           </DialogTitle>
         </DialogHeader>
         
