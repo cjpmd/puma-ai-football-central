@@ -1,12 +1,14 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { Linking, Text, View } from "react-native";
 
 import { FormScreen, Heading, Problem } from "@/components/FormScreen";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
+import { Row } from "@/components/trip/parts";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
+import { stepName, useCare } from "@/lib/academy-care";
 import { dayWords, goalWord, storedDay } from "@/lib/academy";
 import { changeAcademyPlan, getAcademyPlan, type GetAcademyPlanOutput } from "@/lib/api.gen";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -23,6 +25,7 @@ export default function AcademyPlanScreen() {
   const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
   // Null until something is typed, so a reload never wipes a half-written message.
   const [words, setWords] = useState<string | null>(null);
+  const { care, failed: careFailed, reload: reloadCare } = useCare(playerId);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -87,6 +90,26 @@ export default function AcademyPlanScreen() {
         </View>
       ) : null}
 
+      {care && (care.recovery.length > 0 || care.checkin || care.food.length > 0) ? (
+        <View className="mt-group rounded-card bg-card px-inset py-stack">
+          {care.recovery.map((recovery) => (
+            <Row key={recovery.injuryId} title="Getting back to playing" detail={stepName(recovery.step, recovery.concussion)} onPress={() => router.push({ pathname: "/academy/recovery", params: { playerId, injuryId: recovery.injuryId } })} />
+          ))}
+          {care.checkin ? (
+            <Row
+              title="How are you today?"
+              detail={!care.checkin.agreed ? "Not switched on" : care.checkin.latest?.day === storedDay(new Date()) ? "Done today" : "Four quick questions"}
+              onPress={() => router.push({ pathname: "/academy/checkin", params: { playerId } })}
+            />
+          ) : null}
+          {care.food.length > 0 ? <Row title="Food" detail="What to eat and drink, and when" onPress={() => router.push({ pathname: "/academy/food", params: { playerId } })} /> : null}
+        </View>
+      ) : careFailed && !care ? (
+        <View className="mt-group rounded-card bg-card px-inset py-stack">
+          <Row title="Recovery, check-ins and food" detail="Couldn't be loaded. Try again" onPress={() => void reloadCare()} />
+        </View>
+      ) : null}
+
       {next ? (
         <>
           <Heading>{`${next.dueOn < storedDay(new Date()) ? "REVIEW WAS DUE" : "NEXT REVIEW,"} ${dayWords(next.dueOn).toUpperCase()}`}</Heading>
@@ -114,9 +137,16 @@ export default function AcademyPlanScreen() {
       <Heading>WORKING ON</Heading>
       {plan.goals.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">No goals have been set yet.</Text> : null}
       {plan.goals.map((goal) => (
-        <View key={goal.id} accessible className="flex-row items-baseline justify-between gap-item py-stack">
-          <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground">{goal.title}</Text>
-          <Text className={`text-[15px] leading-[20px] ${goal.status === "achieved" ? "text-success" : "text-primary"}`}>{goalWord(goal.status)}</Text>
+        <View key={goal.id} className="py-stack">
+          <View accessible className="flex-row items-baseline justify-between gap-item">
+            <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground">{goal.title}</Text>
+            <Text className={`text-[15px] leading-[20px] ${goal.status === "achieved" ? "text-success" : "text-primary"}`}>{goalWord(goal.status)}</Text>
+          </View>
+          {(care?.clips ?? []).filter((clip) => clip.goalId === goal.id).map((clip) => (
+            <Text key={clip.id} accessibilityRole="link" className="py-stack text-[17px] leading-[22px] text-primary" onPress={() => void Linking.openURL(clip.url)}>
+              Watch: {clip.title}
+            </Text>
+          ))}
         </View>
       ))}
 

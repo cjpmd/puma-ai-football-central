@@ -77,6 +77,39 @@ export function addTrip(input: AddTripInput): Promise<AddTripOutput> {
   return api.post<AddTripOutput>(`/api/public/trips`, input);
 }
 
+export interface ChangeAcademyCareInput {
+  playerId: string;
+  change:
+    | {
+        kind: "recovery";
+        injuryId: string;
+        day: string;
+        done: "all" | "some" | "none";
+        pain: number;
+        note: string;
+      }
+    | {
+        kind: "checkin";
+        day: string;
+        sleep: number;
+        energy: number;
+        body: number;
+        mood: number;
+        talkTo: ("coach" | "physio" | "officer") | null;
+      }
+    | {
+        kind: "agree";
+        agree: boolean;
+      };
+}
+export interface ChangeAcademyCareOutput {
+  saved: boolean;
+}
+/** What a player or parent sends back: how a day of recovery went, a daily check-in, or a parent's agreement to check-ins. Taking the agreement away deletes past check-ins */
+export function changeAcademyCare(input: ChangeAcademyCareInput): Promise<ChangeAcademyCareOutput> {
+  return api.post<ChangeAcademyCareOutput>(`/api/public/academy-care`, input);
+}
+
 export interface ChangeAcademyPlanInput {
   playerId: string;
   change:
@@ -856,6 +889,17 @@ export function deleteEvent(input: DeleteEventInput): Promise<DeleteEventOutput>
   return api.delete<DeleteEventOutput>(`/api/public/events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface DraftAcademyReviewInput {
+  reviewId: string;
+}
+export interface DraftAcademyReviewOutput {
+  draft: string;
+}
+/** A first draft of what was agreed at a review, for the coach to correct. Only where the academy has switched drafting on; names and health are left out of what is sent away, and nothing is saved */
+export function draftAcademyReview(input: DraftAcademyReviewInput): Promise<DraftAcademyReviewOutput> {
+  return api.post<DraftAcademyReviewOutput>(`/api/public/academy-review-draft`, input);
+}
+
 export interface FindJoinCodeInput {
   code: string;
 }
@@ -884,6 +928,83 @@ export interface FindTeamByCodeOutput {
 /** The team a join code belongs to, so the person can check it before joining */
 export function findTeamByCode(input: FindTeamByCodeInput): Promise<FindTeamByCodeOutput> {
   return api.get<FindTeamByCodeOutput>(`/api/public/join` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetAcademyCareInput {
+  playerId: string;
+}
+export interface GetAcademyCareOutput {
+  care: {
+    recovery: {
+      injuryId: string;
+      concussion: boolean;
+      step: number;
+      injuredOn: string;
+      symptomFreeSince: string | null;
+      summary: string;
+      aim: string | null;
+      nextOn: string | null;
+      nextTime: string | null;
+      nextPlace: string | null;
+      contactName: string | null;
+      contactPhone: string | null;
+      exercises: {
+        id: string;
+        name: string;
+        how: string | null;
+        link: string | null;
+      }[];
+      days: {
+        day: string;
+        done: "all" | "some" | "none" | "__unknown__";
+        pain: number;
+        note: string | null;
+      }[];
+    }[];
+    food: {
+      id: string;
+      moment:
+        | "every_day"
+        | "before_training"
+        | "match_day"
+        | "afterwards"
+        | "drinks"
+        | "travel"
+        | "fasting"
+        | "injured"
+        | "supplements"
+        | "help"
+        | "__unknown__";
+      title: string;
+      body: string;
+      approvedBy: string;
+      qualification: string;
+      approvedOn: string;
+    }[];
+    checkin: {
+      agreed: boolean;
+      mayAgree: boolean;
+      latest: {
+        day: string;
+        sleep: number;
+        energy: number;
+        body: number;
+        mood: number;
+        talkTo: ("coach" | "physio" | "officer" | "__unknown__") | null;
+        seenBy: string | null;
+      } | null;
+    } | null;
+    clips: {
+      id: string;
+      goalId: string;
+      title: string;
+      url: string;
+    }[];
+  } | null;
+}
+/** For an academy player and their family: recovery plans the physio shared, approved food guides, daily check-ins and clips on goals. Null when the player isn't in an academy squad */
+export function getAcademyCare(input: GetAcademyCareInput): Promise<GetAcademyCareOutput> {
+  return api.get<GetAcademyCareOutput>(`/api/public/academy-care` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"care":{"anyOf":{"object":{"props":{"recovery":{"items":{"props":{"days":{"items":{"props":{"done":{"enum":["all","some","none"]}}}}}}},"food":{"items":{"props":{"moment":{"enum":["every_day","before_training","match_day","afterwards","drinks","travel","fasting","injured","supplements","help"]}}}},"checkin":{"anyOf":{"object":{"props":{"latest":{"anyOf":{"object":{"props":{"talkTo":{"anyOf":{"string":{"enum":["coach","physio","officer"]}}}}}}}}}}}}}}}}}) as GetAcademyCareOutput);
 }
 
 export interface GetAcademyPlanInput {

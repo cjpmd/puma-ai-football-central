@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AcademyShell, areaPath, type AcademyContext } from '@/components/academy/AcademyShell';
+import { Aftercare } from '@/components/academy/Aftercare';
+import { CheckinsPanel } from '@/components/academy/CheckinsPanel';
 import { ReportConcern } from '@/components/academy/ReportConcern';
 import { Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } from '@/components/academy/parts';
 import { Button } from '@/components/ui/button';
@@ -88,6 +90,7 @@ function WellbeingBody({ academy, access }: AcademyContext) {
   return (
     <>
       <PageTitle title="Wellbeing" detail={access.officer ? "Only this academy's wellbeing officers can open concerns." : 'Worried about a child or something you saw? Tell the wellbeing officer.'} />
+      {academy.checkins_enabled && (access.coach || access.physio || access.officer) ? <CheckinsPanel academyId={academy.id} physio={access.physio} /> : null}
       {academy.concerns_enabled ? (
         <>
           {access.officer ? <OfficerPanel academyId={academy.id} /> : null}
@@ -102,6 +105,7 @@ function WellbeingBody({ academy, access }: AcademyContext) {
           {access.head ? <Button asChild variant="outline" className="mt-4 min-h-11"><Link to={areaPath(academy.id, 'settings')}>Set this up in Settings</Link></Button> : null}
         </Panel>
       )}
+      {access.officer ? <Aftercare academyId={academy.id} /> : null}
     </>
   );
 }

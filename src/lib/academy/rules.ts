@@ -40,28 +40,35 @@ export const roleLabel: Record<string, string> = {
   physio: 'Physio',
   scout: 'Scout',
   analyst: 'Analyst',
+  nutritionist: 'Nutritionist',
 };
 /** Offered when adding someone; the second wellbeing name is only kept for people who already hold it. */
-export const ROLES_TO_GIVE = ['head_of_academy', 'academy_admin', 'academy_coach', 'physio', 'academy_welfare_officer', 'scout', 'analyst', 'academy_staff'];
+export const ROLES_TO_GIVE = ['head_of_academy', 'academy_admin', 'academy_coach', 'physio', 'academy_welfare_officer', 'nutritionist', 'scout', 'analyst', 'academy_staff'];
 
 export interface AcademyAccess {
   head: boolean;
+  /** Head of academy or its administrator in their own right. A system admin has no business in who stays and who leaves. */
+  leads: boolean;
   coach: boolean;
   physio: boolean;
   officer: boolean;
   scout: boolean;
   analyst: boolean;
+  nutritionist: boolean;
 }
 
-export type Area = 'overview' | 'players' | 'growth' | 'recruitment' | 'wellbeing' | 'standards' | 'settings';
+export type Area = 'overview' | 'players' | 'growth' | 'injuries' | 'food' | 'season' | 'recruitment' | 'wellbeing' | 'standards' | 'settings';
 
 /** The areas someone can open. The database decides what they then see; this only spares them empty screens. */
 export function areasFor(access: AcademyAccess): Area[] {
   const areas: Area[] = ['overview'];
   if (access.head || access.coach || access.physio || access.officer) areas.push('players');
   if (access.head || access.coach || access.physio) areas.push('growth');
+  if (access.physio) areas.push('injuries');
+  if (access.head || access.coach || access.physio || access.officer || access.nutritionist) areas.push('food');
   if (access.head || access.scout) areas.push('recruitment');
   areas.push('wellbeing');
+  if (access.leads) areas.push('season');
   if (access.head) areas.push('standards', 'settings');
   return areas;
 }
@@ -71,11 +78,13 @@ export function accessFrom(roles: string[], coachesASquad: boolean, globalAdmin:
   const head = globalAdmin || has('head_of_academy', 'academy_admin');
   return {
     head,
+    leads: has('head_of_academy', 'academy_admin'),
     coach: head || coachesASquad || has('academy_coach', 'academy_staff', 'analyst'),
     physio: has('physio'),
     officer: has('academy_welfare_officer', 'welfare_officer'),
     scout: has('scout'),
     analyst: has('analyst'),
+    nutritionist: has('nutritionist'),
   };
 }
 
@@ -124,6 +133,16 @@ const PROBLEMS: Record<string, string> = {
   reference_needed: 'Add the COMET reference first.',
   no_account: 'Nobody has an account with that email. Ask them to sign up first, then add them here.',
   name_needed: 'Give the academy a name.',
+  concussion_14_days: 'After a concussion, full training needs 14 days with no symptoms at rest. Record the first day without symptoms.',
+  concussion_21_days: 'After a concussion, no matches before day 21, and only after 14 days with no symptoms.',
+  concussion_dates: 'The first day without symptoms needs to be after the injury and no later than today.',
+  concussion_fixed: "A concussion's type can't be changed, and its date can't be moved back.",
+  day_out_of_range: 'Choose a day in the last week.',
+  guide_changed: 'Somebody has changed this guide since you opened it. Read it again before you approve it.',
+  nutritionist_needed: "Add the nutritionist's name and qualification.",
+  checkin_agreement_needed: 'A parent or guardian needs to agree to check-ins first.',
+  nobody_to_talk_to: "The academy hasn't named anyone for that role yet. Choose someone else, or speak to a coach in person.",
+  aftercare_started: 'Support has already started for this player.',
   academies_assessment_first: 'Record the signed data protection assessment first.',
   academy_reviews_one_open: 'This player already has a review planned.',
   items_outside_dates: 'Something is planned outside those dates. Move or remove it first.',
@@ -142,6 +161,8 @@ const PROBLEMS: Record<string, string> = {
 /** What went wrong, in words someone can act on. */
 export function problemText(error: unknown): string {
   const raw = error && typeof error === 'object' && 'message' in error ? String((error as { message: unknown }).message) : '';
+  // Words the server wrote for people to read.
+  if (raw.startsWith('said: ')) return raw.slice(6);
   for (const [code, text] of Object.entries(PROBLEMS)) if (raw.includes(code)) return text;
   if (/row-level security|permission denied/i.test(raw)) return PROBLEMS['not_allowed']!;
   return "That wasn't saved. Check your connection and try again.";

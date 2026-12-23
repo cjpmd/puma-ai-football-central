@@ -41,7 +41,11 @@
 - [ ] Academy standards: swap in the 2026/27 criteria once the Scottish FA publishes them (2025/26 is the latest found)
 - [ ] Academy: EPPP levels and standards
 - [x] Trips away (website and phone): day-by-day plan, family replies with emergency contacts, health, food and passport dates, staff, rooms, head counts, alerts, a printable pack, and a copy on the phone for when there is no signal
-- [ ] Trips: apply `supabase/migrations/20261225090000_team_trips.sql` to the live database and redeploy `send-push-notification` before publishing; check the daily `clear-finished-trips` job exists afterwards, because deleting health details depends on it
+- [x] Trips: apply `supabase/migrations/20261225090000_team_trips.sql` to the live database and redeploy `send-push-notification` before publishing; check the daily `clear-finished-trips` job exists afterwards, because deleting health details depends on it
+- [x] Academy care: injuries and family recovery plans, food guides, daily check-ins, clips on goals, next season, support after leaving, player passport, drafted reviews
+- [ ] Academy care: apply `supabase/migrations/20261226090000_academy_care.sql` to the live database before this code is published: the academy pages read its tables. Check the daily `clear-old-care` job exists afterwards
+- [ ] Academy care: a nutritionist corrects and approves the food drafts; the physio checks the step names and concussion wording; check `LOVABLE_API_KEY` reaches the website's server before switching drafted reviews on
+- [ ] Academy staff tools in the phone app (injuries, check-ins, next season, food approval, reviews): on the website only so far
 - [ ] Trips: the club's data protection assessment must cover the health and contact details families send, before the first real trip
 - [ ] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds
 - [ ] Inviting someone with no account to a club by email — waits on the owner: the website's own invitation for this does not save today, so it needs deciding how a new person's club role is granted once they sign up

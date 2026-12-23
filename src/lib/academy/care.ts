@@ -1,0 +1,124 @@
+import { z } from 'zod/v4';
+import { addDays } from './rules';
+
+/** The parts of academy care the website, the phone's operations and the tests share. */
+
+const text = z.string().nullable();
+export const Recovery = z.object({
+  injuryId: z.string(),
+  concussion: z.boolean(),
+  step: z.number(),
+  injuredOn: z.string(),
+  symptomFreeSince: text,
+  summary: z.string(),
+  aim: text,
+  nextOn: text,
+  nextTime: text,
+  nextPlace: text,
+  contactName: text,
+  contactPhone: text,
+  exercises: z.array(z.object({ id: z.string(), name: z.string(), how: text, link: text })),
+  days: z.array(z.object({ day: z.string(), done: z.enum(['all', 'some', 'none']), pain: z.number(), note: text })),
+});
+export type Recovery = z.infer<typeof Recovery>;
+export const talkTo = ['coach', 'physio', 'officer'] as const;
+export type TalkTo = (typeof talkTo)[number];
+export const talkToLabel: Record<TalkTo, string> = { coach: 'A coach', physio: 'The physio', officer: 'The wellbeing officer' };
+export const foodMoments = ['every_day', 'before_training', 'match_day', 'afterwards', 'drinks', 'travel', 'fasting', 'injured', 'supplements', 'help'] as const;
+export type FoodMoment = (typeof foodMoments)[number];
+export const momentLabel: Record<FoodMoment, string> = {
+  every_day: 'Every day', before_training: 'Before training', match_day: 'Match day', afterwards: 'Afterwards', drinks: 'Drinks', travel: 'Away trips',
+  fasting: 'Fasting', injured: 'While injured', supplements: 'Supplements', help: 'Worried about eating?',
+};
+export const FamilyCare = z.object({
+  recovery: z.array(Recovery),
+  food: z.array(z.object({ id: z.string(), moment: z.enum(foodMoments), title: z.string(), body: z.string(), approvedBy: z.string(), qualification: z.string(), approvedOn: z.string() })),
+  // Null while the academy hasn't switched check-ins on.
+  checkin: z
+    .object({
+      agreed: z.boolean(),
+      // A parent agrees for a child.
+      mayAgree: z.boolean(),
+      latest: z.object({ day: z.string(), sleep: z.number(), energy: z.number(), body: z.number(), mood: z.number(), talkTo: z.enum(talkTo).nullable(), seenBy: text }).nullable(),
+    })
+    .nullable(),
+  clips: z.array(z.object({ id: z.string(), goalId: z.string(), title: z.string(), url: z.string() })),
+});
+export type FamilyCare = z.infer<typeof FamilyCare>;
+
+export const steps = ['Rest and treatment', 'Moving again', 'Running and strength', 'Ball work alone', 'Training, no contact', 'Full training'] as const;
+/** Follows the graduated return in the UK concussion guidelines (November 2024). */
+export const concussionSteps = ['Rest for a day or two', 'Normal daily activity', 'Light exercise', 'Ball work, no risk to the head', 'Training, no contact or heading', 'Full training'] as const;
+export const stepName = (step: number, concussion: boolean): string => (concussion ? concussionSteps : steps)[Math.min(5, Math.max(0, step))]!;
+
+/** The earliest days the guidelines allow. The database refuses anything sooner. */
+export function concussionDates(injuredOn: string, symptomFreeSince: string | null): { fullTraining: string | null; match: string | null } {
+  if (!symptomFreeSince) return { fullTraining: null, match: null };
+  const fullTraining = addDays(symptomFreeSince, 14);
+  const day21 = addDays(injuredOn, 21);
+  return { fullTraining, match: fullTraining > day21 ? fullTraining : day21 };
+}
+
+export const painWord = (pain: number): string => (pain === 0 ? 'No pain' : pain <= 3 ? 'A little pain' : pain <= 6 ? 'Quite sore' : 'Very sore');
+/** Worth a look from the physio: sore at 5 or more, or two points up on the day before. Days come newest first. */
+export function painUp(days: { pain: number }[]): boolean {
+  const [now, before] = days;
+  return !!now && (now.pain >= 5 || (!!before && now.pain - before.pain >= 2));
+}
+
+export const checkinQuestions = [
+  { key: 'sleep', ask: 'How did you sleep?', low: 'Badly', high: 'Really well' },
+  { key: 'energy', ask: 'How much energy have you got?', low: 'None', high: 'Loads' },
+  { key: 'body', ask: 'How does your body feel?', low: 'Very sore', high: 'Great' },
+  { key: 'mood', ask: 'How are you feeling?', low: 'Really low', high: 'Happy' },
+] as const;
+export type CheckinKey = (typeof checkinQuestions)[number]['key'];
+
+/** The season after this one, as "2027/28". Seasons turn over in July. */
+export function nextSeason(day: string): string {
+  const year = Number(day.slice(0, 4)) + (Number(day.slice(5, 7)) >= 7 ? 1 : 0);
+  return `${year}/${String((year + 1) % 100).padStart(2, '0')}`;
+}
+export const planLabel = { deciding: 'Not decided', stay: 'Staying in this squad', move_up: 'Moving up', leave: 'Leaving' } as const;
+export type SeasonPlan = keyof typeof planLabel;
+
+/** Words that have no place in food guidance for children. Returned so that the writer can take them out. */
+export function wordsToAvoid(body: string): string[] {
+  const found = body.match(/\b(calories?|kcals?|kilojoules?|body[ -]?fat|skinfolds?|weigh(?:-in|ing yourself| yourself)|lose weight|losing weight|weight loss|slim|diet plan|cheat (?:days?|meals?)|bad foods?|junk|burn off|cut(?:ting)? carbs)\b/gi);
+  return [...new Set((found ?? []).map((word) => word.toLowerCase()))];
+}
+
+/**
+ * A first draft for the club's nutritionist to correct and approve. No family sees a word of it until they do.
+ * Food before supplements follows the UEFA expert group statement on nutrition in elite football (2021).
+ */
+export const starterGuides: { moment: FoodMoment; title: string; body: string }[] = [
+  {
+    moment: 'every_day', title: 'Eating on a normal day',
+    body: "You're growing and training, so you need plenty of food. Eat regular meals and have snacks between them.\n\nAt most meals, try to have:\n- something starchy, like pasta, rice, potatoes, bread or cereal\n- something with protein, like chicken, fish, eggs, beans, tofu or yoghurt\n- fruit or vegetables\n\nMilk, yoghurt and cheese, or versions with added calcium, help your bones.\n\nNo food is off limits. Enjoy meals with your family and friends.",
+  },
+  {
+    moment: 'before_training', title: 'Before training',
+    body: "Don't train hungry. Have a proper meal a few hours before if you can, then a small snack nearer the time.\n\nEasy snacks: a banana, toast, a bowl of cereal, a cereal bar or a yoghurt.\n\nIf you come straight from school, pack something the night before.",
+  },
+  {
+    moment: 'match_day', title: 'Match day',
+    body: "Eat food you know and like. A match day isn't the time to try something new.\n\nHave a meal with plenty of starchy food a few hours before kick-off. Pasta, rice, potatoes, porridge or toast all work.\n\nEarly kick-off? Have a good evening meal the night before and a smaller breakfast.\n\nIf nerves make eating hard, try little bits often and tell a coach. Lots of players feel the same.",
+  },
+  {
+    moment: 'afterwards', title: 'After training or a match',
+    body: "Have a drink and a snack soon after you finish, then a normal meal when you get home.\n\nGood snacks: milk or a milkshake, a sandwich, a yoghurt, or fruit and a handful of nuts if you can eat them.\n\nEat whether you won or lost, and however much you played.",
+  },
+  {
+    moment: 'drinks', title: 'What to drink',
+    body: "Water is right for most training. Bring your own bottle with your name on it and don't share it.\n\nDrink through the day, not just when you arrive.\n\nMilk is a good drink after training.\n\nEnergy drinks with caffeine aren't for children or teenagers.",
+  },
+  {
+    moment: 'supplements', title: 'Supplements',
+    body: "You don't need protein powders, pre-workout drinks or creatine. Food comes first.\n\nSome supplements contain things that are banned in sport or aren't on the label. You are responsible for what is in your body, even if you took it by mistake.\n\nIf a doctor has told you to take something, like vitamin D or iron, keep taking it and let the physio know. Ask them before you take anything else.",
+  },
+  {
+    moment: 'help', title: "If you're worried about eating",
+    body: "Worrying a lot about food, skipping meals, or feeling guilty after eating can happen to anyone, including footballers. It isn't your fault, and you won't lose your place for saying so.\n\nTell someone you trust: a parent, the physio or the wellbeing officer. Your GP can help too.\n\nBeat is the UK's eating disorder charity: beateatingdisorders.org.uk. Young people can call Childline free on 0800 1111.",
+  },
+];
