@@ -4156,7 +4156,6 @@ export type Database = {
           name_display_option: string | null
           performance_categories: string[] | null
           player_attributes: Json | null
-          player_cards: boolean
           season_end: string
           season_start: string
           subscription_type: string | null
@@ -4188,7 +4187,6 @@ export type Database = {
           name_display_option?: string | null
           performance_categories?: string[] | null
           player_attributes?: Json | null
-          player_cards?: boolean
           season_end: string
           season_start: string
           subscription_type?: string | null
@@ -4219,7 +4217,6 @@ export type Database = {
           name_display_option?: string | null
           performance_categories?: string[] | null
           player_attributes?: Json | null
-          player_cards?: boolean
           season_end?: string
           season_start?: string
           subscription_type?: string | null
