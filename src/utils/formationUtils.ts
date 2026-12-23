@@ -243,3 +243,6 @@ export const getPositionsForFormation = (formationId: string, gameFormat: GameFo
   const formation = gameFormatFormations.find(f => f.id === formationId);
   return formation?.positions || [];
 };
+
+/** The formation a new team starts with: always one that exists for the size of game, so its pitch has places. */
+export const startingFormation = (gameFormat: string | null | undefined): string => getFormationsByFormat(gameFormat as GameFormat)[0]!.id;

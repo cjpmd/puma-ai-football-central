@@ -18,6 +18,7 @@ import { format, isSameDay, isToday, isTomorrow, isPast, parseISO, startOfDay, e
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { isEventPast, formatTime } from '@/utils/eventUtils';
 import { useToast } from '@/hooks/use-toast';
+import { startingFormation } from '@/utils/formationUtils';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClubContext } from '@/contexts/ClubContext';
@@ -796,7 +797,7 @@ export default function CalendarEventsMobile() {
           team_id: selectedEvent.team_id,
           team_number: newTeamNumber,
           period_number: 1,
-          formation: '4-3-3',
+          formation: startingFormation(selectedEvent.game_format),
           duration_minutes: selectedEvent.game_duration || 50,
           player_positions: [],
           substitute_players: []
