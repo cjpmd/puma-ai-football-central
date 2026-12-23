@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { loadCaller, teamView } from "@/lib/phone-data.server";
+import { loadCaller, playerNames, teamView } from "@/lib/phone-data.server";
 import { attributesToRate, parentAccess, playerPlayStyles, teamAttributeGroups } from "@/lib/phone-rules";
 import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
 
@@ -22,7 +22,9 @@ const PositionMinutes = z.object({ position: z.string(), minutes: z.number() });
 
 const Player = z.object({
   id: z.uuid(),
+  // The name as it is stored, for the form that changes it; shownName is the form the team chose, for everywhere else.
   name: z.string(),
+  shownName: z.string(),
   squadNumber: z.number(),
   goalkeeper: z.boolean(),
   photoUrl: z.string().nullable(),
@@ -111,7 +113,10 @@ export const Route = createFileRoute("/api/public/players/$id")({
           // A profile is for the team's staff and for the player's own family, never for the rest of the squad.
           if (!view.staff && !caller.players.some((linked) => linked.id === player.id)) throw apiError(403, "This player's profile is not shared with you");
 
-          const teamAttributes = await supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle();
+          const [teamAttributes, shown] = await Promise.all([
+            supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle(),
+            playerNames(supabase, [player.team_id]),
+          ]);
           const access = parentAccess({ staff: view.staff, relationship: caller.players.find((linked) => linked.id === player.id)?.relationship ?? null });
           let parents: { name: string; email: string | null; phone: string | null; linked: boolean }[] = [];
           if (access !== "none") {
@@ -141,6 +146,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
           return {
             id: player.id,
             name: player.name,
+            shownName: shown(player),
             squadNumber: player.squad_number,
             goalkeeper: player.type === "goalkeeper",
             photoUrl: player.photo_url,

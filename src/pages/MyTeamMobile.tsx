@@ -2,6 +2,7 @@
 // Screen: Team Analytics (My Team). Cache key: offline_analytics_<teamId>_<season>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { shownName } from '@/lib/playerNames';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { readCache, writeCache, staleLabel, staleMins } from '@/lib/offlineCache';
@@ -852,7 +853,7 @@ export default function MyTeamMobile() {
                           <div key={i} className="p-3 rounded-lg"
                                style={{ background: 'rgba(255,255,255,0.05)', border: '0.5px solid rgba(255,255,255,0.08)' }}>
                             <div className="flex items-center justify-between">
-                              <div className="font-medium">{player.name}</div>
+                              <div className="font-medium">{shownName(player)}</div>
                               <Badge variant="secondary">{player.appearances} games</Badge>
                             </div>
                             <div className="text-sm text-white/60 mt-1">
@@ -1023,7 +1024,7 @@ export default function MyTeamMobile() {
                         <div key={i} className="flex items-center justify-between p-3 rounded-lg"
                              style={{ background: 'rgba(255,255,255,0.05)', border: '0.5px solid rgba(255,255,255,0.08)' }}>
                           <div>
-                            <div className="font-medium">{player.name}</div>
+                            <div className="font-medium">{shownName(player)}</div>
                             <div className="text-sm text-white/50">{player.appearances || 0} games</div>
                           </div>
                           <Badge style={{ background: 'rgba(184,159,255,0.2)', color: '#b89fff', border: '1px solid rgba(184,159,255,0.4)' }}>
@@ -1056,7 +1057,7 @@ export default function MyTeamMobile() {
                         <div key={i} className="flex items-center justify-between p-3 rounded-lg"
                              style={{ background: 'rgba(255,255,255,0.05)', border: '0.5px solid rgba(255,255,255,0.08)' }}>
                           <div>
-                            <div className="font-medium">{player.name}</div>
+                            <div className="font-medium">{shownName(player)}</div>
                             <div className="text-sm text-white/50">{player.appearances || 0} games</div>
                           </div>
                           <Badge style={{ background: 'rgba(45,212,191,0.15)', color: '#2dd4bf', border: '1px solid rgba(45,212,191,0.35)' }}>

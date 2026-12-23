@@ -1,3 +1,5 @@
+import { readableOn, type ShirtPattern } from "./shirt";
+
 /** The colours a kit part can take: the same set the website offers. These are kit colours, not the app's own. */
 export const KIT_COLOURS = [
   { hex: "#000000", name: "Black" },
@@ -26,7 +28,8 @@ export const KIT_PARTS = [
   { key: "shirtColor", label: "Shirt" },
   { key: "sleeveColor", label: "Sleeves" },
   { key: "stripeColor", label: "Pattern" },
-  { key: "collarColor", label: "Collar" },
+  { key: "collarColor", label: "Trim" },
+  { key: "numberColor", label: "Number" },
   { key: "shortsColor", label: "Shorts" },
   { key: "socksColor", label: "Socks" },
 ] as const;
@@ -38,7 +41,30 @@ export const KIT_PATTERN_CHOICES = [
   { value: "hoops", label: "Hoops" },
   { value: "halves", label: "Halves" },
   { value: "sash", label: "Sash" },
+  { value: "pinstripes", label: "Pinstripe" },
+  { value: "band", label: "Band" },
+  { value: "chevron", label: "Chevron" },
+  { value: "shoulders", label: "Shoulder" },
+  { value: "fade", label: "Fade" },
+] as const satisfies readonly { value: ShirtPattern; label: string }[];
+
+export const KIT_COLLAR_CHOICES = [
+  { value: "crew", label: "Crew neck" },
+  { value: "v", label: "V-neck" },
 ] as const;
+
+/**
+ * A new colour for one part. Sleeves that matched the shirt go on matching it, and a number left at whichever of black
+ * and white reads best stays readable, until each is given a colour of its own.
+ */
+export function recolour(design: Record<KitPart, string>, part: KitPart, hex: string): Partial<Record<KitPart, string>> {
+  if (part !== "shirtColor") return { [part]: hex };
+  return {
+    shirtColor: hex,
+    ...(design.sleeveColor === design.shirtColor ? { sleeveColor: hex } : {}),
+    ...(design.numberColor === readableOn(design.shirtColor) ? { numberColor: readableOn(hex) } : {}),
+  };
+}
 
 /** The name of a kit colour, for screen readers; a colour set on the website outside this set reads as its code. */
 export function kitColourName(hex: string): string {

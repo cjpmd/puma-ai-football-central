@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -152,7 +153,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
       .slice(0, 2);
   };
 
-  const displayName = player.kit_sizes?.nameOnShirt || player.name || 'No Name';
+  const displayName = shownName(player, 'No Name');
 
   return (
     <Card className={`hover:shadow-lg transition-shadow h-[300px] flex flex-col ${inactive ? 'opacity-75' : ''}`}>

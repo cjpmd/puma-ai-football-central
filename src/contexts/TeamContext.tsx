@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useClubContext } from './ClubContext';
 import { Team } from '@/types';
+import { setViewedTeam } from '@/lib/playerNames';
 
 type ViewMode = 'all' | 'single';
 
@@ -91,6 +92,9 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       setCurrentTeam(filteredTeams[0]);
     }
   };
+
+  // Names that arrive without a team of their own follow the team on screen.
+  setViewedTeam(currentTeam?.id ?? null);
 
   const value: TeamContextType = {
     currentTeam,

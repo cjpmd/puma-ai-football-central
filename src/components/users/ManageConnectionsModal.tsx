@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -339,7 +340,7 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
                     {connectedPlayers.map((player) => (
                       <div key={player.id} className="flex items-center justify-between p-2 border rounded">
                         <div>
-                          <div className="font-medium">{player.name} #{player.squad_number}</div>
+                          <div className="font-medium">{shownName(player)} #{player.squad_number}</div>
                           <div className="text-sm text-muted-foreground">
                             {player.team_name} • {player.age_group}
                           </div>
@@ -349,7 +350,7 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
                           <Button 
                             variant="outline" 
                             size="sm"
-                            onClick={() => handleRemovePlayerConnection(player.id, player.name)}
+                            onClick={() => handleRemovePlayerConnection(player.id, shownName(player))}
                             disabled={loading}
                           >
                             <X className="h-4 w-4" />

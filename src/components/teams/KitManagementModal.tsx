@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -265,7 +266,7 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
 
   const getPlayerName = (playerId: string) => {
     const player = players.find(p => p.id === playerId);
-    return player ? `${player.name} (#${player.squad_number})` : 'Unknown Player';
+    return player ? `${shownName(player)} (#${player.squad_number})` : 'Unknown Player';
   };
 
   const getStaffName = (staffId: string) => {
@@ -395,7 +396,7 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
                               onCheckedChange={(checked) => handlePlayerSelect(player.id, checked as boolean)}
                             />
                             <label htmlFor={`player-${player.id}`} className="text-sm cursor-pointer">
-                              {player.name} (#{player.squad_number})
+                              {shownName(player)} (#{player.squad_number})
                             </label>
                           </div>
                         ))}

@@ -1,11 +1,11 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { DisplayText } from "@/components/ui/DisplayText";
-import { Input } from "@/components/ui/Input";
+import { Field, PasswordField } from "@/components/ui/Field";
 import { supabase } from "@/integrations/supabase/client";
 import { getAppLinks } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
@@ -24,7 +24,8 @@ export default function SignInScreen() {
   const router = useRouter();
   const c = useThemeColors();
   const passwordRef = useRef<TextInputInstance>(null);
-  const [email, setEmail] = useState("");
+  const typed = useLocalSearchParams<{ email?: string }>();
+  const [email, setEmail] = useState(typed.email ?? "");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<"signing-in" | "sending" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -83,12 +84,11 @@ export default function SignInScreen() {
             ORIGIN SPORTS
           </DisplayText>
         </View>
-        <Text className="mt-stack text-[17px] leading-[22px] text-muted-foreground">Sign in with your Origin Sports account.</Text>
+        <Text className="mt-stack text-[17px] leading-[22px] text-muted-foreground">Fixtures, line-ups and availability for your team.</Text>
 
-        <View className="mt-group gap-item">
-          <Input
-            accessibilityLabel="Email"
-            placeholder="Email"
+        <View className="mt-group gap-inset">
+          <Field
+            label="Email"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -97,22 +97,17 @@ export default function SignInScreen() {
             autoComplete="email"
             textContentType="username"
             returnKeyType="next"
+            submitBehavior="submit"
             onSubmitEditing={() => passwordRef.current?.focus()}
-            className="min-h-[52px] text-[17px]"
           />
-          <Input
+          <PasswordField
             ref={passwordRef}
-            accessibilityLabel="Password"
-            placeholder="Password"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
-            autoCapitalize="none"
             autoComplete="current-password"
             textContentType="password"
             returnKeyType="go"
             onSubmitEditing={() => void submit()}
-            className="min-h-[52px] text-[17px]"
           />
         </View>
 
@@ -138,7 +133,7 @@ export default function SignInScreen() {
 
         <View className="mt-group gap-stack">
           <Text className="text-center text-[15px] leading-[20px] text-muted-foreground">New to Origin Sports?</Text>
-          <Button variant="tinted" className="min-h-[52px]" disabled={busy !== null} onPress={() => router.push("/sign-up")}>
+          <Button variant="tinted" className="min-h-[52px]" disabled={busy !== null} onPress={() => router.push({ pathname: "/sign-up", params: email.trim() ? { email: email.trim() } : {} })}>
             Create an account
           </Button>
           <Button variant="ghost" onPress={() => router.push("/privacy")}>

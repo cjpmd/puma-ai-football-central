@@ -160,14 +160,14 @@ export default function PlayerScreen() {
         {player.photoUrl ? (
           <Image
             source={{ uri: player.photoUrl }}
-            accessibilityLabel={`Photo of ${player.name}`}
+            accessibilityLabel={`Photo of ${player.shownName}`}
             contentFit="cover"
             style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.secondary }}
           />
         ) : null}
         <View className="flex-1">
           <Text accessibilityRole="header" className="font-display text-[40px] leading-[44px] text-foreground">
-            {player.name.toUpperCase()}
+            {player.shownName.toUpperCase()}
           </Text>
           <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">
             {[`Number ${player.squadNumber}`, player.goalkeeper ? "Goalkeeper" : "Outfield", fitness].filter(Boolean).join("  ·  ")}
@@ -339,7 +339,7 @@ export default function PlayerScreen() {
                   label="Move to another team"
                   actions={otherTeams.map((option) => ({
                     label: option.name,
-                    onPress: () => change({ kind: "transfer", toTeamId: option.id }, `${player.name} moved to ${option.name}`, () => router.back()),
+                    onPress: () => change({ kind: "transfer", toTeamId: option.id }, `${player.shownName} moved to ${option.name}`, () => router.back()),
                   }))}
                 />
               </View>
@@ -347,7 +347,7 @@ export default function PlayerScreen() {
             {leaving ? (
               <View className="gap-stack rounded-card bg-card p-inset">
                 <Text className="text-[17px] leading-[22px] text-foreground">
-                  Mark {player.name} as having left the team? They come off the squad list; their match record stays with the club.
+                  Mark {player.shownName} as having left the team? They come off the squad list; their match record stays with the club.
                 </Text>
                 <Pressable
                   accessibilityRole="button"
@@ -356,7 +356,7 @@ export default function PlayerScreen() {
                     setLeaving("busy");
                     void removePlayerFromTeam({ id })
                       .then(() => {
-                        toast.show({ message: `${player.name} has left the team` });
+                        toast.show({ message: `${player.shownName} has left the team` });
                         router.back();
                       })
                       .catch(() => {

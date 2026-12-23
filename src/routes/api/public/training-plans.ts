@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { isTeamStaff, loadCaller } from "@/lib/phone-data.server";
+import { isTeamStaff, loadCaller, playerNames } from "@/lib/phone-data.server";
 import { planProgress } from "@/lib/phone-rules";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
@@ -58,6 +58,7 @@ async function loadPlayerFor(supabase: Db, userId: string, playerId: string) {
 
 async function readPlans(supabase: Db, userId: string, playerId: string): Promise<z.input<typeof Plans>> {
   const { player, asCoach } = await loadPlayerFor(supabase, userId, playerId);
+  const shown = await playerNames(supabase, [player.team_id]);
   const plans = await supabase
     .from("individual_training_plans")
     .select("id, title, objective_text, plan_type, status, start_date, end_date, weekly_sessions")
@@ -96,7 +97,7 @@ async function readPlans(supabase: Db, userId: string, playerId: string): Promis
 
   return {
     playerId,
-    playerName: player.name,
+    playerName: shown(player),
     asCoach,
     plans: plans.data.map((plan) => {
       const own = sessions.data

@@ -1,4 +1,7 @@
-export type KitPattern = 'solid' | 'stripes' | 'hoops' | 'halves' | 'sash';
+export type KitPattern =
+  | 'solid' | 'stripes' | 'hoops' | 'halves' | 'sash'
+  | 'pinstripes' | 'band' | 'chevron' | 'shoulders' | 'fade';
+export type KitCollar = 'crew' | 'v';
 
 export interface KitDesign {
   shirtColor: string;
@@ -10,6 +13,11 @@ export interface KitDesign {
   socksColor: string;
   collarColor?: string;
   pattern?: KitPattern;
+  /** Unset on kits saved before it could be chosen: black or white, whichever reads best on the shirt. */
+  numberColor?: string;
+  collarStyle?: KitCollar;
+  /** Unset on kits saved before it could be chosen: a goalkeeper kit is then long-sleeved. */
+  longSleeves?: boolean;
 }
 
 /**
@@ -36,6 +44,10 @@ export const normalizeKitDesign = (design?: Partial<KitDesign> | null): KitDesig
     socksColor: design?.socksColor || '#1e40af',
     collarColor: design?.collarColor || '#ffffff',
     pattern,
+    collarStyle: design?.collarStyle ?? 'crew',
+    // Left unset when they were never chosen, so that each place can fall back in its own way.
+    ...(design?.numberColor ? { numberColor: design.numberColor } : {}),
+    ...(design?.longSleeves !== undefined ? { longSleeves: design.longSleeves } : {}),
   };
 };
 

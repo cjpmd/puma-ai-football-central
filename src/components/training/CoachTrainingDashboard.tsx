@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -195,7 +196,7 @@ export const CoachTrainingDashboard: React.FC<CoachTrainingDashboardProps> = ({
                           <p className="text-sm text-muted-foreground mt-1">
                             {groupedPlan.playerCount === 1 
                               ? `Player: ${groupedPlan.players[0]?.name || 'Unknown'}`
-                              : `Players: ${groupedPlan.players.map((p: { name: string }) => p.name).join(', ')}`
+                              : `Players: ${groupedPlan.players.map((p: { id?: string; name: string }) => shownName(p)).join(', ')}`
                             } • {groupedPlan.status}
                           </p>
                         </div>

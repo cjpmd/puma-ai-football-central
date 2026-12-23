@@ -1,4 +1,5 @@
 // The club rules the phone app's operations apply. Pure functions, shared with the tests in src/test.
+import { readableOn } from "@/lib/shirt";
 
 // Team roles that act as staff: the same list the database uses when it works out who answers availability as staff.
 export const STAFF_TEAM_ROLES = [
@@ -142,23 +143,6 @@ export const ACCOUNT_REPLY_CONSTRAINT = "event_availability_event_id_user_id_rol
 export function isAccountReplyClash(error: { code?: string | null; message?: string | null; details?: string | null } | null | undefined): boolean {
   if (!error || error.code !== "23505") return false;
   return `${error.message ?? ""} ${error.details ?? ""}`.includes(ACCOUNT_REPLY_CONSTRAINT);
-}
-
-export type JoinAs = "parent" | "player" | "staff";
-
-/** What joining a team with a code gives the account: staff wait for the team's approval, as on the website. */
-export function joinGrants(as: JoinAs): { teamRole: string | null; profileRole: string; relationship: "parent" | "self" | null } {
-  if (as === "parent") return { teamRole: "team_parent", profileRole: "parent", relationship: "parent" };
-  if (as === "player") return { teamRole: "team_player", profileRole: "player", relationship: "self" };
-  return { teamRole: null, profileRole: "pending_staff", relationship: null };
-}
-
-/** A brand-new account (no roles, or only the default "player") takes the new role; an existing one keeps what it has. */
-export function rolesAfterJoining(current: string[] | null | undefined, role: string): string[] {
-  const roles = current ?? [];
-  if (roles.length === 0 || (roles.length === 1 && roles[0] === "player")) return [role];
-  if (role === "pending_staff") return roles;
-  return roles.includes(role) ? roles : [...roles, role];
 }
 
 export interface LineupPrivacy {
@@ -561,8 +545,10 @@ export function playerPlayStyles(stored: unknown, existing: Iterable<string>): s
 
 export const KIT_KEYS = ["home", "away", "training", "goalkeeper"] as const;
 export type KitKey = (typeof KIT_KEYS)[number];
-export const KIT_PATTERNS = ["solid", "stripes", "hoops", "halves", "sash"] as const;
+export const KIT_PATTERNS = ["solid", "stripes", "hoops", "halves", "sash", "pinstripes", "band", "chevron", "shoulders", "fade"] as const;
 export type KitPatternName = (typeof KIT_PATTERNS)[number];
+export const KIT_COLLARS = ["crew", "v"] as const;
+export type KitCollarName = (typeof KIT_COLLARS)[number];
 export interface KitDesignShape {
   shirtColor: string;
   sleeveColor: string;
@@ -571,12 +557,18 @@ export interface KitDesignShape {
   socksColor: string;
   collarColor: string;
   pattern: KitPatternName;
+  numberColor: string;
+  collarStyle: KitCollarName;
+  longSleeves: boolean;
 }
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const colour = (value: unknown, fallback: string) => (typeof value === "string" && HEX.test(value) ? value.toLowerCase() : fallback);
 
-/** A stored kit design with every part filled in; older designs only say whether they have stripes. */
-export function kitDesignOf(stored: unknown): KitDesignShape {
+/**
+ * A stored kit design with every part filled in; older designs only say whether they have stripes. A design saved before
+ * numbers, collars and sleeves could be chosen gets a number that reads on its shirt, a crew neck, and long sleeves for a keeper.
+ */
+export function kitDesignOf(stored: unknown, which?: KitKey): KitDesignShape {
   const d = (stored && typeof stored === "object" ? stored : {}) as Record<string, unknown>;
   const shirtColor = colour(d["shirtColor"], "#3b82f6");
   const named = KIT_PATTERNS.find((pattern) => pattern === d["pattern"]);
@@ -588,7 +580,17 @@ export function kitDesignOf(stored: unknown): KitDesignShape {
     socksColor: colour(d["socksColor"], "#1e40af"),
     collarColor: colour(d["collarColor"], "#ffffff"),
     pattern: named ?? (d["hasStripes"] === true ? "stripes" : "solid"),
+    numberColor: colour(d["numberColor"], readableOn(shirtColor)),
+    collarStyle: KIT_COLLARS.find((collar) => collar === d["collarStyle"]) ?? "crew",
+    longSleeves: typeof d["longSleeves"] === "boolean" ? d["longSleeves"] : which === "goalkeeper",
   };
+}
+
+/** The kits a team's line-up is drawn in: the one chosen for the event (home when none is), and the keeper's. */
+export function lineupKits(stored: unknown, chosen: string | null): { kit: KitDesignShape; keeperKit: KitDesignShape } {
+  const designs = (stored && typeof stored === "object" ? stored : {}) as Record<string, unknown>;
+  const which = KIT_KEYS.find((key) => key === chosen) ?? "home";
+  return { kit: kitDesignOf(designs[which], which), keeperKit: kitDesignOf(designs["goalkeeper"], "goalkeeper") };
 }
 
 /** What is stored for a design: the website still reads `hasStripes` on older screens. */

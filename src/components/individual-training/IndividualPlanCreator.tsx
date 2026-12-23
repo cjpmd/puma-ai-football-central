@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -165,7 +166,7 @@ export function IndividualPlanCreator({
                       }}
                     />
                     <Label htmlFor={player.id} className="text-sm font-normal cursor-pointer">
-                      {player.name}
+                      {shownName(player)}
                     </Label>
                   </div>
                 ))}

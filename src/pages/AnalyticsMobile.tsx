@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -441,7 +442,7 @@ export default function AnalyticsMobile() {
                 return (
                   <div key={index} className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
                     <div>
-                      <div className="font-medium">{player.name}</div>
+                      <div className="font-medium">{shownName(player)}</div>
                       <div className="text-sm text-white/60">
                         {stats?.totalGames || 0} games
                       </div>
@@ -471,7 +472,7 @@ export default function AnalyticsMobile() {
                 return (
                   <div key={index} className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
                     <div>
-                      <div className="font-medium">{player.name}</div>
+                      <div className="font-medium">{shownName(player)}</div>
                       <div className="text-sm text-white/60">
                         {stats?.totalGames || 0} games
                       </div>
@@ -499,7 +500,7 @@ export default function AnalyticsMobile() {
               analytics.topPerformers.map((player, index) => (
                 <div key={index} className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
                   <div>
-                    <div className="font-medium">{player.name}</div>
+                    <div className="font-medium">{shownName(player)}</div>
                     <div className="text-sm text-white/60">
                       {player.appearances} appearances
                     </div>

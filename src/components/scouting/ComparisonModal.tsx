@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -129,7 +130,7 @@ export default function ComparisonModal({ prospects, onClose }: Props) {
               </SelectTrigger>
               <SelectContent>
                 {(rightIsPlayer ? (players as any[]) : prospects).map((p: any) => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  <SelectItem key={p.id} value={p.id}>{rightIsPlayer ? shownName(p) : p.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -154,7 +155,7 @@ export default function ComparisonModal({ prospects, onClose }: Props) {
               )}
             </div>
             <div>
-              <p className="font-semibold">{rightProspect?.name ?? rightPlayer?.name ?? "—"}</p>
+              <p className="font-semibold">{rightProspect?.name ?? shownName(rightPlayer, "—")}</p>
               {rightIsPlayer && <Badge variant="outline" className="text-xs mt-1">Squad Player</Badge>}
             </div>
           </div>

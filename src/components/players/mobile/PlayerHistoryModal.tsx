@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -111,7 +112,7 @@ export const PlayerHistoryModal: React.FC<PlayerHistoryModalProps> = ({
         id: 'created',
         type: 'general',
         title: 'Player Added',
-        description: `${player.name} was added to the team`,
+        description: `${shownName(player)} was added to the team`,
         date: player.created_at || new Date().toISOString()
       });
 
@@ -181,7 +182,7 @@ export const PlayerHistoryModal: React.FC<PlayerHistoryModalProps> = ({
             <History className="h-5 w-5" />
             Player History
           </SheetTitle>
-          <p className="text-sm text-white/60">{player.name}</p>
+          <p className="text-sm text-white/60">{shownName(player)}</p>
         </SheetHeader>
         
         <ScrollArea className="flex-1 p-6">

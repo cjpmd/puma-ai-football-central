@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -190,7 +191,7 @@ export const CoachPlanCreator: React.FC<CoachPlanCreatorProps> = ({
                         htmlFor={`player-${player.id}`}
                         className="text-sm font-normal cursor-pointer"
                       >
-                        {player.name}
+                        {shownName(player)}
                       </Label>
                     </div>
                   ))}
@@ -201,7 +202,7 @@ export const CoachPlanCreator: React.FC<CoachPlanCreatorProps> = ({
                       const player = players.find(p => p.id === playerId);
                       return (
                         <Badge key={playerId} variant="secondary" className="text-xs">
-                          {player?.name}
+                          {shownName(player, '')}
                         </Badge>
                       );
                     })}

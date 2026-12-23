@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Shirt, CheckCircle } from 'lucide-react';
-import { KitDesign, KitDesigns, KitPattern, normalizeKitDesign } from '@/types/team';
+import { readableOn, type ShirtSide } from '@/lib/shirt';
+import { KitCollar, KitDesign, KitDesigns, KitPattern, normalizeKitDesign } from '@/types/team';
 import { KitShirt } from '@/components/shared/KitShirt';
 import { cn } from '@/lib/utils';
 
@@ -40,6 +41,16 @@ const patternOptions: { value: KitPattern; label: string }[] = [
   { value: 'hoops', label: 'Hoops' },
   { value: 'halves', label: 'Halves' },
   { value: 'sash', label: 'Sash' },
+  { value: 'pinstripes', label: 'Pinstripe' },
+  { value: 'band', label: 'Band' },
+  { value: 'chevron', label: 'Chevron' },
+  { value: 'shoulders', label: 'Shoulder' },
+  { value: 'fade', label: 'Fade' },
+];
+
+const collarOptions: { value: KitCollar; label: string }[] = [
+  { value: 'crew', label: 'Crew neck' },
+  { value: 'v', label: 'V-neck' },
 ];
 
 interface ColorPickerProps {
@@ -102,7 +113,8 @@ export const KitDesigner: React.FC<KitDesignerProps> = ({
 }) => {
   const normaliseInitial = (key: keyof KitDesigns): KitDesign => {
     const stored = initialDesigns?.[key];
-    return stored ? normalizeKitDesign(stored) : { ...defaultKit };
+    const design = stored ? normalizeKitDesign(stored) : { ...defaultKit };
+    return { ...design, longSleeves: design.longSleeves ?? key === 'goalkeeper' };
   };
 
   const [designs, setDesigns] = useState<KitDesigns>({
@@ -113,6 +125,7 @@ export const KitDesigner: React.FC<KitDesignerProps> = ({
   });
 
   const [activeKit, setActiveKit] = useState<keyof KitDesigns>('home');
+  const [side, setSide] = useState<ShirtSide>('back');
 
   const kitTypes = [
     { key: 'home' as const, label: 'Home Kit', dot: 'bg-blue-500' },
@@ -197,6 +210,11 @@ export const KitDesigner: React.FC<KitDesignerProps> = ({
                   onChange={(color) => updateKitDesign(activeKit, { shortsColor: color })}
                   label="Shorts Color"
                 />
+                <ColorPicker
+                  value={activeDesign.numberColor || readableOn(activeDesign.shirtColor)}
+                  onChange={(color) => updateKitDesign(activeKit, { numberColor: color })}
+                  label="Number Color"
+                />
               </div>
 
               {/* Pattern Picker */}
@@ -214,6 +232,33 @@ export const KitDesigner: React.FC<KitDesignerProps> = ({
                       {opt.label}
                     </Button>
                   ))}
+                </div>
+              </div>
+
+              {/* Cut */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Collar and sleeves</Label>
+                <div className="flex flex-wrap gap-2">
+                  {collarOptions.map((opt) => (
+                    <Button
+                      key={opt.value}
+                      type="button"
+                      variant={(activeDesign.collarStyle ?? 'crew') === opt.value ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => updateKitDesign(activeKit, { collarStyle: opt.value })}
+                    >
+                      {opt.label}
+                    </Button>
+                  ))}
+                  <Button
+                    type="button"
+                    variant={activeDesign.longSleeves ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={!!activeDesign.longSleeves}
+                    onClick={() => updateKitDesign(activeKit, { longSleeves: !activeDesign.longSleeves })}
+                  >
+                    Long sleeves
+                  </Button>
                 </div>
               </div>
 
@@ -244,7 +289,10 @@ export const KitDesigner: React.FC<KitDesignerProps> = ({
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center py-8 gap-4">
-              <KitShirt design={activeDesign} squadNumber={9} size={200} />
+              <KitShirt design={activeDesign} squadNumber={9} size={240} side={side} />
+              <Button type="button" variant="outline" size="sm" onClick={() => setSide(side === 'back' ? 'front' : 'back')}>
+                {side === 'back' ? 'Show front' : 'Show back'}
+              </Button>
               <div className="flex items-center gap-3">
                 {/* Shorts preview */}
                 <div

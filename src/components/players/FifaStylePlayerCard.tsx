@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect, useRef } from 'react';
@@ -366,21 +367,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
   const captainCount = player.matchStats?.captainGames || 0;
   const potmCount = player.matchStats?.playerOfTheMatchCount || 0;
 
-  // Updated displayName logic
-  let determinedDisplayName = player.name || 'No Name';
-  const nameOnShirtValue = player.kit_sizes?.nameOnShirt;
-
-  if (nameOnShirtValue && nameOnShirtValue.trim() !== "") {
-    const playerFullNameParts = player.name ? player.name.split(' ') : [];
-    // Handle cases where player.name might be just a surname or single name
-    const playerLastName = playerFullNameParts.length > 0 ? playerFullNameParts[playerFullNameParts.length - 1]! : '';
-    
-    // Use nameOnShirt if it's different from the extracted last name, 
-    // OR if player.name is a single word (suggesting nameOnShirt is a deliberate choice like a nickname).
-    if (nameOnShirtValue.trim().toLowerCase() !== playerLastName.trim().toLowerCase() || playerFullNameParts.length <= 1) {
-      determinedDisplayName = nameOnShirtValue.trim();
-    }
-  }
+  const determinedDisplayName = shownName(player, 'No Name');
 
   const openEditorWithFile = (file: File) => {
     if (isHeicFormat(file)) {

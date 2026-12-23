@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -190,7 +191,7 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
                         {player.photo_url ? (
                           <img 
                             src={player.photo_url} 
-                            alt={player.name}
+                            alt={shownName(player)}
                             className="w-10 h-10 rounded-full flex-shrink-0"
                           />
                         ) : (
@@ -199,7 +200,7 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
                           </div>
                         )}
                         <div className="min-w-0">
-                          <CardTitle className="text-base sm:text-lg truncate">{player.name}</CardTitle>
+                          <CardTitle className="text-base sm:text-lg truncate">{shownName(player)}</CardTitle>
                           <CardDescription className="text-xs">#{player.squad_number}</CardDescription>
                         </div>
                       </div>

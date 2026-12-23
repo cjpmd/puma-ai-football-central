@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   DndContext, 
@@ -31,7 +32,6 @@ import { getFormationsByFormat } from '@/utils/formationUtils';
 import { useMobileDetection } from '@/hooks/useMobileDetection';
 import { PlayerShirtFallback } from '@/components/shared/PlayerShirtFallback';
 import { KitDesign } from '@/types/team';
-import { formatPlayerName } from '@/utils/nameUtils';
 import FPLPitch from './FPLPitch';
 
 interface GameDayStyleFormationEditorProps {
@@ -39,7 +39,6 @@ interface GameDayStyleFormationEditorProps {
   periods: FormationPeriod[];
   gameFormat: string;
   globalCaptainId?: string;
-  nameDisplayOption?: 'surname' | 'firstName' | 'fullName' | 'initials';
   onPeriodsChange: (periods: FormationPeriod[]) => void;
   onCaptainChange: (captainId: string) => void;
   gameDuration?: number;
@@ -55,7 +54,6 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
   periods,
   gameFormat,
   globalCaptainId,
-  nameDisplayOption = 'surname',
   onPeriodsChange,
   onCaptainChange,
   gameDuration = 50,
@@ -572,7 +570,6 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                       position={position}
                       {...(player !== undefined ? { player } : {})}
                       isCaptain={isCaptain}
-                      nameDisplayOption={nameDisplayOption}
                     />
                     
                     {/* Render draggable FPL-style player token on top */}
@@ -586,7 +583,6 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                         positionIndex={index}
                         {...(kitDesign !== undefined ? { kitDesign } : {})}
                         {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
-                        nameDisplayOption={nameDisplayOption}
                         gameFormat={gameFormat}
                       />
                     )}
@@ -718,7 +714,6 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
             id={`substitutes-${currentPeriod.id}`}
             substitutes={getSubstitutePlayers()}
             globalCaptainId={globalCaptainId}
-            nameDisplayOption={nameDisplayOption}
             compact
             kitDesign={kitDesign}
             goalkeeperKitDesign={goalkeeperKitDesign}
@@ -745,7 +740,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                       : 'bg-white/8 border-white/15 text-white/85'
                 }`}
               >
-                <span className="font-medium">{formatPlayerName(player.name, nameDisplayOption)}</span>
+                <span className="font-medium">{shownName(player)}</span>
                 <span className="text-white/55">{minutes}'</span>
               </div>
             ))}
@@ -759,7 +754,6 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
           <PlayerIcon
             player={draggedPlayer}
             isCaptain={draggedPlayer.id === globalCaptainId}
-            nameDisplayOption={nameDisplayOption}
             isCircular={true}
             isDragging
           />

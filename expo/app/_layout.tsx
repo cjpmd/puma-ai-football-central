@@ -131,6 +131,7 @@ function Screens() {
         <Stack.Screen name="past" options={pushed("Fixtures")} />
         <Stack.Screen name="change-password" options={pushed("Me")} />
         <Stack.Screen name="join" options={pushed("Back")} />
+        <Stack.Screen name="new-team" options={pushed("Back")} />
         <Stack.Screen name="delete-account" options={pushed("Me")} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo="/">

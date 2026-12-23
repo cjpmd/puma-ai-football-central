@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -357,7 +358,7 @@ export const EventAvailabilitySection: React.FC<EventAvailabilitySectionProps> =
                         setHasChanges(true);
                       }}
                     />
-                    <span className="text-sm">{player.name}</span>
+                    <span className="text-sm">{shownName(player)}</span>
                   </label>
                 ))}
               </div>

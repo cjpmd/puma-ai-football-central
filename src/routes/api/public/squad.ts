@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { isTeamStaff, loadCaller, requireTeamAccess, scoresVisible } from "@/lib/phone-data.server";
+import { isTeamStaff, loadCaller, playerNames, requireTeamAccess, scoresVisible } from "@/lib/phone-data.server";
 import { parseScores, seasonRecord } from "@/lib/phone-rules";
 
 const Squad = z.object({
@@ -28,10 +28,11 @@ export const Route = createFileRoute("/api/public/squad")({
           const caller = await loadCaller(supabase, userId);
           requireTeamAccess(caller, input.teamId);
 
-          const [players, team, showScores] = await Promise.all([
+          const [players, team, showScores, shown] = await Promise.all([
             supabase.from("players").select("id, name, squad_number, type, photo_url, status").eq("team_id", input.teamId).order("squad_number").limit(200),
             supabase.from("teams").select("season_start, season_end").eq("id", input.teamId).maybeSingle(),
             scoresVisible(supabase, caller, input.teamId),
+            playerNames(supabase, [input.teamId]),
           ]);
           if (players.error) throw players.error;
           if (team.error) throw team.error;
@@ -58,7 +59,7 @@ export const Route = createFileRoute("/api/public/squad")({
               .filter((player) => player.status !== "left")
               .map((player) => ({
                 id: player.id,
-                name: player.name,
+                name: shown(player),
                 squadNumber: player.squad_number,
                 goalkeeper: player.type === "goalkeeper",
                 photoUrl: player.photo_url,

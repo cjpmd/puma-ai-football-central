@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -129,13 +130,13 @@ const PlayerManagementTab = () => {
       queryClient.invalidateQueries({ queryKey: ['active-players', selectedTeamId] });
       toast({
         title: 'Photo Deleted',
-        description: `Photo for ${updatedPlayer.name} has been successfully deleted.`,
+        description: `Photo for ${shownName(updatedPlayer)} has been successfully deleted.`,
       });
     },
     onError: (error: any, variables) => {
       toast({
         title: 'Error Deleting Photo',
-        description: error.message || `Failed to delete photo for ${variables.name}.`,
+        description: error.message || `Failed to delete photo for ${shownName(variables)}.`,
         variant: 'destructive',
       });
     },
@@ -184,7 +185,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleManageParents for player: ${player.name}`);
     toast({
       title: 'Parents (handler called)',
-      description: `Parents for: ${player.name}`,
+      description: `Parents for: ${shownName(player)}`,
     });
     handleModalOpen('parents', player);
   };
@@ -193,9 +194,9 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleRemoveFromSquad for player: ${player.name}`);
     toast({
       title: 'Remove from Squad (handler called)',
-      description: `Remove from squad: ${player.name}`,
+      description: `Remove from squad: ${shownName(player)}`,
     });
-    if (window.confirm(`Are you sure you want to remove ${player.name} from the squad?`)) {
+    if (window.confirm(`Are you sure you want to remove ${shownName(player)} from the squad?`)) {
       removePlayerMutation.mutate(player.id);
     }
   };
@@ -224,7 +225,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleSaveFunStats for player: ${player.name}`, stats);
     toast({
       title: 'Fun Stats (handler called)',
-      description: `Saving fun stats for: ${player.name}`,
+      description: `Saving fun stats for: ${shownName(player)}`,
     });
     updatePlayerMutation.mutate({
       id: player.id,
@@ -236,7 +237,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleSavePlayStyle for player: ${player.name}`, playStyles);
     toast({
       title: 'Play Style (handler called)',
-      description: `Saving play styles for: ${player.name}`,
+      description: `Saving play styles for: ${shownName(player)}`,
     });
     updatePlayerMutation.mutate({
       id: player.id,
@@ -248,7 +249,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleSaveCardDesign for player: ${player.name}`, designId);
     toast({
       title: 'Card Design (handler called)',
-      description: `Saving card design for: ${player.name}`,
+      description: `Saving card design for: ${shownName(player)}`,
     });
     updatePlayerMutation.mutate({
       id: player.id,
@@ -260,7 +261,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleManageAttributes for player: ${player.name}`);
     toast({
       title: 'Attributes (handler called)',
-      description: `Attributes for: ${player.name}`,
+      description: `Attributes for: ${shownName(player)}`,
     });
     handleModalOpen('attributes', player);
   };
@@ -269,7 +270,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleManageObjectives for player: ${player.name}`);
     toast({
       title: 'Objectives (handler called)',
-      description: `Objectives for: ${player.name}`,
+      description: `Objectives for: ${shownName(player)}`,
     });
     handleModalOpen('objectives', player);
   };
@@ -278,7 +279,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleManageComments for player: ${player.name}`);
     toast({
       title: 'Comments (handler called)',
-      description: `Comments for: ${player.name}`,
+      description: `Comments for: ${shownName(player)}`,
     });
     handleModalOpen('comments', player);
   };
@@ -287,7 +288,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleViewStats for player: ${player.name}`);
     toast({
       title: 'View Stats (handler called)',
-      description: `Stats for: ${player.name}`,
+      description: `Stats for: ${shownName(player)}`,
     });
     handleModalOpen('stats', player);
   };
@@ -296,7 +297,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleViewHistory for player: ${player.name}`);
     toast({
       title: 'History (handler called)',
-      description: `History for: ${player.name}`,
+      description: `History for: ${shownName(player)}`,
     });
     handleModalOpen('history', player);
   };
@@ -310,7 +311,7 @@ const PlayerManagementTab = () => {
     logger.log(`[PlayerTab] handleLeaveTeam for player: ${player.name}`);
     toast({
       title: 'Leave Team (handler called)',
-      description: `Leave team dialog for: ${player.name}`,
+      description: `Leave team dialog for: ${shownName(player)}`,
     });
     handleModalOpen('leave', player);
   };
@@ -320,7 +321,7 @@ const PlayerManagementTab = () => {
     dataTransferOptions: { full: boolean; attributes: boolean; comments: boolean; objectives: boolean; events: boolean; performanceHistory: boolean };
   }) => {
     if (!selectedPlayer) return;
-    if (!window.confirm(`Confirm transfer of ${selectedPlayer.name} to the selected team? This cannot be undone.`)) return;
+    if (!window.confirm(`Confirm transfer of ${shownName(selectedPlayer)} to the selected team? This cannot be undone.`)) return;
 
     try {
       const updateData: Record<string, any> = { team_id: data.toTeamId };
@@ -370,7 +371,7 @@ const PlayerManagementTab = () => {
 
       handleModalClose();
       queryClient.invalidateQueries({ queryKey: ['active-players'] });
-      toast({ title: 'Transfer Complete', description: `${selectedPlayer.name} has been transferred successfully.` });
+      toast({ title: 'Transfer Complete', description: `${shownName(selectedPlayer)} has been transferred successfully.` });
     } catch (error: any) {
       toast({ title: 'Transfer Failed', description: error.message || 'Failed to complete transfer', variant: 'destructive' });
     }
@@ -569,7 +570,7 @@ const PlayerManagementTab = () => {
                         <TableRow key={player.id}>
                           <TableCell>
                             <div>
-                              <p className="font-medium">{player.name}</p>
+                              <p className="font-medium">{shownName(player)}</p>
                               <p className="text-sm text-muted-foreground">
                                 {player.type === 'goalkeeper' ? 'Goalkeeper' : 'Outfield Player'}
                               </p>

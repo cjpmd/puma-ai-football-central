@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -304,7 +305,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
                     htmlFor={`bulk-player-${player.id}`}
                     className="text-sm font-normal cursor-pointer"
                   >
-                    {player.name}
+                    {shownName(player)}
                   </Label>
                 </div>
               ))}
@@ -316,7 +317,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
                   const player = players.find(p => p.id === playerId);
                   return (
                     <Badge key={playerId} variant="secondary" className="text-xs">
-                      {player?.name}
+                      {shownName(player, '')}
                     </Badge>
                   );
                 })}

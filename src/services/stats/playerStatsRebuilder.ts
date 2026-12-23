@@ -2,9 +2,6 @@
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 
-// Define Mason's player ID for debugging
-const masonPlayerId = 'bb4de0de-c98c-485b-85b6-b70dd67736e4';
-
 // Define types for the JSON data structures
 interface PlayerPosition {
   playerId?: string;
@@ -52,30 +49,6 @@ export const playerStatsRebuilder = {
       }
       
       logger.log('✅ Successfully updated all player match statistics');
-
-      // Step 3: Final verification of Mason's Ferry data
-      logger.log('🔍 FINAL VERIFICATION - Mason\'s Ferry data:');
-      const { data: masonFerryStats, error: ferryStatsError } = await supabase
-        .from('event_player_stats')
-        .select(`
-          position,
-          minutes_played,
-          is_substitute,
-          events!inner(title, opponent, date)
-        `)
-        .eq('player_id', masonPlayerId)
-        .or('events.opponent.ilike.%ferry%,events.title.ilike.%ferry%')
-        .order('events(date)', { ascending: false });
-
-      if (ferryStatsError) {
-        logger.error('Error fetching Mason Ferry stats:', ferryStatsError);
-      } else {
-        logger.log(`Found ${masonFerryStats?.length || 0} Mason Ferry records:`);
-        masonFerryStats?.forEach((stat, index) => {
-          const event = stat.events;
-          logger.log(`  ${index + 1}. ${event?.title} vs ${event?.opponent} (${event?.date}): Position="${stat.position}", Minutes=${stat.minutes_played}`);
-        });
-      }
 
       logger.log('🎉 SAFE DATABASE REBUILD COMPLETED SUCCESSFULLY');
       

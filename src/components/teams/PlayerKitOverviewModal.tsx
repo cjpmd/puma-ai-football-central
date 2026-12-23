@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -183,7 +184,7 @@ export const PlayerKitOverviewModal: React.FC<PlayerKitOverviewModalProps> = ({
                         return (
                           <div key={player.id} className="flex items-center justify-between p-2 border rounded">
                             <span className="font-medium">
-                              {player.name} (#{player.squad_number})
+                              {shownName(player)} (#{player.squad_number})
                             </span>
                             <Badge 
                               variant={size === 'Not set' ? 'destructive' : 'secondary'}

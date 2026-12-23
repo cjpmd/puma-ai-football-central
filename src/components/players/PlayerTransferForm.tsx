@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { z } from 'zod';
@@ -135,7 +136,7 @@ export const PlayerTransferForm: React.FC<PlayerTransferFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 py-4">
       <p className="text-muted-foreground">
-        You are about to transfer {player.name} to another team. Select the destination team and what data should be transferred.
+        You are about to transfer {shownName(player)} to another team. Select the destination team and what data should be transferred.
       </p>
 
       <div className="space-y-2">

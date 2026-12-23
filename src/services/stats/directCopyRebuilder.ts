@@ -102,11 +102,6 @@ export const directCopyRebuilder = {
           };
 
           recordsToInsert.push(statRecord);
-          
-          // Special logging for Mason to verify the direct copy
-          if (playerId === 'bb4de0de-c98c-485b-85b6-b70dd67736e4') {
-            logger.log(`MASON DIRECT COPY: Event ${selection.event_id}, Original Position: "${position}", Original Minutes: ${minutes}`);
-          }
         }
       }
 
@@ -136,30 +131,6 @@ export const directCopyRebuilder = {
       }
       
       logger.log('✅ Successfully updated all player match statistics');
-
-      // Step 6: Verify Mason's Ferry data after direct copy
-      logger.log('🔍 VERIFICATION - Mason\'s data after direct copy:');
-      const { data: masonStats, error: masonError } = await supabase
-        .from('event_player_stats')
-        .select(`
-          position,
-          minutes_played,
-          is_substitute,
-          events!inner(title, opponent, date)
-        `)
-        .eq('player_id', 'bb4de0de-c98c-485b-85b6-b70dd67736e4')
-        .or('events.opponent.ilike.%ferry%,events.title.ilike.%ferry%')
-        .order('events(date)', { ascending: false });
-
-      if (masonError) {
-        logger.error('Error fetching Mason verification:', masonError);
-      } else {
-        logger.log(`Mason has ${masonStats?.length || 0} Ferry records after direct copy:`);
-        masonStats?.forEach((stat, index) => {
-          const event = stat.events;
-          logger.log(`  ${index + 1}. ${event?.title} vs ${event?.opponent}: Position="${stat.position}", Minutes=${stat.minutes_played}`);
-        });
-      }
 
       logger.log('🎉 DIRECT COPY REBUILD COMPLETED - Positions should now match team selections exactly');
       

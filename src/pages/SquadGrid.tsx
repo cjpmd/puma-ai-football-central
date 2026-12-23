@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeDashboardLayout } from "@/components/layout/SafeDashboardLayout";
@@ -133,7 +134,7 @@ export default function SquadGrid() {
                       <p className="text-xs text-muted-foreground font-medium">Dual Reg</p>
                       {teamDual.map((d: any) => (
                         <div key={d.id} className="flex items-center gap-2 text-xs">
-                          <Badge variant="outline" className="text-xs bg-blue-500/10 text-blue-300 border-blue-500/30">{d.player?.name}</Badge>
+                          <Badge variant="outline" className="text-xs bg-blue-500/10 text-blue-300 border-blue-500/30">{shownName({ ...d.player, id: d.player_id })}</Badge>
                           <span className="text-muted-foreground">{d.home_team?.name} &#8596; {d.guest_team?.name}</span>
                         </div>
                       ))}
@@ -154,7 +155,7 @@ export default function SquadGrid() {
             <CardContent className="space-y-2">
               {(promotions as any[]).map((p) => (
                 <div key={p.id} className="flex items-center justify-between text-sm py-1.5 border-b border-border/40 last:border-0">
-                  <span className="font-medium">{p.player?.name}</span>
+                  <span className="font-medium">{shownName({ ...p.player, id: p.player_id })}</span>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>{p.from_team?.name ?? "—"}</span>
                     <ArrowUpRight className="h-3 w-3" />

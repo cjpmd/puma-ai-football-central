@@ -1,12 +1,13 @@
+import { shownName } from '@/lib/playerNames';
 import React from 'react';
 import { KitShirt } from '@/components/shared/KitShirt';
-import { KitDesign, NameDisplayOption } from '@/types/team';
-import { formatPlayerName } from '@/utils/nameUtils';
+import { KitDesign } from '@/types/team';
 
 type PositionGroup = 'goalkeeper' | 'defender' | 'midfielder' | 'forward';
 type TokenSize = 'pitch' | 'bench';
 
 interface FPLPlayerTokenProps {
+  /** As it should read under the shirt: callers pass `shownName(player)`. */
   name: string;
   squadNumber?: number | string;
   positionGroup: PositionGroup;
@@ -15,7 +16,6 @@ interface FPLPlayerTokenProps {
   className?: string;
   kitDesign?: KitDesign;
   goalkeeperKitDesign?: KitDesign;
-  nameDisplayOption?: NameDisplayOption;
   /** Position abbreviation rendered as a muted secondary line under the name (e.g. "DC · 4") */
   positionAbbr?: string;
   /** Game format — drives shirt sizing on the pitch so 11 players never overlap. */
@@ -68,7 +68,6 @@ export const FPLPlayerToken: React.FC<FPLPlayerTokenProps> = ({
   className = '',
   kitDesign,
   goalkeeperKitDesign,
-  nameDisplayOption = 'surname',
   positionAbbr,
   gameFormat,
   isMobile = false,
@@ -84,7 +83,11 @@ export const FPLPlayerToken: React.FC<FPLPlayerTokenProps> = ({
     : BENCH_SIZE;
   const nameMaxWidth = isPitch ? sizing!.nameMaxWidth : BENCH_NAME_MAX;
 
-  const effectiveKitDesign = positionGroup === 'goalkeeper' ? goalkeeperKitDesign : kitDesign;
+  // A keeper's kit saved before sleeves could be chosen is long-sleeved.
+  const effectiveKitDesign =
+    positionGroup === 'goalkeeper'
+      ? goalkeeperKitDesign && { ...goalkeeperKitDesign, longSleeves: goalkeeperKitDesign.longSleeves ?? true }
+      : kitDesign;
   const fallbackPrimary = getDefaultShirtColor(positionGroup);
 
   return (
@@ -105,7 +108,7 @@ export const FPLPlayerToken: React.FC<FPLPlayerTokenProps> = ({
 
       {/* Player name — dark glass pill (with optional position·# meta line) */}
       <div className="fpl-player-name-glass" style={{ maxWidth: nameMaxWidth }}>
-        <div>{formatPlayerName(name, nameDisplayOption)}</div>
+        <div>{name}</div>
         {positionAbbr && (
           <div className="fpl-player-meta-line">
             {positionAbbr}

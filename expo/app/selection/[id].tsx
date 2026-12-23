@@ -4,6 +4,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MenuButton, Stepper } from "@/components/native";
+import { PitchBoard } from "@/components/Pitch";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -11,13 +12,11 @@ import { ApiError, getSelection, saveSelection } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { type PickedPeriod, type PickedTeam, placeInSlot, placeOf, type Selection, toggleBench, withFormation } from "@/lib/selection";
-import { space, useThemeColors } from "@/lib/theme";
+import { space } from "@/lib/theme";
 import { serverReason } from "@/lib/problem";
 
-const TOKEN = 40;
 const chipOn = "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-primary px-4";
 const chipOff = "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-secondary px-4 active:bg-primary/15";
-const surname = (name: string) => name.trim().split(/\s+/).slice(-1)[0] ?? name;
 
 /** Picking the team for an event: the shape, who plays where in each period, the bench and the captain. */
 export default function SelectionScreen() {
@@ -25,7 +24,6 @@ export default function SelectionScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const toast = useToast();
-  const c = useThemeColors();
   const [selection, setSelection] = useState<Selection | null>(null);
   const [teams, setTeams] = useState<PickedTeam[]>([]);
   const [teamIndex, setTeamIndex] = useState(0);
@@ -176,7 +174,7 @@ export default function SelectionScreen() {
           }))}
         />
         <MenuButton
-          label={team.captainId ? `Captain ${surname(nameOf(team.captainId))}` : "Choose captain"}
+          label={team.captainId ? `Captain ${selection.squad.find((player) => player.id === team.captainId)?.name ?? "Player"}` : "Choose captain"}
           actions={[
             ...captainChoices.map((playerId) => ({ label: nameOf(playerId), onPress: () => editTeam((current) => ({ ...current, captainId: playerId })) })),
             { label: "No captain", onPress: () => editTeam((current) => ({ ...current, captainId: null })) },
@@ -194,49 +192,26 @@ export default function SelectionScreen() {
       </View>
       <Stepper label="Minutes in this period" value={period.minutes} min={1} max={200} step={5} onChange={(minutes) => editPeriod((current) => ({ ...current, minutes }))} />
 
-      <View className="mt-item overflow-hidden rounded-card bg-card" style={{ aspectRatio: 0.78, borderWidth: 1, borderColor: c.border }}>
-        <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: c.success, opacity: 0.12 }} />
-        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: "50%", borderTopWidth: 1, borderColor: c.success, opacity: 0.35 }} />
-        {formation.positions.map((position, index) => {
-          const holder = period.starters.find((entry) => entry.slot === index)?.playerId;
-          const player = holder ? selection.squad.find((entry) => entry.id === holder) : undefined;
-          const chosen = slot === index;
-          return (
-            <Pressable
-              key={index}
-              accessibilityRole="button"
-              accessibilityState={{ selected: chosen }}
-              accessibilityLabel={`${position.name}, ${player ? player.name : "empty"}`}
-              onPress={() => {
-                tick();
-                setSlot(chosen ? null : index);
-              }}
-              style={{
-                position: "absolute",
-                left: `${Math.min(88, Math.max(12, position.x))}%`,
-                top: `${Math.min(90, Math.max(8, position.y))}%`,
-                width: 84,
-                minHeight: 60,
-                marginLeft: -42,
-                marginTop: -TOKEN / 2 - 8,
-                alignItems: "center",
-              }}
-            >
-              <View
-                className={player ? "items-center justify-center bg-primary" : "items-center justify-center bg-secondary"}
-                style={{ width: TOKEN, height: TOKEN, borderRadius: TOKEN / 2, borderWidth: chosen ? 3 : 1, borderColor: chosen ? c.foreground : c.border }}
-              >
-                <Text className={player ? "font-display text-[20px] leading-[24px] text-primary-foreground" : "text-[12px] font-semibold text-muted-foreground"}>
-                  {player ? player.squadNumber : position.short}
-                </Text>
-              </View>
-              <Text className="mt-[2px] text-[12px] font-semibold leading-[15px] text-foreground" numberOfLines={1}>
-                {player ? `${surname(player.name)}${team.captainId === player.id ? " (C)" : ""}` : ""}
-              </Text>
-              {player ? <Text className="text-[11px] leading-[13px] text-muted-foreground">{position.short}</Text> : null}
-            </Pressable>
-          );
-        })}
+      <View className="mt-item">
+        <PitchBoard
+          look={selection.look}
+          chosen={slot}
+          onPress={(index) => {
+            tick();
+            setSlot(slot === index ? null : index);
+          }}
+          players={formation.positions.map((position, index) => {
+            const holder = period.starters.find((entry) => entry.slot === index)?.playerId;
+            const player = holder ? selection.squad.find((entry) => entry.id === holder) : undefined;
+            return {
+              key: `${formation.id}-${index}`,
+              x: position.x,
+              y: position.y,
+              position: position.short,
+              player: player ? { name: player.name, number: player.squadNumber, captain: team.captainId === player.id } : null,
+            };
+          })}
+        />
       </View>
 
       <Text className="mt-item text-[15px] leading-[20px] text-muted-foreground">

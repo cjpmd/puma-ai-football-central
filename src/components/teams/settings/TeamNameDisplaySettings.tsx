@@ -1,3 +1,5 @@
+import { setTeamNameDisplay } from '@/lib/playerNames';
+import { nameDisplayOf } from '@/utils/nameUtils';
 
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
@@ -20,7 +22,7 @@ export const TeamNameDisplaySettings: React.FC<TeamNameDisplaySettingsProps> = (
   onUpdate
 }) => {
   const [nameDisplayOption, setNameDisplayOption] = useState<NameDisplayOption>(
-    team.nameDisplayOption || 'surname'
+    nameDisplayOf(team.nameDisplayOption)
   );
   const [saving, setSaving] = useState(false);
 
@@ -28,7 +30,7 @@ export const TeamNameDisplaySettings: React.FC<TeamNameDisplaySettingsProps> = (
     { value: 'firstName', label: 'First Name Only', example: 'John' },
     { value: 'surname', label: 'Surname Only', example: 'Smith' },
     { value: 'fullName', label: 'Full Name', example: 'John Smith' },
-    { value: 'initials', label: 'Initials', example: 'J.S.' }
+    { value: 'initials', label: 'Initials', example: 'JS' }
   ];
 
   const handleSave = async () => {
@@ -39,6 +41,7 @@ export const TeamNameDisplaySettings: React.FC<TeamNameDisplaySettingsProps> = (
       await teamsService.updateTeam(team.id, { name_display_option: nameDisplayOption });
 
       logger.log('Name display option saved successfully');
+      setTeamNameDisplay(team.id, nameDisplayOption);
       onUpdate({ nameDisplayOption });
       toast.success('Name display setting updated successfully');
     } catch (error) {
@@ -58,7 +61,8 @@ export const TeamNameDisplaySettings: React.FC<TeamNameDisplaySettingsProps> = (
             Player Name Display
           </CardTitle>
           <CardDescription>
-            Choose how player names are displayed in formation overviews and team selections.
+            Choose how player names are shown everywhere: squads, line-ups, match reports, training and kit. Players who
+            would look the same get an extra initial, such as Rory S. The full name stays in the form for editing a player.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

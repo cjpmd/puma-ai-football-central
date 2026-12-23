@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -280,7 +281,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            Parent Management - {player.name}
+            Parent Management - {shownName(player)}
           </DialogTitle>
         </DialogHeader>
         

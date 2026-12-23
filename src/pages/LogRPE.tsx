@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
 import { useParams } from '@/lib/router-compat';
 import { supabase as supabaseClient } from '@/integrations/supabase/client';
@@ -91,7 +92,7 @@ export default function LogRPE() {
       <Card className="w-full max-w-sm">
         <CardContent className="p-6 text-center">
           <p className="font-semibold text-emerald-400">Saved!</p>
-          <p className="text-sm text-muted-foreground mt-1">RPE logged for {player.name}.</p>
+          <p className="text-sm text-muted-foreground mt-1">RPE logged for {shownName(player)}.</p>
         </CardContent>
       </Card>
     </div>
@@ -102,7 +103,7 @@ export default function LogRPE() {
       <Card className="w-full max-w-sm">
         <CardHeader><CardTitle>Log Training Load</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">Player: <strong>{player.name}</strong></p>
+          <p className="text-sm text-muted-foreground">Player: <strong>{shownName(player)}</strong></p>
 
           <div className="space-y-1">
             <Label>Session Date</Label>

@@ -1334,8 +1334,27 @@
                           "stripes",
                           "hoops",
                           "halves",
-                          "sash"
+                          "sash",
+                          "pinstripes",
+                          "band",
+                          "chevron",
+                          "shoulders",
+                          "fade"
                         ]
+                      },
+                      "numberColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "collarStyle": {
+                        "type": "string",
+                        "enum": [
+                          "crew",
+                          "v"
+                        ]
+                      },
+                      "longSleeves": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -1791,8 +1810,27 @@
                         "stripes",
                         "hoops",
                         "halves",
-                        "sash"
+                        "sash",
+                        "pinstripes",
+                        "band",
+                        "chevron",
+                        "shoulders",
+                        "fade"
                       ]
+                    },
+                    "numberColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "collarStyle": {
+                      "type": "string",
+                      "enum": [
+                        "crew",
+                        "v"
+                      ]
+                    },
+                    "longSleeves": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1802,7 +1840,10 @@
                     "shortsColor",
                     "socksColor",
                     "collarColor",
-                    "pattern"
+                    "pattern",
+                    "numberColor",
+                    "collarStyle",
+                    "longSleeves"
                   ],
                   "additionalProperties": false
                 }
@@ -2800,6 +2841,71 @@
       }
     },
     {
+      "name": "createTeam",
+      "method": "POST",
+      "path": "/api/public/teams",
+      "file": "src/routes/api/public/teams.ts",
+      "summary": "Starts a team with the caller as its manager, and gives it a join code to hand out",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "ageGroup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "4-a-side",
+              "5-a-side",
+              "7-a-side",
+              "9-a-side",
+              "11-a-side"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "ageGroup",
+          "format"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "joinCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "teamId",
+          "joinCode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteAccount",
       "method": "DELETE",
       "path": "/api/public/account",
@@ -2852,6 +2958,82 @@
         },
         "required": [
           "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "findJoinCode",
+      "method": "GET",
+      "path": "/api/public/code",
+      "file": "src/routes/api/public/code.ts",
+      "summary": "What any code opens, so the person can check it before joining: a team, or one player as their parent or as themselves",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "team",
+              "parent",
+              "player"
+            ]
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "clubName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "playerName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "teamId",
+          "teamName",
+          "clubName",
+          "playerName",
+          "expired"
         ],
         "additionalProperties": false
       }
@@ -4108,6 +4290,10 @@
                                 }
                               ]
                             },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
+                            },
                             "position": {
                               "type": "string"
                             },
@@ -4124,6 +4310,7 @@
                           "required": [
                             "name",
                             "squadNumber",
+                            "goalkeeper",
                             "position",
                             "x",
                             "y",
@@ -4149,11 +4336,16 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "name",
-                            "squadNumber"
+                            "squadNumber",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -4177,6 +4369,181 @@
               ],
               "additionalProperties": false
             }
+          },
+          "lineupLook": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "teamName": {
+                    "type": "string"
+                  },
+                  "gameFormat": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "kit": {
+                    "type": "object",
+                    "properties": {
+                      "shirtColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "sleeveColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "stripeColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "shortsColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "socksColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "collarColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "enum": [
+                          "solid",
+                          "stripes",
+                          "hoops",
+                          "halves",
+                          "sash",
+                          "pinstripes",
+                          "band",
+                          "chevron",
+                          "shoulders",
+                          "fade"
+                        ]
+                      },
+                      "numberColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "collarStyle": {
+                        "type": "string",
+                        "enum": [
+                          "crew",
+                          "v"
+                        ]
+                      },
+                      "longSleeves": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "shirtColor",
+                      "sleeveColor",
+                      "stripeColor",
+                      "shortsColor",
+                      "socksColor",
+                      "collarColor",
+                      "pattern",
+                      "numberColor",
+                      "collarStyle",
+                      "longSleeves"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "keeperKit": {
+                    "type": "object",
+                    "properties": {
+                      "shirtColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "sleeveColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "stripeColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "shortsColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "socksColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "collarColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "enum": [
+                          "solid",
+                          "stripes",
+                          "hoops",
+                          "halves",
+                          "sash",
+                          "pinstripes",
+                          "band",
+                          "chevron",
+                          "shoulders",
+                          "fade"
+                        ]
+                      },
+                      "numberColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "collarStyle": {
+                        "type": "string",
+                        "enum": [
+                          "crew",
+                          "v"
+                        ]
+                      },
+                      "longSleeves": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "shirtColor",
+                      "sleeveColor",
+                      "stripeColor",
+                      "shortsColor",
+                      "socksColor",
+                      "collarColor",
+                      "pattern",
+                      "numberColor",
+                      "collarStyle",
+                      "longSleeves"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "teamName",
+                  "gameFormat",
+                  "kit",
+                  "keeperKit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "canManage": {
             "default": false,
@@ -4212,6 +4579,7 @@
           "squadReplies",
           "squadAnswers",
           "lineups",
+          "lineupLook",
           "canManage",
           "entered"
         ],
@@ -4679,6 +5047,27 @@
               ],
               "additionalProperties": false
             }
+          },
+          "waitingFor": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -4687,7 +5076,8 @@
           "email",
           "avatarUrl",
           "teams",
-          "players"
+          "players",
+          "waitingFor"
         ],
         "additionalProperties": false
       }
@@ -4802,6 +5192,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           },
           "name": {
+            "type": "string"
+          },
+          "shownName": {
             "type": "string"
           },
           "squadNumber": {
@@ -5328,6 +5721,7 @@
         "required": [
           "id",
           "name",
+          "shownName",
           "squadNumber",
           "goalkeeper",
           "photoUrl",
@@ -5786,6 +6180,173 @@
               ],
               "additionalProperties": false
             }
+          },
+          "look": {
+            "type": "object",
+            "properties": {
+              "teamName": {
+                "type": "string"
+              },
+              "gameFormat": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              },
+              "keeperKit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "teamName",
+              "gameFormat",
+              "kit",
+              "keeperKit"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -5796,7 +6357,8 @@
           "formations",
           "categories",
           "squad",
-          "teams"
+          "teams",
+          "look"
         ],
         "additionalProperties": false
       }
@@ -6525,8 +7087,27 @@
                         "stripes",
                         "hoops",
                         "halves",
-                        "sash"
+                        "sash",
+                        "pinstripes",
+                        "band",
+                        "chevron",
+                        "shoulders",
+                        "fade"
                       ]
+                    },
+                    "numberColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "collarStyle": {
+                      "type": "string",
+                      "enum": [
+                        "crew",
+                        "v"
+                      ]
+                    },
+                    "longSleeves": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -6536,7 +7117,10 @@
                     "shortsColor",
                     "socksColor",
                     "collarColor",
-                    "pattern"
+                    "pattern",
+                    "numberColor",
+                    "collarStyle",
+                    "longSleeves"
                   ],
                   "additionalProperties": false
                 }
@@ -6864,7 +7448,7 @@
       "method": "POST",
       "path": "/api/public/join",
       "file": "src/routes/api/public/join.ts",
-      "summary": "Joins a team with its code: a parent or player links to a player with that player's code, staff ask the team to approve them",
+      "summary": "Joins a team: a parent or player with that player's code, staff with the team's code and its staff's approval",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -6873,7 +7457,7 @@
           "teamCode": {
             "type": "string",
             "minLength": 4,
-            "maxLength": 20
+            "maxLength": 24
           },
           "as": {
             "type": "string",
@@ -6886,11 +7470,10 @@
           "playerCode": {
             "type": "string",
             "minLength": 4,
-            "maxLength": 20
+            "maxLength": 24
           }
         },
         "required": [
-          "teamCode",
           "as"
         ]
       },
@@ -6898,6 +7481,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
           "teamName": {
             "type": "string"
           },
@@ -6916,6 +7504,7 @@
           }
         },
         "required": [
+          "teamId",
           "teamName",
           "pending",
           "playerName"
@@ -11025,6 +11614,173 @@
               ],
               "additionalProperties": false
             }
+          },
+          "look": {
+            "type": "object",
+            "properties": {
+              "teamName": {
+                "type": "string"
+              },
+              "gameFormat": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              },
+              "keeperKit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "teamName",
+              "gameFormat",
+              "kit",
+              "keeperKit"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -11035,7 +11791,8 @@
           "formations",
           "categories",
           "squad",
-          "teams"
+          "teams",
+          "look"
         ],
         "additionalProperties": false
       }
@@ -12220,54 +12977,59 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
-    "src/lib/api-schemas/phone.ts": "sha256:a2edaac6f80b8951f8003de98716c80c03e51ef014c6b6d938c5cf15709a9d47",
+    "src/lib/api-schemas/phone.ts": "sha256:9ea7e20d6bd56495fedfc170fe042f24713c84cfa7fb6f95ff958f2a24eb08e2",
+    "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
-    "src/lib/phone-data.server.ts": "sha256:9323b0d5a0c34fc32d02e35b0fb69c4c03ef529cb1dff7e8a4628911dd4e0421",
-    "src/lib/phone-match.server.ts": "sha256:c9a36d658a12437a0bce167dc25c8861cfa42f0cf4f7610894d842a7dbc76473",
-    "src/lib/phone-rules.ts": "sha256:f7f8f31a7c0f4d30557aa19e2bd3ed3b659a18eca50502a9ebbd45b7db7d9e98",
+    "src/lib/phone-data.server.ts": "sha256:3c03a6787ac89dd41dee442aacd184e068f9a6c0dde362e74a2ac11f392eecf4",
+    "src/lib/phone-match.server.ts": "sha256:a52bc4ea6e421012147d9399cfd041016c0abbdccef77fcf2452485c7eb384fa",
+    "src/lib/phone-rules.ts": "sha256:868d6922f18178d179ecb5cd7651e98bb398eb4e66aebd3fe0091cb4d7e25142",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
+    "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
-    "src/routes/api/public/analytics.ts": "sha256:9e772fa1da2b82891b1f913d8cb975e165245c19e57dd04e84031c9dc8da38a9",
+    "src/routes/api/public/analytics.ts": "sha256:e46c94167cedb7dabd4fd50796f124b9eb71d72702fd55162a1e339ab7fe9130",
     "src/routes/api/public/availability.ts": "sha256:6607c01961889c71ab2344fc4d165794d30aea24a20e3473c33adbb3050908f2",
     "src/routes/api/public/calendar.ts": "sha256:b6537826b2a21e098816f5f107d08914559f44ba89b86cc2f8f2ecf9fc9a39f7",
-    "src/routes/api/public/club-report.ts": "sha256:402a099d51c21b773dadbe9dc620fa10edafd99b2a4f1197d6f1cb6aa1abd26b",
+    "src/routes/api/public/club-report.ts": "sha256:c174411de59b6d9be4ee6196f676514074441d8f376a20da7d0057f0d84036c5",
     "src/routes/api/public/club-setup.ts": "sha256:d99a66b9b09f1a3935a38af139be12d42ab6ce9699c12b03c39eb19f570e38d3",
     "src/routes/api/public/clubs.$id.ts": "sha256:6078327c29da8d0676db3703de6f1112a3a7d4db5e51cbab5fb8b3cee85bc5f8",
     "src/routes/api/public/clubs.ts": "sha256:43a8bcdd773bbbb9da5198dd6245bd3cfa7c03bb9c3a159e5e676cda7d4f8a8d",
+    "src/routes/api/public/code.ts": "sha256:e2eed13ba37faf5527ba12090944810b0e4c9407e45e57335745396e49485120",
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:560734db91341a6ac6ebcf2fe7ec99cf03c78459aa1ffed5555847435b84bb9a",
     "src/routes/api/public/drills.ts": "sha256:792ca0178cbd6bc7cf7d3f1c1cafe1465b5a08a25099f40867675b0caf53e29f",
     "src/routes/api/public/events.ts": "sha256:788eb5f621ae32334310198586ed78441ac0bfd58567fc6418f0eb783db2b509",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/fixtures-past.ts": "sha256:71b5346b41097b67ec50f1fc4c39260d1dd38983c1748ee03c80179a3d9c9937",
-    "src/routes/api/public/fixtures.$id.ts": "sha256:825632349291c097ad634b7f16a9234d467e706e6f282d25eb960194997282f3",
+    "src/routes/api/public/fixtures.$id.ts": "sha256:86e33146463b2b6f25a0fbde1b55ec510ec9b11cc957f5e0e03c9f5083e1532d",
     "src/routes/api/public/fixtures.ts": "sha256:c442d484958cc05482c6a868668e653eb63378eb7244e96f3b729f858f6c8f92",
-    "src/routes/api/public/join.ts": "sha256:d2a0453e2531d96314984dc182edf286f984a5ccabc618345a9ea7927ee03f36",
+    "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",
     "src/routes/api/public/links.ts": "sha256:d4b7e38674e03d44ae381958db9ba8ba660bedc0b0feb3caa9e2cec8cbd31419",
     "src/routes/api/public/match-report.ts": "sha256:c5b76e3a26f0103ea4695e86bb6ba477dd54b15f38ae4f54c70697c5f4879db4",
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
     "src/routes/api/public/match.ts": "sha256:3f9d5a8705e49bad8927d41d4858041dded21bc547f9ae8c6f6df6511dfa1948",
-    "src/routes/api/public/me.ts": "sha256:46577c5be998880228368f7c53b63bd1ec9b5b99aee999cf47910dd55ac61ff2",
+    "src/routes/api/public/me.ts": "sha256:40d8ca1041605335b2150f601e10a304d79adc9e78731323e9f4e013631d046e",
     "src/routes/api/public/play-styles.ts": "sha256:3c4a0dd273a719c9056333289fd2faec8bceec92be9047078eab591185b5d38b",
     "src/routes/api/public/player-development.ts": "sha256:65fafb9b82b5060267e4e2a05721525aebedae27337eb06b40043ca7a9bcb47b",
     "src/routes/api/public/player-play-styles.ts": "sha256:4a9eea991c8b82ae56bd41203b94236c0f2d91d306c7edb4c9122f85c3e3ad2e",
-    "src/routes/api/public/players.$id.ts": "sha256:831afe3e59030f1a5d7e1942c88c2e146708c14577ba776ae44da5797c061522",
-    "src/routes/api/public/players.ts": "sha256:98814db5255aa7c48a8f469d299c1727af648458f82d06c29c04a50f200f7455",
+    "src/routes/api/public/players.$id.ts": "sha256:1e9d14f1a8a54949f9a785540590f2f64600e4eccfab68786a7a30b1d85d6f26",
+    "src/routes/api/public/players.ts": "sha256:12256ea1b7b3aab13e6da005aef41de5b627fe95ca6652a14992c76ad0c276ff",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
-    "src/routes/api/public/profile.ts": "sha256:ccdd841ad477bf3f6191679f536290e9d337a02e7d3d18512a693cecf8d932bc",
-    "src/routes/api/public/selection.ts": "sha256:23b9e0d2e90392ce14b000cae7b551eb13a975d930170cc83786b41e7a78220a",
+    "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
+    "src/routes/api/public/selection.ts": "sha256:8bc12de56c4889dd9d7a00516c9a0cba074ab5b7d64a8b9c3377c31c44429b9a",
     "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
-    "src/routes/api/public/squad.ts": "sha256:0ee9ac5f0ceaecff58952f5206543e5e68a4855f0d9fc6ed5cfbb12087c58c7c",
+    "src/routes/api/public/squad.ts": "sha256:7f791fbf8544effe9b6eb3527da5e7924c965558ed350498a1a67f5462d60e5a",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
     "src/routes/api/public/team-settings.ts": "sha256:3307911c7174ebf07843a72bdbc0802f3090aca494e69b0ee400fd864d677bff",
-    "src/routes/api/public/team-setup.ts": "sha256:7aa7d087afa075356d06b094dffcdb0dd495130f7283d253ebfb0afbcc7bfcaf",
+    "src/routes/api/public/team-setup.ts": "sha256:fef6bcd4a6f6db81e3346f400c1abe57e61e3287168361e66867fedae89ad8e2",
     "src/routes/api/public/team-split.ts": "sha256:d02e6bf8d4e25048fd252d983814aa9a5e2e01ae2254b199cc4e49aaa5b7f635",
-    "src/routes/api/public/training-plans.ts": "sha256:d89e320d035159bd4f3ecd84541a3ac6164ce8dc129ac9b68e48e2a0770ef9f0",
+    "src/routes/api/public/teams.ts": "sha256:70ccaaa0f540fcc710f04fca6f261eae22dd7cef8b260f55cb47b2c2fc88c505",
+    "src/routes/api/public/training-plans.ts": "sha256:ec8118bf1118b374ee9f832162212e3b9cd6eff4f224e7044dfe74fbda3a39d6",
     "src/routes/api/public/users.ts": "sha256:129714e06d8831831a71268b5c231188c49f5876beeae315c8aa2e50445c2593",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/weather.ts": "sha256:f1f062b32412f84e34ef04b9b90ac4a4546c406b4ce44bdae394d93c39797dd0",
     "src/types/playerAttributes.ts": "sha256:eaaec205226b88f79e7d99b2b79c38bf946cae8464d391885dada3c5f6f03b45",
-    "src/utils/formationUtils.ts": "sha256:0641f0d5a56d07ad38b17948e1dde238f62a9bc9fd48b82668b3df977dc58fe3"
+    "src/utils/formationUtils.ts": "sha256:0641f0d5a56d07ad38b17948e1dde238f62a9bc9fd48b82668b3df977dc58fe3",
+    "src/utils/nameUtils.ts": "sha256:407d0ea0d068a38fb4d254e39304eac59c8832c62af009f7ef163a7d21cad0e3"
   }
 }

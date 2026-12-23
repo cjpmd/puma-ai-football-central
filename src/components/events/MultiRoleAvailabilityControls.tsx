@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -323,7 +324,7 @@ export const MultiRoleAvailabilityControls: React.FC<MultiRoleAvailabilityContro
     
     if (userProfile) {
       if (role === 'player' && userProfile.linkedPlayer) {
-        displayName = formatPlayerName(userProfile.linkedPlayer.name, 'firstName');
+        displayName = shownName(userProfile.linkedPlayer);
         photoUrl = userProfile.linkedPlayer.photo_url || undefined;
       } else if (role === 'staff') {
         displayName = formatPlayerName(userProfile.name ?? '', 'firstName');

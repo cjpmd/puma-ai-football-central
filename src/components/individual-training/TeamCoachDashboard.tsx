@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -122,7 +123,7 @@ export const TeamCoachDashboard: React.FC<TeamCoachDashboardProps> = ({
     return teamAnalytics.map((analytics, index) => {
       const player = teamPlayers.find(p => p.id === analytics.player_id);
       return {
-        name: player ? `${player.first_name} ${player.last_name}` : `Player ${index + 1}`,
+        name: player ? shownName({ id: player.id, name: `${player.first_name} ${player.last_name}` }) : `Player ${index + 1}`,
         completionRate: analytics.completion_rate,
         planned: analytics.total_sessions_planned,
         completed: analytics.total_sessions_completed
@@ -418,7 +419,7 @@ export const TeamCoachDashboard: React.FC<TeamCoachDashboardProps> = ({
                       <div className="flex items-center gap-4">
                         <div>
                           <div className="font-medium">
-                            {player.first_name} {player.last_name}
+                            {shownName({ id: player.id, name: `${player.first_name} ${player.last_name}` })}
                           </div>
                           <div className="text-sm text-muted-foreground">
                             #{player.kit_number} • {player.position}

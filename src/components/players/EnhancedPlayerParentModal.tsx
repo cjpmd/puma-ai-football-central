@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -137,7 +138,7 @@ export const EnhancedPlayerParentModal: React.FC<EnhancedPlayerParentModalProps>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Users className="h-5 w-5" />
-              Parent Management - {player.name}
+              Parent Management - {shownName(player)}
             </DialogTitle>
           </DialogHeader>
 

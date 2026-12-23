@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { useNavigate } from '@/lib/router-compat';
@@ -562,7 +563,7 @@ export const CalendarGridView: React.FC<CalendarGridViewProps> = ({
                           {/* Player Name */}
                           {connectedPlayer && (
                             <div className="text-xs text-purple-600 truncate">
-                              {connectedPlayer.name}
+                              {shownName(connectedPlayer)}
                             </div>
                           )}
                           

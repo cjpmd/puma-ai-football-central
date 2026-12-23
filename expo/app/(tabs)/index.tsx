@@ -8,6 +8,7 @@ import { AvailabilityControls } from "@/components/AvailabilityControl";
 import { FixtureHero } from "@/components/FixtureHero";
 import { FixtureRow, FixtureSeparator } from "@/components/FixtureRow";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { GettingStarted } from "@/components/GettingStarted";
 import { MenuButton } from "@/components/native";
 import { NotificationPrimer } from "@/components/os/NotificationPrimer";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
@@ -106,22 +107,7 @@ export default function FixturesScreen() {
   } else if (status !== "ready") {
     header = <LoadFailed what="your fixtures" unavailable={status === "unavailable"} onRetry={pulled} />;
   } else if (!team) {
-    header = (
-      <View className="gap-item px-margin">
-        <Text accessibilityRole="header" className="font-display text-[34px] leading-[40px] text-foreground">
-          NO TEAM YET
-        </Text>
-        <Text className="text-[17px] leading-[22px] text-muted-foreground">
-          Once your account is part of a team, its matches and training appear here. Your team's staff can give you its code.
-        </Text>
-        <Button className="mt-stack min-h-[52px]" onPress={() => router.push("/join")}>
-          Join a team with a code
-        </Button>
-        <Button variant="ghost" onPress={pulled}>
-          Check again
-        </Button>
-      </View>
-    );
+    header = <GettingStarted onCheck={pulled} />;
   } else {
     header = (
       <View>

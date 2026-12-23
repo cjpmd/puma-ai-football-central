@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -116,7 +117,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            Player Objectives - {player.name}
+            Player Objectives - {shownName(player)}
           </DialogTitle>
         </DialogHeader>
         

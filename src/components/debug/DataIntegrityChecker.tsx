@@ -12,8 +12,8 @@ import { playerStatsService } from '@/services/playerStatsService';
 
 export const DataIntegrityChecker = () => {
   const [isRegenerating, setIsRegenerating] = useState(false);
-  const [debugPlayerId, setDebugPlayerId] = useState('bb4de0de-c98c-485b-85b6-b70dd67736e4'); // Mason's ID as default
-  const [debugPlayerName, setDebugPlayerName] = useState('Mason McPherson');
+  const [debugPlayerId, setDebugPlayerId] = useState('');
+  const [debugPlayerName, setDebugPlayerName] = useState('');
   const [isDebugging, setIsDebugging] = useState(false);
   const { toast } = useToast();
 

@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -163,7 +164,7 @@ export const PlayerAttributesModal: React.FC<PlayerAttributesModalProps> = ({
       <DialogContent className="sm:max-w-[600px] h-[85vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>
-            Player Attributes - {player.name}
+            Player Attributes - {shownName(player)}
           </DialogTitle>
         </DialogHeader>
         

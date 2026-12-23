@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -274,7 +275,7 @@ export function IndividualTrainingDashboard({ userId, userPlayers = [] }: Indivi
                               <div className="flex flex-wrap gap-1">
                                 {plan.training_plan_players.map((tpp: any) => (
                                   <Badge key={tpp.players.id} variant="outline" className="text-xs">
-                                    {tpp.players.name}
+                                    {shownName(tpp.players)}
                                   </Badge>
                                 ))}
                               </div>

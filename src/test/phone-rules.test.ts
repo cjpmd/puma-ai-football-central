@@ -28,9 +28,7 @@ import {
   goingFromStatus,
   isAccountReplyClash,
   isStaffRole,
-  joinGrants,
   parseScores,
-  rolesAfterJoining,
   seasonRecord,
   sessionPlanProblem,
   staffRoleWord,
@@ -127,28 +125,6 @@ describe("a parent replying for two children in one event", () => {
     expect(isAccountReplyClash({ code: "23505", message: 'duplicate key value violates unique constraint "event_availability_player_unique"' })).toBe(false);
     expect(isAccountReplyClash({ code: "42501", message: "new row violates row-level security policy" })).toBe(false);
     expect(isAccountReplyClash(null)).toBe(false);
-  });
-});
-
-describe("joining a team with a code", () => {
-  it("links a parent as a parent and a player as themselves", () => {
-    expect(joinGrants("parent")).toEqual({ teamRole: "team_parent", profileRole: "parent", relationship: "parent" });
-    expect(joinGrants("player")).toEqual({ teamRole: "team_player", profileRole: "player", relationship: "self" });
-  });
-
-  it("gives staff no place in the team until the team approves them", () => {
-    expect(joinGrants("staff")).toEqual({ teamRole: null, profileRole: "pending_staff", relationship: null });
-  });
-
-  it("gives a new account the role it joined with", () => {
-    expect(rolesAfterJoining(["player"], "parent")).toEqual(["parent"]);
-    expect(rolesAfterJoining(null, "pending_staff")).toEqual(["pending_staff"]);
-  });
-
-  it("keeps the roles an existing account already has", () => {
-    expect(rolesAfterJoining(["coach"], "parent")).toEqual(["coach", "parent"]);
-    expect(rolesAfterJoining(["coach", "parent"], "parent")).toEqual(["coach", "parent"]);
-    expect(rolesAfterJoining(["coach"], "pending_staff")).toEqual(["coach"]);
   });
 });
 
@@ -473,6 +449,16 @@ describe("play styles", () => {
 });
 
 describe("team set-up", () => {
+  it("fills in the number, collar and sleeves an older kit design never had", async () => {
+    const { kitDesignOf, lineupKits } = await import("@/lib/phone-rules");
+    expect(kitDesignOf({ shirtColor: "#ffffff" }, "home")).toMatchObject({ numberColor: "#000000", collarStyle: "crew", longSleeves: false });
+    expect(kitDesignOf({ shirtColor: "#1e3a8a" }, "goalkeeper")).toMatchObject({ numberColor: "#ffffff", longSleeves: true });
+    expect(kitDesignOf({ longSleeves: false, collarStyle: "v", numberColor: "#FACC15" }, "goalkeeper")).toMatchObject({ longSleeves: false, collarStyle: "v", numberColor: "#facc15" });
+    const designs = { home: { shirtColor: "#dc2626" }, away: { shirtColor: "#ffffff" }, goalkeeper: { shirtColor: "#facc15" } };
+    expect(lineupKits(designs, "away").kit.shirtColor).toBe("#ffffff");
+    expect(lineupKits(designs, null)).toMatchObject({ kit: { shirtColor: "#dc2626" }, keeperKit: { shirtColor: "#facc15" } });
+  });
+
   it("reads an older kit design that only says it has stripes", async () => {
     const { kitDesignOf, kitDesignToStore } = await import("@/lib/phone-rules");
     const design = kitDesignOf({ shirtColor: "#DC2626", hasStripes: true });

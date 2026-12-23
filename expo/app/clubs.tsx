@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
@@ -25,7 +25,9 @@ export default function ClubsScreen() {
   const c = useThemeColors();
   const [data, setData] = useState<ListClubsOutput | null>(null);
   const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
-  const [creating, setCreating] = useState(false);
+  // Opened from "Start a club": the form is the point, so it is already open.
+  const { start } = useLocalSearchParams<{ start?: string }>();
+  const [creating, setCreating] = useState(start === "1");
   const [name, setName] = useState("");
   const [level, setLevel] = useState<Level>("grassroots_junior");
   const [busy, setBusy] = useState(false);

@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
@@ -247,7 +248,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
             <BarChart3 className="h-5 w-5" />
             Player Statistics
           </SheetTitle>
-          <p className="text-sm text-white/60">{player.name}</p>
+          <p className="text-sm text-white/60">{shownName(player)}</p>
         </SheetHeader>
         
         {/* Season and club filter bar */}

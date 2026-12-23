@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
@@ -492,7 +493,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
                   <div className="space-y-1">
                     {matchEventsSummary.goals.map((g: any) => (
                       <div key={g.playerId} className="text-sm">
-                        • {g.playerName} ({g.count})
+                        • {shownName({ id: g.playerId, name: g.playerName })} ({g.count})
                       </div>
                     ))}
                   </div>
@@ -508,7 +509,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
                   <div className="space-y-1">
                     {matchEventsSummary.assists.map((a: any) => (
                       <div key={a.playerId} className="text-sm">
-                        • {a.playerName} ({a.count})
+                        • {shownName({ id: a.playerId, name: a.playerName })} ({a.count})
                       </div>
                     ))}
                   </div>
@@ -524,7 +525,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
                   <div className="space-y-1">
                     {matchEventsSummary.saves.map((s: any) => (
                       <div key={s.playerId} className="text-sm">
-                        • {s.playerName} ({s.count})
+                        • {shownName({ id: s.playerId, name: s.playerName })} ({s.count})
                       </div>
                     ))}
                   </div>
@@ -609,7 +610,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
                         <SelectItem value="none">None</SelectItem>
                         {team.players.map((player) => (
                           <SelectItem key={player.id} value={player.id}>
-                            {player.name} (#{player.squadNumber})
+                            {shownName(player)} (#{player.squadNumber})
                           </SelectItem>
                         ))}
                       </SelectContent>

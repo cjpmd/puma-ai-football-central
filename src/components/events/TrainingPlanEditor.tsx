@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -800,7 +801,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                                       updateSubgroup(drill.id, subgroup.id, { players: newPlayers });
                                     }}
                                   >
-                                    {player.name}
+                                    {shownName(player)}
                                   </Badge>
                                 ))}
                               </div>

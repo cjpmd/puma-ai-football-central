@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { dayFromToday, loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
+import { dayFromToday, loadCaller, playerNames, requireTeamStaff } from "@/lib/phone-data.server";
 import { parseScores, seasonRecord, teamAnalytics } from "@/lib/phone-rules";
 
 const words = (text: string) => text.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase());
@@ -50,12 +50,12 @@ export const Route = createFileRoute("/api/public/analytics")({
           let past = supabase.from("events").select("id, event_type, scores, is_home").eq("team_id", input.teamId).lt("date", dayFromToday(0)).order("date", { ascending: false }).limit(1000);
           if (team.data?.season_start) past = past.gte("date", team.data.season_start);
           if (team.data?.season_end) past = past.lte("date", team.data.season_end);
-          const [events, squad] = await Promise.all([past, supabase.from("players").select("id, name").eq("team_id", input.teamId).limit(500)]);
+          const [events, squad, shown] = await Promise.all([past, supabase.from("players").select("id, name").eq("team_id", input.teamId).limit(500), playerNames(supabase, [input.teamId])]);
           if (events.error) throw events.error;
           if (squad.error) throw squad.error;
 
           const ids = events.data.map((event) => event.id);
-          const names = new Map(squad.data.map((player) => [player.id, player.name]));
+          const names = new Map(squad.data.map((player) => [player.id, shown(player)]));
           // Long seasons are read in slices, so the list of events never outgrows one request.
           const slices: string[][] = [];
           for (let at = 0; at < ids.length; at += 150) slices.push(ids.slice(at, at + 150));

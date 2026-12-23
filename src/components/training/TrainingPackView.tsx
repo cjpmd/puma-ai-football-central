@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,6 @@ import { DatabaseEvent } from '@/types/event';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
-import { formatPlayerName } from '@/utils/nameUtils';
 import '../../styles/training-pack.css';
 
 interface TrainingPackViewProps {
@@ -445,7 +445,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                 <div className="grid grid-cols-4 gap-2">
                   {squadPlayers.map((player: any) => (
                     <div key={player.id} className="text-xs border rounded p-2">
-                      <span className="font-bold">#{player.squad_number}</span> {formatPlayerName(player.name)}
+                      <span className="font-bold">#{player.squad_number}</span> {shownName(player)}
                     </div>
                   ))}
                 </div>
@@ -565,7 +565,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                                 const player = getPlayerById(sp.player_id);
                                 return player ? (
                                   <div key={sp.player_id} className="text-xs">
-                                    #{player.squad_number} {formatPlayerName(player.name)}
+                                    #{player.squad_number} {shownName(player)}
                                   </div>
                                 ) : null;
                               })}

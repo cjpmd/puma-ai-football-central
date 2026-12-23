@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { MobileLayout } from '@/components/layout/MobileLayout';
@@ -283,7 +284,7 @@ export default function PlayerManagementMobile() {
   };
 
   const handleRemoveFromSquad = async (player: Player) => {
-    if (!confirm(`Are you sure you want to remove ${player.name} from the squad?`)) {
+    if (!confirm(`Are you sure you want to remove ${shownName(player)} from the squad?`)) {
       return;
     }
     
@@ -297,7 +298,7 @@ export default function PlayerManagementMobile() {
 
       toast({
         title: 'Player Removed',
-        description: `${player.name} has been removed from the squad`,
+        description: `${shownName(player)} has been removed from the squad`,
       });
       
       // Reload players
@@ -315,7 +316,7 @@ export default function PlayerManagementMobile() {
     try {
       toast({ 
         title: 'Uploading Photo', 
-        description: `Processing and uploading photo for ${player.name}...`,
+        description: `Processing and uploading photo for ${shownName(player)}...`,
       });
 
       // Import the utility dynamically
@@ -368,7 +369,7 @@ export default function PlayerManagementMobile() {
 
       toast({
         title: 'Photo Updated',
-        description: `Photo updated for ${player.name}`,
+        description: `Photo updated for ${shownName(player)}`,
       });
       
       loadPlayers();
@@ -388,7 +389,7 @@ export default function PlayerManagementMobile() {
       return;
     }
 
-    if (!confirm(`Are you sure you want to delete the photo for ${player.name}?`)) {
+    if (!confirm(`Are you sure you want to delete the photo for ${shownName(player)}?`)) {
       return;
     }
 
@@ -405,7 +406,7 @@ export default function PlayerManagementMobile() {
 
       toast({
         title: 'Photo Deleted',
-        description: `Photo deleted for ${player.name}`,
+        description: `Photo deleted for ${shownName(player)}`,
       });
       
       loadPlayers();
@@ -432,7 +433,7 @@ export default function PlayerManagementMobile() {
 
       toast({
         title: 'Stats Updated',
-        description: `Fun stats updated for ${player.name}`,
+        description: `Fun stats updated for ${shownName(player)}`,
       });
       
       loadPlayers();
@@ -465,7 +466,7 @@ export default function PlayerManagementMobile() {
 
       toast({
         title: 'Play Style Updated',
-        description: `Play style updated for ${player.name}`,
+        description: `Play style updated for ${shownName(player)}`,
       });
     } catch (error: any) {
       toast({
@@ -490,7 +491,7 @@ export default function PlayerManagementMobile() {
 
       toast({
         title: 'Card Design Updated',
-        description: `Card design updated for ${player.name}`,
+        description: `Card design updated for ${shownName(player)}`,
       });
       
       loadPlayers();
@@ -550,7 +551,7 @@ export default function PlayerManagementMobile() {
     dataTransferOptions: { full: boolean; attributes: boolean; comments: boolean; objectives: boolean; events: boolean; performanceHistory: boolean };
   }) => {
     if (!selectedPlayer) return;
-    if (!confirm(`Confirm transfer of ${selectedPlayer.name} to the selected team? This cannot be undone.`)) return;
+    if (!confirm(`Confirm transfer of ${shownName(selectedPlayer)} to the selected team? This cannot be undone.`)) return;
 
     setTransferring(true);
     try {
@@ -589,7 +590,7 @@ export default function PlayerManagementMobile() {
         requested_by: (user?.id ?? null) as string,
       });
 
-      toast({ title: 'Transfer Complete', description: `${selectedPlayer.name} has been transferred successfully.` });
+      toast({ title: 'Transfer Complete', description: `${shownName(selectedPlayer)} has been transferred successfully.` });
       setTransferModalOpen(false);
       setSelectedPlayer(null);
       loadPlayers();
@@ -602,7 +603,7 @@ export default function PlayerManagementMobile() {
 
   const handleLeaveTeam = async (player: Player) => {
     setActionSheetOpen(false);
-    if (!confirm(`Are you sure ${player.name} wants to leave the team?`)) {
+    if (!confirm(`Are you sure ${shownName(player)} wants to leave the team?`)) {
       return;
     }
 
@@ -620,7 +621,7 @@ export default function PlayerManagementMobile() {
 
       toast({
         title: 'Player Left Team',
-        description: `${player.name} has left the team`,
+        description: `${shownName(player)} has left the team`,
       });
       
       loadPlayers();
@@ -778,7 +779,7 @@ export default function PlayerManagementMobile() {
                     {player.photoUrl ? (
                       <img
                         src={player.photoUrl}
-                        alt={player.name}
+                        alt={shownName(player)}
                         className="w-12 h-12 rounded-full object-cover ring-2 ring-white/20 flex-shrink-0"
                       />
                     ) : (
@@ -789,7 +790,7 @@ export default function PlayerManagementMobile() {
                       </div>
                     )}
                     <div className="flex-1 min-w-0 text-left">
-                      <div className="font-semibold truncate text-white">{player.name}</div>
+                      <div className="font-semibold truncate text-white">{shownName(player)}</div>
                       <div className="text-xs text-white/60 truncate">
                         #{player.squadNumber ?? '—'} · {isGK ? 'Goalkeeper' : 'Outfield'}
                       </div>
@@ -936,7 +937,7 @@ export default function PlayerManagementMobile() {
                       kit_sizes: playerData.kit_sizes || {}
                     });
                   if (error) throw error;
-                  toast({ title: 'Player Added', description: `${playerData.name} has been added to the team` });
+                  toast({ title: 'Player Added', description: `${shownName({ name: playerData.name })} has been added to the team` });
                   loadPlayers();
                   setShowAddPlayer(false);
                 } catch (error: any) {
@@ -993,14 +994,14 @@ export default function PlayerManagementMobile() {
                 <div key={record.id} className="border rounded-lg p-4 space-y-2">
                   <div className="flex items-center gap-3">
                     {record.photoUrl ? (
-                      <img src={record.photoUrl} alt={record.name} className="w-10 h-10 rounded-full object-cover" />
+                      <img src={record.photoUrl} alt={shownName(record)} className="w-10 h-10 rounded-full object-cover" />
                     ) : (
                       <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold">
                         {record.squadNumber || '?'}
                       </div>
                     )}
                     <div>
-                      <h4 className="font-semibold">{record.name}</h4>
+                      <h4 className="font-semibold">{shownName(record)}</h4>
                       <p className="text-sm text-white/60">#{record.squadNumber}</p>
                     </div>
                   </div>

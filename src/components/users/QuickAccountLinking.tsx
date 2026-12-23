@@ -1,4 +1,5 @@
 
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -44,18 +45,6 @@ export const QuickAccountLinking: React.FC = () => {
 
       logger.log('Available players for linking:', playersData);
       setPlayers(playersData || []);
-      
-      // Auto-select Andrew McDonald if found
-      const andrewMcdonald = playersData?.find(p => 
-        p.name.toLowerCase().includes('andrew') && 
-        p.name.toLowerCase().includes('mcdonald')
-      );
-      
-      if (andrewMcdonald) {
-        logger.log('Found Andrew McDonald:', andrewMcdonald);
-        setSelectedPlayer(andrewMcdonald.id);
-        setSearchTerm(andrewMcdonald.name);
-      }
     } catch (error) {
       logger.error('Error loading players:', error);
       toast.error('Failed to load players');
@@ -158,7 +147,7 @@ export const QuickAccountLinking: React.FC = () => {
             <SelectContent>
               {filteredPlayers.map(player => (
                 <SelectItem key={player.id} value={player.id}>
-                  {player.name}
+                  {shownName(player)}
                 </SelectItem>
               ))}
             </SelectContent>

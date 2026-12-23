@@ -14,6 +14,8 @@ const Me = z.object({
     z.object({ id: z.uuid(), name: z.string(), logoUrl: z.string().nullable(), role: z.string(), isStaff: z.boolean() }),
   ),
   players: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), teamId: z.uuid() })),
+  // Teams whose staff have not answered the person's request to join them yet.
+  waitingFor: z.array(z.object({ id: z.uuid(), name: z.string() })),
 });
 
 export const Route = createFileRoute("/api/public/me")({
@@ -24,16 +26,24 @@ export const Route = createFileRoute("/api/public/me")({
         summary: "The signed-in person, their teams and the players linked to their account",
         output: Me,
         handler: async ({ supabase, userId }) => {
-          const [caller, profile] = await Promise.all([
+          const [caller, profile, requests] = await Promise.all([
             loadCaller(supabase, userId),
             supabase.from("profiles").select("name, email, avatar_url").eq("id", userId).maybeSingle(),
+            supabase.from("staff_requests").select("team_id").eq("user_id", userId).eq("status", "pending").limit(20),
           ]);
           if (profile.error) throw profile.error;
+          if (requests.error) throw requests.error;
+          const asked = requests.data.map((request) => request.team_id);
 
           // Admins with access to every team see them all; everyone else sees the teams they belong to.
           const query = supabase.from("teams").select("id, name, logo_url").order("name").limit(200);
-          const teams = await (caller.isAdmin ? query : query.in("id", [...caller.teamRoles.keys()]));
+          const [teams, waiting] = await Promise.all([
+            // Being linked to a player opens their team too: some parents have the link and no membership.
+            caller.isAdmin ? query : query.in("id", [...new Set([...caller.teamRoles.keys(), ...caller.players.map((player) => player.teamId)])]),
+            asked.length > 0 ? supabase.from("teams").select("id, name").in("id", asked).order("name") : { data: [], error: null },
+          ]);
           if (teams.error) throw teams.error;
+          if (waiting.error) throw waiting.error;
 
           return {
             id: userId,
@@ -41,7 +51,8 @@ export const Route = createFileRoute("/api/public/me")({
             email: profile.data?.email ?? null,
             avatarUrl: profile.data?.avatar_url ?? null,
             teams: teams.data.map((team) => {
-              const roles = caller.teamRoles.get(team.id) ?? [];
+              const linked = caller.players.filter((player) => player.teamId === team.id).map((player) => (player.relationship === "self" ? "team_player" : "team_parent"));
+              const roles = caller.teamRoles.get(team.id) ?? linked;
               return {
                 id: team.id,
                 name: team.name,
@@ -51,6 +62,7 @@ export const Route = createFileRoute("/api/public/me")({
               };
             }),
             players: caller.players.map(({ id, name, squadNumber, teamId }) => ({ id, name, squadNumber, teamId })),
+            waitingFor: waiting.data,
           };
         },
       }),

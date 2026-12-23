@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Badge } from '@/components/ui/badge';
@@ -208,7 +209,7 @@ export default function DashboardMobile() {
         player: { ...prev.player, funStats: stats }
       } : null);
       
-      toast({ title: 'Stats Updated', description: `Fun stats updated for ${player.name}` });
+      toast({ title: 'Stats Updated', description: `Fun stats updated for ${shownName(player)}` });
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to update stats', variant: 'destructive' });
     }
@@ -234,7 +235,7 @@ export default function DashboardMobile() {
         player: { ...prev.player, playStyle: data.play_style }
       } : null);
       
-      toast({ title: 'Play Style Updated', description: `Play style updated for ${player.name}` });
+      toast({ title: 'Play Style Updated', description: `Play style updated for ${shownName(player)}` });
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to update play style', variant: 'destructive' });
     }
@@ -258,7 +259,7 @@ export default function DashboardMobile() {
         player: { ...prev.player, cardDesignId: designId }
       } : null);
       
-      toast({ title: 'Card Design Updated', description: `Card design updated for ${player.name}` });
+      toast({ title: 'Card Design Updated', description: `Card design updated for ${shownName(player)}` });
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to update card design', variant: 'destructive' });
     }
@@ -266,7 +267,7 @@ export default function DashboardMobile() {
 
   const handleUpdatePhoto = async (player: any, file: File) => {
     try {
-      toast({ title: 'Uploading Photo', description: `Processing and uploading photo for ${player.name}...` });
+      toast({ title: 'Uploading Photo', description: `Processing and uploading photo for ${shownName(player)}...` });
       
       // Import the utility dynamically to avoid circular deps
       const { prepareImageForUpload, isHeicFormat, isSupportedImageFormat, formatFileSize } = await import('@/utils/imageUtils');
@@ -321,7 +322,7 @@ export default function DashboardMobile() {
         }
       } : null);
 
-      toast({ title: 'Photo Updated', description: `Photo updated for ${player.name}` });
+      toast({ title: 'Photo Updated', description: `Photo updated for ${shownName(player)}` });
       // Refresh player data in background for full sync
       handlePlayerClick({ id: player.id });
     } catch (error: any) {
@@ -336,7 +337,7 @@ export default function DashboardMobile() {
 
   const handleDeletePhoto = async (player: any) => {
     if (!player.photoUrl) return;
-    if (!confirm(`Delete photo for ${player.name}?`)) return;
+    if (!confirm(`Delete photo for ${shownName(player)}?`)) return;
     try {
       const { data, error } = await supabase
         .from('players')
@@ -347,7 +348,7 @@ export default function DashboardMobile() {
       
       if (error) throw error;
       if (!data) throw new Error('Permission denied: Unable to update this player.');
-      toast({ title: 'Photo Deleted', description: `Photo deleted for ${player.name}` });
+      toast({ title: 'Photo Deleted', description: `Photo deleted for ${shownName(player)}` });
       handlePlayerClick({ id: player.id });
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to delete photo', variant: 'destructive' });
@@ -616,7 +617,7 @@ export default function DashboardMobile() {
                       {player.photoUrl ? (
                         <img 
                           src={player.photoUrl} 
-                          alt={player.name}
+                          alt={shownName(player)}
                           className="w-5 h-5 rounded-full object-cover"
                         />
                       ) : (
@@ -624,7 +625,7 @@ export default function DashboardMobile() {
                           {getInitials(player.name)}
                         </div>
                       )}
-                      <span className="text-xs font-medium text-white">{player.name}</span>
+                      <span className="text-xs font-medium text-white">{shownName(player)}</span>
                     </button>
                   ))}
                 </div>

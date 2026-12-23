@@ -3,13 +3,13 @@ import { z } from "zod/v4";
 
 import type { Json } from "@/integrations/supabase/types";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { isTeamStaff, loadCaller, requireTeamAccess, requireTeamStaff } from "@/lib/phone-data.server";
+import { KitDesign } from "@/lib/api-schemas/phone";
+import { isTeamStaff, loadCaller, playerNames, requireTeamAccess, requireTeamStaff } from "@/lib/phone-data.server";
 import {
   ATTRIBUTE_GROUPS,
   EQUIPMENT_CONDITIONS,
   HEADER_DISPLAYS,
   KIT_KEYS,
-  KIT_PATTERNS,
   kitDesignOf,
   kitDesignToStore,
   teamAttributeGroups,
@@ -21,15 +21,8 @@ const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 // A JPEG no larger than 1024 pixels on its longer side, as base64 without a prefix.
 const Photo = z.string().min(100).max(1_500_000);
-const KitDesign = z.object({
-  shirtColor: Hex,
-  sleeveColor: Hex,
-  stripeColor: Hex,
-  shortsColor: Hex,
-  socksColor: Hex,
-  collarColor: Hex,
-  pattern: z.enum(KIT_PATTERNS),
-});
+// Phones built before these three could be chosen send a design without them.
+const KitDesignSent = KitDesign.partial({ numberColor: true, collarStyle: true, longSleeves: true });
 const KIT_LABELS = { home: "Home", away: "Away", training: "Training", goalkeeper: "Goalkeeper" } as const;
 const GROUP_LABELS = { goalkeeping: "Goalkeeping", technical: "Technical", physical: "Physical", mental: "Mental" } as const;
 
@@ -59,7 +52,7 @@ const Setup = z.object({
 const Change = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("logo"), photoBase64: Photo.nullable() }),
   z.object({ kind: z.literal("header"), display: z.enum(HEADER_DISPLAYS), photoBase64: Photo.optional() }),
-  z.object({ kind: z.literal("kit"), which: z.enum(KIT_KEYS), design: KitDesign }),
+  z.object({ kind: z.literal("kit"), which: z.enum(KIT_KEYS), design: KitDesignSent }),
   z.object({
     kind: z.literal("attributes"),
     groups: z.array(z.object({ group: z.enum(ATTRIBUTE_GROUPS), items: z.array(z.object({ id: z.string().min(1).max(80), name: z.string().trim().min(1).max(60), enabled: z.boolean() })).max(60) })).length(4),
@@ -84,7 +77,7 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
   const caller = await loadCaller(supabase, userId);
   requireTeamAccess(caller, teamId);
   const staff = caller.isAdmin || isTeamStaff(caller, teamId);
-  const [team, categories, equipment, items, sizes, issues, players, coaches] = await Promise.all([
+  const [team, categories, equipment, items, sizes, issues, players, coaches, shown] = await Promise.all([
     supabase.from("teams").select("logo_url, header_display_type, header_image_url, kit_designs, player_attributes, club_id").eq("id", teamId).maybeSingle(),
     supabase.from("performance_categories").select("id, name, description").eq("team_id", teamId).order("name"),
     supabase.from("team_equipment").select("id, name, description, quantity, condition").eq("team_id", teamId).order("name"),
@@ -93,12 +86,13 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
     supabase.from("team_kit_issues").select("id, kit_item_name, kit_size, quantity, date_issued, kit_type, player_ids, staff_ids").eq("team_id", teamId).order("date_issued", { ascending: false }).limit(200),
     supabase.from("players").select("id, name").eq("team_id", teamId).eq("status", "active").order("name").limit(200),
     supabase.from("team_staff").select("id, name, role").eq("team_id", teamId).order("name").limit(100),
+    playerNames(supabase, [teamId]),
   ]);
   if (team.error) throw team.error;
   if (!team.data) throw apiError(404, "Team not found");
   const club = team.data.club_id ? await supabase.from("clubs").select("id, name, serial_number").eq("id", team.data.club_id).maybeSingle() : null;
   const designs = (team.data.kit_designs && typeof team.data.kit_designs === "object" ? team.data.kit_designs : {}) as Record<string, unknown>;
-  const names = new Map((players.data ?? []).map((player) => [player.id, player.name]));
+  const names = new Map((players.data ?? []).map((player) => [player.id, shown(player)]));
   const staffIds = [...new Set((issues.data ?? []).flatMap((issue) => (Array.isArray(issue.staff_ids) ? issue.staff_ids.map(String) : [])))];
   for (const coach of coaches.data ?? []) names.set(coach.id, coach.name);
   const known = new Set((coaches.data ?? []).map((coach) => coach.id));
@@ -113,7 +107,7 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
     logoUrl: team.data.logo_url,
     headerDisplay: team.data.header_display_type ?? "logo_and_name",
     headerImageUrl: team.data.header_image_url,
-    kits: KIT_KEYS.map((key) => ({ key, label: KIT_LABELS[key], design: kitDesignOf(designs[key]) })),
+    kits: KIT_KEYS.map((key) => ({ key, label: KIT_LABELS[key], design: kitDesignOf(designs[key], key) })),
     attributes: teamAttributeGroups(team.data.player_attributes, STANDARD_PLAYER_ATTRIBUTES).map((entry) => ({ ...entry, label: GROUP_LABELS[entry.group] })),
     categories: (categories.data ?? []).map((row) => ({ id: row.id, name: row.name, description: row.description ?? "" })),
     // Equipment, kit and who it was issued to are the staff's records.
@@ -134,7 +128,7 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
         }))
       : [],
     staff: staff ? (coaches.data ?? []).map((coach) => ({ id: coach.id, name: coach.name, role: coach.role })) : [],
-    players: staff ? (players.data ?? []).map((player) => ({ id: player.id, name: player.name })) : [],
+    players: staff ? (players.data ?? []).map((player) => ({ id: player.id, name: shown(player) })) : [],
     club: club?.data ? { id: club.data.id, name: club.data.name, serialNumber: club.data.serial_number } : null,
   };
 }
@@ -200,7 +194,14 @@ export const Route = createFileRoute("/api/public/team-setup")({
             if (now.error) throw now.error;
             const stored = (now.data?.kit_designs && typeof now.data.kit_designs === "object" && !Array.isArray(now.data.kit_designs) ? now.data.kit_designs : {}) as Record<string, unknown>;
             // A team that has only designed one kit still gets all four stored, as the website writes them.
-            const all = Object.fromEntries(KIT_KEYS.map((key) => [key, kitDesignToStore(key === change.which ? change.design : kitDesignOf(stored[key]))]));
+            const sent = change.design;
+            // What the phone left out of the design stays as it was stored.
+            const all = Object.fromEntries(
+              KIT_KEYS.map((key) => {
+                const before = stored[key] && typeof stored[key] === "object" ? stored[key] : {};
+                return [key, kitDesignToStore(kitDesignOf(key === change.which ? { ...before, ...sent } : before, key))];
+              }),
+            );
             await updateTeam({ kit_designs: all as Json });
           } else if (change.kind === "attributes") {
             const stored = Object.fromEntries(

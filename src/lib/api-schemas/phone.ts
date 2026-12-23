@@ -1,6 +1,8 @@
 // What the phone app sends and receives. Installed builds depend on these shapes: add fields, never rename or remove.
 import { z } from "zod/v4";
 
+import { KIT_COLLARS, KIT_PATTERNS } from "@/lib/phone-rules";
+
 export const Reply = z.object({
   // "staff" for the caller's own reply as staff, "player:<player id>" for a linked player's.
   key: z.string(),
@@ -42,7 +44,27 @@ export const Fixture = z.object({
 
 export const SquadReplies = z.object({ going: z.number(), out: z.number(), waiting: z.number() });
 
-const LineupPlayer = z.object({ name: z.string(), squadNumber: z.number().nullable() });
+const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
+// One of a team's kits: the colour of each part, the shirt's pattern and its cut.
+export const KitDesign = z.object({
+  shirtColor: Hex,
+  sleeveColor: Hex,
+  stripeColor: Hex,
+  shortsColor: Hex,
+  socksColor: Hex,
+  collarColor: Hex,
+  pattern: z.enum(KIT_PATTERNS),
+  numberColor: Hex,
+  collarStyle: z.enum(KIT_COLLARS),
+  longSleeves: z.boolean(),
+});
+
+// What a line-up is drawn with: whose it is, how many play, and the shirts for the event.
+export const LineupLook = z.object({ teamName: z.string(), gameFormat: z.string().nullable(), kit: KitDesign, keeperKit: KitDesign });
+
+// The name is already in the form the team chose for line-ups (first name, surname, full name or initials).
+const LineupPlayer = z.object({ name: z.string(), squadNumber: z.number().nullable(), goalkeeper: z.boolean().default(false) });
 
 // One team's selection for one period of an event, as the staff set it on the pitch.
 export const LineupPeriod = z.object({

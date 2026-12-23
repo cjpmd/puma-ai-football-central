@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { FPLPlayerToken } from './FPLPlayerToken';
@@ -12,7 +13,6 @@ interface DraggablePitchPlayerProps {
   isPositionsLocked: boolean;
   periodId: string;
   positionIndex: number;
-  nameDisplayOption?: 'surname' | 'firstName' | 'fullName' | 'initials';
   kitDesign?: KitDesign;
   goalkeeperKitDesign?: KitDesign;
   /** Drives dynamic shirt sizing (4/5/7/9/11-a-side). */
@@ -34,7 +34,6 @@ export const DraggablePitchPlayer: React.FC<DraggablePitchPlayerProps> = ({
   isPositionsLocked,
   periodId,
   positionIndex,
-  nameDisplayOption = 'surname',
   kitDesign,
   goalkeeperKitDesign,
   gameFormat,
@@ -67,7 +66,7 @@ export const DraggablePitchPlayer: React.FC<DraggablePitchPlayerProps> = ({
       {...attributes}
     >
       <FPLPlayerToken
-        name={player.name}
+        name={shownName(player)}
         squadNumber={player.squadNumber}
         positionGroup={positionGroup}
         isCaptain={isCaptain}
@@ -75,7 +74,6 @@ export const DraggablePitchPlayer: React.FC<DraggablePitchPlayerProps> = ({
         className={isDragging ? 'scale-105' : ''}
         {...(kitDesign !== undefined ? { kitDesign } : {})}
         {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
-        {...(nameDisplayOption !== undefined ? { nameDisplayOption } : {})}
         positionAbbr={position.abbreviation}
         {...(gameFormat !== undefined ? { gameFormat } : {})}
         isMobile={isMobile}

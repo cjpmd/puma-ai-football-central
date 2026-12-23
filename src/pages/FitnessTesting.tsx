@@ -1,3 +1,4 @@
+import { shownName } from '@/lib/playerNames';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
@@ -140,7 +141,7 @@ export default function FitnessTesting() {
                     const pm = resultMap.get(player.id);
                     return (
                       <tr key={player.id} className="border-t border-border/50">
-                        <td className="py-2 pr-4 font-medium whitespace-nowrap">{player.name}</td>
+                        <td className="py-2 pr-4 font-medium whitespace-nowrap">{shownName(player)}</td>
                         {testNames.map(testName => {
                           const result = pm?.get(testName);
                           if (!result) return <td key={testName} className="py-2 pr-4 text-muted-foreground">—</td>;
