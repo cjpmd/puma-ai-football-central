@@ -23,6 +23,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { useMobileDetection } from '@/hooks/useMobileDetection';
 import { AvailabilityDrivenSquadManagement } from './AvailabilityDrivenSquadManagement';
+import { loadAnswers, withAnswers } from '@/lib/event-availability';
 import { getFormationsByFormat, getPositionsForFormation } from '@/utils/formationUtils';
 import { EventStaffAssignmentSection } from './EventStaffAssignmentSection';
 import { AITeamBuilderDialog } from './AITeamBuilderDialog';
@@ -151,6 +152,7 @@ export const EnhancedTeamSelectionManager: React.FC<EnhancedTeamSelectionManager
   const [activeTab, setActiveTab] = useState('squad');
   const [showMatchDayPack, setShowMatchDayPack] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
+  const [repliesVersion, setRepliesVersion] = useState(0);
   const [staffLinksRefresh, setStaffLinksRefresh] = useState(0);
   const [hasAutoSyncedFormation, setHasAutoSyncedFormation] = useState(false);
   const [showAIBuilder, setShowAIBuilder] = useState(false);
@@ -439,52 +441,37 @@ const { data: teamData } = useQuery({
     initializeData();
   }, [isOpen, event.id, teamId]);
 
-  // Subscribe to availability changes for real-time updates
+  // When someone replies, show their answer. Only the answers change: the coach may have picks not saved yet.
+  const pickedIds = useRef<string[]>([]);
+  pickedIds.current = teamSelections.flatMap(team => team.squadPlayers.map(player => player.id));
   useEffect(() => {
     if (!isOpen) return;
 
+    let latestAsk = 0;
     const channel = supabase
       .channel('availability-changes')
       .on(
         'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'event_availability',
-          filter: `event_id=eq.${event.id}`
-        },
-        (payload) => {
-          logger.log('Availability changed, reloading selections');
-          // Trigger a reload of team selections
-          const initializeData = async () => {
-            try {
-              const { data: existingSelections, error } = await supabase
-                .from('event_selections')
-                .select('id')
-                .eq('event_id', event.id)
-                .eq('team_id', teamId)
-                .order('team_number', { ascending: true })
-                .order('period_number', { ascending: true });
-
-              if (error) throw error;
-
-              if (existingSelections && existingSelections.length > 0) {
-                // Re-process the selections similar to initial load
-                window.location.reload(); // Simple reload for now
-              }
-            } catch (error) {
-              logger.error('Error reloading after availability change:', error);
-            }
-          };
-          initializeData();
+        { event: '*', schema: 'public', table: 'event_availability', filter: `event_id=eq.${event.id}` },
+        async () => {
+          const ask = ++latestAsk;
+          setRepliesVersion(version => version + 1);
+          try {
+            const answers = await loadAnswers(event.id, [...new Set(pickedIds.current)]);
+            if (ask !== latestAsk) return;
+            setTeamSelections(teams => teams.map(team => ({ ...team, squadPlayers: withAnswers(team.squadPlayers, answers) })));
+          } catch (error) {
+            logger.warn('Could not refresh availability:', error);
+          }
         }
       )
       .subscribe();
 
     return () => {
+      latestAsk = -1;
       supabase.removeChannel(channel);
     };
-  }, [isOpen, event.id, teamId]);
+  }, [isOpen, event.id]);
 
   // Auto-sync formation coordinates when formation tab opens
   useEffect(() => {
@@ -904,10 +891,11 @@ const { data: teamData } = useQuery({
     }
   };
 
-  const saveSelections = async () => {
+  /** Saves the line-ups; false when they were not saved. */
+  const saveSelections = async (): Promise<boolean> => {
     if (teamSelections.length === 0) {
       toast.error('Please create at least one team before saving');
-      return;
+      return false;
     }
 
     logger.log('Saving team selections:', teamSelections);
@@ -987,13 +975,22 @@ const { data: teamData } = useQuery({
       }
 
       toast.success('Team selections saved successfully!');
-      
+      return true;
     } catch (error) {
       logger.error('Error saving selections:', error);
-      toast.error('Failed to save team selections');
+      toast.error('Team selection not saved. Your changes are still here: check your connection and try again.');
+      return false;
     } finally {
       setSaving(false);
     }
+  };
+
+  /** Closes only once everything is saved, so a failed save never loses the coach's changes. */
+  const saveAndClose = async () => {
+    setSaving(true);
+    const planSaved = !isTrainingEvent || !trainingPlanRef.current || (await trainingPlanRef.current.save());
+    const selectionsSaved = await saveSelections();
+    if (planSaved && selectionsSaved) onClose();
   };
 
   const handleCopyTeams = async () => {
@@ -1058,11 +1055,7 @@ return (
               {/* Save & Close - right */}
               {!isFormationReadOnly ? (
                 <Button
-                  onClick={async () => {
-                    if (isTrainingEvent) await trainingPlanRef.current?.save();
-                    await saveSelections();
-                    onClose();
-                  }}
+                  onClick={saveAndClose}
                   disabled={saving}
                   size="sm"
                   className={`${isMobile ? 'h-10 px-3 bg-primary text-primary-foreground' : 'h-8 px-3'} shrink-0`}
@@ -1278,6 +1271,7 @@ return (
                     allTeamSelections={teamSelections}
                     currentTeamIndex={currentTeamIndex}
                     eventType={event.event_type}
+                    repliesVersion={repliesVersion}
                   />
                 ) : null}
               </TabsContent>

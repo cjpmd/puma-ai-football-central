@@ -3,7 +3,7 @@ import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { availabilityService } from '@/services/availabilityService';
+import { type Answer, loadAnswers, withAnswers } from '@/lib/event-availability';
 import { useSquadStateRecovery } from './useSquadStateRecovery';
 
 export interface AvailablePlayer {
@@ -17,11 +17,12 @@ export interface AvailablePlayer {
   photo_url?: string;
 }
 
-export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, currentTeamIndex?: number) => {
+export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, currentTeamIndex?: number, repliesVersion = 0) => {
   const [availablePlayers, setAvailablePlayers] = useState<AvailablePlayer[]>([]);
   const [squadPlayers, setSquadPlayers] = useState<AvailablePlayer[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+  const answers = useRef<Map<string, Answer>>(new Map());
   
   const contextId = `SQUAD-${teamId}-T${currentTeamIndex ?? 0}`;
   const { recoveredSquadPlayers, isRecovering } = useSquadStateRecovery(teamId, eventId || '', (currentTeamIndex ?? 0) + 1);
@@ -126,85 +127,9 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
       let playersWithAvailability = allPlayers;
       if (eventId) {
         try {
-          const playerIds = allPlayers.map(p => p.id);
-
-          // Run both lookups in parallel — they are independent of each other
-          const [
-            { data: eventAvailability, error: availabilityError },
-            { data: userPlayerRelationships, error: relationshipError },
-          ] = await Promise.all([
-            supabase
-              .from('event_availability')
-              .select('user_id, player_id, status, role')
-              .eq('event_id', eventId),
-            supabase
-              .from('user_players')
-              .select('user_id, player_id, relationship')
-              .in('player_id', playerIds),
-          ]);
-
-          if (availabilityError) {
-            logger.warn(`[${contextId}] Error loading event availability:`, availabilityError);
-          }
-          if (relationshipError) {
-            logger.warn(`[${contextId}] Error loading user-player relationships:`, relationshipError);
-          }
-
-          if (!availabilityError && !relationshipError) {
-            logger.log(`[${contextId}] Availability: ${eventAvailability?.length ?? 0} records, Relationships: ${userPlayerRelationships?.length ?? 0}`);
-
-            // Build a Map<playerId, relationship[]> for O(1) lookups instead of
-            // calling .filter() per player (which was O(n²))
-            const relsByPlayer = new Map<string, Array<{ user_id: string; player_id: string }>>();
-            userPlayerRelationships?.forEach(rel => {
-              const list = relsByPlayer.get(rel.player_id) ?? [];
-              list.push(rel);
-              relsByPlayer.set(rel.player_id, list);
-            });
-
-            // Build a Map<userId, availabilityRecord> for O(1) lookups
-            const availByUser = new Map<string, { status: string; role: string }>();
-            // A reply saved for a player is that player's answer, whichever linked account saved it.
-            const availByPlayer = new Map<string, { status: string; role: string }>();
-            eventAvailability?.forEach(a => {
-              if (a.role !== 'player') return;
-              const forPlayer = a.player_id;
-              if (forPlayer) {
-                if (!availByPlayer.has(forPlayer)) availByPlayer.set(forPlayer, a);
-                return;
-              }
-              // Replies from before they were tied to a player: first match per user
-              if (a.user_id && !availByUser.has(a.user_id)) {
-                availByUser.set(a.user_id, a);
-              }
-            });
-
-            playersWithAvailability = allPlayers.map(player => {
-              const userRelationships = relsByPlayer.get(player.id) ?? [];
-              let availabilityStatus: 'available' | 'unavailable' | 'pending' = 'pending';
-
-              const own = availByPlayer.get(player.id);
-              if (own) {
-                const status = own.status === 'available' || own.status === 'unavailable' ? own.status : 'pending';
-                return { ...player, availabilityStatus: status };
-              }
-
-              for (const rel of userRelationships) {
-                const userAvail = availByUser.get(rel.user_id);
-                if (userAvail) {
-                  if (userAvail.status === 'available') {
-                    availabilityStatus = 'available';
-                    break; // available wins — no need to check further
-                  } else if (userAvail.status === 'unavailable') {
-                    availabilityStatus = 'unavailable';
-                    // keep checking — another user linked to this player might be available
-                  }
-                }
-              }
-
-              return { ...player, availabilityStatus };
-            });
-          }
+          const latest = await loadAnswers(eventId, allPlayers.map(p => p.id));
+          answers.current = latest;
+          playersWithAvailability = withAnswers(allPlayers, latest);
         } catch (error) {
           logger.warn(`[${contextId}] Could not load availability data:`, error);
         }
@@ -241,11 +166,29 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
         return prevAvailable.filter(p => !recoveredPlayerIds.has(p.id));
       });
       
-      setSquadPlayers(recoveredSquadPlayers);
+      // The saved squad keeps the answer from when each player was picked; show the latest one
+      setSquadPlayers(withAnswers(recoveredSquadPlayers, answers.current));
       
       logger.log(`[${contextId}] Applied recovered state - Squad: ${recoveredSquadPlayers.length}`);
     }
   }, [loading, isRecovering, recoveredSquadPlayers, contextId]);
+
+  // Someone replied: update the answers shown, and leave who is picked alone
+  const shownIds = useRef<string[]>([]);
+  shownIds.current = [...availablePlayers, ...squadPlayers].map(p => p.id);
+  useEffect(() => {
+    if (!eventId || repliesVersion === 0) return;
+    let latestAsk = true;
+    loadAnswers(eventId, shownIds.current)
+      .then(latest => {
+        if (!latestAsk) return;
+        answers.current = latest;
+        setAvailablePlayers(prev => withAnswers(prev, latest));
+        setSquadPlayers(prev => withAnswers(prev, latest));
+      })
+      .catch(error => logger.warn('Could not refresh availability:', error));
+    return () => { latestAsk = false; };
+  }, [eventId, repliesVersion]);
 
   const assignPlayerToSquad = useCallback(async (playerId: string, squadRole: 'player' | 'captain' | 'vice_captain' = 'player') => {
     if (!user || !eventId) {

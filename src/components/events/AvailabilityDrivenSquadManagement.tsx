@@ -1,7 +1,7 @@
 
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -22,6 +22,8 @@ interface AvailabilityDrivenSquadManagementProps {
   currentTeamIndex?: number;
   initialSquadPlayers?: SquadPlayer[];
   eventType?: string;
+  /** Goes up each time someone replies to the event. */
+  repliesVersion?: number;
 }
 
 export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquadManagementProps> = ({
@@ -33,6 +35,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
   allTeamSelections = [],
   currentTeamIndex = 0,
   eventType,
+  repliesVersion,
 }) => {
   const {
     availablePlayers,
@@ -41,7 +44,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
     assignPlayerToSquad,
     removePlayerFromSquad,
     reload
-  } = useAvailabilityBasedSquad(teamId, eventId, currentTeamIndex);
+  } = useAvailabilityBasedSquad(teamId, eventId, currentTeamIndex, repliesVersion);
 
   const [localCaptainId, setLocalCaptainId] = useState<string>(globalCaptainId || '');
 
@@ -88,13 +91,15 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
       });
   }, [squadPlayers]);
 
-  // Notify parent component when squad changes
+  // Notify parent component when squad changes. The parent's function is new on every draw, so it is not a reason to notify.
+  const reportSquad = useRef(onSquadChange);
+  reportSquad.current = onSquadChange;
   useEffect(() => {
-    if (!loading && onSquadChange) {
+    if (!loading && reportSquad.current) {
       logger.log('Notifying parent of squad change:', squadPlayersFormatted);
-      onSquadChange(squadPlayersFormatted);
+      reportSquad.current(squadPlayersFormatted);
     }
-  }, [squadPlayersFormatted, loading, onSquadChange]);
+  }, [squadPlayersFormatted, loading]);
 
   // Check if a player is selected in other teams
   const isPlayerInOtherTeams = useCallback((playerId: string) => {

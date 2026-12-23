@@ -80,7 +80,8 @@ interface TrainingPlanEditorProps {
 }
 
 export interface TrainingPlanEditorHandle {
-  save: () => Promise<void>;
+  /** False when the plan was not saved. */
+  save: () => Promise<boolean>;
 }
 
 export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingPlanEditorProps>(function TrainingPlanEditor({
@@ -408,7 +409,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
     if (!eventId || !teamId) {
       logger.error('❌ Missing required IDs for save:', { eventId, teamId });
       toast.error('Cannot save: Missing event or team information');
-      return;
+      return false;
     }
 
     const success = await saveTrainingSession(eventId, teamId, sessionDrills, equipment, sessionInstructions);
@@ -416,6 +417,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
     if (success && onSave) {
       await onSave();
     }
+    return success;
   }, [eventId, teamId, sessionDrills, equipment, sessionInstructions, saveTrainingSession, onSave]);
 
   // Expose save() so parent (EnhancedTeamSelectionManager) can call it from Save & Close
