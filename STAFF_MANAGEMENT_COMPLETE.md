@@ -48,7 +48,7 @@ I have successfully implemented a comprehensive staff management and availabilit
 
 **Step 3: Manage Availability**
 1. Chris McDonald will now see **dual-role availability controls** in the calendar
-2. He can set availability as both **Parent** (for Andrew) and **Staff** (for coaching duties)
+2. He can set availability as both **Parent** (for their child) and **Staff** (for coaching duties)
 3. The system shows both roles stacked vertically: "Parent: ✓ Available | Staff: ⏰ Pending"
 
 ---

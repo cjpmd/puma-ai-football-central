@@ -45,18 +45,6 @@ export const QuickAccountLinking: React.FC = () => {
 
       logger.log('Available players for linking:', playersData);
       setPlayers(playersData || []);
-      
-      // Auto-select Andrew McDonald if found
-      const andrewMcdonald = playersData?.find(p => 
-        p.name.toLowerCase().includes('andrew') && 
-        p.name.toLowerCase().includes('mcdonald')
-      );
-      
-      if (andrewMcdonald) {
-        logger.log('Found Andrew McDonald:', andrewMcdonald);
-        setSelectedPlayer(andrewMcdonald.id);
-        setSearchTerm(andrewMcdonald.name);
-      }
     } catch (error) {
       logger.error('Error loading players:', error);
       toast.error('Failed to load players');

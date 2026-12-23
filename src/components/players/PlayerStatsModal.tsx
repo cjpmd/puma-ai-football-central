@@ -148,23 +148,6 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
     }
   };
 
-  const handleDebugAndrew = async () => {
-    if (!player) return;
-    
-    setIsRegenerating(true);
-    try {
-      // Use the correct debug function available in the service
-      await playerStatsService.debugPlayerPositions(player.id, player.name);
-      queryClient.invalidateQueries({ queryKey: ['players'] });
-      toast.success('Debug completed for Andrew McDonald');
-    } catch (error) {
-      logger.error('Error debugging Andrew:', error);
-      toast.error('Failed to debug Andrew');
-    } finally {
-      setIsRegenerating(false);
-    }
-  };
-
   if (!player) {
     return null;
   }
@@ -275,24 +258,6 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                           <p>Clean rebuild: Removes duplicates and rebuilds data to exactly match team selections with position abbreviations</p>
                         </TooltipContent>
                       </Tooltip>
-                      {player.name === 'Andrew McDonald' && (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={handleDebugAndrew}
-                              disabled={isRegenerating}
-                              className="flex items-center gap-2"
-                            >
-                              🔍 Debug Andrew
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Special debugging for Andrew McDonald's position data issues</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      )}
                     </>
                   )}
                 </div>
