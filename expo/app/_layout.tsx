@@ -107,6 +107,15 @@ function Screens() {
         <Stack.Screen name="academy/note" options={pushed("Back")} />
         <Stack.Screen name="academy/session" options={pushed("Back")} />
         <Stack.Screen name="academy/concern" options={pushed("Back")} />
+        <Stack.Screen name="trips" options={pushed("Back")} />
+        <Stack.Screen name="trip/[id]" options={pushed("Trips")} />
+        <Stack.Screen name="trip/details" options={pushed("Back")} />
+        <Stack.Screen name="trip/item" options={pushed("Back")} />
+        <Stack.Screen name="trip/staff" options={pushed("Back")} />
+        <Stack.Screen name="trip/players" options={pushed("Back")} />
+        <Stack.Screen name="trip/person" options={pushed("Back")} />
+        <Stack.Screen name="trip/count" options={pushed("Back")} />
+        <Stack.Screen name="trip/reply" options={pushed("Back")} />
         <Stack.Screen name="medical" options={pushed("Squad")} />
         <Stack.Screen name="analytics" options={pushed("Squad")} />
         <Stack.Screen name="drills" options={pushed("Back")} />

@@ -99,6 +99,7 @@ export function Reply({ trip, own }: { trip: Trip; own: Trip['own'][number] }) {
             {trip.abroad ? (
               <Field id="passport" label="Passport runs out on" hint={`You're due home on ${dayText(trip.endsOn, true)}. Some countries ask for several months beyond that, so check their rules.`}>
                 <Input id="passport" type="date" required value={form.passportUntil ?? ''} onChange={(event) => set({ passportUntil: event.target.value || null })} />
+                {form.passportUntil && form.passportUntil < trip.endsOn ? <p role="alert" className="text-sm text-amber-300">This passport runs out before the trip is over. You can still send your reply, but it needs renewing.</p> : null}
               </Field>
             ) : null}
             <p className="text-sm text-muted-foreground">Only the coaches, physio and wellbeing staff looking after players can read this. It is deleted 28 days after the trip.</p>

@@ -6,7 +6,7 @@ import { useToast } from "@/components/ui/Toast";
 import { getFixture, setAvailability } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { useNotificationPermission } from "@/lib/os/notifications";
-import { eventIdFromAlert, pushCapable, registerThisPhone, reminders } from "@/lib/push";
+import { eventIdFromAlert, pushCapable, registerThisPhone, reminders, tripIdFromAlert } from "@/lib/push";
 import { planReminders, replyMeant } from "@/lib/reminders";
 
 /** Keeps this phone's reminders in step with the fixtures, registers it for the club's alerts, and opens the fixture a notification was about. */
@@ -59,9 +59,18 @@ export function Notifier() {
     },
     [signedIn, router, refresh, toast],
   );
+  const waitingTrip = useRef<string | null>(null);
+  const openTrip = useCallback(
+    (id: string) => {
+      waitingTrip.current = signedIn ? null : id;
+      if (signedIn) router.push({ pathname: "/trip/[id]", params: { id } });
+    },
+    [signedIn, router],
+  );
   useEffect(() => {
+    if (signedIn && waitingTrip.current) openTrip(waitingTrip.current);
     if (signedIn && waiting.current) void open(waiting.current.id, waiting.current.going);
-  }, [signedIn, open]);
+  }, [signedIn, open, openTrip]);
 
   reminders.useAction("fixture", (event) => {
     const id = event.data["fixtureId"];
@@ -80,6 +89,8 @@ export function Notifier() {
       const key = `${response.notification.request.identifier}|${response.notification.date}`;
       if (seen.current.has(key)) return;
       seen.current.add(key);
+      const tripId = tripIdFromAlert(response);
+      if (tripId) return openTrip(tripId);
       const id = eventIdFromAlert(response);
       if (id) void open(id);
     };
@@ -88,7 +99,7 @@ export function Notifier() {
     const last = Notifications.getLastNotificationResponse();
     if (last) handle(last);
     return () => subscription.remove();
-  }, [open]);
+  }, [open, openTrip]);
 
   const userId = me?.id ?? null;
   useEffect(() => {

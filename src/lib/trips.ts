@@ -271,6 +271,9 @@ export function tripDays(trip: Pick<Trip, 'startsOn' | 'endsOn' | 'items'>): { d
   return days;
 }
 
+/** What must be there before families can see it. The database insists on the two contacts as well. */
+export const readyToShare = (trip: Trip): boolean => !!(trip.officerName && trip.officerPhone && trip.homeContactName && trip.homeContactPhone && trip.people?.length);
+
 /** What still needs doing before a trip is safe to go, most important first. */
 export function tripGaps(trip: Trip): string[] {
   const gaps: string[] = [];

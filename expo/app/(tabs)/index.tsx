@@ -16,10 +16,12 @@ import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useClub } from "@/lib/club";
+import { dayWords, storedDay } from "@/lib/academy";
 import { initials, longDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
+import { useTrips } from "@/lib/trips";
 
 function Face({ name, photo, size }: { name: string; photo: string | null; size: number }) {
   const c = useThemeColors();
@@ -55,6 +57,7 @@ export default function HomeScreen() {
   const c = useThemeColors();
   const toast = useToast();
   const router = useRouter();
+  const { data: trips } = useTrips(60_000);
   const { status, me, team, selectTeam, upcoming, results, refresh, refreshing, refreshIfStale, now } = useClub();
   const top = (Platform.OS === "ios" ? 0 : insets.top) + space.inset;
 
@@ -83,6 +86,8 @@ export default function HomeScreen() {
     const mine = [...me.players].sort((a, b) => Number(b.teamId === team.id) - Number(a.teamId === team.id));
     const severalTeams = new Set(mine.map((player) => player.teamId)).size > 1;
     const teamOf = (teamId: string) => (severalTeams ? (me.teams.find((option) => option.id === teamId)?.name ?? null) : null);
+    const today = storedDay(now);
+    const trip = trips?.trips.filter((entry) => entry.endsOn >= today && entry.status === "shared").at(-1) ?? null;
     const actions: Action[] = team.isStaff
       ? [
           { symbol: "plus", label: "Add event", to: "/event/edit" },
@@ -183,6 +188,21 @@ export default function HomeScreen() {
             </Pressable>
           ))}
         </View>
+
+        {trips && (trips.trips.length > 0 || trips.teams.length > 0) ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/trips")}
+            className="mt-stack min-h-[56px] flex-row items-center gap-item rounded-control bg-card px-item py-stack active:bg-secondary"
+          >
+            <SymbolView {...symbolProps("bus")} size={24} tintColor={c.primary} />
+            <View className="flex-1">
+              <Text className="text-[17px] leading-[22px] text-foreground">Trips away</Text>
+              {trip ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{`${trip.name}, ${dayWords(trip.startsOn)}${!trip.runs && trip.waiting > 0 ? ". Reply needed" : ""}`}</Text> : null}
+            </View>
+            <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+          </Pressable>
+        ) : null}
 
         <Heading>COMING UP</Heading>
         <View className="gap-stack">

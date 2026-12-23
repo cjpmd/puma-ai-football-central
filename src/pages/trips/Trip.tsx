@@ -12,7 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { dayText, localDay } from '@/lib/academy/rules';
 import { setSquads, shownName } from '@/lib/playerNames';
 import { Link, useParams } from '@/lib/router-compat';
-import { alertFamilies, alertWords, changeTrip, loadTrip, loadTripSquad, tripGaps, type Trip as TripPlan, type TripAlert, type TripItem, type TripPerson } from '@/lib/trips';
+import { alertFamilies, alertWords, changeTrip, loadTrip, loadTripSquad, readyToShare, tripGaps, type Trip as TripPlan, type TripAlert, type TripItem, type TripPerson } from '@/lib/trips';
 import { cn } from '@/lib/utils';
 
 type Open =
@@ -143,8 +143,8 @@ function StaffView({ trip, squad }: { trip: TripPlan; squad: { playerId: string;
   return (
     <>
       {trip.status === 'draft' ? (
-        <Panel title="Families can't see this yet" action={<Button onClick={() => setSheet({ kind: 'share' })}>Share with families</Button>}>
-          <p className="text-sm text-muted-foreground">Sharing shows them the plan and asks for a reply.</p>
+        <Panel title="Families can't see this yet" action={<Button disabled={!readyToShare(trip)} onClick={() => setSheet({ kind: 'share' })}>Share with families</Button>}>
+          <p className="text-sm text-muted-foreground">{readyToShare(trip) ? 'Sharing shows them the plan and asks for a reply.' : 'Choose the players and name the two people to call, then you can share it.'}</p>
         </Panel>
       ) : null}
       {untold ? (
