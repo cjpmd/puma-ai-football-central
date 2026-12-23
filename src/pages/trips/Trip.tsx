@@ -148,7 +148,7 @@ function StaffView({ trip, squad }: { trip: TripPlan; squad: { playerId: string;
         </Panel>
       ) : null}
       {untold ? (
-        <Panel title="Tell families it changed?" action={<><Button variant="outline" size="sm" onClick={() => setUntold(false)}>Not now</Button><Button size="sm" onClick={() => void tell('changed')}>Send alert</Button></>}>
+        <Panel className="sticky top-2 z-20 shadow-2xl ring-1 ring-primary" title="Tell families it changed?" action={<div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => setUntold(false)}>Not now</Button><Button size="sm" onClick={() => void tell('changed')}>Send alert</Button></div>}>
           <p className="text-sm text-muted-foreground">They can already see the new plan. An alert asks them to look.</p>
         </Panel>
       ) : null}

@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Linking, Platform, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FormScreen, Heading } from "@/components/FormScreen";
 import { SegmentedControl, useNow } from "@/components/native";
@@ -9,7 +10,7 @@ import { body, Call, Row, small } from "@/components/trip/parts";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { dayWords, storedDay } from "@/lib/academy";
-import { serverReason } from "@/lib/problem";
+import { reasonOrSignal } from "@/lib/problem";
 import { alertWords, dayName, itemTimes, kindWord, nextItem, tripDays, type Trip, type TripCopy } from "@/lib/trip-words";
 import { actOnTrip, useTrip } from "@/lib/trips";
 
@@ -181,13 +182,11 @@ function Counts({ trip }: { trip: Trip }) {
   );
 }
 
-function Body({ copy: { trip, gaps }, changed }: { copy: TripCopy; changed: string | undefined }) {
+function Body({ copy: { trip, gaps } }: { copy: TripCopy }) {
   const router = useRouter();
   const toast = useToast();
   const [tab, setTab] = useState<"plan" | "people" | "counts">("plan");
   const [busy, setBusy] = useState(false);
-  // The change families have been told about, or that staff chose not to mention.
-  const [told, setTold] = useState<string | undefined>(undefined);
   const over = trip.endsOn < storedDay(new Date());
 
   const run = async (work: () => Promise<string>) => {
@@ -195,16 +194,12 @@ function Body({ copy: { trip, gaps }, changed }: { copy: TripCopy; changed: stri
     try {
       toast.show({ message: await work() });
     } catch (error) {
-      toast.show({ message: `Not done. ${serverReason(error)}.` });
+      toast.show({ message: `Not done. ${reasonOrSignal(error)}.` });
     } finally {
       setBusy(false);
     }
   };
-  const alertThem = (alert: "changed" | "reminder") => run(async () => {
-    const sent = await actOnTrip(trip.id, { kind: "alert", alert });
-    if (alert === "changed" && sent) setTold(changed);
-    return alertWords(sent);
-  });
+  const remind = () => run(async () => alertWords(await actOnTrip(trip.id, { kind: "alert", alert: "reminder" })));
   const setStatus = (status: "shared" | "cancelled") => run(async () => {
     await actOnTrip(trip.id, { kind: "change", change: { kind: "status", status } });
     return alertWords(await actOnTrip(trip.id, { kind: "alert", alert: status }));
@@ -240,21 +235,12 @@ function Body({ copy: { trip, gaps }, changed }: { copy: TripCopy; changed: stri
               </Button>
             </View>
           ) : null}
-          {trip.status === "shared" && changed && changed !== told ? (
-            <View className="mt-group rounded-card bg-card p-inset">
-              <Text className={body}>Families can see the new plan. Alert them that it changed?</Text>
-              <View className="mt-item flex-row gap-stack">
-                <Button variant="tinted" className="flex-1" onPress={() => setTold(changed)}>Not now</Button>
-                <Button className="flex-1" disabled={busy} onPress={() => void alertThem("changed")}>Send alert</Button>
-              </View>
-            </View>
-          ) : null}
           {trip.status !== "cancelled" && !over && gaps.length > 0 ? (
             <>
               <Heading>STILL TO DO</Heading>
               <View className={card}>
                 {gaps.map((gap) => <Text key={gap} className={`py-inline ${body}`}>{gap}</Text>)}
-                {trip.status === "shared" && waiting > 0 ? <Button variant="ghost" disabled={busy} onPress={() => void alertThem("reminder")}>Remind families</Button> : null}
+                {trip.status === "shared" && waiting > 0 ? <Button variant="ghost" disabled={busy} onPress={() => void remind()}>Remind families</Button> : null}
               </View>
             </>
           ) : null}
@@ -273,10 +259,35 @@ function Body({ copy: { trip, gaps }, changed }: { copy: TripCopy; changed: stri
   );
 }
 
+/** Stays in view over the plan, because a change is usually made far down it. */
+function TellFamilies({ id, onDone }: { id: string; onDone: () => void }) {
+  const insets = useSafeAreaInsets();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    const sent = await actOnTrip(id, { kind: "alert", alert: "changed" }).catch(() => null);
+    toast.show({ message: alertWords(sent) });
+    setBusy(false);
+    if (sent) onDone();
+  };
+  return (
+    <View className="border-t border-border bg-card px-margin pt-inset" style={{ paddingBottom: insets.bottom + 16 }}>
+      <Text accessibilityLiveRegion="polite" className={body}>Families can see the new plan. Alert them that it changed?</Text>
+      <View className="mt-item flex-row gap-stack">
+        <Button variant="tinted" className="flex-1" onPress={onDone}>Not now</Button>
+        <Button className="flex-1" disabled={busy} onPress={() => void send()}>Send alert</Button>
+      </View>
+    </View>
+  );
+}
+
 /** One trip: the plan for everyone, with people, replies and head counts for staff. Opens from the phone's own copy when there's no signal. */
 export default function TripScreen() {
   const { id, changed } = useLocalSearchParams<{ id: string; changed?: string }>();
   const { data, failed, reload } = useTrip(id);
+  // The change families have been told about, or that staff chose not to mention.
+  const [told, setTold] = useState<string | undefined>(undefined);
   if (!data) {
     return (
       <FormScreen title="TRIP">
@@ -288,13 +299,16 @@ export default function TripScreen() {
   }
   const at = new Date(data.at);
   return (
-    <FormScreen title={data.copy.trip.name.toUpperCase()}>
-      {failed ? (
-        <Text accessibilityLiveRegion="polite" className={`mt-stack ${small}`}>
-          No connection. This was saved on your phone on {dayWords(data.at)} at {String(at.getHours()).padStart(2, "0")}:{String(at.getMinutes()).padStart(2, "0")}.
-        </Text>
-      ) : null}
-      <Body copy={data.copy} changed={changed} />
-    </FormScreen>
+    <View className="flex-1 bg-background">
+      <FormScreen title={data.copy.trip.name.toUpperCase()}>
+        {failed ? (
+          <Text accessibilityLiveRegion="polite" className={`mt-stack ${small}`}>
+            No connection. This was saved on your phone on {dayWords(data.at)} at {String(at.getHours()).padStart(2, "0")}:{String(at.getMinutes()).padStart(2, "0")}.
+          </Text>
+        ) : null}
+        <Body copy={data.copy} />
+      </FormScreen>
+      {data.copy.trip.runs && data.copy.trip.status === "shared" && changed && changed !== told ? <TellFamilies id={id} onDone={() => setTold(changed)} /> : null}
+    </View>
   );
 }

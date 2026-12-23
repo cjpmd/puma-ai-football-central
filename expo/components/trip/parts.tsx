@@ -7,7 +7,7 @@ import { FormScreen } from "@/components/FormScreen";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { useToast } from "@/components/ui/Toast";
 import type { ChangeTripInput } from "@/lib/api.gen";
-import { serverReason } from "@/lib/problem";
+import { reasonOrSignal } from "@/lib/problem";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import type { TripCopy } from "@/lib/trip-words";
@@ -97,7 +97,7 @@ export function useTripSave(id: string) {
       const tells = act.kind === "change" && (act.change.kind === "plan" || act.change.kind === "item" || act.change.kind === "removeItem");
       router.dismissTo({ pathname: "/trip/[id]", params: { id, ...(tells ? { changed: String(Date.now()) } : {}) } });
     } catch (error) {
-      setProblem(`Not saved. ${serverReason(error)}.`);
+      setProblem(`Not saved. ${reasonOrSignal(error)}.`);
       setBusy(false);
     }
   };

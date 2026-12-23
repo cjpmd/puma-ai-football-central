@@ -10,7 +10,7 @@ import { Field } from "@/components/ui/Field";
 import { storedDay } from "@/lib/academy";
 import { addTrip } from "@/lib/api.gen";
 import { atTime } from "@/lib/format";
-import { serverReason } from "@/lib/problem";
+import { reasonOrSignal } from "@/lib/problem";
 import type { Trip, TripPlan } from "@/lib/trip-words";
 import { useTrips } from "@/lib/trips";
 
@@ -89,7 +89,7 @@ function Start() {
       const { id } = await addTrip({ teamId: team, plan });
       router.replace({ pathname: "/trip/[id]", params: { id } });
     } catch (error) {
-      setProblem(`Not saved. ${serverReason(error)}.`);
+      setProblem(`Not saved. ${reasonOrSignal(error)}.`);
       setBusy(false);
     }
   };

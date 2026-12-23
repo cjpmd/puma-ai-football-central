@@ -29,7 +29,7 @@ function Form({ trip }: { trip: Trip }) {
       <Text accessibilityLiveRegion="polite" className={`mt-inset text-[17px] font-semibold leading-[22px] ${missing > 0 ? "text-destructive" : "text-foreground"}`}>
         {missing > 0 ? `Missing: ${going.filter((person) => !here.includes(person.playerId)).map((person) => person.name).join(", ")}` : "Everyone is here."}
       </Text>
-      <Problem>{problem ? `${problem} With no signal, this list still works for checking who is here.` : null}</Problem>
+      <Problem>{problem ? `${problem} You can still tick people off here, and save when the signal is back.` : null}</Problem>
       <Button className="mt-group min-h-[52px]" disabled={busy || !label.trim()} onPress={() => void save({ kind: "count", label, present: here }, missing > 0 ? `Saved. ${missing} missing` : "Everyone is here")}>
         {busy ? "Saving…" : "Save this count"}
       </Button>
