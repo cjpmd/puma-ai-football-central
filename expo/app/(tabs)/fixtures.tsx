@@ -10,7 +10,7 @@ import { FixtureRow, FixtureSeparator } from "@/components/FixtureRow";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { GettingStarted } from "@/components/GettingStarted";
 import { MenuButton } from "@/components/native";
-import { NotificationPrimer } from "@/components/os/NotificationPrimer";
+import { ReminderPrimer } from "@/components/ReminderPrimer";
 import { ResultCard } from "@/components/ResultCard";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
@@ -110,12 +110,7 @@ export default function FixturesScreen() {
   return (
     <View className="flex-1 bg-background">
       {/* Asked once, after the first reply: the moment a reminder about the fixture makes sense. */}
-      <NotificationPrimer
-        when={upcoming.some((fixture) => fixture.replies.some((reply) => reply.going !== null))}
-        symbol="bell.badge"
-        title="Fixture reminders"
-        body="A reminder before each match and training you're going to, and a nudge the evening before when a reply is still needed."
-      />
+      <ReminderPrimer />
       {/* Floodlight from above the pitch: the ground is lit at the top, where the next fixture stands. */}
       <LinearGradient pointerEvents="none" colors={[`${c.primary}38`, `${c.primary}00`]} style={[StyleSheet.absoluteFill, { height: 360 }]} />
       <FlatList

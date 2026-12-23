@@ -322,7 +322,9 @@ async function sendAPNsOnce(
     const url = `https://${host}/3/device/${deviceToken}`;
     const apnsPayload = JSON.stringify({
       aps: { alert: { title, body }, sound: 'default', badge: 1 },
-      eventId: eventId || ''
+      eventId: eventId || '',
+      // The iPhone app is only handed what is under "body", so a tap can open the event.
+      body: { eventId: eventId || '' }
     });
     const response = await fetch(url, {
       method: 'POST',

@@ -10,6 +10,7 @@ import { EventCard } from "@/components/EventCard";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { GettingStarted } from "@/components/GettingStarted";
 import { MenuButton } from "@/components/native";
+import { ReminderPrimer } from "@/components/ReminderPrimer";
 import { ResultCard } from "@/components/ResultCard";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
@@ -215,6 +216,7 @@ export default function HomeScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      <ReminderPrimer />
       <LinearGradient pointerEvents="none" colors={[`${c.primary}38`, `${c.primary}00`]} style={[StyleSheet.absoluteFill, { height: 360 }]} />
       <ScrollView
         className="flex-1"
