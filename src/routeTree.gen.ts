@@ -72,6 +72,7 @@ import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/ma
 import { Route as ApiPublicMatchTimerRouteImport } from './routes/api/public/match-timer'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPlayStylesRouteImport } from './routes/api/public/play-styles'
+import { Route as ApiPublicPlayerCardRouteImport } from './routes/api/public/player-card'
 import { Route as ApiPublicPlayerDevelopmentRouteImport } from './routes/api/public/player-development'
 import { Route as ApiPublicPlayerPlayStylesRouteImport } from './routes/api/public/player-play-styles'
 import { Route as ApiPublicPlayersRouteImport } from './routes/api/public/players'
@@ -410,6 +411,11 @@ const ApiPublicPlayStylesRoute = ApiPublicPlayStylesRouteImport.update({
   path: '/api/public/play-styles',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPlayerCardRoute = ApiPublicPlayerCardRouteImport.update({
+  id: '/api/public/player-card',
+  path: '/api/public/player-card',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPlayerDevelopmentRoute =
   ApiPublicPlayerDevelopmentRouteImport.update({
     id: '/api/public/player-development',
@@ -577,6 +583,7 @@ export interface FileRoutesByFullPath {
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
+  '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
@@ -662,6 +669,7 @@ export interface FileRoutesByTo {
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
+  '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
@@ -748,6 +756,7 @@ export interface FileRoutesById {
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
+  '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
@@ -835,6 +844,7 @@ export interface FileRouteTypes {
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/play-styles'
+    | '/api/public/player-card'
     | '/api/public/player-development'
     | '/api/public/player-play-styles'
     | '/api/public/players'
@@ -920,6 +930,7 @@ export interface FileRouteTypes {
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/play-styles'
+    | '/api/public/player-card'
     | '/api/public/player-development'
     | '/api/public/player-play-styles'
     | '/api/public/players'
@@ -1005,6 +1016,7 @@ export interface FileRouteTypes {
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/play-styles'
+    | '/api/public/player-card'
     | '/api/public/player-development'
     | '/api/public/player-play-styles'
     | '/api/public/players'
@@ -1091,6 +1103,7 @@ export interface RootRouteChildren {
   ApiPublicMatchTimerRoute: typeof ApiPublicMatchTimerRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicPlayStylesRoute: typeof ApiPublicPlayStylesRoute
+  ApiPublicPlayerCardRoute: typeof ApiPublicPlayerCardRoute
   ApiPublicPlayerDevelopmentRoute: typeof ApiPublicPlayerDevelopmentRoute
   ApiPublicPlayerPlayStylesRoute: typeof ApiPublicPlayerPlayStylesRoute
   ApiPublicPlayersRoute: typeof ApiPublicPlayersRouteWithChildren
@@ -1553,6 +1566,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPlayStylesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/player-card': {
+      id: '/api/public/player-card'
+      path: '/api/public/player-card'
+      fullPath: '/api/public/player-card'
+      preLoaderRoute: typeof ApiPublicPlayerCardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/player-development': {
       id: '/api/public/player-development'
       path: '/api/public/player-development'
@@ -1794,6 +1814,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMatchTimerRoute: ApiPublicMatchTimerRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicPlayStylesRoute: ApiPublicPlayStylesRoute,
+  ApiPublicPlayerCardRoute: ApiPublicPlayerCardRoute,
   ApiPublicPlayerDevelopmentRoute: ApiPublicPlayerDevelopmentRoute,
   ApiPublicPlayerPlayStylesRoute: ApiPublicPlayerPlayStylesRoute,
   ApiPublicPlayersRoute: ApiPublicPlayersRouteWithChildren,

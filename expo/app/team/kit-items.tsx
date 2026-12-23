@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { MenuButton } from "@/components/native";
+import { KitTag, Tag } from "@/components/KitTag";
 import { RemoveButton, SetupFrame, SetupLabel, SetupProblem, type TeamSetup, useTeamSetup } from "@/components/TeamSetup";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -113,12 +114,24 @@ export default function KitItemsScreen() {
               sizes: item.sizes.join(", "),
             })
           }
-          className="min-h-[56px] justify-center py-2 active:bg-secondary"
+          className="my-inline rounded-control bg-card p-item active:bg-secondary"
         >
-          <Text className="text-[17px] leading-[22px] text-foreground">{item.name}</Text>
-          <Text className="text-[15px] leading-[20px] text-muted-foreground">
-            {[TYPES.find((t) => t.value === item.kitType)?.label ?? item.kitType, item.sizes.length > 0 ? item.sizes.join(", ") : "One size"].join(" · ")}
-          </Text>
+          <View className="flex-row items-center gap-item">
+            <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground">{item.name}</Text>
+            {item.kitType === "both" ? (
+              <>
+                <KitTag coaching={false} />
+                <KitTag coaching />
+              </>
+            ) : (
+              <KitTag coaching={item.kitType === "coaching"} />
+            )}
+          </View>
+          <View className="mt-stack flex-row flex-wrap gap-[6px]">
+            {(item.sizes.length > 0 ? item.sizes : ["One size"]).map((size) => (
+              <Tag key={size}>{size}</Tag>
+            ))}
+          </View>
         </Pressable>
       )}
     />

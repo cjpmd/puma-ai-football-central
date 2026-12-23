@@ -12,6 +12,7 @@ import {
   KIT_KEYS,
   kitDesignOf,
   kitDesignToStore,
+  kitSizesOf,
   teamAttributeGroups,
 } from "@/lib/phone-rules";
 import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
@@ -45,7 +46,8 @@ const Setup = z.object({
   kitIssues: z.array(z.object({ id: z.uuid(), itemName: z.string(), size: z.string().nullable(), quantity: z.number(), date: z.string(), people: z.array(z.string()), coaching: z.boolean() })),
   // The team's staff, to hand coaching kit to.
   staff: z.array(z.object({ id: z.uuid(), name: z.string(), role: z.string() })),
-  players: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  // kitSizes: what each player takes, by the name of the kit item.
+  players: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), kitSizes: z.array(z.object({ item: z.string(), size: z.string() })) })),
   club: z.object({ id: z.uuid(), name: z.string(), serialNumber: z.string().nullable() }).nullable(),
 });
 
@@ -69,6 +71,8 @@ const Change = z.discriminatedUnion("kind", [
     date: Day,
   }),
   z.object({ kind: z.literal("removeKitIssue"), id: z.uuid() }),
+  // The size a player takes in one kit item, for ordering; null clears it.
+  z.object({ kind: z.literal("playerKitSize"), playerId: z.uuid(), item: z.string().trim().min(1).max(80), size: z.string().trim().min(1).max(20).nullable() }),
   z.object({ kind: z.literal("linkClub"), serialNumber: z.string().trim().min(3).max(20) }),
   z.object({ kind: z.literal("unlinkClub") }),
 ]);
@@ -84,7 +88,7 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
     supabase.from("team_kit_items").select("id, name, category, kit_type, available_sizes").eq("team_id", teamId).order("name"),
     supabase.from("team_clothing_sizes").select("size_name, category, display_order").eq("team_id", teamId).order("category").order("display_order"),
     supabase.from("team_kit_issues").select("id, kit_item_name, kit_size, quantity, date_issued, kit_type, player_ids, staff_ids").eq("team_id", teamId).order("date_issued", { ascending: false }).limit(200),
-    supabase.from("players").select("id, name").eq("team_id", teamId).eq("status", "active").order("name").limit(200),
+    supabase.from("players").select("id, name, squad_number, kit_sizes").eq("team_id", teamId).eq("status", "active").order("name").limit(200),
     supabase.from("team_staff").select("id, name, role").eq("team_id", teamId).order("name").limit(100),
     playerNames(supabase, [teamId]),
   ]);
@@ -128,7 +132,7 @@ async function readSetup(supabase: Db, userId: string, teamId: string): Promise<
         }))
       : [],
     staff: staff ? (coaches.data ?? []).map((coach) => ({ id: coach.id, name: coach.name, role: coach.role })) : [],
-    players: staff ? (players.data ?? []).map((player) => ({ id: player.id, name: shown(player) })) : [],
+    players: staff ? (players.data ?? []).map((player) => ({ id: player.id, name: shown(player), squadNumber: player.squad_number, kitSizes: kitSizesOf(player.kit_sizes) })) : [],
     club: club?.data ? { id: club.data.id, name: club.data.name, serialNumber: club.data.serial_number } : null,
   };
 }
@@ -263,6 +267,14 @@ export const Route = createFileRoute("/api/public/team-setup")({
             );
           } else if (change.kind === "removeKitIssue") {
             check(await supabase.from("team_kit_issues").delete().eq("id", change.id).eq("team_id", teamId).select("id"));
+          } else if (change.kind === "playerKitSize") {
+            const now = await supabase.from("players").select("kit_sizes").eq("id", change.playerId).eq("team_id", teamId).maybeSingle();
+            if (now.error) throw now.error;
+            if (!now.data) throw apiError(404, "That player is no longer in the team");
+            const sizes = { ...((now.data.kit_sizes && typeof now.data.kit_sizes === "object" ? now.data.kit_sizes : {}) as Record<string, Json>) };
+            if (change.size) sizes[change.item] = change.size;
+            else delete sizes[change.item];
+            check(await supabase.from("players").update({ kit_sizes: sizes }).eq("id", change.playerId).eq("team_id", teamId).select("id"));
           } else if (change.kind === "linkClub") {
             const club = await supabase.from("clubs").select("id").eq("serial_number", change.serialNumber.toUpperCase()).maybeSingle();
             if (club.error) throw club.error;

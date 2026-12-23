@@ -1,10 +1,11 @@
-import { Image } from "expo-image";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MenuButton } from "@/components/native";
+import { PlayerCard } from "@/components/PlayerCard";
+import { PlainProfile } from "@/components/PlainProfile";
 import { StyleBadge } from "@/components/StyleBadge";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
@@ -14,7 +15,7 @@ import { useClub } from "@/lib/club";
 import { atTime, monthShort } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
-import { space, useThemeColors } from "@/lib/theme";
+import { space } from "@/lib/theme";
 
 type Game = GetPlayerOutput["games"][number];
 
@@ -95,7 +96,6 @@ function GameRow({ game }: { game: Game }) {
 export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const c = useThemeColors();
   const [player, setPlayer] = useState<GetPlayerOutput | null>(null);
   const [failed, setFailed] = useState<"error" | "unavailable" | "private" | null>(null);
 
@@ -156,24 +156,8 @@ export default function PlayerScreen() {
 
   const header = (
     <View className="px-margin">
-      <View className="flex-row items-center gap-inset">
-        {player.photoUrl ? (
-          <Image
-            source={{ uri: player.photoUrl }}
-            accessibilityLabel={`Photo of ${player.shownName}`}
-            contentFit="cover"
-            style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.secondary }}
-          />
-        ) : null}
-        <View className="flex-1">
-          <Text accessibilityRole="header" className="font-display text-[40px] leading-[44px] text-foreground">
-            {player.shownName.toUpperCase()}
-          </Text>
-          <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">
-            {[`Number ${player.squadNumber}`, player.goalkeeper ? "Goalkeeper" : "Outfield", fitness].filter(Boolean).join("  ·  ")}
-          </Text>
-        </View>
-      </View>
+      {player.card.shown ? <PlayerCard player={player} onChanged={() => void load()} /> : <PlainProfile player={player} />}
+      {fitness ? <Text className={`mt-item text-[17px] font-semibold leading-[22px] text-destructive ${player.card.shown ? "text-center" : ""}`}>{fitness}</Text> : null}
 
       {totals ? (
         <>
@@ -219,7 +203,7 @@ export default function PlayerScreen() {
         <View className="flex-row flex-wrap gap-stack">
           {player.playStyles.map((style) => (
             <View key={style.value} accessible accessibilityLabel={style.label} className="min-h-[40px] flex-row items-center gap-inline rounded-control bg-secondary px-4">
-              <StyleBadge emoji={style.emoji} imageUrl={style.imageUrl} size={22} />
+              <StyleBadge value={style.value} emoji={style.emoji} imageUrl={style.imageUrl} size={22} />
               <Text className="text-[15px] leading-[20px] text-foreground">{style.label}</Text>
             </View>
           ))}

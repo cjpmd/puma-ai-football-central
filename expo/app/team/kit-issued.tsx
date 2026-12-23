@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { MenuButton, SegmentedControl, Stepper } from "@/components/native";
+import { KitTag, Tag } from "@/components/KitTag";
 import { RemoveButton, SetupFrame, SetupLabel, SetupProblem, type TeamSetup, useTeamSetup } from "@/components/TeamSetup";
 import { Button } from "@/components/ui/Button";
 import { atTime, monthShort } from "@/lib/format";
@@ -121,7 +122,10 @@ export default function KitIssuedScreen() {
           </Button>
         </View>
       )}
-      <SetupLabel>HANDED OUT</SetupLabel>
+      <Button variant="tinted" className="mt-group" onPress={() => router.push("/team/kit-sizes")}>
+        Squad sizes
+      </Button>
+      <SetupLabel>{forStaff ? "COACHING KIT HANDED OUT" : "PLAYING KIT HANDED OUT"}</SetupLabel>
     </View>
   );
 
@@ -130,10 +134,10 @@ export default function KitIssuedScreen() {
       title="KIT HANDED OUT"
       state={state}
       what="the team's kit"
-      data={setup?.kitIssues ?? []}
+      data={(setup?.kitIssues ?? []).filter((issue) => issue.coaching === forStaff)}
       keyOf={(issue) => issue.id}
       header={header}
-      empty="Nothing has been recorded yet."
+      empty={forStaff ? "No coaching kit has been handed out yet." : "No playing kit has been handed out yet."}
       row={(issue) => {
         const date = atTime(issue.date, null);
         return (
@@ -141,18 +145,26 @@ export default function KitIssuedScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: open === issue.id }}
+              accessibilityLabel={`${issue.itemName}${issue.size ? `, size ${issue.size}` : ""}, ${issue.quantity} each, ${date.getDate()} ${monthShort(date)}, to ${issue.people.join(", ") || "nobody named"}`}
               onPress={() => setOpen(open === issue.id ? null : issue.id)}
-              className="min-h-[56px] justify-center py-2 active:bg-secondary"
+              className="my-inline rounded-control bg-card p-item active:bg-secondary"
             >
-              <Text className="text-[17px] leading-[22px] text-foreground">
-                {issue.itemName}
-                {issue.size ? `, ${issue.size}` : ""}
-                {issue.quantity > 1 ? ` × ${issue.quantity}` : ""}
-              </Text>
-              <Text className="text-[15px] leading-[20px] text-muted-foreground">
-                {date.getDate()} {monthShort(date)} {date.getFullYear()} · {issue.coaching ? "Coaching kit · " : ""}
-                {issue.people.join(", ") || "Nobody named"}
-              </Text>
+              <View className="flex-row items-start gap-item">
+                <View className="flex-1">
+                  <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{issue.itemName}</Text>
+                  <Text className="text-[13px] leading-[18px] text-muted-foreground">
+                    {date.getDate()} {monthShort(date)} {date.getFullYear()}
+                  </Text>
+                </View>
+                <KitTag coaching={issue.coaching} />
+              </View>
+              <View className="mt-stack flex-row flex-wrap gap-[6px]">
+                {issue.size ? <Tag strong>{`Size ${issue.size}`}</Tag> : null}
+                <Tag strong>{`${issue.quantity} each`}</Tag>
+                {(issue.people.length > 0 ? issue.people : ["Nobody named"]).map((person, index) => (
+                  <Tag key={`${person}-${index}`}>{person}</Tag>
+                ))}
+              </View>
             </Pressable>
             {open === issue.id ? (
               <View className="pb-item">

@@ -1,11 +1,15 @@
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
 
-/** A play style's badge as its admin set it: a picture, or an emoji they typed. */
-export function StyleBadge({ emoji, imageUrl, size = 28 }: { emoji: string | null; imageUrl: string | null; size?: number }) {
+import { hasMark, PlayStyleMark } from "@/components/PlayStyleMark";
+
+/** A play style's badge: the mark the app draws for its own styles, else the picture or emoji its admin set. */
+export function StyleBadge({ value, emoji, imageUrl, size = 28 }: { value?: string; emoji: string | null; imageUrl: string | null; size?: number }) {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
-      {imageUrl ? (
+      {value && hasMark(value) ? (
+        <PlayStyleMark value={value} size={size} />
+      ) : imageUrl ? (
         <Image source={{ uri: imageUrl }} style={{ width: size, height: size }} contentFit="contain" />
       ) : (
         <Text style={{ fontSize: size * 0.75, lineHeight: size }}>{emoji ?? ""}</Text>

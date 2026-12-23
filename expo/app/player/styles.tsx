@@ -4,15 +4,25 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
-import { PLAY_STYLE_GROUPS, StyleBadge } from "@/components/StyleBadge";
+import { StyleBadge } from "@/components/StyleBadge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { getPlayer, listPlayStyles, type ListPlayStylesOutput, setPlayerPlayStyles } from "@/lib/api.gen";
+import { getPlayer, listPlayStyles, setPlayerPlayStyles } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { CARD_STYLES } from "@/lib/playerCard";
 import { space } from "@/lib/theme";
 
 const MOST = 3;
+
+interface Choice {
+  value: string;
+  label: string;
+  group: string;
+  emoji: string | null;
+  imageUrl: string | null;
+}
+const OWN: Choice[] = CARD_STYLES.map(({ value, label, group }) => ({ value, label, group, emoji: null, imageUrl: null }));
 
 /** Choosing the play styles a player carries: three at most. */
 export default function PlayerStylesScreen() {
@@ -20,7 +30,7 @@ export default function PlayerStylesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const toast = useToast();
-  const [styles, setStyles] = useState<ListPlayStylesOutput["styles"] | null>(null);
+  const [styles, setStyles] = useState<Choice[] | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +40,9 @@ export default function PlayerStylesScreen() {
     setFailed(null);
     try {
       const [all, player] = await Promise.all([listPlayStyles(), getPlayer({ id })]);
-      setStyles(all.styles);
+      // The app's own styles first, then any an admin added; one an admin gave the same key is not listed twice.
+      const own = new Set(OWN.map((style) => style.value));
+      setStyles([...OWN, ...all.styles.filter((style) => !own.has(style.value)).map(({ value, label, emoji, imageUrl }) => ({ value, label, group: "More styles", emoji, imageUrl }))]);
       setChosen(player.playStyles.map((style) => style.value));
     } catch (error) {
       setFailed(error instanceof BackendUnavailableError ? "unavailable" : "error");
@@ -76,13 +88,12 @@ export default function PlayerStylesScreen() {
         </View>
       )}
       {styles
-        ? PLAY_STYLE_GROUPS.map((group) => {
-            const inGroup = styles.filter((style) => style.category === group.value);
-            if (inGroup.length === 0) return null;
+        ? [...new Set(styles.map((style) => style.group))].map((group) => {
+            const inGroup = styles.filter((style) => style.group === group);
             return (
-              <View key={group.value}>
+              <View key={group}>
                 <Text accessibilityRole="header" className="mb-stack mt-group font-display text-[15px] leading-[20px] text-muted-foreground">
-                  {group.label.toUpperCase()}
+                  {group.toUpperCase()}
                 </Text>
                 <View className="flex-row flex-wrap gap-stack">
                   {inGroup.map((style) => {
@@ -90,7 +101,7 @@ export default function PlayerStylesScreen() {
                     const off = !on && full;
                     return (
                       <Pressable
-                        key={style.id}
+                        key={style.value}
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: on, disabled: off }}
                         aria-checked={on}
@@ -104,7 +115,7 @@ export default function PlayerStylesScreen() {
                             : "min-h-[44px] flex-row items-center gap-inline rounded-control bg-secondary px-4 active:bg-primary/15"
                         }
                       >
-                        <StyleBadge emoji={style.emoji} imageUrl={style.imageUrl} size={22} />
+                        <StyleBadge value={style.value} emoji={style.emoji} imageUrl={style.imageUrl} size={22} />
                         <Text className={on ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>{style.label}</Text>
                       </Pressable>
                     );

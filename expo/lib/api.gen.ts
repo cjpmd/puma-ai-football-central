@@ -392,6 +392,12 @@ export interface ChangeTeamSetupInput {
         id: string;
       }
     | {
+        kind: "playerKitSize";
+        playerId: string;
+        item: string;
+        size: string | null;
+      }
+    | {
         kind: "linkClub";
         serialNumber: string;
       }
@@ -481,6 +487,11 @@ export interface ChangeTeamSetupOutput {
   players: {
     id: string;
     name: string;
+    squadNumber: number;
+    kitSizes: {
+      item: string;
+      size: string;
+    }[];
   }[];
   club: {
     id: string;
@@ -1072,6 +1083,7 @@ export interface GetMeOutput {
     name: string;
     squadNumber: number;
     teamId: string;
+    photoUrl: string | null;
   }[];
   waitingFor: {
     id: string;
@@ -1170,6 +1182,16 @@ export interface GetPlayerOutput {
     emoji: string | null;
     imageUrl: string | null;
   }[];
+  card: {
+    shown: boolean;
+    design: string;
+    ratings: {
+      key: string;
+      value: number | null;
+    }[];
+    age: number | null;
+    missing: string[];
+  };
   manage: {
     teamId: string;
     dateOfBirth: string;
@@ -1453,6 +1475,7 @@ export interface GetTeamSettingsOutput {
   managerEmail: string;
   managerPhone: string;
   nameDisplay: string;
+  playerCards: boolean;
   joinCode: string | null;
   joinCodeExpires: string | null;
   plan: string;
@@ -1552,6 +1575,11 @@ export interface GetTeamSetupOutput {
   players: {
     id: string;
     name: string;
+    squadNumber: number;
+    kitSizes: {
+      item: string;
+      size: string;
+    }[];
   }[];
   club: {
     id: string;
@@ -2224,6 +2252,25 @@ export function savePlayer(input: SavePlayerInput): Promise<SavePlayerOutput> {
   return api.post<SavePlayerOutput>(`/api/public/players`, input);
 }
 
+export interface SavePlayerCardInput {
+  playerId: string;
+  design?: "goldBallon" | "orangeStadium" | "blueChampions" | "pinkVortex" | "redCrystal" | "galaxyGems";
+  /**
+   * @maxItems 12
+   */
+  ratings?: {
+    key: "PAC" | "SHO" | "PAS" | "DRI" | "DEF" | "PHY" | "DIV" | "HAN" | "KIC" | "REF" | "SPE" | "POS";
+    value: number | null;
+  }[];
+}
+export interface SavePlayerCardOutput {
+  saved: boolean;
+}
+/** Changes a player's card: its look, its ratings or both; the team's staff and the player's own family */
+export function savePlayerCard(input: SavePlayerCardInput): Promise<SavePlayerCardOutput> {
+  return api.post<SavePlayerCardOutput>(`/api/public/player-card`, input);
+}
+
 export interface SavePlayStyleInput {
   id?: string;
   label: string;
@@ -2472,6 +2519,7 @@ export interface SaveTeamSettingsInput {
       | "hide_delete_button_from_parents";
     on: boolean;
   }[];
+  playerCards?: boolean;
   newJoinCode?: boolean;
 }
 export interface SaveTeamSettingsOutput {
@@ -2488,6 +2536,7 @@ export interface SaveTeamSettingsOutput {
   managerEmail: string;
   managerPhone: string;
   nameDisplay: string;
+  playerCards: boolean;
   joinCode: string | null;
   joinCodeExpires: string | null;
   plan: string;
@@ -2497,7 +2546,7 @@ export interface SaveTeamSettingsOutput {
     on: boolean;
   }[];
 }
-/** Changes a team's details, one or more privacy switches, or makes a new join code; the team's staff only */
+/** Changes a team's details, one or more privacy switches, whether players have cards, or makes a new join code; the team's staff only */
 export function saveTeamSettings(input: SaveTeamSettingsInput): Promise<SaveTeamSettingsOutput> {
   return api.post<SaveTeamSettingsOutput>(`/api/public/team-settings`, input);
 }
@@ -2587,7 +2636,7 @@ export interface SetPlayerPlayStylesInput {
 export interface SetPlayerPlayStylesOutput {
   values: string[];
 }
-/** Sets the play styles a player carries, three at most; the team's staff only */
+/** Sets the play styles a player carries, three at most; the team's staff and the player's own family */
 export function setPlayerPlayStyles(input: SetPlayerPlayStylesInput): Promise<SetPlayerPlayStylesOutput> {
   return api.post<SetPlayerPlayStylesOutput>(`/api/public/player-play-styles`, input);
 }

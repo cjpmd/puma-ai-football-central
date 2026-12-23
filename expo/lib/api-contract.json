@@ -1697,6 +1697,43 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "playerKitSize"
+                  },
+                  "playerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "item": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "size": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "playerId",
+                  "item",
+                  "size"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "linkClub"
                   },
                   "serialNumber": {
@@ -2100,11 +2137,35 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "squadNumber": {
+                  "type": "number"
+                },
+                "kitSizes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "item": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "item",
+                      "size"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
                 "id",
-                "name"
+                "name",
+                "squadNumber",
+                "kitSizes"
               ],
               "additionalProperties": false
             }
@@ -5037,13 +5098,24 @@
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "photoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
                 "id",
                 "name",
                 "squadNumber",
-                "teamId"
+                "teamId",
+                "photoUrl"
               ],
               "additionalProperties": false
             }
@@ -5557,6 +5629,67 @@
               "additionalProperties": false
             }
           },
+          "card": {
+            "type": "object",
+            "properties": {
+              "shown": {
+                "type": "boolean"
+              },
+              "design": {
+                "type": "string"
+              },
+              "ratings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "age": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "shown",
+              "design",
+              "ratings",
+              "age",
+              "missing"
+            ],
+            "additionalProperties": false
+          },
           "manage": {
             "default": null,
             "anyOf": [
@@ -5734,6 +5867,7 @@
           "objectives",
           "comments",
           "playStyles",
+          "card",
           "manage",
           "parents",
           "medical"
@@ -6916,6 +7050,10 @@
           "nameDisplay": {
             "type": "string"
           },
+          "playerCards": {
+            "default": true,
+            "type": "boolean"
+          },
           "joinCode": {
             "anyOf": [
               {
@@ -6978,6 +7116,7 @@
           "managerEmail",
           "managerPhone",
           "nameDisplay",
+          "playerCards",
           "joinCode",
           "joinCodeExpires",
           "plan",
@@ -7377,11 +7516,35 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "squadNumber": {
+                  "type": "number"
+                },
+                "kitSizes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "item": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "item",
+                      "size"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
                 "id",
-                "name"
+                "name",
+                "squadNumber",
+                "kitSizes"
               ],
               "additionalProperties": false
             }
@@ -11011,6 +11174,94 @@
       }
     },
     {
+      "name": "savePlayerCard",
+      "method": "POST",
+      "path": "/api/public/player-card",
+      "file": "src/routes/api/public/player-card.ts",
+      "summary": "Changes a player's card: its look, its ratings or both; the team's staff and the player's own family",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "design": {
+            "type": "string",
+            "enum": [
+              "goldBallon",
+              "orangeStadium",
+              "blueChampions",
+              "pinkVortex",
+              "redCrystal",
+              "galaxyGems"
+            ]
+          },
+          "ratings": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "PAC",
+                    "SHO",
+                    "PAS",
+                    "DRI",
+                    "DEF",
+                    "PHY",
+                    "DIV",
+                    "HAN",
+                    "KIC",
+                    "REF",
+                    "SPE",
+                    "POS"
+                  ]
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 99
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "playerId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "savePlayStyle",
       "method": "POST",
       "path": "/api/public/play-styles",
@@ -11969,7 +12220,7 @@
       "method": "POST",
       "path": "/api/public/team-settings",
       "file": "src/routes/api/public/team-settings.ts",
-      "summary": "Changes a team's details, one or more privacy switches, or makes a new join code; the team's staff only",
+      "summary": "Changes a team's details, one or more privacy switches, whether players have cards, or makes a new join code; the team's staff only",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -12104,6 +12355,9 @@
               ]
             }
           },
+          "playerCards": {
+            "type": "boolean"
+          },
           "newJoinCode": {
             "type": "boolean"
           }
@@ -12178,6 +12432,10 @@
           "nameDisplay": {
             "type": "string"
           },
+          "playerCards": {
+            "default": true,
+            "type": "boolean"
+          },
           "joinCode": {
             "anyOf": [
               {
@@ -12240,6 +12498,7 @@
           "managerEmail",
           "managerPhone",
           "nameDisplay",
+          "playerCards",
           "joinCode",
           "joinCodeExpires",
           "plan",
@@ -12678,7 +12937,7 @@
       "method": "POST",
       "path": "/api/public/player-play-styles",
       "file": "src/routes/api/public/player-play-styles.ts",
-      "summary": "Sets the play styles a player carries, three at most; the team's staff only",
+      "summary": "Sets the play styles a player carries, three at most; the team's staff and the player's own family",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -12974,15 +13233,17 @@
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/data/fifaPlayStyles.ts": "sha256:0cd0ecb21eb80f09dc587b54bb409e30dae1ad526004d452a63fe2fba5dd6ab4",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
     "src/lib/api-schemas/phone.ts": "sha256:9ea7e20d6bd56495fedfc170fe042f24713c84cfa7fb6f95ff958f2a24eb08e2",
     "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
-    "src/lib/phone-data.server.ts": "sha256:3c03a6787ac89dd41dee442aacd184e068f9a6c0dde362e74a2ac11f392eecf4",
+    "src/lib/phone-data.server.ts": "sha256:160af6feae2841778d4ee49cfecf53a9d82e4169f6566ff316f5aa00b45764ce",
     "src/lib/phone-match.server.ts": "sha256:a52bc4ea6e421012147d9399cfd041016c0abbdccef77fcf2452485c7eb384fa",
-    "src/lib/phone-rules.ts": "sha256:868d6922f18178d179ecb5cd7651e98bb398eb4e66aebd3fe0091cb4d7e25142",
+    "src/lib/phone-rules.ts": "sha256:6de28f77cc7f0dae25bbc01040185fd59dadaa5b280550896fd2447b2c94fb20",
+    "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -13008,11 +13269,12 @@
     "src/routes/api/public/match-report.ts": "sha256:c5b76e3a26f0103ea4695e86bb6ba477dd54b15f38ae4f54c70697c5f4879db4",
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
     "src/routes/api/public/match.ts": "sha256:3f9d5a8705e49bad8927d41d4858041dded21bc547f9ae8c6f6df6511dfa1948",
-    "src/routes/api/public/me.ts": "sha256:40d8ca1041605335b2150f601e10a304d79adc9e78731323e9f4e013631d046e",
+    "src/routes/api/public/me.ts": "sha256:02c4d272bc19214ac7a908d013c797ffd6e986a7ac845e94c21053d28007e223",
     "src/routes/api/public/play-styles.ts": "sha256:3c4a0dd273a719c9056333289fd2faec8bceec92be9047078eab591185b5d38b",
+    "src/routes/api/public/player-card.ts": "sha256:9e24166e163725ea5f827cade7066de23c0cbd5779e918733b965c8b138f2e30",
     "src/routes/api/public/player-development.ts": "sha256:65fafb9b82b5060267e4e2a05721525aebedae27337eb06b40043ca7a9bcb47b",
-    "src/routes/api/public/player-play-styles.ts": "sha256:4a9eea991c8b82ae56bd41203b94236c0f2d91d306c7edb4c9122f85c3e3ad2e",
-    "src/routes/api/public/players.$id.ts": "sha256:1e9d14f1a8a54949f9a785540590f2f64600e4eccfab68786a7a30b1d85d6f26",
+    "src/routes/api/public/player-play-styles.ts": "sha256:9f60207ee9eaa013a82169eb36c052da1eee33053512af1b5e88c2f48f7c7522",
+    "src/routes/api/public/players.$id.ts": "sha256:9ed0b013b9c033c630de8fe8d719e01bf8585cf615ef219ec265936e5e655a57",
     "src/routes/api/public/players.ts": "sha256:12256ea1b7b3aab13e6da005aef41de5b627fe95ca6652a14992c76ad0c276ff",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
@@ -13020,8 +13282,8 @@
     "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
     "src/routes/api/public/squad.ts": "sha256:7f791fbf8544effe9b6eb3527da5e7924c965558ed350498a1a67f5462d60e5a",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
-    "src/routes/api/public/team-settings.ts": "sha256:3307911c7174ebf07843a72bdbc0802f3090aca494e69b0ee400fd864d677bff",
-    "src/routes/api/public/team-setup.ts": "sha256:fef6bcd4a6f6db81e3346f400c1abe57e61e3287168361e66867fedae89ad8e2",
+    "src/routes/api/public/team-settings.ts": "sha256:6e68e317466bf7dbc62e64b97179bffa2d91b8335cdc58f79bf5ac024b6b497b",
+    "src/routes/api/public/team-setup.ts": "sha256:03aea8e24754f7b8ffd11e81f6a461efaba837db7107e201526c3b5d6670fd53",
     "src/routes/api/public/team-split.ts": "sha256:d02e6bf8d4e25048fd252d983814aa9a5e2e01ae2254b199cc4e49aaa5b7f635",
     "src/routes/api/public/teams.ts": "sha256:70ccaaa0f540fcc710f04fca6f261eae22dd7cef8b260f55cb47b2c2fc88c505",
     "src/routes/api/public/training-plans.ts": "sha256:ec8118bf1118b374ee9f832162212e3b9cd6eff4f224e7044dfe74fbda3a39d6",

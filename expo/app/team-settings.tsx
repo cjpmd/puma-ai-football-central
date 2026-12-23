@@ -39,6 +39,7 @@ const MORE = [
   { path: "/team/kits", label: "Kit designs", detail: "Home, away, training and goalkeeper kits" },
   { path: "/team/kit-items", label: "Kit items and sizes", detail: "What the team hands out, and the sizes it comes in" },
   { path: "/team/kit-issued", label: "Kit handed out", detail: "Who has been given what" },
+  { path: "/team/kit-sizes", label: "Squad sizes", detail: "What each player takes, ready for an order" },
   { path: "/team/equipment", label: "Equipment", detail: "Balls, bibs, cones and their condition" },
   { path: "/team/categories", label: "Performance categories", detail: "The groups a game's teams are picked into" },
   { path: "/team/attributes", label: "Player attributes", detail: "What coaches rate players on" },
@@ -86,7 +87,7 @@ export default function TeamSettingsScreen() {
       // A switch or a new code leaves details that are typed but not yet saved as they are.
       if (keepDraft) {
         setSettings(next);
-        setDraft((before) => (before ? { ...before, privacy: next.privacy, joinCode: next.joinCode, joinCodeExpires: next.joinCodeExpires } : next));
+        setDraft((before) => (before ? { ...before, privacy: next.privacy, playerCards: next.playerCards, joinCode: next.joinCode, joinCodeExpires: next.joinCodeExpires } : next));
       } else take(next);
       void refresh();
       toast.show({ message: done });
@@ -94,7 +95,7 @@ export default function TeamSettingsScreen() {
       setProblem(
         error instanceof ApiError && error.status === 403 ? "Only the team's manager and coaches can change its settings." : error instanceof ApiError && error.status === 400 ? `${serverReason(error)}.` : "That wasn't saved. Check your connection and try again.",
       );
-      if (keepDraft && settings) setDraft((before) => (before ? { ...before, privacy: settings.privacy } : before));
+      if (keepDraft && settings) setDraft((before) => (before ? { ...before, privacy: settings.privacy, playerCards: settings.playerCards } : before));
     } finally {
       setBusy(false);
     }
@@ -204,6 +205,18 @@ export default function TeamSettingsScreen() {
         >
           {busy ? "Saving…" : "Save team details"}
         </Button>
+
+        <Label>PLAYER CARDS</Label>
+        <Toggle
+          label="Show players as cards"
+          value={draft.playerCards}
+          disabled={busy}
+          onChange={(on) => {
+            edit({ playerCards: on });
+            void send({ playerCards: on }, `Player cards: ${on ? "on" : "off"}`, true);
+          }}
+        />
+        <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">Off gives everyone a plain profile, which older squads may prefer. Ratings and designs are kept.</Text>
 
         <Label>JOIN CODE</Label>
         <Text selectable className="font-display text-[34px] leading-[40px] text-foreground">

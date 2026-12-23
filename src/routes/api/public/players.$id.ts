@@ -2,8 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { loadCaller, playerNames, teamView } from "@/lib/phone-data.server";
-import { attributesToRate, parentAccess, playerPlayStyles, teamAttributeGroups } from "@/lib/phone-rules";
+import { FIFA_PLAY_STYLES } from "@/data/fifaPlayStyles";
+import { dayFromToday, loadCaller, playerNames, teamView } from "@/lib/phone-data.server";
+import { teamShowsCards } from "@/lib/player-cards";
+import { ageOn, attributesToRate, cardDesignOf, cardRatings, parentAccess, playerPlayStyles, teamAttributeGroups } from "@/lib/phone-rules";
 import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
 
 const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -67,6 +69,17 @@ const Player = z.object({
   comments: z.array(z.object({ text: z.string(), by: z.string().nullable(), date: z.string().nullable() })),
   // Up to three play styles the staff gave the player; emoji or imageUrl is the style's badge.
   playStyles: z.array(z.object({ value: z.string(), label: z.string(), emoji: z.string().nullable(), imageUrl: z.string().nullable() })).default([]),
+  // The player's card, changed by the staff and the player's own family.
+  card: z.object({
+    // False when the team has turned cards off: show a plain profile.
+    shown: z.boolean(),
+    // Which of the six looks it has: "goldBallon", "orangeStadium", "blueChampions", "pinkVortex", "redCrystal" or "galaxyGems".
+    design: z.string(),
+    ratings: z.array(z.object({ key: z.string(), value: z.number().nullable() })),
+    age: z.number().nullable(),
+    // What the staff still have to fill in, in plain words. Empty for everyone else.
+    missing: z.array(z.string()),
+  }),
   // What the team's staff see and change. Null for everyone else.
   manage: z
     .object({
@@ -100,7 +113,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
           const found = await supabase
             .from("players")
             .select(
-              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, medical_conditions, medical_treatment, date_of_birth, subscription_type, kit_sizes, play_style, linking_code, parent_linking_code, parent_linking_code_expires_at",
+              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, medical_conditions, medical_treatment, date_of_birth, subscription_type, kit_sizes, play_style, card_design_id, fun_stats, linking_code, parent_linking_code, parent_linking_code_expires_at",
             )
             .eq("id", input.id)
             .maybeSingle();
@@ -113,9 +126,10 @@ export const Route = createFileRoute("/api/public/players/$id")({
           // A profile is for the team's staff and for the player's own family, never for the rest of the squad.
           if (!view.staff && !caller.players.some((linked) => linked.id === player.id)) throw apiError(403, "This player's profile is not shared with you");
 
-          const [teamAttributes, shown] = await Promise.all([
+          const [teamAttributes, shown, showsCards] = await Promise.all([
             supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle(),
             playerNames(supabase, [player.team_id]),
+            teamShowsCards(supabase, player.team_id),
           ]);
           const access = parentAccess({ staff: view.staff, relationship: caller.players.find((linked) => linked.id === player.id)?.relationship ?? null });
           let parents: { name: string; email: string | null; phone: string | null; linked: boolean }[] = [];
@@ -136,7 +150,9 @@ export const Route = createFileRoute("/api/public/players/$id")({
           }
           const styles = await supabase.from("play_styles").select("value, label, icon_type, icon_emoji, icon_image_url").eq("is_active", true);
           if (styles.error) throw styles.error;
-          const styleByValue = new Map(styles.data.map((style) => [style.value, style]));
+          // The website's own styles are drawn by the app, so they come with a name and no picture; an admin's have theirs.
+          const styleByValue = new Map<string, { label: string; icon_type: string | null; icon_emoji: string | null; icon_image_url: string | null }>(styles.data.map((style) => [style.value, style]));
+          for (const { value, label } of FIFA_PLAY_STYLES) if (!styleByValue.has(value)) styleByValue.set(value, { label, icon_type: null, icon_emoji: null, icon_image_url: null });
           const kit = (player.kit_sizes && typeof player.kit_sizes === "object" ? player.kit_sizes : {}) as Record<string, unknown>;
 
           const stats = (player.match_stats && typeof player.match_stats === "object" ? player.match_stats : {}) as Record<string, unknown>;
@@ -205,6 +221,20 @@ export const Route = createFileRoute("/api/public/players/$id")({
               const image = style.icon_type === "image" ? str(style.icon_image_url) : null;
               return [{ value, label: style.label, emoji: image ? null : str(style.icon_emoji), imageUrl: image }];
             }),
+            card: {
+              shown: showsCards,
+              design: cardDesignOf(player.card_design_id),
+              ratings: cardRatings(player.fun_stats, player.type === "goalkeeper"),
+              age: ageOn(player.date_of_birth, dayFromToday(0)),
+              missing: view.staff
+                ? [
+                    player.name.trim().split(/\s+/).length < 2 ? "surname" : null,
+                    player.date_of_birth ? null : "date of birth",
+                    player.squad_number ? null : "squad number",
+                    str(kit["nameOnShirt"]) ? null : "name on shirt",
+                  ].filter((entry): entry is string => entry !== null)
+                : [],
+            },
             manage: view.staff
               ? {
                   teamId: player.team_id,

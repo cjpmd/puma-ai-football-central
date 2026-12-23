@@ -12,6 +12,7 @@ import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovableApiGate } from "../components/lovable-api-gate";
+import { Splash } from "@/components/Splash";
 import { Notifier } from "../components/Notifier";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
@@ -87,14 +88,14 @@ function Screens() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="event/[id]"
-          options={pushed("Fixtures")}
+          options={pushed("Back")}
         />
         <Stack.Screen name="event/edit" options={pushed("Back")} />
         <Stack.Screen name="match/[id]" options={pushed("Back")} />
         <Stack.Screen name="match/report" options={pushed("Back")} />
         <Stack.Screen name="selection/[id]" options={pushed("Back")} />
-        <Stack.Screen name="calendar" options={pushed("Fixtures")} />
-        <Stack.Screen name="player/[id]" options={pushed("Squad")} />
+        <Stack.Screen name="calendar" options={pushed("Back")} />
+        <Stack.Screen name="player/[id]" options={pushed("Back")} />
         <Stack.Screen name="player/edit" options={pushed("Back")} />
         <Stack.Screen name="player/note" options={pushed("Back")} />
         <Stack.Screen name="player/styles" options={pushed("Back")} />
@@ -108,16 +109,17 @@ function Screens() {
         <Stack.Screen name="training/[playerId]" options={pushed("Back")} />
         <Stack.Screen name="training/plan" options={pushed("Back")} />
         <Stack.Screen name="training/session" options={pushed("Back")} />
-        <Stack.Screen name="edit-profile" options={pushed("Me")} />
-        <Stack.Screen name="clubs" options={pushed("Me")} />
+        <Stack.Screen name="edit-profile" options={pushed("Back")} />
+        <Stack.Screen name="clubs" options={pushed("Back")} />
         <Stack.Screen name="club/[id]" options={pushed("Clubs")} />
         <Stack.Screen name="users" options={pushed("Clubs")} />
         <Stack.Screen name="staff" options={pushed("Me")} />
-        <Stack.Screen name="team-settings" options={pushed("Me")} />
+        <Stack.Screen name="team-settings" options={pushed("Back")} />
         <Stack.Screen name="team/look" options={pushed("Settings")} />
         <Stack.Screen name="team/kits" options={pushed("Settings")} />
         <Stack.Screen name="team/kit-items" options={pushed("Settings")} />
-        <Stack.Screen name="team/kit-issued" options={pushed("Settings")} />
+        <Stack.Screen name="team/kit-issued" options={pushed("Back")} />
+        <Stack.Screen name="team/kit-sizes" options={pushed("Back")} />
         <Stack.Screen name="team/equipment" options={pushed("Settings")} />
         <Stack.Screen name="team/categories" options={pushed("Settings")} />
         <Stack.Screen name="team/attributes" options={pushed("Settings")} />
@@ -128,7 +130,7 @@ function Screens() {
         <Stack.Screen name="club/facilities" options={pushed("Club")} />
         <Stack.Screen name="club/facility" options={pushed("Facilities")} />
         <Stack.Screen name="club/report" options={pushed("Club")} />
-        <Stack.Screen name="past" options={pushed("Fixtures")} />
+        <Stack.Screen name="past" options={pushed("Back")} />
         <Stack.Screen name="change-password" options={pushed("Me")} />
         <Stack.Screen name="join" options={pushed("Back")} />
         <Stack.Screen name="new-team" options={pushed("Back")} />
@@ -184,6 +186,7 @@ export default function RootLayout() {
                       <Screens />
                     </ExpandHost>
                     <Notifier />
+                    <Splash />
                   </LovableApiGate>
                 </ClubProvider>
                 <ToastHost />

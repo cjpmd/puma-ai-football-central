@@ -1,77 +1,60 @@
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useFocusEffect, useRouter } from "expo-router";
+import { type Href, useFocusEffect, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback } from "react";
-import { FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { AvailabilityControls } from "@/components/AvailabilityControl";
-import { FixtureHero } from "@/components/FixtureHero";
-import { FixtureRow, FixtureSeparator } from "@/components/FixtureRow";
+import { EventCard } from "@/components/EventCard";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { GettingStarted } from "@/components/GettingStarted";
 import { MenuButton } from "@/components/native";
-import { NotificationPrimer } from "@/components/os/NotificationPrimer";
+import { ResultCard } from "@/components/ResultCard";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { type Fixture, useClub } from "@/lib/club";
-import { fixtureStart, monthShort } from "@/lib/format";
+import { useClub } from "@/lib/club";
+import { initials, longDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
-function ResultRows({ fixture }: { fixture: Fixture }) {
-  const router = useRouter();
-  const date = fixtureStart(fixture);
-  return (
-    <>
-      {fixture.scores.map((score, index) => {
-        const outcome = score.scored > score.conceded ? "W" : score.scored === score.conceded ? "D" : "L";
-        const word = outcome === "W" ? "Won" : outcome === "D" ? "Drew" : "Lost";
-        return (
-          <Pressable
-            key={index}
-            accessibilityRole="button"
-            accessibilityLabel={`${word} ${score.scored} ${score.conceded} against ${fixture.title}${score.label ? `, ${score.label}` : ""}, ${date.getDate()} ${monthShort(date)}. Open`}
-            onPress={() => router.push({ pathname: "/event/[id]", params: { id: fixture.id } })}
-            className="min-h-[52px] flex-row items-center gap-inset px-margin active:bg-secondary"
-          >
-            <Text
-              className={
-                outcome === "W"
-                  ? "w-[44px] text-center font-display text-[22px] leading-[28px] text-success"
-                  : "w-[44px] text-center font-display text-[22px] leading-[28px] text-muted-foreground"
-              }
-            >
-              {outcome}
-            </Text>
-            <Text className="min-w-[52px] font-display text-[28px] leading-[32px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-              {score.scored}–{score.conceded}
-            </Text>
-            <View className="flex-1">
-              <Text className="text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
-                v {fixture.title}
-              </Text>
-              {score.label ? <Text className="text-[13px] leading-[16px] text-muted-foreground">{score.label}</Text> : null}
-            </View>
-            <Text className="text-[15px] leading-[20px] text-muted-foreground">
-              {date.getDate()} {monthShort(date)}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </>
+function Face({ name, photo, size }: { name: string; photo: string | null; size: number }) {
+  const c = useThemeColors();
+  return photo ? (
+    <Image source={{ uri: photo }} contentFit="cover" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.secondary }} />
+  ) : (
+    <View style={{ width: size, height: size, borderRadius: size / 2 }} className="items-center justify-center bg-secondary">
+      <Text allowFontScaling={false} className="font-display text-foreground" style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}>
+        {initials(name)}
+      </Text>
+    </View>
   );
 }
 
-export default function FixturesScreen() {
+function Heading({ children }: { children: string }) {
+  return (
+    <Text accessibilityRole="header" className="mb-stack mt-group font-display text-[22px] leading-[28px] text-foreground">
+      {children}
+    </Text>
+  );
+}
+
+interface Action {
+  symbol: Parameters<typeof symbolProps>[0];
+  label: string;
+  to: Href;
+}
+
+/** The first screen: what needs an answer, the person's players, what is coming and how the last games went. */
+export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const c = useThemeColors();
   const toast = useToast();
   const router = useRouter();
-  const { status, me, team, selectTeam, upcoming, results, refresh, refreshing, refreshIfStale } = useClub();
-  const next = upcoming[0];
-  const later = upcoming.slice(1);
+  const { status, me, team, selectTeam, upcoming, results, refresh, refreshing, refreshIfStale, now } = useClub();
   const top = (Platform.OS === "ios" ? 0 : insets.top) + space.inset;
 
   useFocusEffect(
@@ -79,73 +62,139 @@ export default function FixturesScreen() {
       refreshIfStale();
     }, [refreshIfStale]),
   );
-
   const pulled = () => {
     void refresh().then((ok) => {
       if (!ok) toast.show({ message: "Couldn't refresh. Check your connection." });
     });
   };
 
-  const teamLine = team ? (
-    // Above the fixture below it, so the team menu opens over the screen rather than under it.
-    <View className="mb-item min-h-[28px] flex-row items-center justify-between gap-item px-margin" style={{ zIndex: 1 }}>
-      <Text className="flex-1 font-display-semi text-[15px] leading-[20px] text-muted-foreground" numberOfLines={1}>
-        {team.name.toUpperCase()}
-      </Text>
-      {me && me.teams.length > 1 ? (
-        <MenuButton
-          label="Change team"
-          actions={me.teams.filter((t) => t.id !== team.id).map((t) => ({ label: t.name, onPress: () => selectTeam(t.id) }))}
-        />
-      ) : null}
-    </View>
-  ) : null;
-
-  let header;
+  let body;
   if (status === "loading") {
-    header = <ListSkeleton />;
-  } else if (status !== "ready") {
-    header = <LoadFailed what="your fixtures" unavailable={status === "unavailable"} onRetry={pulled} />;
+    body = <ListSkeleton />;
+  } else if (status !== "ready" || !me) {
+    body = <LoadFailed what="your team" unavailable={status === "unavailable"} onRetry={pulled} />;
   } else if (!team) {
-    header = <GettingStarted onCheck={pulled} />;
+    body = <GettingStarted onCheck={pulled} />;
   } else {
-    header = (
-      <View>
-        {teamLine}
-        <View className="px-margin">
-          {next ? (
-            <>
-              <FixtureHero fixture={next} />
-              <AvailabilityControls fixture={next} />
-              <Button variant="ghost" className="mt-stack min-h-[44px]" onPress={() => router.push({ pathname: "/event/[id]", params: { id: next.id } })}>
-                Line-up and details
-              </Button>
-            </>
-          ) : (
-            <>
-              <Text accessibilityRole="header" className="font-display text-[44px] leading-[50px] text-foreground">
-                NOTHING COMING UP
-              </Text>
-              <Text className="mt-stack text-[17px] leading-[22px] text-muted-foreground">
-                New matches and training appear here as soon as they are added.
-              </Text>
-            </>
-          )}
+    const first = me.name.includes("@") ? null : me.name.split(" ")[0]!;
+    const owed = upcoming.reduce((sum, fixture) => sum + fixture.replies.filter((reply) => reply.going === null).length, 0);
+    const mine = me.players.filter((player) => player.teamId === team.id);
+    const actions: Action[] = team.isStaff
+      ? [
+          { symbol: "plus", label: "Add event", to: "/event/edit" },
+          { symbol: "calendar", label: "Calendar", to: "/calendar" },
+          { symbol: "shippingbox", label: "Kit", to: "/team/kit-issued" },
+          { symbol: "gearshape", label: "Settings", to: "/team-settings" },
+        ]
+      : [
+          { symbol: "calendar", label: "Calendar", to: "/calendar" },
+          { symbol: "person.3", label: "Squad", to: "/squad" },
+          { symbol: "house", label: "Clubs", to: "/clubs" },
+          { symbol: "person.circle", label: "Account", to: "/edit-profile" },
+        ];
+    body = (
+      <View className="px-margin">
+        <View className="flex-row items-end gap-item">
+          <View className="flex-1">
+            <Text className="text-[15px] leading-[20px] text-muted-foreground">{longDay(now, new Date(0))}</Text>
+            <Text accessibilityRole="header" className="font-display text-[44px] leading-[50px] text-foreground" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+              {first ? `HELLO, ${first.toUpperCase()}` : "WELCOME"}
+            </Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Your details" onPress={() => router.push("/edit-profile")} className="mb-inline active:opacity-70">
+            <Face name={me.name} photo={me.avatarUrl} size={48} />
+          </Pressable>
         </View>
-        <View className="mt-group flex-row gap-stack px-margin">
-          <Button variant="tinted" className="flex-1" onPress={() => router.push("/calendar")}>
-            Calendar
-          </Button>
-          {team.isStaff ? (
-            <Button variant="tinted" className="flex-1" onPress={() => router.push("/event/edit")}>
-              Add event
+
+        {/* Above what follows, so the team menu opens over it. */}
+        <View className="mt-inset min-h-[64px] flex-row items-center gap-item rounded-control bg-card px-item py-stack" style={{ zIndex: 1 }}>
+          <Face name={team.name} photo={team.logoUrl} size={40} />
+          <View className="flex-1">
+            <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+              {team.name}
+            </Text>
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">{team.role}</Text>
+          </View>
+          {me.teams.length > 1 ? (
+            <MenuButton label="Change" actions={me.teams.filter((option) => option.id !== team.id).map((option) => ({ label: option.name, onPress: () => selectTeam(option.id) }))} />
+          ) : null}
+        </View>
+
+        <Pressable
+          accessibilityRole={owed > 0 ? "button" : undefined}
+          accessible
+          disabled={owed === 0}
+          onPress={() => router.push("/fixtures")}
+          className="mt-stack min-h-[56px] flex-row items-center gap-item rounded-control bg-card px-item active:bg-secondary"
+        >
+          <SymbolView {...symbolProps(owed > 0 ? "bell.badge" : "checkmark.circle.fill")} size={26} tintColor={owed > 0 ? c.primary : c.success} />
+          <Text className="flex-1 text-[17px] leading-[22px] text-foreground">{owed > 0 ? `${owed} ${owed === 1 ? "reply" : "replies"} needed` : "All replies in"}</Text>
+          {owed > 0 ? <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} /> : null}
+        </Pressable>
+
+        {mine.length > 0 ? (
+          <>
+            <Heading>{mine.length > 1 ? "YOUR PLAYERS" : "YOUR PLAYER"}</Heading>
+            <View className="flex-row flex-wrap gap-stack">
+              {mine.map((player) => (
+                <Pressable
+                  key={player.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${player.name}, number ${player.squadNumber}. Open their card`}
+                  onPress={() => router.push({ pathname: "/player/[id]", params: { id: player.id } })}
+                  className="min-h-[52px] flex-row items-center gap-stack rounded-full bg-card py-1 pl-1 pr-inset active:bg-secondary"
+                >
+                  <Face name={player.name} photo={player.photoUrl ?? null} size={44} />
+                  <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{player.name}</Text>
+                  <Text className="font-display text-[20px] leading-[24px] text-primary">{player.squadNumber}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        <View className="mt-group flex-row gap-stack">
+          {actions.map((action) => (
+            <Pressable
+              key={action.label}
+              accessibilityRole="button"
+              accessibilityLabel={action.label}
+              onPress={() => router.push(action.to)}
+              className="min-h-[76px] flex-1 items-center justify-center gap-inline rounded-control bg-card px-[2px] active:bg-secondary"
+            >
+              <SymbolView {...symbolProps(action.symbol)} size={26} tintColor={c.primary} />
+              <Text maxFontSizeMultiplier={1.3} numberOfLines={1} className="text-[12px] font-semibold leading-[16px] text-foreground">
+                {action.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Heading>COMING UP</Heading>
+        <View className="gap-stack">
+          {upcoming.slice(0, 3).map((fixture) => (
+            <EventCard key={fixture.id} fixture={fixture} />
+          ))}
+          {upcoming.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">Nothing yet. New matches and training appear here.</Text> : null}
+          {upcoming.length > 3 ? (
+            <Button variant="tinted" onPress={() => router.push("/fixtures")}>
+              All fixtures
             </Button>
           ) : null}
         </View>
-        {later.length > 0 ? (
-          <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
-            COMING UP
-          </Text>
+
+        {results.length > 0 ? (
+          <>
+            <Heading>RECENT RESULTS</Heading>
+            <View className="gap-stack">
+              {results.slice(0, 5).map((event) => (
+                <ResultCard key={event.id} event={event} />
+              ))}
+              <Button variant="tinted" onPress={() => router.push("/past")}>
+                All past events
+              </Button>
+            </View>
+          </>
         ) : null}
       </View>
     );
@@ -153,49 +202,15 @@ export default function FixturesScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      {/* Asked once, after the first reply: the moment a reminder about the fixture makes sense. */}
-      <NotificationPrimer
-        when={upcoming.some((fixture) => fixture.replies.some((reply) => reply.going !== null))}
-        symbol="bell.badge"
-        title="Fixture reminders"
-        body="A reminder before each match and training you're going to, and a nudge the evening before when a reply is still needed."
-      />
-      {/* Floodlight from above the pitch: the ground is lit at the top, where the next fixture stands. */}
       <LinearGradient pointerEvents="none" colors={[`${c.primary}38`, `${c.primary}00`]} style={[StyleSheet.absoluteFill, { height: 360 }]} />
-      <FlatList
+      <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        data={status === "ready" && team ? later : []}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <FixtureRow fixture={item} />}
-        ItemSeparatorComponent={FixtureSeparator}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pulled} tintColor={c.primary} />}
         contentContainerStyle={[readable, { paddingTop: top, paddingBottom: clearance + space.group }]}
-        ListHeaderComponent={header}
-        ListFooterComponent={
-          status === "ready" && team && results.length > 0 ? (
-            <View>
-              <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
-                RESULTS
-              </Text>
-              {results.map((fixture) => (
-                <ResultRows key={fixture.id} fixture={fixture} />
-              ))}
-              <View className="mt-inset px-margin">
-                <Button variant="tinted" onPress={() => router.push("/past")}>
-                  All past events
-                </Button>
-              </View>
-            </View>
-          ) : status === "ready" && team ? (
-            <View className="mt-group px-margin">
-              <Button variant="tinted" onPress={() => router.push("/past")}>
-                Past events
-              </Button>
-            </View>
-          ) : undefined
-        }
-      />
+      >
+        {body}
+      </ScrollView>
     </View>
   );
 }

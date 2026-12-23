@@ -17,12 +17,43 @@ const without = (period: PickedPeriod, playerId: string): PickedPeriod => ({
   substitutes: period.substitutes.filter((id) => id !== playerId),
 });
 
-/** Puts a player in a position. Whoever stood there goes to the bench; the player leaves wherever they were. */
-export function placeInSlot(period: PickedPeriod, slot: number, playerId: string): PickedPeriod {
-  const displaced = period.starters.find((entry) => entry.slot === slot && entry.playerId !== playerId)?.playerId;
-  let next = without(period, playerId);
-  if (displaced) next = { ...without(next, displaced), substitutes: [...next.substitutes.filter((id) => id !== displaced), displaced] };
-  return { ...next, starters: [...next.starters, { slot, playerId }] };
+/** Where a player is dropped: a position, on top of someone on the bench, or on the bench itself. */
+export type Drop = { slot: number } | { benchPlayer: string } | "bench";
+
+const swappedIn = (ids: string[], out: string, into: string) => ids.map((id) => (id === out ? into : id));
+
+/**
+ * Puts a player where they were dropped. Two players who are both picked change places, on the pitch or with the bench;
+ * someone who wasn't picked yet sends whoever stood there to the bench.
+ */
+export function dropPlayer(period: PickedPeriod, playerId: string, to: Drop): PickedPeriod {
+  const from = placeOf(period, playerId);
+  if (to === "bench") return from === "bench" ? period : { ...without(period, playerId), substitutes: [...period.substitutes, playerId] };
+  if ("benchPlayer" in to) {
+    // Onto a substitute: that player takes the position. Between two on the bench there is nothing to change.
+    return from && from !== "bench" && to.benchPlayer !== playerId ? dropPlayer(period, to.benchPlayer, from) : period;
+  }
+  const there = period.starters.find((entry) => entry.slot === to.slot)?.playerId;
+  if (there === playerId) return period;
+  if (!there) return { ...without(period, playerId), starters: [...without(period, playerId).starters, { slot: to.slot, playerId }] };
+  if (from && from !== "bench") {
+    return { ...period, starters: period.starters.map((entry) => (entry.playerId === playerId ? { ...entry, playerId: there } : entry.playerId === there ? { ...entry, playerId } : entry)) };
+  }
+  return {
+    ...period,
+    starters: period.starters.map((entry) => (entry.slot === to.slot ? { ...entry, playerId } : entry)),
+    substitutes: from === "bench" ? swappedIn(period.substitutes, playerId, there) : [...period.substitutes, there],
+  };
+}
+
+/** How long each picked player is on the pitch across a team's periods, longest first. */
+export function minutesOf(team: PickedTeam): { playerId: string; minutes: number }[] {
+  const minutes = new Map<string, number>();
+  for (const period of team.periods) {
+    for (const { playerId } of period.starters) minutes.set(playerId, (minutes.get(playerId) ?? 0) + period.minutes);
+    for (const playerId of period.substitutes) if (!minutes.has(playerId)) minutes.set(playerId, 0);
+  }
+  return [...minutes].map(([playerId, total]) => ({ playerId, minutes: total })).sort((a, b) => b.minutes - a.minutes);
 }
 
 /** A tap on a player with no position chosen: not picked goes to the bench, anyone picked comes out. */

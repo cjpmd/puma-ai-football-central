@@ -13,7 +13,7 @@ const Me = z.object({
   teams: z.array(
     z.object({ id: z.uuid(), name: z.string(), logoUrl: z.string().nullable(), role: z.string(), isStaff: z.boolean() }),
   ),
-  players: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), teamId: z.uuid() })),
+  players: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), teamId: z.uuid(), photoUrl: z.string().nullable() })),
   // Teams whose staff have not answered the person's request to join them yet.
   waitingFor: z.array(z.object({ id: z.uuid(), name: z.string() })),
 });
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/api/public/me")({
                 isStaff: caller.isAdmin || roles.some(isStaffRole),
               };
             }),
-            players: caller.players.map(({ id, name, squadNumber, teamId }) => ({ id, name, squadNumber, teamId })),
+            players: caller.players.map(({ id, name, squadNumber, teamId, photoUrl }) => ({ id, name, squadNumber, teamId, photoUrl })),
             waitingFor: waiting.data,
           };
         },

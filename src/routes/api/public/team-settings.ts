@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { isTeamStaff, loadCaller, requireTeamAccess, requireTeamStaff } from "@/lib/phone-data.server";
+import { setTeamShowsCards, teamShowsCards } from "@/lib/player-cards";
 import { PRIVACY_SWITCHES, privacyWithDefaults, type PrivacyKey } from "@/lib/phone-rules";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
@@ -27,6 +28,8 @@ const Settings = z.object({
   managerPhone: z.string(),
   // How player names are drawn: "firstName", "surname", "fullName" or "initials".
   nameDisplay: z.string(),
+  // Players are shown as cards with ratings; off gives them a plain profile.
+  playerCards: z.boolean().default(true),
   // The code new parents, players and staff type to join; shown to the team's staff only.
   joinCode: z.string().nullable(),
   joinCodeExpires: z.string().nullable(),
@@ -40,13 +43,14 @@ async function readSettings(supabase: Db, userId: string, teamId: string): Promi
   const caller = await loadCaller(supabase, userId);
   requireTeamAccess(caller, teamId);
   const staff = caller.isAdmin || isTeamStaff(caller, teamId);
-  const [team, privacy] = await Promise.all([
+  const [team, privacy, playerCards] = await Promise.all([
     supabase
       .from("teams")
       .select("name, age_group, season_start, season_end, game_format, game_duration, home_location, manager_name, manager_email, manager_phone, name_display_option, team_join_code, team_join_code_expires_at, subscription_type")
       .eq("id", teamId)
       .maybeSingle(),
     supabase.from("team_privacy_settings").select(PRIVACY_COLUMNS).eq("team_id", teamId).maybeSingle(),
+    teamShowsCards(supabase, teamId),
   ]);
   if (team.error) throw team.error;
   if (privacy.error) throw privacy.error;
@@ -66,6 +70,7 @@ async function readSettings(supabase: Db, userId: string, teamId: string): Promi
     managerEmail: staff ? (team.data.manager_email ?? "") : "",
     managerPhone: staff ? (team.data.manager_phone ?? "") : "",
     nameDisplay: team.data.name_display_option ?? "firstName",
+    playerCards,
     joinCode: staff ? team.data.team_join_code : null,
     joinCodeExpires: staff ? team.data.team_join_code_expires_at : null,
     plan: team.data.subscription_type ?? "free",
@@ -85,7 +90,7 @@ export const Route = createFileRoute("/api/public/team-settings")({
       }),
       apiPost({
         name: "saveTeamSettings",
-        summary: "Changes a team's details, one or more privacy switches, or makes a new join code; the team's staff only",
+        summary: "Changes a team's details, one or more privacy switches, whether players have cards, or makes a new join code; the team's staff only",
         input: z.object({
           teamId: z.uuid(),
           details: z
@@ -104,6 +109,7 @@ export const Route = createFileRoute("/api/public/team-settings")({
             })
             .optional(),
           privacy: z.array(z.object({ key: z.enum(PRIVACY_SWITCHES.map((entry) => entry.key) as [PrivacyKey, ...PrivacyKey[]]), on: z.boolean() })).optional(),
+          playerCards: z.boolean().optional(),
           newJoinCode: z.boolean().optional(),
         }),
         output: Settings,
@@ -145,6 +151,8 @@ export const Route = createFileRoute("/api/public/team-settings")({
             if (saved.error?.code === "42501" || (!saved.error && saved.data.length === 0)) throw refused;
             if (saved.error) throw saved.error;
           }
+
+          if (input.playerCards !== undefined && !(await setTeamShowsCards(supabase, input.teamId, input.playerCards))) throw refused;
 
           if (input.newJoinCode) {
             const team = await supabase.from("teams").select("name").eq("id", input.teamId).single();

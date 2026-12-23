@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 import Svg, { ClipPath, Defs, Ellipse, G, Path, Rect } from "react-native-svg";
 
 import { Shirt } from "@/components/Shirt";
 import type { GetFixtureOutput } from "@/lib/api.gen";
-import { layoutPitch, PITCH_HEIGHT, PITCH_WIDTH } from "@/lib/pitch";
+import { layoutPitch, PITCH_HEIGHT, PITCH_WIDTH, type Spot } from "@/lib/pitch";
 import type { ShirtDesign } from "@/lib/shirt";
 import { fonts, space, useThemeColors } from "@/lib/theme";
 
@@ -12,7 +12,7 @@ export type LineupPeriod = GetFixtureOutput["lineups"][number]["periods"][number
 export type LineupLook = NonNullable<GetFixtureOutput["lineupLook"]>;
 
 /** The widest the pitch is drawn, so a tablet does not get shirts the size of plates. */
-const WIDEST = 480;
+export const WIDEST = 480;
 // The grass, its markings and the boards are a picture, the same in every theme.
 const GRASS = ["#14703b", "#187a42"] as const;
 const BOARD = "#2c1a4d";
@@ -20,9 +20,9 @@ const ON_GRASS = "#ffffff";
 /** Labels on the pitch have a set place: they grow a little with the reader's text size, not without end. */
 const MOST = 1.2;
 
-const isKeeper = (position: string) => /^gk$|keeper/i.test(position);
+export const isKeeper = (position: string) => /^gk$|keeper/i.test(position);
 
-function Grass() {
+export function Grass() {
   return (
     <Svg width="100%" height="100%" viewBox={`0 0 ${PITCH_WIDTH} ${PITCH_HEIGHT}`} style={{ position: "absolute" }} pointerEvents="none">
       <Defs>
@@ -53,7 +53,7 @@ function Grass() {
 }
 
 /** The team's name on the board either side of the goal: one line when it is short, two smaller ones when it is not. */
-function Boards({ name, scale }: { name: string; scale: number }) {
+export function Boards({ name, scale }: { name: string; scale: number }) {
   const c = useThemeColors();
   const short = name.length <= 14;
   // In capitals, but a year group keeps its small s: "2014s".
@@ -86,19 +86,51 @@ export interface PitchPlayer {
   player: { name: string; number: number | null; captain: boolean } | null;
 }
 
-interface PitchBoardProps {
-  look: LineupLook;
-  players: PitchPlayer[];
-  /** Read out for the whole drawing when the players on it are not buttons. */
-  label?: string;
-  /** Makes each position a button. */
-  onPress?: (index: number) => void;
-  chosen?: number | null;
+/** How far across its spot takes up, in the picture's units: the shirt or the name under it, whichever is wider. */
+export const spotWidth = (at: Spot, shirt: number) => Math.max(shirt, at.caption);
+
+/** One position as it stands on the grass: the shirt, the captain's mark, the name and the position. */
+export function PitchSpot({ spot, at, shirt, scale, look, on = false }: { spot: PitchPlayer; at: Spot; shirt: number; scale: number; look: LineupLook; on?: boolean }) {
+  const c = useThemeColors();
+  const design: ShirtDesign = isKeeper(spot.position) ? look.keeperKit : look.kit;
+  return (
+    <>
+      <View style={{ width: shirt * scale, opacity: spot.player ? 1 : 0.35 }}>
+        <Shirt design={design} width={shirt * scale} number={spot.player?.number ?? null} />
+        {spot.player?.captain ? (
+          <View style={{ position: "absolute", left: -2, top: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: c.background, alignItems: "center", justifyContent: "center" }}>
+            <Text allowFontScaling={false} style={{ color: ON_GRASS, fontSize: 12, lineHeight: 16, fontWeight: "700" }}>
+              C
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={[{ maxWidth: at.caption * scale }, on ? { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 6 } : null]}>
+        <Text
+          maxFontSizeMultiplier={MOST}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+          style={{ marginTop: 1, fontSize: Math.max(12, 13 * scale), lineHeight: Math.max(14, 17 * scale), fontWeight: "700", color: on ? c.primaryForeground : ON_GRASS, textAlign: "center" }}
+        >
+          {spot.player ? spot.player.name : spot.position}
+        </Text>
+        {spot.player ? (
+          <Text
+            maxFontSizeMultiplier={MOST}
+            numberOfLines={1}
+            style={{ fontSize: Math.max(10, 11 * scale), lineHeight: Math.max(11, 13 * scale), fontWeight: "500", color: on ? c.primaryForeground : ON_GRASS, textAlign: "center" }}
+          >
+            {spot.position}
+          </Text>
+        ) : null}
+      </View>
+    </>
+  );
 }
 
 /** A team on the pitch from behind its own goal, in its own shirts, the team's name on the boards at the far end. */
-export function PitchBoard({ look, players, label, onPress, chosen = null }: PitchBoardProps) {
-  const c = useThemeColors();
+function PitchBoard({ look, players, label }: { look: LineupLook; players: PitchPlayer[]; label: string }) {
   const window = useWindowDimensions();
   const [measured, setMeasured] = useState<number | null>(null);
   const width = Math.min(measured ?? window.width, WIDEST);
@@ -106,8 +138,8 @@ export function PitchBoard({ look, players, label, onPress, chosen = null }: Pit
   const { width: shirt, spots } = layoutPitch(players, look.gameFormat);
   return (
     <View
-      accessible={!onPress}
-      accessibilityLabel={onPress ? undefined : label}
+      accessible
+      accessibilityLabel={label}
       onLayout={(event) => setMeasured(event.nativeEvent.layout.width)}
       // The grass runs to the edges of the screen, past the page's margins.
       style={{ marginHorizontal: -space.margin, alignItems: "center" }}
@@ -117,65 +149,10 @@ export function PitchBoard({ look, players, label, onPress, chosen = null }: Pit
         <Boards name={look.teamName} scale={scale} />
         {players.map((spot, index) => {
           const at = spots[index]!;
-          const on = chosen === index;
-          const wide = Math.max(shirt, at.caption);
-          const keeper = isKeeper(spot.position);
-          const design: ShirtDesign = keeper ? look.keeperKit : look.kit;
-          const place = {
-            position: "absolute",
-            left: (at.x - wide / 2) * scale,
-            top: at.top * scale,
-            width: wide * scale,
-            alignItems: "center",
-          } as const;
-          const drawn = (
-            <>
-              <View style={{ width: shirt * scale, opacity: spot.player ? 1 : 0.35 }}>
-                <Shirt design={design} width={shirt * scale} number={spot.player?.number ?? null} />
-                {spot.player?.captain ? (
-                  <View style={{ position: "absolute", left: -2, top: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: c.background, alignItems: "center", justifyContent: "center" }}>
-                    <Text allowFontScaling={false} style={{ color: ON_GRASS, fontSize: 12, lineHeight: 16, fontWeight: "700" }}>
-                      C
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <View style={[{ maxWidth: at.caption * scale }, on ? { backgroundColor: c.primary, borderRadius: 6, paddingHorizontal: 6 } : null]}>
-                <Text
-                  maxFontSizeMultiplier={MOST}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.85}
-                  style={{ marginTop: 1, fontSize: Math.max(12, 13 * scale), lineHeight: Math.max(14, 17 * scale), fontWeight: "700", color: on ? c.primaryForeground : ON_GRASS, textAlign: "center" }}
-                >
-                  {spot.player ? spot.player.name : spot.position}
-                </Text>
-                {spot.player ? (
-                  <Text
-                    maxFontSizeMultiplier={MOST}
-                    numberOfLines={1}
-                    style={{ fontSize: Math.max(10, 11 * scale), lineHeight: Math.max(11, 13 * scale), fontWeight: "500", color: on ? c.primaryForeground : ON_GRASS, textAlign: "center" }}
-                  >
-                    {spot.position}
-                  </Text>
-                ) : null}
-              </View>
-            </>
-          );
-          return onPress ? (
-            <Pressable
-              key={spot.key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={`${spot.position}, ${spot.player ? `${spot.player.name}${spot.player.captain ? ", captain" : ""}` : "empty"}`}
-              onPress={() => onPress(index)}
-              style={place}
-            >
-              {drawn}
-            </Pressable>
-          ) : (
-            <View key={spot.key} style={place}>
-              {drawn}
+          const wide = spotWidth(at, shirt);
+          return (
+            <View key={spot.key} style={{ position: "absolute", left: (at.x - wide / 2) * scale, top: at.top * scale, width: wide * scale, alignItems: "center" }}>
+              <PitchSpot spot={spot} at={at} shirt={shirt} scale={scale} look={look} />
             </View>
           );
         })}
