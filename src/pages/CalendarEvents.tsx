@@ -10,7 +10,9 @@ import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useRunsTeam } from '@/components/training/useTrainingPlayers';
 import { useClubContext } from '@/contexts/ClubContext';
+import { useSearchParams } from '@/lib/router-compat';
 import { useTeamContext } from '@/contexts/TeamContext';
 import { EventForm } from '@/components/events/EventForm';
 import { EnhancedTeamSelectionManager } from '@/components/events/EnhancedTeamSelectionManager';
@@ -40,6 +42,8 @@ export default function CalendarEvents() {
   const [selectedEventType, setSelectedEventType] = useState<string>('all');
   const { toast } = useToast();
   const { connectedPlayers, teams: authTeams, allTeams, clubs } = useAuth();
+  const runsTeam = useRunsTeam();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { filteredTeams: teams } = useClubContext();
   const { currentTeam, viewMode: teamViewMode, setCurrentTeam, setViewMode: setTeamViewMode, availableTeams } = useTeamContext();
 
@@ -179,6 +183,16 @@ export default function CalendarEvents() {
     setSelectedEvent(event);
     setShowTeamSelection(true);
   };
+
+  // A link to one event, such as Training's next session, opens it for the people who run its team.
+  const linkedEventId = searchParams.get('eventId');
+  useEffect(() => {
+    if (!linkedEventId || !runsTeam) return;
+    const event = events.find((one) => one.id === linkedEventId);
+    if (!event) return;
+    setSearchParams({}, { replace: true });
+    if (runsTeam(event.team_id)) handleTeamSelection(event);
+  }, [linkedEventId, events, runsTeam === null]);
 
   const handlePostGameEdit = (event: DatabaseEvent) => {
     setSelectedEvent(event);

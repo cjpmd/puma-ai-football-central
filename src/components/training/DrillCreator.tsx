@@ -113,6 +113,7 @@ export function DrillCreator({ open, onOpenChange }: DrillCreatorProps) {
     onSuccess: () => {
       toast.success('Drill created successfully');
       queryClient.invalidateQueries({ queryKey: ['drills'] });
+      queryClient.invalidateQueries({ queryKey: ['drill-library-browser'] });
       onOpenChange(false);
       resetForm();
     },

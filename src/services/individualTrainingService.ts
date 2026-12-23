@@ -57,7 +57,7 @@ export class IndividualTrainingService {
     })) as IndividualTrainingPlan[];
   }
 
-  static async createPlan(planData: PlanCreationData & { player_id?: string; player_ids?: string[]; coach_id?: string }): Promise<IndividualTrainingPlan> {
+  static async createPlan(planData: PlanCreationData & { player_id?: string; player_ids?: string[]; coach_id?: string; created_by?: string }): Promise<IndividualTrainingPlan> {
     const isGroupPlan = !!(planData.player_ids && planData.player_ids.length > 1);
     
     const { data, error } = await supabase
@@ -65,6 +65,7 @@ export class IndividualTrainingService {
       .insert({
         player_id: (isGroupPlan ? null : planData.player_id) as string,
         ...(planData.coach_id !== undefined ? { coach_id: planData.coach_id } : {}),
+        ...(planData.created_by !== undefined ? { created_by: planData.created_by } : {}),
         title: planData.title,
         ...(planData.objective_text !== undefined ? { objective_text: planData.objective_text } : {}),
         plan_type: planData.plan_type,
@@ -99,7 +100,8 @@ export class IndividualTrainingService {
         .from('training_plan_players')
         .insert(playerAssignments);
       
-      if (assignmentError) throw assignmentError;
+      // Only a team's staff may write this list, and the plan itself is already saved: a parent's plan stands without it.
+      if (assignmentError) logger.warn('Plan saved without its player list:', assignmentError.message);
       
       // Auto-create objectives for each player
       for (const playerId of playerIds) {
@@ -785,6 +787,7 @@ export class IndividualTrainingService {
         individual_training_sessions (
           id,
           title,
+          planned_date,
           day_of_week,
           target_duration_minutes,
           planned_time,
@@ -816,7 +819,10 @@ export class IndividualTrainingService {
       // Generate sessions for each week within the date range
       for (const session of plan.individual_training_sessions || []) {
         // Calculate all dates for this day of week within the range
-        const sessionDates = this.getSessionDatesInRange(session.day_of_week, actualStartDate, actualEndDate);
+        // A session with a day of its own is on that day only; older ones repeat on their weekday.
+        const sessionDates = session.planned_date
+          ? [new Date(session.planned_date)].filter((day) => day >= startDateObj && day <= endDateObj)
+          : this.getSessionDatesInRange(session.day_of_week, actualStartDate, actualEndDate);
         
         for (const sessionDate of sessionDates) {
           calendarEvents.push({
