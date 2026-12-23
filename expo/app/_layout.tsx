@@ -104,6 +104,7 @@ function Screens() {
         <Stack.Screen name="player/attributes" options={pushed("Back")} />
         <Stack.Screen name="medical" options={pushed("Squad")} />
         <Stack.Screen name="analytics" options={pushed("Squad")} />
+        <Stack.Screen name="drills" options={pushed("Back")} />
         <Stack.Screen name="drill/[id]" options={pushed("Back")} />
         <Stack.Screen name="session-plan/[id]" options={pushed("Back")} />
         <Stack.Screen name="training/[playerId]" options={pushed("Back")} />
