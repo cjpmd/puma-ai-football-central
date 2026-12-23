@@ -1,17 +1,20 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Disclosure } from "@/components/Disclosure";
+import { DrillPicker } from "@/components/DrillPicker";
 import { SegmentedControl, Stepper } from "@/components/native";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, getSessionPlan, type GetSessionPlanOutput, saveSessionPlan } from "@/lib/api.gen";
-import { type Drill, loadDrills } from "@/lib/drills";
 import { readable } from "@/lib/layout";
-import { space } from "@/lib/theme";
+import { symbolProps } from "@/lib/symbols";
+import { space, useThemeColors } from "@/lib/theme";
 import { serverReason } from "@/lib/problem";
 
 type Row = GetSessionPlanOutput["drills"][number];
@@ -22,13 +25,14 @@ export default function SessionPlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const c = useThemeColors();
   const [plan, setPlan] = useState<GetSessionPlanOutput | null>(null);
   const [objectives, setObjectives] = useState("");
   const [intensity, setIntensity] = useState<Intensity>("none");
   const [rows, setRows] = useState<Row[]>([]);
-  const [library, setLibrary] = useState<Drill[]>([]);
   const [picking, setPicking] = useState(false);
-  const [custom, setCustom] = useState("");
+  // The one drill open for changes.
+  const [opened, setOpened] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -45,11 +49,6 @@ export default function SessionPlanScreen() {
       .catch(() => {
         if (live) setProblem("The session plan couldn't be opened. Check your connection and go back to try again.");
       });
-    void loadDrills()
-      .then((drills) => {
-        if (live) setLibrary(drills);
-      })
-      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -74,13 +73,15 @@ export default function SessionPlanScreen() {
 
   const total = rows.reduce((sum, row) => sum + row.minutes, 0);
   const edit = plan?.canEdit ?? false;
-  const move = (index: number, by: number) =>
+  const move = (index: number, by: number) => {
+    setOpened(index + by);
     setRows((before) => {
       const next = [...before];
       const [row] = next.splice(index, 1);
       if (row) next.splice(index + by, 0, row);
       return next;
     });
+  };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
@@ -104,108 +105,92 @@ export default function SessionPlanScreen() {
         ) : (
           <>
             <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">
-              {plan.title} · {total} min of drills
+              {plan.title} · {total} min
             </Text>
 
-            <Text className="mb-stack mt-group font-display-semi text-[15px] leading-[20px] text-muted-foreground">OBJECTIVES</Text>
-            {edit ? (
-              <Input accessibilityLabel="Objectives" value={objectives} onChangeText={setObjectives} placeholder="What the session is for" multiline className="min-h-[72px]" style={{ textAlignVertical: "top" }} />
-            ) : (
-              <Text className="text-[17px] leading-[24px] text-foreground">{objectives || "Not set yet."}</Text>
-            )}
+            {!edit && objectives ? <Text className="mt-inset text-[17px] leading-[24px] text-foreground">{objectives}</Text> : null}
+            {!edit && intensity !== "none" ? <Text className="mt-stack text-[15px] leading-[20px] text-muted-foreground">{intensity.replace(/^./, (first) => first.toUpperCase())} intensity</Text> : null}
 
-            <Text className="mb-stack mt-group font-display-semi text-[15px] leading-[20px] text-muted-foreground">INTENSITY</Text>
-            {edit ? (
-              <SegmentedControl
-                options={[{ label: "Not set", value: "none" }, { label: "Low", value: "low" }, { label: "Medium", value: "medium" }, { label: "High", value: "high" }]}
-                value={intensity}
-                onChange={setIntensity}
-              />
-            ) : (
-              <Text className="text-[17px] leading-[22px] text-foreground">{intensity === "none" ? "Not set yet." : intensity.replace(/^./, (first) => first.toUpperCase())}</Text>
-            )}
-
-            <Text className="mb-stack mt-group font-display-semi text-[15px] leading-[20px] text-muted-foreground">DRILLS</Text>
-            {rows.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">{edit ? "No drills yet. Add the first from the library below." : "No drills have been added yet."}</Text> : null}
+            <View className="mt-group" />
+            {rows.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">{edit ? "No drills yet." : "No drills have been added yet."}</Text> : null}
             {rows.map((row, index) => (
-              <View key={`${row.drillId ?? row.name}-${index}`} className="border-b-hairline border-border py-item">
-                <View className="flex-row items-center gap-item">
-                  <Text className="w-[28px] font-display text-[22px] leading-[28px] text-muted-foreground">{index + 1}</Text>
-                  <Pressable
-                    accessibilityRole={row.drillId ? "button" : undefined}
-                    disabled={!row.drillId}
-                    onPress={() => row.drillId && router.push({ pathname: "/drill/[id]", params: { id: row.drillId } })}
-                    className="min-h-[44px] flex-1 justify-center"
-                  >
-                    <Text className={row.drillId ? "text-[17px] font-semibold leading-[22px] text-primary" : "text-[17px] font-semibold leading-[22px] text-foreground"}>{row.name}</Text>
-                  </Pressable>
-                  {!edit ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{row.minutes} min</Text> : null}
-                </View>
-                {edit ? (
-                  <>
+              <View key={`${row.drillId ?? row.name}-${index}`} className="border-t-hairline border-border">
+                <Pressable
+                  accessibilityRole={edit || row.drillId ? "button" : undefined}
+                  accessibilityState={edit ? { expanded: opened === index } : undefined}
+                  aria-expanded={edit ? opened === index : undefined}
+                  accessibilityLabel={`${index + 1}, ${row.name}, ${row.minutes} minutes`}
+                  accessibilityHint={edit ? "Opens it to change its time or place" : undefined}
+                  disabled={!edit && !row.drillId}
+                  onPress={() => (edit ? setOpened(opened === index ? null : index) : row.drillId && router.push({ pathname: "/drill/[id]", params: { id: row.drillId } }))}
+                  className="min-h-[60px] flex-row items-center gap-item active:opacity-60"
+                >
+                  <Text className="w-[24px] font-display text-[22px] leading-[28px] text-muted-foreground">{index + 1}</Text>
+                  <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground">{row.name}</Text>
+                  <Text className="text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+                    {row.minutes} min
+                  </Text>
+                  <SymbolView {...symbolProps(edit ? (opened === index ? "chevron.up" : "chevron.down") : "chevron.right")} size={16} tintColor={edit || row.drillId ? c.mutedForeground : "transparent"} />
+                </Pressable>
+                {!edit && row.notes ? <Text className="mb-item ml-[36px] text-[15px] leading-[21px] text-muted-foreground">{row.notes}</Text> : null}
+                {edit && opened === index ? (
+                  <View className="pb-item pl-[36px]">
                     <Stepper label="Minutes" value={row.minutes} min={1} max={180} step={5} onChange={(minutes) => setRows((before) => before.map((entry, at) => (at === index ? { ...entry, minutes } : entry)))} />
                     <View className="flex-row flex-wrap gap-stack">
                       {index > 0 ? (
-                        <Button variant="ghost" accessibilityLabel={`Move ${row.name} earlier`} onPress={() => move(index, -1)}>
-                          Earlier
+                        <Button variant="ghost" accessibilityLabel={`Move ${row.name} up`} onPress={() => move(index, -1)}>
+                          Move up
                         </Button>
                       ) : null}
                       {index < rows.length - 1 ? (
-                        <Button variant="ghost" accessibilityLabel={`Move ${row.name} later`} onPress={() => move(index, 1)}>
-                          Later
+                        <Button variant="ghost" accessibilityLabel={`Move ${row.name} down`} onPress={() => move(index, 1)}>
+                          Move down
                         </Button>
                       ) : null}
-                      <Button variant="ghost" accessibilityLabel={`Remove ${row.name}`} onPress={() => setRows((before) => before.filter((_, at) => at !== index))}>
+                      {row.drillId ? (
+                        <Button variant="ghost" accessibilityLabel={`See ${row.name}`} onPress={() => row.drillId && router.push({ pathname: "/drill/[id]", params: { id: row.drillId } })}>
+                          See the drill
+                        </Button>
+                      ) : null}
+                      <Button
+                        variant="ghost"
+                        accessibilityLabel={`Remove ${row.name}`}
+                        onPress={() => {
+                          setOpened(null);
+                          setRows((before) => before.filter((_, at) => at !== index));
+                        }}
+                      >
                         Remove
                       </Button>
                     </View>
-                  </>
-                ) : row.notes ? (
-                  <Text className="ml-[40px] text-[15px] leading-[21px] text-muted-foreground">{row.notes}</Text>
+                  </View>
                 ) : null}
               </View>
             ))}
 
             {edit ? (
               <>
-                <Button variant="tinted" className="mt-item" onPress={() => setPicking((was) => !was)}>
-                  {picking ? "Done adding" : "Add a drill"}
+                <Button variant="tinted" className="mt-item" onPress={() => setPicking(true)}>
+                  Add drills
                 </Button>
-                {picking ? (
-                  <View className="mt-stack">
-                    <View className="flex-row items-center gap-stack">
-                      <Input className="flex-1" accessibilityLabel="Your own drill" value={custom} onChangeText={setCustom} placeholder="Or name your own drill" />
-                      <Button
-                        variant="tinted"
-                        onPress={() => {
-                          if (!custom.trim()) return;
-                          setRows((before) => [...before, { drillId: null, name: custom.trim(), minutes: 10, notes: "" }]);
-                          setCustom("");
-                        }}
-                      >
-                        Add
-                      </Button>
+                <View className="mt-stack">
+                  <Disclosure label="Aim and intensity" detail={[objectives.trim() || "No aim set", intensity === "none" ? null : `${intensity} intensity`].filter(Boolean).join(" · ")}>
+                    <Input accessibilityLabel="What the session is for" value={objectives} onChangeText={setObjectives} placeholder="What the session is for" multiline className="min-h-[72px]" style={{ textAlignVertical: "top" }} />
+                    <View className="mt-item">
+                      <SegmentedControl
+                        options={[{ label: "Not set", value: "none" }, { label: "Low", value: "low" }, { label: "Medium", value: "medium" }, { label: "High", value: "high" }]}
+                        value={intensity}
+                        onChange={setIntensity}
+                      />
                     </View>
-                    {library.map((drill) => (
-                      <Pressable
-                        key={drill.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Add ${drill.name}`}
-                        onPress={() => setRows((before) => [...before, { drillId: drill.id, name: drill.name, minutes: drill.minutes && drill.minutes > 0 ? Math.min(180, drill.minutes) : 10, notes: "" }])}
-                        className="min-h-[48px] justify-center active:bg-secondary"
-                      >
-                        <Text className="text-[17px] leading-[22px] text-foreground">{drill.name}</Text>
-                        <Text className="text-[13px] leading-[16px] text-muted-foreground">{[drill.minutes ? `${drill.minutes} min` : null, ...drill.tags.map((tag) => tag.name)].filter(Boolean).join(" · ")}</Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                ) : null}
+                  </Disclosure>
+                </View>
                 {problem ? (
                   <Text accessibilityLiveRegion="polite" className="mt-inset text-[15px] leading-[20px] text-destructive">
                     {problem}
                   </Text>
                 ) : null}
-                <Button className="mt-group min-h-[52px]" disabled={busy} accessibilityState={{ disabled: busy }} onPress={() => void save()}>
+                <Button className="mt-inset min-h-[52px]" disabled={busy} accessibilityState={{ disabled: busy }} onPress={() => void save()}>
                   {busy ? "Saving…" : "Save plan"}
                 </Button>
               </>
@@ -213,6 +198,20 @@ export default function SessionPlanScreen() {
           </>
         )}
       </ScrollView>
+      <DrillPicker
+        open={picking}
+        onClose={() => setPicking(false)}
+        picked={rows.flatMap((row) => (row.drillId ? [row.drillId] : []))}
+        onToggle={(drill) => {
+          setOpened(null);
+          setRows((before) =>
+            before.some((row) => row.drillId === drill.id)
+              ? before.filter((row) => row.drillId !== drill.id)
+              : [...before, { drillId: drill.id, name: drill.name, minutes: drill.minutes && drill.minutes > 0 ? Math.min(180, drill.minutes) : 10, notes: "" }],
+          );
+        }}
+        onOwn={(name) => setRows((before) => [...before, { drillId: null, name, minutes: 10, notes: "" }])}
+      />
     </KeyboardAvoidingView>
   );
 }
