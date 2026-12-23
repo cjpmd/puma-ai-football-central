@@ -56,30 +56,33 @@ interface WebPushSubscription {
   };
 }
 
+// Bytes backed by a plain ArrayBuffer, which is what Web Crypto and fetch accept.
+type Bytes = Uint8Array<ArrayBuffer>;
+
 // Base64URL encoding/decoding utilities
-function base64UrlEncode(data: Uint8Array): string {
-  return base64Encode(data)
+function base64UrlEncode(data: Bytes): string {
+  return base64Encode(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '');
 }
 
-function base64UrlDecode(str: string): Uint8Array {
+function base64UrlDecode(str: string): Bytes {
   // Add padding if needed
   let padded = str.replace(/-/g, '+').replace(/_/g, '/');
   while (padded.length % 4) {
     padded += '=';
   }
-  return base64Decode(padded);
+  return new Uint8Array(base64Decode(padded));
 }
 
 // Convert string to Uint8Array
-function stringToUint8Array(str: string): Uint8Array {
-  return new TextEncoder().encode(str);
+function stringToUint8Array(str: string): Bytes {
+  return new Uint8Array(new TextEncoder().encode(str));
 }
 
 // Concatenate Uint8Arrays
-function concatUint8Arrays(...arrays: Uint8Array[]): Uint8Array {
+function concatUint8Arrays(...arrays: Bytes[]): Bytes {
   const totalLength = arrays.reduce((sum, arr) => sum + arr.length, 0);
   const result = new Uint8Array(totalLength);
   let offset = 0;
@@ -142,11 +145,11 @@ async function createVapidJwt(
 
 // RFC 5869 HKDF - Extract then Expand (critical for iOS compatibility)
 async function hkdf(
-  salt: Uint8Array,
-  ikm: Uint8Array,
-  info: Uint8Array,
+  salt: Bytes,
+  ikm: Bytes,
+  info: Bytes,
   length: number
-): Promise<Uint8Array> {
+): Promise<Bytes> {
   // Step 1: Extract - PRK = HMAC(salt, IKM)
   const saltKeyBytes = salt.length > 0 ? salt : new Uint8Array(32);
   const saltKey = await crypto.subtle.importKey(
@@ -193,7 +196,7 @@ async function encryptPayload(
   payload: string,
   p256dhBase64: string,
   authBase64: string
-): Promise<{ encrypted: Uint8Array; salt: Uint8Array; localPublicKey: Uint8Array }> {
+): Promise<{ encrypted: Bytes; salt: Bytes; localPublicKey: Bytes }> {
   // Decode subscriber's public key and auth secret
   const subscriberPublicKeyBytes = base64UrlDecode(p256dhBase64);
   const authSecret = base64UrlDecode(authBase64);
@@ -277,10 +280,10 @@ async function encryptPayload(
 
 // Build aes128gcm encrypted body (RFC 8188)
 function buildEncryptedBody(
-  encrypted: Uint8Array,
-  salt: Uint8Array,
-  localPublicKey: Uint8Array
-): Uint8Array {
+  encrypted: Bytes,
+  salt: Bytes,
+  localPublicKey: Bytes
+): Bytes {
   // aes128gcm format:
   // salt (16 bytes) || rs (4 bytes, record size) || idlen (1 byte) || keyid (idlen bytes) || encrypted data
   const recordSize = 4096;

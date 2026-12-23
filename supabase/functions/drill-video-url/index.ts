@@ -19,7 +19,7 @@ async function sha256Hex(data: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function hmac(key: Uint8Array, data: string): Promise<ArrayBuffer> {
+async function hmac(key: Uint8Array<ArrayBuffer>, data: string): Promise<ArrayBuffer> {
   const cryptoKey = await crypto.subtle.importKey(
     'raw',
     key,
