@@ -32,8 +32,9 @@ export const Route = createFileRoute("/api/public/academy-review-draft")({
           if (failed) throw failed;
           if (goals.data!.length === 0 && notes.data!.length === 0) throw apiError(400, "Add a goal or a note first, so there is something to draft from");
 
+          // Not a 5xx: those are answered with "Internal error", and a coach needs to know what to do instead.
           const key = process.env["LOVABLE_API_KEY"];
-          if (!key) throw apiError(503, "Drafting isn't set up on this site yet. Write the review yourself for now");
+          if (!key) throw apiError(409, "Drafting isn't set up on this site yet. Write the review yourself for now");
           const answer = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
             method: "POST",
             headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/api/public/academy-review-draft")({
             }),
           });
           const draft = answer.ok ? ((await answer.json()) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content?.trim() : null;
-          if (!draft) throw apiError(502, "The draft couldn't be written. Try again, or write it yourself");
+          if (!draft) throw apiError(409, "The draft couldn't be written. Try again, or write it yourself");
           return { draft: draft.slice(0, 4000) };
         },
       }),

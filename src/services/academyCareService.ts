@@ -173,6 +173,6 @@ export async function draftReview(reviewId: string): Promise<string> {
     body: JSON.stringify({ reviewId }),
   });
   const body = (await answer.json().catch(() => null)) as { draft?: string; error?: string } | null;
-  if (!answer.ok || !body?.draft) throw new Error(`said: ${body?.error ?? "The draft couldn't be written. Try again, or write it yourself."}`);
+  if (!answer.ok || !body?.draft) throw new Error(`said: ${(body?.error ?? "The draft couldn't be written. Try again, or write it yourself").replace(/\.$/, "")}.`);
   return body.draft;
 }
