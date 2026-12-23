@@ -174,7 +174,7 @@ UPDATE user_academies SET ends_on = current_date - 1 WHERE user_id = t.id(5);
 SELECT t.gives(7, 'SELECT report_concern((SELECT id FROM t.a), NULL, NULL, ''X'')::text', 'error: no_officer', 'with the officer gone, a report is refused, not lost');
 
 -- Standards, and the first version's leftovers
-SELECT t.rows(2, 'SELECT * FROM academy_standards WHERE level = ''performance''', 10, 'the standards are there');
+SELECT t.rows(2, 'SELECT * FROM academy_standards WHERE level = ''performance''', 19, 'the standards are there');
 SELECT t.gives(1, 'INSERT INTO academy_standards (framework, level, season, code, title) VALUES (''cas'', ''elite'', ''x'', ''1'', ''X'') RETURNING ''in''', 'error: new row violates', 'an academy does not write the standards');
 SELECT t.rows(1, 'INSERT INTO academy_evidence (academy_id, standard_id, summary) SELECT a.id, s.id, ''Done'' FROM t.a a, academy_standards s WHERE s.level = ''performance'' LIMIT 1 RETURNING 1', 1, 'it adds its evidence');
 SELECT t.rows(2, 'SELECT * FROM academy_evidence', 0, 'which is the head''s to read');
