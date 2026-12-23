@@ -2841,6 +2841,71 @@
       }
     },
     {
+      "name": "createTeam",
+      "method": "POST",
+      "path": "/api/public/teams",
+      "file": "src/routes/api/public/teams.ts",
+      "summary": "Starts a team with the caller as its manager, and gives it a join code to hand out",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "ageGroup": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "4-a-side",
+              "5-a-side",
+              "7-a-side",
+              "9-a-side",
+              "11-a-side"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "ageGroup",
+          "format"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "joinCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "teamId",
+          "joinCode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteAccount",
       "method": "DELETE",
       "path": "/api/public/account",
@@ -2893,6 +2958,82 @@
         },
         "required": [
           "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "findJoinCode",
+      "method": "GET",
+      "path": "/api/public/code",
+      "file": "src/routes/api/public/code.ts",
+      "summary": "What any code opens, so the person can check it before joining: a team, or one player as their parent or as themselves",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "team",
+              "parent",
+              "player"
+            ]
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "clubName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "playerName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "teamId",
+          "teamName",
+          "clubName",
+          "playerName",
+          "expired"
         ],
         "additionalProperties": false
       }
@@ -4906,6 +5047,27 @@
               ],
               "additionalProperties": false
             }
+          },
+          "waitingFor": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -4914,7 +5076,8 @@
           "email",
           "avatarUrl",
           "teams",
-          "players"
+          "players",
+          "waitingFor"
         ],
         "additionalProperties": false
       }
@@ -7285,7 +7448,7 @@
       "method": "POST",
       "path": "/api/public/join",
       "file": "src/routes/api/public/join.ts",
-      "summary": "Joins a team with its code: a parent or player links to a player with that player's code, staff ask the team to approve them",
+      "summary": "Joins a team: a parent or player with that player's code, staff with the team's code and its staff's approval",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -7294,7 +7457,7 @@
           "teamCode": {
             "type": "string",
             "minLength": 4,
-            "maxLength": 20
+            "maxLength": 24
           },
           "as": {
             "type": "string",
@@ -7307,11 +7470,10 @@
           "playerCode": {
             "type": "string",
             "minLength": 4,
-            "maxLength": 20
+            "maxLength": 24
           }
         },
         "required": [
-          "teamCode",
           "as"
         ]
       },
@@ -7319,6 +7481,11 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
           "teamName": {
             "type": "string"
           },
@@ -7337,6 +7504,7 @@
           }
         },
         "required": [
+          "teamId",
           "teamName",
           "pending",
           "playerName"
@@ -12810,10 +12978,11 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
     "src/lib/api-schemas/phone.ts": "sha256:9ea7e20d6bd56495fedfc170fe042f24713c84cfa7fb6f95ff958f2a24eb08e2",
+    "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
     "src/lib/phone-data.server.ts": "sha256:3c03a6787ac89dd41dee442aacd184e068f9a6c0dde362e74a2ac11f392eecf4",
     "src/lib/phone-match.server.ts": "sha256:a52bc4ea6e421012147d9399cfd041016c0abbdccef77fcf2452485c7eb384fa",
-    "src/lib/phone-rules.ts": "sha256:5f8fba95c1292e8df9c53bdfa3408b94916a15fb84f83bd5a30f175b48ce885f",
+    "src/lib/phone-rules.ts": "sha256:868d6922f18178d179ecb5cd7651e98bb398eb4e66aebd3fe0091cb4d7e25142",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -12825,6 +12994,7 @@
     "src/routes/api/public/club-setup.ts": "sha256:d99a66b9b09f1a3935a38af139be12d42ab6ce9699c12b03c39eb19f570e38d3",
     "src/routes/api/public/clubs.$id.ts": "sha256:6078327c29da8d0676db3703de6f1112a3a7d4db5e51cbab5fb8b3cee85bc5f8",
     "src/routes/api/public/clubs.ts": "sha256:43a8bcdd773bbbb9da5198dd6245bd3cfa7c03bb9c3a159e5e676cda7d4f8a8d",
+    "src/routes/api/public/code.ts": "sha256:e2eed13ba37faf5527ba12090944810b0e4c9407e45e57335745396e49485120",
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:560734db91341a6ac6ebcf2fe7ec99cf03c78459aa1ffed5555847435b84bb9a",
     "src/routes/api/public/drills.ts": "sha256:792ca0178cbd6bc7cf7d3f1c1cafe1465b5a08a25099f40867675b0caf53e29f",
@@ -12833,12 +13003,12 @@
     "src/routes/api/public/fixtures-past.ts": "sha256:71b5346b41097b67ec50f1fc4c39260d1dd38983c1748ee03c80179a3d9c9937",
     "src/routes/api/public/fixtures.$id.ts": "sha256:86e33146463b2b6f25a0fbde1b55ec510ec9b11cc957f5e0e03c9f5083e1532d",
     "src/routes/api/public/fixtures.ts": "sha256:c442d484958cc05482c6a868668e653eb63378eb7244e96f3b729f858f6c8f92",
-    "src/routes/api/public/join.ts": "sha256:2475b5cebd4e0f2e2dadd74795be2eacb6ec65b5fcc87c1f2dae7635c4cb95af",
+    "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",
     "src/routes/api/public/links.ts": "sha256:d4b7e38674e03d44ae381958db9ba8ba660bedc0b0feb3caa9e2cec8cbd31419",
     "src/routes/api/public/match-report.ts": "sha256:c5b76e3a26f0103ea4695e86bb6ba477dd54b15f38ae4f54c70697c5f4879db4",
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
     "src/routes/api/public/match.ts": "sha256:3f9d5a8705e49bad8927d41d4858041dded21bc547f9ae8c6f6df6511dfa1948",
-    "src/routes/api/public/me.ts": "sha256:46577c5be998880228368f7c53b63bd1ec9b5b99aee999cf47910dd55ac61ff2",
+    "src/routes/api/public/me.ts": "sha256:40d8ca1041605335b2150f601e10a304d79adc9e78731323e9f4e013631d046e",
     "src/routes/api/public/play-styles.ts": "sha256:3c4a0dd273a719c9056333289fd2faec8bceec92be9047078eab591185b5d38b",
     "src/routes/api/public/player-development.ts": "sha256:65fafb9b82b5060267e4e2a05721525aebedae27337eb06b40043ca7a9bcb47b",
     "src/routes/api/public/player-play-styles.ts": "sha256:4a9eea991c8b82ae56bd41203b94236c0f2d91d306c7edb4c9122f85c3e3ad2e",
@@ -12853,6 +13023,7 @@
     "src/routes/api/public/team-settings.ts": "sha256:3307911c7174ebf07843a72bdbc0802f3090aca494e69b0ee400fd864d677bff",
     "src/routes/api/public/team-setup.ts": "sha256:fef6bcd4a6f6db81e3346f400c1abe57e61e3287168361e66867fedae89ad8e2",
     "src/routes/api/public/team-split.ts": "sha256:d02e6bf8d4e25048fd252d983814aa9a5e2e01ae2254b199cc4e49aaa5b7f635",
+    "src/routes/api/public/teams.ts": "sha256:70ccaaa0f540fcc710f04fca6f261eae22dd7cef8b260f55cb47b2c2fc88c505",
     "src/routes/api/public/training-plans.ts": "sha256:ec8118bf1118b374ee9f832162212e3b9cd6eff4f224e7044dfe74fbda3a39d6",
     "src/routes/api/public/users.ts": "sha256:129714e06d8831831a71268b5c231188c49f5876beeae315c8aa2e50445c2593",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",

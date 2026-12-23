@@ -16,6 +16,7 @@ import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { useSmartView } from '@/contexts/SmartViewContext';
 import { useClubContext } from '@/contexts/ClubContext';
 import { useToast } from '@/hooks/use-toast';
+import { startTeam } from '@/lib/joining';
 import { supabase } from '@/integrations/supabase/client';
 import { Team, Club, SubscriptionType, GameFormat } from '@/types/index';
 import { PlusCircle, Settings, UserPlus, Users, QrCode, Search, Filter, Crown, Building2 } from 'lucide-react';
@@ -385,33 +386,28 @@ const TeamManagement = () => {
 
   const handleCreateTeam = async (teamData: Partial<Team>) => {
     try {
-      const { data, error } = await supabase.from('teams').insert([{
+      // The team and its manager are made in one step; the rest of the form is then saved by that manager.
+      const { teamId } = await startTeam(supabase, {
         name: teamData.name as string,
-        age_group: teamData.ageGroup as string,
-        season_start: teamData.seasonStart as string,
-        season_end: teamData.seasonEnd as string,
+        ageGroup: teamData.ageGroup as string,
+        format: teamData.gameFormat as GameFormat,
+      });
+      const { error } = await supabase.from('teams').update({
+        ...(teamData.seasonStart ? { season_start: teamData.seasonStart } : {}),
+        ...(teamData.seasonEnd ? { season_end: teamData.seasonEnd } : {}),
         club_id: teamData.clubId || null,
-        game_format: teamData.gameFormat as GameFormat,
         subscription_type: teamData.subscriptionType || 'free',
         performance_categories: teamData.performanceCategories || [],
         kit_icons: teamData.kitIcons || { home: '', away: '', training: '', goalkeeper: '' },
-        logo_url: teamData.logoUrl as string | null,
-        manager_name: teamData.managerName as string | null,
-        manager_email: teamData.managerEmail as string | null,
-        manager_phone: teamData.managerPhone as string | null,
-      }]).select().single();
+        logo_url: teamData.logoUrl ?? null,
+        manager_name: teamData.managerName ?? null,
+        manager_email: teamData.managerEmail ?? null,
+        manager_phone: teamData.managerPhone ?? null,
+      }).eq('id', teamId);
 
-      if (error) throw error;
-
-      if (data) {
-        if (!user) throw new TypeError('user is null');
-        await supabase
-          .from('user_teams')
-          .insert({
-            user_id: user.id,
-            team_id: data.id,
-            role: 'team_manager'
-          });
+      if (error) {
+        logger.error('Team created, but its other details were not saved:', error);
+        toast({ title: 'Some details were not saved', description: 'Add them again in the team settings.', variant: 'destructive' });
       }
 
       await refreshUserData();

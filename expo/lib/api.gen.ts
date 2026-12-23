@@ -626,6 +626,20 @@ export function changeTrainingPlan(input: ChangeTrainingPlanInput): Promise<Chan
   return api.post<ChangeTrainingPlanOutput>(`/api/public/training-plans`, input);
 }
 
+export interface CreateTeamInput {
+  name: string;
+  ageGroup: string;
+  format: "4-a-side" | "5-a-side" | "7-a-side" | "9-a-side" | "11-a-side";
+}
+export interface CreateTeamOutput {
+  teamId: string;
+  joinCode: string | null;
+}
+/** Starts a team with the caller as its manager, and gives it a join code to hand out */
+export function createTeam(input: CreateTeamInput): Promise<CreateTeamOutput> {
+  return api.post<CreateTeamOutput>(`/api/public/teams`, input);
+}
+
 export interface DeleteAccountOutput {
   deleted: boolean;
 }
@@ -643,6 +657,22 @@ export interface DeleteEventOutput {
 /** Removes an event from a team's calendar; the team's staff only */
 export function deleteEvent(input: DeleteEventInput): Promise<DeleteEventOutput> {
   return api.delete<DeleteEventOutput>(`/api/public/events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface FindJoinCodeInput {
+  code: string;
+}
+export interface FindJoinCodeOutput {
+  kind: "team" | "parent" | "player" | "__unknown__";
+  teamId: string;
+  teamName: string;
+  clubName: string | null;
+  playerName: string | null;
+  expired: boolean;
+}
+/** What any code opens, so the person can check it before joining: a team, or one player as their parent or as themselves */
+export function findJoinCode(input: FindJoinCodeInput): Promise<FindJoinCodeOutput> {
+  return api.get<FindJoinCodeOutput>(`/api/public/code` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"kind":{"enum":["team","parent","player"]}}}) as FindJoinCodeOutput);
 }
 
 export interface FindTeamByCodeInput {
@@ -1042,6 +1072,10 @@ export interface GetMeOutput {
     name: string;
     squadNumber: number;
     teamId: string;
+  }[];
+  waitingFor: {
+    id: string;
+    name: string;
   }[];
 }
 /** The signed-in person, their teams and the players linked to their account */
@@ -1531,16 +1565,17 @@ export function getTeamSetup(input: GetTeamSetupInput): Promise<GetTeamSetupOutp
 }
 
 export interface JoinTeamInput {
-  teamCode: string;
+  teamCode?: string;
   as: "parent" | "player" | "staff";
   playerCode?: string;
 }
 export interface JoinTeamOutput {
+  teamId: string;
   teamName: string;
   pending: boolean;
   playerName: string | null;
 }
-/** Joins a team with its code: a parent or player links to a player with that player's code, staff ask the team to approve them */
+/** Joins a team: a parent or player with that player's code, staff with the team's code and its staff's approval */
 export function joinTeam(input: JoinTeamInput): Promise<JoinTeamOutput> {
   return api.post<JoinTeamOutput>(`/api/public/join`, input);
 }
