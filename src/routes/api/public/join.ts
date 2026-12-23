@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { playerNames } from "@/lib/phone-data.server";
 import { joinGrants, rolesAfterJoining } from "@/lib/phone-rules";
+import { formatPlayerName } from "@/utils/nameUtils";
 
 const TeamCode = z.string().trim().min(4).max(20);
 const PlayerCode = z.string().trim().min(4).max(20);
@@ -97,7 +98,6 @@ export const Route = createFileRoute("/api/public/join")({
             if (!player) throw apiError(404, "No player has that code");
             // A parent is never linked to a player of another team than the one they are joining.
             if (player.team_id !== team.id) throw apiError(400, "That player is in a different team");
-            playerName = (await playerNames(supabase, [team.id]))({ id: player.player_id, name: player.player_name });
 
             const linked = await supabase.from("user_players").insert({
               user_id: userId,
@@ -113,6 +113,9 @@ export const Route = createFileRoute("/api/public/join")({
               // As on the website: the link to the player is what opens the team; a refused membership row is not fatal.
               if (joined.error && !duplicate(joined.error)) console.error("[api] joinTeam: membership not saved", joined.error.code);
             }
+            // Read once linked, when the team's choice of name is open to them. A name that can't be read never undoes the join.
+            const shown = await playerNames(supabase, [team.id]).catch(() => null);
+            playerName = shown ? shown({ id: player.player_id, name: player.player_name }) : formatPlayerName(player.player_name);
           }
 
           const roles = rolesAfterJoining(profile.data?.roles, grants.profileRole);

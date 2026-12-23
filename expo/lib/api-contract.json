@@ -12833,7 +12833,7 @@
     "src/routes/api/public/fixtures-past.ts": "sha256:71b5346b41097b67ec50f1fc4c39260d1dd38983c1748ee03c80179a3d9c9937",
     "src/routes/api/public/fixtures.$id.ts": "sha256:86e33146463b2b6f25a0fbde1b55ec510ec9b11cc957f5e0e03c9f5083e1532d",
     "src/routes/api/public/fixtures.ts": "sha256:c442d484958cc05482c6a868668e653eb63378eb7244e96f3b729f858f6c8f92",
-    "src/routes/api/public/join.ts": "sha256:17c1cde3ba391982233b4f6f93ab76d11f2a1202da3c7e1fd6fafa475e03859d",
+    "src/routes/api/public/join.ts": "sha256:2475b5cebd4e0f2e2dadd74795be2eacb6ec65b5fcc87c1f2dae7635c4cb95af",
     "src/routes/api/public/links.ts": "sha256:d4b7e38674e03d44ae381958db9ba8ba660bedc0b0feb3caa9e2cec8cbd31419",
     "src/routes/api/public/match-report.ts": "sha256:c5b76e3a26f0103ea4695e86bb6ba477dd54b15f38ae4f54c70697c5f4879db4",
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
