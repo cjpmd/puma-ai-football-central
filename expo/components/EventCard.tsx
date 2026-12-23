@@ -73,7 +73,7 @@ export function EventCard({ fixture }: { fixture: Fixture }) {
           <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
             {title}
           </Text>
-          <Text className="text-[15px] leading-[20px] text-foreground" numberOfLines={1}>
+          <Text className="text-[15px] leading-[20px] text-foreground" numberOfLines={2}>
             {when}
           </Text>
           <Text className="text-[13px] leading-[18px] text-muted-foreground" numberOfLines={1}>

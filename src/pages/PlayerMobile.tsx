@@ -219,8 +219,7 @@ const PlayerMobile = () => {
             )}
 
             {activeTab === 'training' && (
-              <IndividualTrainingDashboard 
-                userId={user?.id || ''} 
+              <IndividualTrainingDashboard
                 userPlayers={userPlayers}
               />
             )}

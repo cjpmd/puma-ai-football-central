@@ -92,15 +92,7 @@ export const useSmartNavigation = () => {
           href: '/training',
           icon: Dumbbell,
           priority: 3,
-          description: 'Create and manage training sessions'
-        });
-
-        items.push({
-          name: 'Individual Training',
-          href: '/individual-training',
-          icon: Target,
-          priority: 4,
-          description: 'Personal development plans'
+          description: 'Sessions, player plans and drills'
         });
 
         items.push({
@@ -145,15 +137,7 @@ export const useSmartNavigation = () => {
           href: '/training',
           icon: Dumbbell,
           priority: 4,
-          description: 'Team training sessions'
-        });
-
-        items.push({
-          name: 'Individual Training',
-          href: '/individual-training',
-          icon: Target,
-          priority: 5,
-          description: 'Player development'
+          description: 'Sessions, player plans and drills'
         });
 
         items.push({

@@ -1,0 +1,44 @@
+import { Pressable, ScrollView, Text, View } from "react-native";
+
+import { Input } from "@/components/ui/Input";
+import type { Drill } from "@/lib/drills";
+import { space } from "@/lib/theme";
+
+/** What a drill is, in a line under its name. */
+export const drillLine = (drill: Drill) => [drill.minutes ? `${drill.minutes} min` : null, drill.hasVideo ? "Video" : null, ...drill.tags.map((tag) => tag.name)].filter(Boolean).join(" · ") || "Drill";
+
+interface DrillFinderProps {
+  drills: Drill[];
+  search: string;
+  onSearch: (text: string) => void;
+  tag: string | null;
+  onTag: (tag: string | null) => void;
+}
+
+/** Search, and the library's subjects on one line that slides sideways, however many there are. */
+export function DrillFinder({ drills, search, onSearch, tag, onTag }: DrillFinderProps) {
+  const tags = [...new Map(drills.flatMap((drill) => drill.tags).map((entry) => [entry.id, entry])).values()].sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <View>
+      <Input className="mx-margin" accessibilityLabel="Search drills" value={search} onChangeText={onSearch} placeholder="Search drills" returnKeyType="search" autoCorrect={false} />
+      {tags.length > 0 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.stack, paddingHorizontal: space.margin, paddingVertical: space.item }}>
+          {[{ id: null, name: "All" }, ...tags].map((entry) => {
+            const on = tag === entry.id;
+            return (
+              <Pressable
+                key={entry.id ?? "all"}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                onPress={() => onTag(on ? null : entry.id)}
+                className={`min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-4 ${on ? "bg-primary" : "bg-secondary active:bg-primary/15"}`}
+              >
+                <Text className={on ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>{entry.name}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+    </View>
+  );
+}

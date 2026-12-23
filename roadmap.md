@@ -29,6 +29,9 @@
 - [x] Phone app: Home tab (replies, your players, quick actions, coming up, results as one card per event); drag and drop line-ups with a bench and time on the pitch; player cards in six designs with ratings, play styles and actions on the back; kit cards, a squad size table with order totals and export; a short splash after signing in
 - [x] A team can turn player cards off for plain profiles (website and phone, Team settings)
 - [x] Alerts: only a team's staff can alert its people, and only that team's; events made on the phone alert the people asked; "Going" and "Can't make it" on alerts and on the evening-before reminder
+- [x] Phone app: simpler Training: next session, each player's next thing to do, the drill library on its own screen, one drill picker for plans and sessions
+- [x] Website: the same simpler Training on desktop and mobile, with real progress only; made-up figures and the fixed “AI” advice removed
+- [x] Website team selection: a failed save keeps the window open; replies update in place instead of reloading the page
 - [x] A team's choice of how player names are shown applies on every screen of the phone app and the website; players who would read the same get an extra initial
 - [x] One sign-up on the phone and the website: an account, then join with any code, start a team or start a club; the phone can start a team
 - [x] Academies rebuilt for Club Academy Scotland (website and phone): goals and notes, reviews with the family, growth and load, recruitment and trials, a "report a concern" button, standards evidence, squads and roles. The first version's pages are gone

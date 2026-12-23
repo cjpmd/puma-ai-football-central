@@ -195,7 +195,7 @@ export const useTrainingSession = () => {
       return true;
     } catch (error) {
       logger.error('❌ Error saving training session:', error);
-      toast.error('Failed to save training plan');
+      toast.error('Training plan not saved. Your changes are still here: check your connection and try again.');
       return false;
     } finally {
       setSaving(false);

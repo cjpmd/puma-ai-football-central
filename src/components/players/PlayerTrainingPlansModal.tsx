@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { IndividualTrainingDashboard } from '@/components/individual-training/IndividualTrainingDashboard';
 import { Player } from '@/types';
-import { useAuth } from '@/contexts/AuthContext';
 
 interface PlayerTrainingPlansModalProps {
   player: Player;
@@ -16,8 +15,6 @@ export const PlayerTrainingPlansModal: React.FC<PlayerTrainingPlansModalProps> =
   isOpen,
   onClose
 }) => {
-  const { user } = useAuth();
-
   // Filter to show only this specific player's training plans
   const playerData = [{
     id: player.id,
@@ -35,8 +32,7 @@ export const PlayerTrainingPlansModal: React.FC<PlayerTrainingPlansModalProps> =
         </DialogHeader>
         
         <div className="flex-1 overflow-y-auto">
-          <IndividualTrainingDashboard 
-            userId={user?.id || ''} 
+          <IndividualTrainingDashboard
             userPlayers={playerData}
           />
         </div>

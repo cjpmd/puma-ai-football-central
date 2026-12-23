@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Team } from '@/types';
 
 const PlayerManagementPage = () => {
-  const { user, connectedPlayers } = useAuth();
+  const { connectedPlayers } = useAuth();
   const { filteredTeams: teams } = useClubContext();
   const [selectedTeamId, setSelectedTeamId] = useState<string>('');
 
@@ -102,8 +102,7 @@ const PlayerManagementPage = () => {
             </TabsContent>
             
             <TabsContent value="training" className="mt-6">
-              <IndividualTrainingDashboard 
-                userId={user?.id || ''} 
+              <IndividualTrainingDashboard
                 userPlayers={userPlayers.filter(p => p.team_id === selectedTeamId)}
               />
             </TabsContent>

@@ -1,137 +1,165 @@
-import { router, useFocusEffect } from "expo-router";
+import { type Href, router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
-import { Input } from "@/components/ui/Input";
+import { DayBlock } from "@/components/ResultCard";
+import { Button } from "@/components/ui/Button";
+import { getSessionPlan, type GetSessionPlanOutput, listTrainingPlans, type ListTrainingPlansOutput } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
-import { type Drill, filterDrills, loadDrills } from "@/lib/drills";
+import { fixtureStart, longDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
-import { BackendUnavailableError } from "@/lib/lovable-api";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
+import { nextUp } from "@/lib/training";
 
-const chipOn = "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-primary px-4";
-const chipOff = "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-secondary px-4 active:bg-primary/15";
+function Heading({ children }: { children: string }) {
+  return (
+    <Text accessibilityRole="header" className="mb-stack mt-group font-display text-[22px] leading-[28px] text-foreground">
+      {children}
+    </Text>
+  );
+}
 
-/** Training: each linked player's own plan, and the club's drill library to search and watch. */
+function Row({ title, detail, percent, to }: { title: string; detail: string; percent?: number | undefined; to: Href }) {
+  const c = useThemeColors();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${detail}`} onPress={() => router.push(to)} className="min-h-[64px] flex-row items-center gap-item rounded-control bg-card px-inset py-item active:bg-secondary">
+      <View className="flex-1">
+        <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+          {title}
+        </Text>
+        <Text className="mt-[2px] text-[15px] leading-[20px] text-muted-foreground" numberOfLines={1}>
+          {detail}
+        </Text>
+        {percent !== undefined ? (
+          <View className="mt-stack h-[6px] overflow-hidden rounded-full bg-secondary">
+            <View className="h-[6px] rounded-full bg-success" style={{ width: `${percent}%` }} />
+          </View>
+        ) : null}
+      </View>
+      <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={c.mutedForeground} />
+    </Pressable>
+  );
+}
+
+/** Training at a glance: the team's next session, what each of the person's own players does next, and the way to the drills. */
 export default function TrainingScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const c = useThemeColors();
-  const { me } = useClub();
-  const [drills, setDrills] = useState<Drill[] | null>(null);
-  const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
-  const [search, setSearch] = useState("");
-  const [tag, setTag] = useState<string | null>(null);
+  const { me, team, upcoming, now } = useClub();
+  const [plans, setPlans] = useState<Record<string, ListTrainingPlansOutput>>({});
+  const [session, setSession] = useState<GetSessionPlanOutput | null>(null);
   const top = (Platform.OS === "ios" ? 0 : insets.top) + space.inset;
 
-  const load = useCallback(async (fresh = false) => {
-    setFailed(null);
-    try {
-      setDrills(await loadDrills(fresh));
-    } catch (error) {
-      setFailed(error instanceof BackendUnavailableError ? "unavailable" : "error");
-    }
-  }, []);
+  const next = upcoming.find((fixture) => fixture.typeLabel === "Training") ?? null;
+  const nextId = next?.id ?? null;
+  const players = me?.players ?? [];
+  const playerIds = players.map((player) => player.id).join(",");
+
+  // Each line fills in as its own answer arrives; one that can't be read still opens its screen, which says why.
   useFocusEffect(
     useCallback(() => {
-      void load();
-    }, [load]),
+      let live = true;
+      for (const id of playerIds ? playerIds.split(",") : []) {
+        listTrainingPlans({ playerId: id })
+          .then((found) => {
+            if (live) setPlans((before) => ({ ...before, [id]: found }));
+          })
+          .catch(() => undefined);
+      }
+      if (nextId) {
+        getSessionPlan({ eventId: nextId })
+          .then((found) => {
+            if (live) setSession(found);
+          })
+          .catch(() => undefined);
+      }
+      return () => {
+        live = false;
+      };
+    }, [playerIds, nextId]),
   );
 
-  const tags = [...new Map((drills ?? []).flatMap((drill) => drill.tags).map((entry) => [entry.id, entry])).values()].sort((a, b) => a.name.localeCompare(b.name));
-  const shown = drills ? filterDrills(drills, search, tag) : [];
+  const lineFor = (id: string): { detail: string; percent?: number } => {
+    const found = plans[id]?.plans;
+    if (!found) return { detail: "Training plan" };
+    if (found.length === 0) return { detail: "No plan yet" };
+    const sessions = found.flatMap((plan) => plan.sessions);
+    const up = nextUp(found);
+    const percent = sessions.length > 0 ? Math.round((100 * sessions.filter((one) => one.done).length) / sessions.length) : 0;
+    if (!up) return { detail: sessions.length > 0 ? "All sessions done" : "No sessions yet", ...(sessions.length > 0 ? { percent } : {}) };
+    return { detail: `Next: ${up.session.title}`, percent };
+  };
 
-  const header = (
-    <View>
-      <Text accessibilityRole="header" className="px-margin font-display text-[40px] leading-[46px] text-foreground">
+  const plan = session && session.eventId === nextId ? session : null;
+  const planned = plan ? plan.drills.length : 0;
+  const start = next ? fixtureStart(next) : null;
+  return (
+    <ScrollView
+      className="flex-1 bg-background"
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={[readable, { paddingTop: top, paddingBottom: clearance + space.group, paddingHorizontal: space.margin }]}
+    >
+      <Text accessibilityRole="header" className="font-display text-[40px] leading-[46px] text-foreground">
         TRAINING
       </Text>
-      {(me?.players ?? []).map((player) => (
-        <Pressable
-          key={player.id}
-          accessibilityRole="button"
-          accessibilityLabel={`${player.name}'s training plan`}
-          onPress={() => router.push({ pathname: "/training/[playerId]", params: { playerId: player.id } })}
-          className="mx-margin mt-item min-h-[60px] flex-row items-center gap-item rounded-card bg-card px-inset active:bg-secondary"
-          style={{ borderWidth: 1, borderColor: c.border }}
-        >
-          <View className="flex-1">
-            <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{player.name}'s training plan</Text>
-            <Text className="text-[13px] leading-[16px] text-muted-foreground">Sessions to do at home, and what's been done</Text>
-          </View>
-          <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={c.mutedForeground} />
-        </Pressable>
-      ))}
-      <Text accessibilityRole="header" className="mb-stack mt-group px-margin font-display text-[22px] leading-[28px] text-foreground">
-        DRILL LIBRARY
-      </Text>
-      {!drills ? (
-        failed ? (
-          <LoadFailed what="the drill library" unavailable={failed === "unavailable"} onRetry={() => void load(true)} />
-        ) : (
-          <ListSkeleton hero={false} />
-        )
-      ) : (
-        <View className="px-margin">
-          <Input accessibilityLabel="Search drills" value={search} onChangeText={setSearch} placeholder="Search drills" returnKeyType="search" autoCorrect={false} />
-          {tags.length > 0 ? (
-            <View className="mb-stack mt-item flex-row flex-wrap gap-stack">
-              {tags.map((entry) => {
-                const on = tag === entry.id;
-                return (
-                  <Pressable key={entry.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setTag(on ? null : entry.id)} className={on ? chipOn : chipOff}>
-                    <Text className={on ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>{entry.name}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
-        </View>
-      )}
-    </View>
-  );
 
-  return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <FlatList
-        className="flex-1 bg-background"
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        data={shown}
-        keyExtractor={(drill) => drill.id}
-        contentContainerStyle={[readable, { paddingTop: top, paddingBottom: clearance + space.group }]}
-        ListHeaderComponent={header}
-        ListEmptyComponent={
-          drills ? (
-            <Text className="px-margin text-[17px] leading-[22px] text-muted-foreground">
-              {drills.length === 0 ? "The drill library is empty. Drills added on the website appear here." : "No drill matches that search."}
-            </Text>
-          ) : undefined
-        }
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${item.name}${item.hasVideo ? ", with video" : ""}`}
-            onPress={() => router.push({ pathname: "/drill/[id]", params: { id: item.id } })}
-            className="min-h-[60px] flex-row items-center gap-item px-margin py-stack active:bg-secondary"
-          >
-            <View className="flex-1">
-              <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
-                {item.name}
-              </Text>
-              <Text className="text-[13px] leading-[16px] text-muted-foreground" numberOfLines={1}>
-                {[item.minutes ? `${item.minutes} min` : null, item.hasVideo ? "Video" : null, ...item.tags.map((entry) => entry.name)].filter(Boolean).join(" · ") || "Drill"}
-              </Text>
+      {team ? (
+        <>
+          <Heading>NEXT SESSION</Heading>
+          {next && start ? (
+            <View className="rounded-control bg-card p-item">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${next.title}, ${longDay(start, now)}${next.startTime ? ` at ${next.startTime}` : ""}. Open`}
+                onPress={() => router.push({ pathname: "/event/[id]", params: { id: next.id } })}
+                className="flex-row gap-item active:opacity-70"
+              >
+                <DayBlock date={start} />
+                <View className="w-[4px] self-stretch rounded-full bg-primary" />
+                <View className="flex-1 justify-center">
+                  <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+                    {next.title}
+                  </Text>
+                  <Text className="text-[15px] leading-[20px] text-foreground" numberOfLines={2}>
+                    {[longDay(start, now), next.startTime].filter(Boolean).join(" at ")}
+                  </Text>
+                  {next.place ? (
+                    <Text className="text-[13px] leading-[18px] text-muted-foreground" numberOfLines={1}>
+                      {next.place}
+                    </Text>
+                  ) : null}
+                </View>
+              </Pressable>
+              {plan && (plan.canEdit || planned > 0) ? (
+                <Button variant="tinted" className="mt-item" onPress={() => router.push({ pathname: "/session-plan/[id]", params: { id: next.id } })}>
+                  {planned > 0 ? `See the plan: ${planned} ${planned === 1 ? "drill" : "drills"}, ${plan.totalMinutes} min` : "Plan this session"}
+                </Button>
+              ) : null}
             </View>
-            <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={c.mutedForeground} />
-          </Pressable>
-        )}
-      />
-    </KeyboardAvoidingView>
+          ) : (
+            <Text className="text-[17px] leading-[22px] text-muted-foreground">No training in the calendar yet.</Text>
+          )}
+        </>
+      ) : null}
+
+      {players.length > 0 || team?.isStaff ? (
+        <>
+          <Heading>PLAYER PLANS</Heading>
+          <View className="gap-stack">
+            {players.map((player) => (
+              <Row key={player.id} title={player.name} {...lineFor(player.id)} to={{ pathname: "/training/[playerId]", params: { playerId: player.id } }} />
+            ))}
+            {team?.isStaff ? <Row title="Plans for the squad" detail="Open a player, then tap Training" to="/squad" /> : null}
+          </View>
+        </>
+      ) : null}
+
+      <Heading>DRILLS</Heading>
+      <Row title="Drill library" detail="Search by name or subject, and watch" to="/drills" />
+    </ScrollView>
   );
 }

@@ -1,0 +1,52 @@
+import { useQuery } from '@tanstack/react-query';
+
+import { supabase } from '@/integrations/supabase/client';
+import type { DrillTag, DrillWithRelations } from './types';
+
+/** The drills this person may see, read once for the library and for every form that picks from it. */
+export function useDrillLibrary(enabled = true) {
+  return useQuery({
+    queryKey: ['drill-library-browser'],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('drills')
+        .select(`
+          id, name, description, practice_design, how_to_play,
+          coach_tips, player_tips, variations, equipment,
+          drill_tag_assignments(drill_tags(id, name, color)),
+          drill_media(id, file_url, file_name, file_type)
+        `)
+        .order('name');
+      if (error) throw error;
+      return (data || []).map((d: any): DrillWithRelations => ({
+        id: d.id,
+        name: d.name,
+        description: d.description,
+        practice_design: d.practice_design,
+        how_to_play: d.how_to_play,
+        coach_tips: d.coach_tips,
+        player_tips: d.player_tips,
+        variations: d.variations,
+        equipment: d.equipment,
+        drill_media: d.drill_media || [],
+        tags: (d.drill_tag_assignments || []).map((a: any) => a.drill_tags).filter(Boolean) as DrillTag[],
+      }));
+    },
+  });
+}
+
+/** Every subject in the library, by name. */
+export function subjectsOf(drills: readonly DrillWithRelations[]): DrillTag[] {
+  return [...new Map(drills.flatMap((drill) => drill.tags).map((tag) => [tag.id, tag])).values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The drills a search and a subject leave: every word typed has to be in the name, the description or a subject. */
+export function findDrills(drills: readonly DrillWithRelations[], search: string, subject: string | null): DrillWithRelations[] {
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  return drills.filter((drill) => {
+    if (subject && !drill.tags.some((tag) => tag.id === subject)) return false;
+    const about = `${drill.name} ${drill.description ?? ''} ${drill.tags.map((tag) => tag.name).join(' ')}`.toLowerCase();
+    return words.every((word) => about.includes(word));
+  });
+}
