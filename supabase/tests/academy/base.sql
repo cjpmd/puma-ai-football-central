@@ -15,7 +15,7 @@ CREATE TABLE club_teams (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), club_id 
 CREATE TABLE user_clubs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, club_id uuid, role text);
 CREATE TABLE user_teams (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, team_id uuid, role text);
 CREATE TABLE players (id uuid PRIMARY KEY, team_id uuid REFERENCES teams(id), name text, squad_number int, photo_url text, type text DEFAULT 'outfield',
-  availability text DEFAULT 'green', status text DEFAULT 'active', performance_summary jsonb, medical_conditions text, parent_linking_code text);
+  date_of_birth date DEFAULT DATE '2012-06-01', availability text DEFAULT 'green', status text DEFAULT 'active', performance_summary jsonb, medical_conditions text, parent_linking_code text);
 CREATE TABLE user_players (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, player_id uuid, relationship text);
 CREATE FUNCTION is_global_admin(user_uuid uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS
   $$ SELECT EXISTS (SELECT 1 FROM profiles WHERE id = user_uuid AND 'global_admin' = ANY(roles)) $$;

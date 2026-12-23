@@ -5310,6 +5310,304 @@ export type Database = {
           },
         ]
       }
+      team_trip_counts: {
+        Row: {
+          counted_at: string
+          counted_by_name: string
+          expected: string[]
+          id: string
+          label: string
+          present: string[]
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          counted_at?: string
+          counted_by_name: string
+          expected: string[]
+          id?: string
+          label: string
+          present: string[]
+          trip_id: string
+        }
+        Update: {
+          counted_at?: string
+          counted_by_name?: string
+          expected?: string[]
+          id?: string
+          label?: string
+          present?: string[]
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_trip_counts_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "team_trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_trip_items: {
+        Row: {
+          day: string
+          detail: string | null
+          ends_at: string | null
+          id: string
+          kind: string
+          place: string | null
+          starts_at: string
+          title: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          detail?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: string
+          place?: string | null
+          starts_at: string
+          title: string
+          trip_id: string
+        }
+        Update: {
+          day?: string
+          detail?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: string
+          place?: string | null
+          starts_at?: string
+          title?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_trip_items_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "team_trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_trip_players: {
+        Row: {
+          player_id: string
+          room: string | null
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          player_id: string
+          room?: string | null
+          trip_id: string
+        }
+        Update: {
+          player_id?: string
+          room?: string | null
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_trip_players_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_trip_players_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "team_trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_trip_replies: {
+        Row: {
+          cleared_at: string | null
+          contact_one_name: string | null
+          contact_one_phone: string | null
+          contact_two_name: string | null
+          contact_two_phone: string | null
+          dietary: string | null
+          going: boolean
+          medical: string | null
+          passport_until: string | null
+          player_id: string
+          replied_at: string
+          replied_by: string | null
+          replied_by_name: string
+          treatment_ok: boolean | null
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cleared_at?: string | null
+          contact_one_name?: string | null
+          contact_one_phone?: string | null
+          contact_two_name?: string | null
+          contact_two_phone?: string | null
+          dietary?: string | null
+          going: boolean
+          medical?: string | null
+          passport_until?: string | null
+          player_id: string
+          replied_at?: string
+          replied_by?: string | null
+          replied_by_name: string
+          treatment_ok?: boolean | null
+          trip_id: string
+        }
+        Update: {
+          cleared_at?: string | null
+          contact_one_name?: string | null
+          contact_one_phone?: string | null
+          contact_two_name?: string | null
+          contact_two_phone?: string | null
+          dietary?: string | null
+          going?: boolean
+          medical?: string | null
+          passport_until?: string | null
+          player_id?: string
+          replied_at?: string
+          replied_by?: string | null
+          replied_by_name?: string
+          treatment_ok?: boolean | null
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_trip_replies_trip_id_player_id_fkey"
+            columns: ["player_id", "trip_id"]
+            isOneToOne: true
+            referencedRelation: "team_trip_players"
+            referencedColumns: ["player_id", "trip_id"]
+          },
+        ]
+      }
+      team_trip_staff: {
+        Row: {
+          first_aider: boolean
+          id: string
+          job: string | null
+          name: string
+          phone: string | null
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          first_aider?: boolean
+          id?: string
+          job?: string | null
+          name: string
+          phone?: string | null
+          trip_id: string
+        }
+        Update: {
+          first_aider?: boolean
+          id?: string
+          job?: string | null
+          name?: string
+          phone?: string | null
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_trip_staff_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "team_trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_trips: {
+        Row: {
+          abroad: boolean
+          created_at: string
+          destination: string
+          ends_on: string
+          home_contact_name: string | null
+          home_contact_phone: string | null
+          id: string
+          info: string | null
+          kit_list: string | null
+          name: string
+          officer_name: string | null
+          officer_phone: string | null
+          reply_by: string | null
+          shared_at: string | null
+          starts_on: string
+          status: string
+          stay_address: string | null
+          stay_name: string | null
+          stay_phone: string | null
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          abroad?: boolean
+          created_at?: string
+          destination: string
+          ends_on: string
+          home_contact_name?: string | null
+          home_contact_phone?: string | null
+          id?: string
+          info?: string | null
+          kit_list?: string | null
+          name: string
+          officer_name?: string | null
+          officer_phone?: string | null
+          reply_by?: string | null
+          shared_at?: string | null
+          starts_on: string
+          status?: string
+          stay_address?: string | null
+          stay_name?: string | null
+          stay_phone?: string | null
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          abroad?: boolean
+          created_at?: string
+          destination?: string
+          ends_on?: string
+          home_contact_name?: string | null
+          home_contact_phone?: string | null
+          id?: string
+          info?: string | null
+          kit_list?: string | null
+          name?: string
+          officer_name?: string | null
+          officer_phone?: string | null
+          reply_by?: string | null
+          shared_at?: string | null
+          starts_on?: string
+          status?: string
+          stay_address?: string | null
+          stay_name?: string | null
+          stay_phone?: string | null
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_trips_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teams: {
         Row: {
           age_group: string
@@ -6825,6 +7123,14 @@ export type Database = {
         Args: { p_coming: boolean; p_review: string }
         Returns: undefined
       }
+      answer_trip: {
+        Args: { p_contact_one_name?: string; p_contact_one_phone?: string; p_contact_two_name?: string; p_contact_two_phone?: string; p_dietary?: string; p_going: boolean; p_medical?: string; p_passport_until?: string; p_player: string; p_treatment_ok?: boolean; p_trip: string }
+        Returns: undefined
+      }
+      answers_for_player: {
+        Args: { p_player: string }
+        Returns: boolean
+      }
       backup_event_selections: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6849,6 +7155,10 @@ export type Database = {
         Returns: boolean
       }
       can_manage_team_staff: { Args: { p_team_id: string }; Returns: boolean }
+      cares_on_team_trips: {
+        Args: { p_team: string }
+        Returns: boolean
+      }
       check_password_strength: { Args: { password: string }; Returns: boolean }
       check_rate_limit_enhanced: {
         Args: {
@@ -6873,6 +7183,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      clear_finished_trips: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       coaches_academy_player: { Args: { p_player: string }; Returns: boolean }
       coaches_academy_team: { Args: { p_team: string }; Returns: boolean }
       concern_openings: {
@@ -6882,6 +7196,10 @@ export type Database = {
           opened_at: string
           opened_by_name: string
         }[]
+      }
+      count_heads: {
+        Args: { p_label: string; p_present: string[]; p_trip: string }
+        Returns: string
       }
       create_academy: {
         Args: { p_club: string; p_level: string; p_name: string }
@@ -7057,6 +7375,37 @@ export type Database = {
           reported_at: string
         }[]
       }
+      trip_squad: {
+        Args: { p_team: string }
+        Returns: {
+          player_id: string
+          player_name: string
+          squad_number: number
+        }[]
+      }
+      trip_teams: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          club_name: string
+          team_id: string
+          team_name: string
+        }[]
+      }
+      list_trips: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          destination: string
+          ends_on: string
+          id: string
+          name: string
+          runs: boolean
+          starts_on: string
+          status: string
+          team_id: string
+          team_name: string
+          waiting: number
+        }[]
+      }
       log_security_event: {
         Args: { details?: Json; event_type: string; risk_level?: string }
         Returns: undefined
@@ -7087,6 +7436,10 @@ export type Database = {
           reporter_name: string
         }[]
       }
+      open_trip: {
+        Args: { p_trip: string }
+        Returns: Json
+      }
       regenerate_all_event_player_stats: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -7113,6 +7466,14 @@ export type Database = {
         Returns: string
       }
       runs_prospect: { Args: { p_prospect: string }; Returns: boolean }
+      runs_team_trips: {
+        Args: { p_team: string }
+        Returns: boolean
+      }
+      runs_trip: {
+        Args: { p_trip: string }
+        Returns: boolean
+      }
       safeguards_player: { Args: { p_player: string }; Returns: boolean }
       save_review_voice: {
         Args: { p_body: string; p_review: string }
@@ -7153,6 +7514,12 @@ export type Database = {
         Returns: string
       }
       treats_academy_player: { Args: { p_player: string }; Returns: boolean }
+      trip_alert_people: {
+        Args: { p_trip: string; p_waiting_only: boolean }
+        Returns: {
+          user_id: string
+        }[]
+      }
       update_all_completed_events_stats: {
         Args: Record<PropertyKey, never>
         Returns: undefined
