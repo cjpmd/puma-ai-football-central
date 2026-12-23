@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { Fixture, Lineup, SquadAnswer, SquadReplies } from "@/lib/api-schemas/phone";
+import { Fixture, Lineup, LineupLook, SquadAnswer, SquadReplies } from "@/lib/api-schemas/phone";
 import { EVENT_COLUMNS, loadCaller, loadReplies, requireTeamAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
-import { goingFromStatus } from "@/lib/phone-rules";
+import { goingFromStatus, lineupKits, lineupName } from "@/lib/phone-rules";
 
 interface Placed {
   x?: number;
@@ -31,28 +31,30 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           squadAnswers: z.array(SquadAnswer).default([]),
           // Empty when no team has been picked yet, or the team hides its line-up from the caller.
           lineups: z.array(Lineup).default([]),
+          // The team name, format and shirts the line-up is drawn with; null when there is no line-up to show.
+          lineupLook: LineupLook.nullable().default(null),
           // The team's staff may change or remove the event.
           canManage: z.boolean().default(false),
           // The event as it was typed, for the staff's edit form.
           entered: z.object({ type: z.string(), title: z.string() }).nullable().default(null),
         }),
         handler: async ({ input, supabase, userId }) => {
-          const found = await supabase.from("events").select(EVENT_COLUMNS).eq("id", input.id).maybeSingle();
+          const found = await supabase.from("events").select(`${EVENT_COLUMNS}, game_format`).eq("id", input.id).maybeSingle();
           if (found.error) throw found.error;
           if (!found.data) throw apiError(404, "Event not found");
-          const event = found.data as EventRow;
+          const event = found.data as EventRow & { game_format: string | null };
 
           const caller = await loadCaller(supabase, userId);
           requireTeamAccess(caller, event.team_id);
           const [replies, view] = await Promise.all([loadReplies(supabase, caller, [event.id]), teamView(supabase, caller, event.team_id)]);
 
           const needSquad = view.staff || view.lineup;
-          const [answers, squad, selections] = await Promise.all([
+          const [answers, squad, selections, team] = await Promise.all([
             view.staff
               ? supabase.from("event_availability").select("player_id, status").eq("event_id", event.id).eq("role", "player")
               : Promise.resolve({ data: [], error: null }),
             needSquad
-              ? supabase.from("players").select("id, name, squad_number, status").eq("team_id", event.team_id).limit(300)
+              ? supabase.from("players").select("id, name, squad_number, type, status").eq("team_id", event.team_id).limit(300)
               : Promise.resolve({ data: [], error: null }),
             view.lineup
               ? supabase
@@ -62,15 +64,19 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
                   .order("team_number")
                   .order("period_number")
               : Promise.resolve({ data: [], error: null }),
+            view.lineup
+              ? supabase.from("teams").select("name, game_format, kit_designs, name_display_option").eq("id", event.team_id).maybeSingle()
+              : Promise.resolve({ data: null, error: null }),
           ]);
           if (answers.error) throw answers.error;
           if (squad.error) throw squad.error;
           if (selections.error) throw selections.error;
+          if (team.error) throw team.error;
 
           const byId = new Map(squad.data.map((player) => [player.id, player]));
           const person = (id: string | null | undefined) => {
             const player = id ? byId.get(id) : undefined;
-            return player ? { name: player.name, squadNumber: player.squad_number } : null;
+            return player ? { name: lineupName(player.name, team.data?.name_display_option), squadNumber: player.squad_number, goalkeeper: player.type === "goalkeeper" } : null;
           };
 
           let squadReplies: z.input<typeof SquadReplies> | null = null;
@@ -139,6 +145,10 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             squadReplies,
             squadAnswers,
             lineups,
+            lineupLook:
+              lineups.length > 0 && team.data
+                ? { teamName: team.data.name, gameFormat: event.game_format ?? team.data.game_format, ...lineupKits(team.data.kit_designs, event.kit_selection) }
+                : null,
             canManage: view.staff,
             entered: view.staff ? { type: event.event_type, title: event.title } : null,
           };

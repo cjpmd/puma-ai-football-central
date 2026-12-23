@@ -1,4 +1,19 @@
 import React, { useId } from 'react';
+import {
+  BODY_FOLDS,
+  drawShirt,
+  HEM,
+  MIRROR,
+  readableOn,
+  SHADE_ACROSS,
+  SHADE_DOWN,
+  SHADE_SLEEVE,
+  SHIRT_HEIGHT,
+  SHIRT_WIDTH,
+  shirtNumber,
+  type ShirtSide,
+  SLEEVE_FOLDS,
+} from '@/lib/shirt';
 import { KitDesign, KitPattern, normalizeKitDesign } from '@/types/team';
 
 export interface KitShirtProps {
@@ -10,7 +25,7 @@ export interface KitShirtProps {
   collar?: string;
   /** Shirt pattern. Defaults to 'solid'. */
   pattern?: KitPattern;
-  /** Squad number rendered on the shirt body. */
+  /** Squad number, worn on the back. */
   squadNumber?: number | string;
   /** Render size in px (square). Drives the SVG width/height. */
   size?: number;
@@ -19,25 +34,18 @@ export interface KitShirtProps {
   className?: string;
   /** Hides the squad number even if provided. Useful for tiny avatars. */
   hideNumber?: boolean;
+  /** Which side to draw. Defaults to the back when there is a number to show, otherwise the front. */
+  side?: ShirtSide;
 }
 
-/** Compute black/white squad number contrast from a hex fill. */
-const getContrastColor = (hex: string): string => {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return '#ffffff';
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.55 ? '#0b0b0b' : '#ffffff';
-};
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+const stops = (shade: typeof SHADE_DOWN) =>
+  shade.map((stop) => <stop key={stop.at} offset={stop.at} stopColor={stop.color} stopOpacity={stop.opacity} />);
 
 /**
- * Single source of truth for shirt rendering across the app.
- * Used by Kit Designer preview, formation pitch tokens, calendar avatars
- * and any future kit visualisation.
- *
- * viewBox is 140x160 — wide-shouldered jersey with V-collar and defined sleeves.
+ * Single source of truth for shirt rendering on the website: Kit Designer preview, formation pitch tokens and
+ * calendar avatars. The shapes come from `@/lib/shirt`, which the phone app draws from too.
  */
 export const KitShirt: React.FC<KitShirtProps> = ({
   primary,
@@ -49,130 +57,121 @@ export const KitShirt: React.FC<KitShirtProps> = ({
   design,
   className = '',
   hideNumber = false,
+  side,
 }) => {
-  const uid = useId().replace(/:/g, '');
+  const id = useId().replace(/\W/g, '');
 
-  // Resolve final values — if a `design` is supplied, it wins.
-  const resolved = design ? normalizeKitDesign(design) : null;
-  const bodyColor = resolved?.shirtColor ?? primary ?? '#3b82f6';
-  const accentColor = resolved?.stripeColor ?? secondary ?? bodyColor;
-  const sleeveColor = resolved?.sleeveColor ?? secondary ?? accentColor;
-  const collarColor = resolved?.collarColor ?? collar ?? '#ffffff';
-  const finalPattern = (resolved?.pattern ?? pattern) as KitPattern;
+  // If a `design` is supplied, it wins.
+  const body = primary ?? '#3b82f6';
+  const kit = normalizeKitDesign(
+    design ?? {
+      shirtColor: body,
+      sleeveColor: secondary ?? body,
+      stripeColor: secondary ?? body,
+      collarColor: collar ?? '#ffffff',
+      pattern,
+    }
+  );
+  // Contrast can only be measured on a full hex colour, and not while one is still being typed into the designer.
+  const measured = HEX.test(kit.shirtColor) ? kit.shirtColor : '#ffffff';
+  const numberColor = kit.numberColor && HEX.test(kit.numberColor) ? kit.numberColor : readableOn(measured);
 
-  const numberColor = getContrastColor(bodyColor);
   const showNumber = !hideNumber && squadNumber !== undefined && squadNumber !== '' && squadNumber !== null;
+  const shown = side ?? (showNumber ? 'back' : 'front');
+  const shirt = drawShirt(
+    {
+      ...kit,
+      shirtColor: measured,
+      numberColor,
+      collarColor: kit.collarColor ?? '#ffffff',
+      pattern: kit.pattern ?? 'solid',
+      collarStyle: kit.collarStyle ?? 'crew',
+      longSleeves: kit.longSleeves ?? false,
+    },
+    shown
+  );
+  const figures = showNumber && shown === 'back' ? shirtNumber(squadNumber) : [];
 
-  // Shirt body path — wide shoulders, gentle taper, defined sleeves under shoulders.
-  const bodyPath =
-    'M40 22 L52 14 Q70 8 88 14 L100 22 L122 36 L114 58 L102 52 L102 138 Q102 144 96 144 L44 144 Q38 144 38 138 L38 52 L26 58 L18 36 Z';
-
-  // Pattern fill ID
-  const patternId = `kit-pattern-${uid}`;
-  const usePatternFill = finalPattern !== 'solid' && finalPattern !== 'halves' && finalPattern !== 'sash';
-  const fillRef = usePatternFill ? `url(#${patternId})` : bodyColor;
+  const sleeve = (
+    <>
+      <path d={shirt.sleeve} fill={kit.sleeveColor} />
+      <path d={shirt.cuff} fill={kit.collarColor} />
+      <path d={shirt.sleeve} fill={`url(#${id}l)`} stroke="#000" strokeOpacity={0.28} />
+      <g clipPath={`url(#${id}s)`}>
+        {SLEEVE_FOLDS.map((fold) => (
+          <path key={fold.d} d={fold.d} fillOpacity={fold.strength} />
+        ))}
+      </g>
+    </>
+  );
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 140 160"
+      viewBox={`0 0 ${SHIRT_WIDTH} ${SHIRT_HEIGHT}`}
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       className={className}
       style={{ display: 'block' }}
     >
       <defs>
-        {finalPattern === 'stripes' && (
-          <pattern id={patternId} patternUnits="userSpaceOnUse" width="14" height="14">
-            <rect width="14" height="14" fill={bodyColor} />
-            <rect x="0" y="0" width="7" height="14" fill={accentColor} />
-          </pattern>
-        )}
-        {finalPattern === 'hoops' && (
-          <pattern id={patternId} patternUnits="userSpaceOnUse" width="14" height="14">
-            <rect width="14" height="14" fill={bodyColor} />
-            <rect x="0" y="0" width="14" height="7" fill={accentColor} />
-          </pattern>
-        )}
-
-        {/* Clip path that locks pattern overlays to the shirt silhouette. */}
-        <clipPath id={`kit-clip-${uid}`}>
-          <path d={bodyPath} />
+        <clipPath id={`${id}b`}>
+          <path d={shirt.body} />
         </clipPath>
+        <clipPath id={`${id}s`}>
+          <path d={shirt.sleeve} />
+        </clipPath>
+        <linearGradient id={`${id}h`} x1="46" x2="154" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+          {stops(SHADE_ACROSS)}
+        </linearGradient>
+        <linearGradient id={`${id}v`} x1="0" x2="0" y1="0" y2="240" gradientUnits="userSpaceOnUse">
+          {stops(SHADE_DOWN)}
+        </linearGradient>
+        <linearGradient id={`${id}l`} x1="10" x2="52" y1="70" y2="88" gradientUnits="userSpaceOnUse">
+          {stops(SHADE_SLEEVE)}
+        </linearGradient>
+        <linearGradient id={`${id}p`} x1="0" x2="0" y1="40" y2="225" gradientUnits="userSpaceOnUse">
+          <stop offset={0} stopColor={kit.stripeColor} stopOpacity={0} />
+          <stop offset={1} stopColor={kit.stripeColor} stopOpacity={1} />
+        </linearGradient>
       </defs>
-
-      {/* Shirt body */}
-      <path d={bodyPath} fill={fillRef} stroke="rgba(0,0,0,0.35)" strokeWidth="1.5" strokeLinejoin="round" />
-
-      {/* Halves overlay — right half painted in accent. */}
-      {finalPattern === 'halves' && (
-        <g clipPath={`url(#kit-clip-${uid})`}>
-          <rect x="70" y="0" width="70" height="160" fill={accentColor} />
-        </g>
-      )}
-
-      {/* Sash overlay — diagonal band across the chest. */}
-      {finalPattern === 'sash' && (
-        <g clipPath={`url(#kit-clip-${uid})`}>
-          <polygon
-            points="20,40 60,28 130,140 90,152"
-            fill={accentColor}
-          />
-        </g>
-      )}
-
-      {/* Sleeve cuffs — small contrast bands at shoulder edges */}
-      <path
-        d="M18 36 L26 58 L34 54 L28 32 Z"
-        fill={sleeveColor}
-        stroke="rgba(0,0,0,0.3)"
-        strokeWidth="1"
-      />
-      <path
-        d="M122 36 L114 58 L106 54 L112 32 Z"
-        fill={sleeveColor}
-        stroke="rgba(0,0,0,0.3)"
-        strokeWidth="1"
-      />
-
-      {/* V-collar */}
-      <path
-        d="M52 14 Q70 8 88 14 L80 30 Q70 24 60 30 Z"
-        fill={collarColor}
-        stroke="rgba(0,0,0,0.3)"
-        strokeWidth="1"
-        strokeLinejoin="round"
-      />
-
-      {/* Squad number — pill behind the digits when on a busy pattern, otherwise floating */}
-      {showNumber && (
+      <g>{sleeve}</g>
+      <g transform={MIRROR}>{sleeve}</g>
+      {shirt.neck && (
         <>
-          {(finalPattern === 'stripes' || finalPattern === 'hoops') && (
-            <rect
-              x="52"
-              y="76"
-              width="36"
-              height="30"
-              rx="6"
-              fill={bodyColor}
-              opacity="0.92"
-            />
-          )}
-          <text
-            x="70"
-            y="98"
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fontSize="34"
-            fontWeight="800"
-            fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif"
-            fill={(finalPattern === 'stripes' || finalPattern === 'hoops') ? getContrastColor(bodyColor) : numberColor}
-          >
-            {squadNumber}
-          </text>
+          <path d={shirt.neck} fill={kit.shirtColor} />
+          <path d={shirt.neck} fillOpacity={0.45} />
         </>
       )}
+      <path d={shirt.body} fill={kit.shirtColor} />
+      <g clipPath={`url(#${id}b)`}>
+        {shirt.pattern && <path d={shirt.pattern} fill={shirt.fades ? `url(#${id}p)` : kit.stripeColor} />}
+        {BODY_FOLDS.map((fold) => (
+          <path key={fold.d} d={fold.d} fill={fold.light ? '#fff' : '#000'} fillOpacity={fold.strength} />
+        ))}
+        <path d={HEM} fill="none" stroke="#000" strokeOpacity={0.2} strokeWidth={0.9} />
+        {shirt.yoke && <path d={shirt.yoke} fill="none" stroke="#000" strokeOpacity={0.2} strokeWidth={0.9} />}
+      </g>
+      <path d={shirt.body} fill={`url(#${id}h)`} />
+      <path d={shirt.body} fill={`url(#${id}v)`} stroke="#000" strokeOpacity={0.3} />
+      <path d={shirt.collar} fill={kit.collarColor} stroke="#000" strokeOpacity={0.3} strokeWidth={0.9} />
+      {shirt.crest && <path d={shirt.crest} fill={shirt.numberColor} fillOpacity={0.92} />}
+      {shirt.numberOutline &&
+        figures.map((figure, index) => (
+          <path
+            key={`o${index}`}
+            d={figure.d}
+            transform={figure.transform}
+            fill={kit.shirtColor}
+            stroke={kit.shirtColor}
+            strokeWidth={9 / figure.scale}
+            strokeLinejoin="round"
+          />
+        ))}
+      {figures.map((figure, index) => (
+        <path key={index} d={figure.d} transform={figure.transform} fill={shirt.numberColor} />
+      ))}
     </svg>
   );
 };

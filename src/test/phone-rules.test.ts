@@ -473,6 +473,25 @@ describe("play styles", () => {
 });
 
 describe("team set-up", () => {
+  it("fills in the number, collar and sleeves an older kit design never had", async () => {
+    const { kitDesignOf, lineupKits } = await import("@/lib/phone-rules");
+    expect(kitDesignOf({ shirtColor: "#ffffff" }, "home")).toMatchObject({ numberColor: "#000000", collarStyle: "crew", longSleeves: false });
+    expect(kitDesignOf({ shirtColor: "#1e3a8a" }, "goalkeeper")).toMatchObject({ numberColor: "#ffffff", longSleeves: true });
+    expect(kitDesignOf({ longSleeves: false, collarStyle: "v", numberColor: "#FACC15" }, "goalkeeper")).toMatchObject({ longSleeves: false, collarStyle: "v", numberColor: "#facc15" });
+    const designs = { home: { shirtColor: "#dc2626" }, away: { shirtColor: "#ffffff" }, goalkeeper: { shirtColor: "#facc15" } };
+    expect(lineupKits(designs, "away").kit.shirtColor).toBe("#ffffff");
+    expect(lineupKits(designs, null)).toMatchObject({ kit: { shirtColor: "#dc2626" }, keeperKit: { shirtColor: "#facc15" } });
+  });
+
+  it("shows line-up names in the form the team chose, first names when it never did", async () => {
+    const { lineupName } = await import("@/lib/phone-rules");
+    expect(lineupName("Rory James Smith", null)).toBe("Rory");
+    expect(lineupName("Rory James Smith", "firstName")).toBe("Rory");
+    expect(lineupName("Rory James Smith", "surname")).toBe("Smith");
+    expect(lineupName("Rory James Smith", "initials")).toBe("RS");
+    expect(lineupName("Rory James Smith", "fullName")).toBe("Rory James Smith");
+  });
+
   it("reads an older kit design that only says it has stripes", async () => {
     const { kitDesignOf, kitDesignToStore } = await import("@/lib/phone-rules");
     const design = kitDesignOf({ shirtColor: "#DC2626", hasStripes: true });

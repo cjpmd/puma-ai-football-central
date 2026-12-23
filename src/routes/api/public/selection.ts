@@ -3,8 +3,9 @@ import { z } from "zod/v4";
 
 import type { Json } from "@/integrations/supabase/types";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { LineupLook } from "@/lib/api-schemas/phone";
 import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
-import { goingFromStatus, periodProblem, positionGroup, positionShort } from "@/lib/phone-rules";
+import { goingFromStatus, lineupKits, lineupName, periodProblem, positionGroup, positionShort } from "@/lib/phone-rules";
 import { formations as allFormations } from "@/utils/formationUtils";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
@@ -27,8 +28,10 @@ const Selection = z.object({
   formations: z.array(z.object({ id: z.string(), positions: z.array(z.object({ name: z.string(), short: z.string(), x: z.number(), y: z.number() })) })),
   categories: z.array(z.object({ id: z.uuid(), name: z.string() })),
   // going: the player's reply to this event; null when there is none yet.
-  squad: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), going: z.boolean().nullable(), fitness: z.string().nullable() })),
+  // pitchName: the name in the form the team chose for line-ups.
+  squad: z.array(z.object({ id: z.uuid(), name: z.string(), pitchName: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), going: z.boolean().nullable(), fitness: z.string().nullable() })),
   teams: z.array(Team),
+  look: LineupLook,
 });
 
 interface Placed {
@@ -41,14 +44,14 @@ interface Placed {
 }
 
 async function loadSelection(supabase: Db, userId: string, eventId: string): Promise<z.input<typeof Selection>> {
-  const found = await supabase.from("events").select("id, team_id, title, game_format, game_duration").eq("id", eventId).maybeSingle();
+  const found = await supabase.from("events").select("id, team_id, title, game_format, game_duration, kit_selection").eq("id", eventId).maybeSingle();
   if (found.error) throw found.error;
   if (!found.data) throw apiError(404, "Event not found");
   const event = found.data;
   requireTeamStaff(await loadCaller(supabase, userId), event.team_id);
 
   const [team, players, replies, rows, categories] = await Promise.all([
-    supabase.from("teams").select("game_format, game_duration").eq("id", event.team_id).maybeSingle(),
+    supabase.from("teams").select("name, game_format, game_duration, kit_designs, name_display_option").eq("id", event.team_id).maybeSingle(),
     supabase.from("players").select("id, name, squad_number, type, status, availability").eq("team_id", event.team_id).order("squad_number").limit(300),
     supabase.from("event_availability").select("player_id, status").eq("event_id", eventId).eq("role", "player"),
     supabase
@@ -122,12 +125,14 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
     squad: squad.map((player) => ({
       id: player.id,
       name: player.name,
+      pitchName: lineupName(player.name, team.data?.name_display_option),
       squadNumber: player.squad_number,
       goalkeeper: player.type === "goalkeeper",
       going: replied.get(player.id) ?? null,
       fitness: player.availability,
     })),
     teams,
+    look: { teamName: team.data?.name ?? "", gameFormat, ...lineupKits(team.data?.kit_designs, event.kit_selection) },
   };
 }
 

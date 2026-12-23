@@ -84,7 +84,11 @@ export const FPLPlayerToken: React.FC<FPLPlayerTokenProps> = ({
     : BENCH_SIZE;
   const nameMaxWidth = isPitch ? sizing!.nameMaxWidth : BENCH_NAME_MAX;
 
-  const effectiveKitDesign = positionGroup === 'goalkeeper' ? goalkeeperKitDesign : kitDesign;
+  // A keeper's kit saved before sleeves could be chosen is long-sleeved.
+  const effectiveKitDesign =
+    positionGroup === 'goalkeeper'
+      ? goalkeeperKitDesign && { ...goalkeeperKitDesign, longSleeves: goalkeeperKitDesign.longSleeves ?? true }
+      : kitDesign;
   const fallbackPrimary = getDefaultShirtColor(positionGroup);
 
   return (

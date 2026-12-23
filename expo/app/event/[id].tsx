@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AvailabilityControls } from "@/components/AvailabilityControl";
 import { FixtureHero } from "@/components/FixtureHero";
 import { EmptyState } from "@/components/native";
-import { Pitch } from "@/components/Pitch";
+import { Bench, Pitch } from "@/components/Pitch";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -99,6 +99,7 @@ export default function EventScreen() {
   const lineups = detail?.lineups ?? [];
   const lineup = lineups[Math.min(team, lineups.length - 1)];
   const shownPeriod = lineup?.periods[Math.min(period, lineup.periods.length - 1)];
+  const look = detail?.lineupLook ?? null;
   const answers = detail?.squadAnswers ?? [];
   const groups = [
     { title: "GOING", people: answers.filter((answer) => answer.going === true) },
@@ -168,7 +169,7 @@ export default function EventScreen() {
         </Button>
       ) : null}
 
-      {lineup && shownPeriod ? (
+      {lineup && shownPeriod && look ? (
         <>
           <Text accessibilityRole="header" className="mb-stack mt-pause font-display text-[22px] leading-[28px] text-foreground">
             LINE-UP
@@ -193,13 +194,8 @@ export default function EventScreen() {
               .filter(Boolean)
               .join("  ·  ")}
           </Text>
-          <Pitch period={shownPeriod} />
-          {shownPeriod.substitutes.length > 0 ? (
-            <Text className="mt-item text-[15px] leading-[22px] text-foreground">
-              <Text className="text-muted-foreground">Substitutes  </Text>
-              {shownPeriod.substitutes.map((player) => player.name).join(", ")}
-            </Text>
-          ) : null}
+          <Pitch period={shownPeriod} look={look} />
+          {shownPeriod.substitutes.length > 0 ? <Bench players={shownPeriod.substitutes} look={look} /> : null}
         </>
       ) : null}
 

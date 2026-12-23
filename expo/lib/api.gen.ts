@@ -301,7 +301,20 @@ export interface ChangeTeamSetupInput {
           shortsColor: string;
           socksColor: string;
           collarColor: string;
-          pattern: "solid" | "stripes" | "hoops" | "halves" | "sash";
+          pattern:
+            | "solid"
+            | "stripes"
+            | "hoops"
+            | "halves"
+            | "sash"
+            | "pinstripes"
+            | "band"
+            | "chevron"
+            | "shoulders"
+            | "fade";
+          numberColor?: string;
+          collarStyle?: "crew" | "v";
+          longSleeves?: boolean;
         };
       }
     | {
@@ -402,7 +415,21 @@ export interface ChangeTeamSetupOutput {
       shortsColor: string;
       socksColor: string;
       collarColor: string;
-      pattern: "solid" | "stripes" | "hoops" | "halves" | "sash" | "__unknown__";
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
     };
   }[];
   attributes: {
@@ -463,7 +490,7 @@ export interface ChangeTeamSetupOutput {
 }
 /** Makes one change to a team's set-up (logo, header, a kit design, attributes, a category, equipment, kit, a kit issue or its club); the team's staff only */
 export function changeTeamSetup(input: ChangeTeamSetupInput): Promise<ChangeTeamSetupOutput> {
-  return api.post<ChangeTeamSetupOutput>(`/api/public/team-setup`, input).then((data) => _knownEnums(data, {"props":{"kits":{"items":{"props":{"design":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash"]}}}}}}}}) as ChangeTeamSetupOutput);
+  return api.post<ChangeTeamSetupOutput>(`/api/public/team-setup`, input).then((data) => _knownEnums(data, {"props":{"kits":{"items":{"props":{"design":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}}) as ChangeTeamSetupOutput);
 }
 
 export interface ChangeTeamStaffInput {
@@ -862,6 +889,7 @@ export interface GetFixtureOutput {
       starters: {
         name: string;
         squadNumber: number | null;
+        goalkeeper: boolean;
         position: string;
         x: number;
         y: number;
@@ -870,9 +898,60 @@ export interface GetFixtureOutput {
       substitutes: {
         name: string;
         squadNumber: number | null;
+        goalkeeper: boolean;
       }[];
     }[];
   }[];
+  lineupLook: {
+    teamName: string;
+    gameFormat: string | null;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+    keeperKit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+  } | null;
   canManage: boolean;
   entered: {
     type: string;
@@ -882,7 +961,7 @@ export interface GetFixtureOutput {
 /** One event: the caller's replies, the line-up when they may see it, and for the team's staff who has replied */
 export function getFixture(input: GetFixtureInput): Promise<GetFixtureOutput> {
   const { id, ...rest } = input;
-  return api.get<GetFixtureOutput>(`/api/public/fixtures/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+  return api.get<GetFixtureOutput>(`/api/public/fixtures/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"lineupLook":{"anyOf":{"object":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}}}) as GetFixtureOutput);
 }
 
 export interface GetMatchInput {
@@ -1145,6 +1224,7 @@ export interface GetSelectionOutput {
   squad: {
     id: string;
     name: string;
+    pitchName: string;
     squadNumber: number;
     goalkeeper: boolean;
     going: boolean | null;
@@ -1165,10 +1245,60 @@ export interface GetSelectionOutput {
       substitutes: string[];
     }[];
   }[];
+  look: {
+    teamName: string;
+    gameFormat: string | null;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+    keeperKit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+  };
 }
 /** The team picked for an event, with the squad, their replies and the formations for the team's game format; the team's staff only */
 export function getSelection(input: GetSelectionInput): Promise<GetSelectionOutput> {
-  return api.get<GetSelectionOutput>(`/api/public/selection` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+  return api.get<GetSelectionOutput>(`/api/public/selection` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as GetSelectionOutput);
 }
 
 export interface GetSessionPlanInput {
@@ -1322,7 +1452,21 @@ export interface GetTeamSetupOutput {
       shortsColor: string;
       socksColor: string;
       collarColor: string;
-      pattern: "solid" | "stripes" | "hoops" | "halves" | "sash" | "__unknown__";
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
     };
   }[];
   attributes: {
@@ -1383,7 +1527,7 @@ export interface GetTeamSetupOutput {
 }
 /** A team's logo and header, kit designs, rated attributes, performance categories, equipment, kit and who it was issued to, and its club */
 export function getTeamSetup(input: GetTeamSetupInput): Promise<GetTeamSetupOutput> {
-  return api.get<GetTeamSetupOutput>(`/api/public/team-setup` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"kits":{"items":{"props":{"design":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash"]}}}}}}}}) as GetTeamSetupOutput);
+  return api.get<GetTeamSetupOutput>(`/api/public/team-setup` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"kits":{"items":{"props":{"design":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}}) as GetTeamSetupOutput);
 }
 
 export interface JoinTeamInput {
@@ -2150,6 +2294,7 @@ export interface SaveSelectionOutput {
   squad: {
     id: string;
     name: string;
+    pitchName: string;
     squadNumber: number;
     goalkeeper: boolean;
     going: boolean | null;
@@ -2170,10 +2315,60 @@ export interface SaveSelectionOutput {
       substitutes: string[];
     }[];
   }[];
+  look: {
+    teamName: string;
+    gameFormat: string | null;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+    keeperKit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+  };
 }
 /** Saves the teams picked for an event: each period's formation, who plays where, the bench and the captain */
 export function saveSelection(input: SaveSelectionInput): Promise<SaveSelectionOutput> {
-  return api.post<SaveSelectionOutput>(`/api/public/selection`, input);
+  return api.post<SaveSelectionOutput>(`/api/public/selection`, input).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as SaveSelectionOutput);
 }
 
 export interface SaveSessionPlanInput {
