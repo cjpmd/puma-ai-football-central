@@ -3,6 +3,7 @@ import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -76,6 +77,8 @@ interface TrainingPlanEditorProps {
   squadPlayers: SquadPlayer[];
   teamNumber: number;
   performanceCategoryId?: string;
+  /** False while another tab is in front of it. */
+  showing?: boolean;
   onSave?: () => Promise<void>;
 }
 
@@ -90,6 +93,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
   squadPlayers,
   teamNumber,
   performanceCategoryId,
+  showing = true,
   onSave
 }, ref) {
   const isMobile = useMobileDetection();
@@ -173,11 +177,15 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
     },
   });
 
-  // Load existing training session
+  // Load existing training session. Until it is read there is nothing to change or save: saving blanks would delete its drills
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [loadAttempt, setLoadAttempt] = useState(0);
   useEffect(() => {
+    let current = true;
+    setLoadState('loading');
     const loadTrainingSession = async () => {
       try {
-        const { data: session } = await supabase
+        const { data: session, error } = await supabase
           .from('training_sessions')
           .select(`
             *,
@@ -194,6 +202,9 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
           .eq('event_id', eventId)
           .eq('team_id', teamId)
           .maybeSingle();
+
+        if (error) throw error;
+        if (!current) return;
 
         if (session) {
           const sortedDrills = (session.training_session_drills || [])
@@ -221,19 +232,22 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
             setSessionInstructions(session.session_objectives);
           }
         }
+        setLoadState('ready');
       } catch (error) {
         logger.error('Error loading training session:', error);
+        if (current) setLoadState('failed');
       }
     };
 
     loadTrainingSession();
-  }, [eventId, teamId]);
+    return () => { current = false; };
+  }, [eventId, teamId, loadAttempt]);
 
   // Load the squad directly from team_squads so we always see the players
   // assigned in the Squad tab, regardless of what the parent passed via prop.
   useEffect(() => {
     const loadSquadPlayers = async () => {
-      if (!eventId || !teamId) return;
+      if (!eventId || !teamId || !showing) return;
       try {
         const { data } = await supabase
           .from('team_squads')
@@ -247,7 +261,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
           .eq('event_id', eventId)
           .eq('team_number', teamNumber);
 
-        if (data && data.length > 0) {
+        if (data) {
           const players: SquadPlayer[] = (data as any[]).map(row => ({
             id: row.players.id,
             name: row.players.name,
@@ -264,7 +278,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
       }
     };
     loadSquadPlayers();
-  }, [eventId, teamId, teamNumber]);
+  }, [eventId, teamId, teamNumber, showing]);
 
   const addDrillFromLibrary = (drill: Drill) => {
     const newDrill: TrainingSessionDrill = {
@@ -412,13 +426,16 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
       return false;
     }
 
+    // Not read, so not changed either
+    if (loadState !== 'ready') return true;
+
     const success = await saveTrainingSession(eventId, teamId, sessionDrills, equipment, sessionInstructions);
     logger.log('💾 Save result:', success);
     if (success && onSave) {
       await onSave();
     }
     return success;
-  }, [eventId, teamId, sessionDrills, equipment, sessionInstructions, saveTrainingSession, onSave]);
+  }, [eventId, teamId, sessionDrills, equipment, sessionInstructions, saveTrainingSession, onSave, loadState]);
 
   // Expose save() so parent (EnhancedTeamSelectionManager) can call it from Save & Close
   useImperativeHandle(ref, () => ({ save: handleSave }), [handleSave]);
@@ -457,6 +474,19 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
 
     toast.success(`Added ${newDrills.length} drills from AI builder`);
   };
+
+  if (loadState === 'loading') return <LoadingSpinner size="md" />;
+  if (loadState === 'failed') {
+    return (
+      <div role="alert" className="flex flex-col items-center gap-4 px-6 py-16 text-center text-white">
+        <div className="space-y-1">
+          <p className="font-semibold">Couldn't load the training plan</p>
+          <p className="text-sm text-white/70">Nothing has been changed. Check your connection and try again.</p>
+        </div>
+        <Button onClick={() => setLoadAttempt(attempt => attempt + 1)}>Try again</Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 text-white">

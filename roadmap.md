@@ -32,6 +32,7 @@
 - [x] Phone app: simpler Training: next session, each player's next thing to do, the drill library on its own screen, one drill picker for plans and sessions
 - [x] Website: the same simpler Training on desktop and mobile, with real progress only; made-up figures and the fixed “AI” advice removed
 - [x] Website team selection: a failed save keeps the window open; replies update in place instead of reloading the page
+- [x] Website team selection: nothing can be saved until it has loaded; training plan changes survive switching tabs; new teams start with a formation that fits the game size
 - [x] A team's choice of how player names are shown applies on every screen of the phone app and the website; players who would read the same get an extra initial
 - [x] One sign-up on the phone and the website: an account, then join with any code, start a team or start a club; the phone can start a team
 - [ ] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds
