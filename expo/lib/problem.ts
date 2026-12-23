@@ -6,3 +6,6 @@ export function serverReason(error: unknown): string {
   const said = body && typeof body === "object" && "error" in body ? (body as { error: unknown }).error : null;
   return typeof said === "string" && said.trim() ? said.trim().replace(/\.$/, "") : "That wasn't accepted";
 }
+
+/** The same, for screens used where the signal comes and goes: says so when the server was never reached. */
+export const reasonOrSignal = (error: unknown): string => (error instanceof ApiError ? serverReason(error) : "There's no connection");

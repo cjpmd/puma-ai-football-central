@@ -63,3 +63,8 @@ rateLimitBurnTest(FN, {
 });
 
 test('teardown', () => ctx.cleanup());
+
+test(`${FN}: refuses a trip alert from someone who doesn't run the trip`, async () => {
+  const res = await invoke(FN, { token: ctx.user.token, body: { tripId: crypto.randomUUID(), tripAlert: 'changed' } });
+  assertStatus(res, 403, 'stranger to the trip');
+});

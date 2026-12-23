@@ -3,7 +3,9 @@ import { useSmartView } from '@/contexts/SmartViewContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { useMyAcademies } from '@/hooks/useMyAcademies';
+import { useShowTrips } from '@/hooks/useTrips';
 import { 
+  Bus,
   Home, 
   Users, 
   Calendar, 
@@ -32,6 +34,7 @@ export const useSmartNavigation = () => {
   const { connectedPlayers, teams, clubs } = useAuth();
   const { hasPermission } = useAuthorization();
   const userAcademies = useMyAcademies();
+  const showTrips = useShowTrips();
 
   const navigation = useMemo((): NavigationItem[] => {
     const items: NavigationItem[] = [];
@@ -307,9 +310,13 @@ export const useSmartNavigation = () => {
       });
     });
 
+    if (showTrips) {
+      items.push({ name: 'Trips away', href: '/trips', icon: Bus, priority: 19, description: 'Itineraries, replies and head counts' });
+    }
+
     // Sort by priority
     return items.sort((a, b) => a.priority - b.priority);
-  }, [currentView, connectedPlayers, teams, clubs, hasPermission, userAcademies]);
+  }, [currentView, connectedPlayers, teams, clubs, hasPermission, userAcademies, showTrips]);
 
   const quickActions = useMemo(() => {
     const actions: NavigationItem[] = [];

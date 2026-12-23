@@ -49,6 +49,34 @@ export function addAcademyNote(input: AddAcademyNoteInput): Promise<AddAcademyNo
   return api.post<AddAcademyNoteOutput>(`/api/public/academy-squad`, input);
 }
 
+export interface AddTripInput {
+  teamId: string;
+  plan: {
+    name: string;
+    destination: string;
+    startsOn: string;
+    endsOn: string;
+    abroad: boolean;
+    replyBy: string | null;
+    stayName: string | null;
+    stayAddress: string | null;
+    stayPhone: string | null;
+    officerName: string | null;
+    officerPhone: string | null;
+    homeContactName: string | null;
+    homeContactPhone: string | null;
+    kitList: string | null;
+    info: string | null;
+  };
+}
+export interface AddTripOutput {
+  id: string;
+}
+/** Starts a trip for a team, hidden from families until it is shared */
+export function addTrip(input: AddTripInput): Promise<AddTripOutput> {
+  return api.post<AddTripOutput>(`/api/public/trips`, input);
+}
+
 export interface ChangeAcademyPlanInput {
   playerId: string;
   change:
@@ -681,6 +709,118 @@ export interface ChangeTrainingPlanOutput {
 /** One change to a player's individual training: a new plan, a new session in a plan, a session marked done or not done, or a plan archived */
 export function changeTrainingPlan(input: ChangeTrainingPlanInput): Promise<ChangeTrainingPlanOutput> {
   return api.post<ChangeTrainingPlanOutput>(`/api/public/training-plans`, input);
+}
+
+export interface ChangeTripInput {
+  id: string;
+  act:
+    | {
+        kind: "change";
+        change:
+          | {
+              kind: "plan";
+              plan: {
+                name: string;
+                destination: string;
+                startsOn: string;
+                endsOn: string;
+                abroad: boolean;
+                replyBy: string | null;
+                stayName: string | null;
+                stayAddress: string | null;
+                stayPhone: string | null;
+                officerName: string | null;
+                officerPhone: string | null;
+                homeContactName: string | null;
+                homeContactPhone: string | null;
+                kitList: string | null;
+                info: string | null;
+              };
+            }
+          | {
+              kind: "item";
+              id: string | null;
+              item: {
+                day: string;
+                startsAt: string;
+                endsAt: string | null;
+                kind: "travel" | "match" | "training" | "meal" | "stay" | "free" | "other";
+                title: string;
+                place: string | null;
+                detail: string | null;
+              };
+            }
+          | {
+              kind: "removeItem";
+              id: string;
+            }
+          | {
+              kind: "staff";
+              id: string | null;
+              staff: {
+                name: string;
+                job: string | null;
+                phone: string | null;
+                firstAider: boolean;
+              };
+            }
+          | {
+              kind: "removeStaff";
+              id: string;
+            }
+          | {
+              kind: "players";
+              /**
+               * @maxItems 200
+               */
+              playerIds: string[];
+            }
+          | {
+              kind: "room";
+              playerId: string;
+              room: string | null;
+            }
+          | {
+              kind: "status";
+              status: "shared" | "cancelled";
+            };
+      }
+    | {
+        kind: "reply";
+        reply: {
+          playerId: string;
+          going: boolean;
+          details: {
+            treatmentOk: boolean | null;
+            contactOneName: string | null;
+            contactOnePhone: string | null;
+            contactTwoName: string | null;
+            contactTwoPhone: string | null;
+            medical: string | null;
+            dietary: string | null;
+            passportUntil: string | null;
+          } | null;
+        };
+      }
+    | {
+        kind: "count";
+        label: string;
+        /**
+         * @maxItems 200
+         */
+        present: string[];
+      }
+    | {
+        kind: "alert";
+        alert: "shared" | "changed" | "cancelled" | "reminder";
+      };
+}
+export interface ChangeTripOutput {
+  sent: number | null;
+}
+/** What people do to a trip. change: staff edit the plan, itinerary, staff, players and rooms, share it or cancel it. reply: a parent answers for their child. count: a head count. alert: tells families; sent is how many devices took it, null when it couldn't be sent */
+export function changeTrip(input: ChangeTripInput): Promise<ChangeTripOutput> {
+  return api.post<ChangeTripOutput>(`/api/public/trip`, input);
 }
 
 export interface CreateTeamInput {
@@ -1715,6 +1855,112 @@ export function getTeamSetup(input: GetTeamSetupInput): Promise<GetTeamSetupOutp
   return api.get<GetTeamSetupOutput>(`/api/public/team-setup` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"kits":{"items":{"props":{"design":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}}) as GetTeamSetupOutput);
 }
 
+export interface GetTripInput {
+  id: string;
+}
+export interface GetTripOutput {
+  trip: {
+    id: string;
+    teamId: string;
+    teamName: string;
+    name: string;
+    destination: string;
+    startsOn: string;
+    endsOn: string;
+    abroad: boolean;
+    replyBy: string | null;
+    stayName: string | null;
+    stayAddress: string | null;
+    stayPhone: string | null;
+    officerName: string | null;
+    officerPhone: string | null;
+    homeContactName: string | null;
+    homeContactPhone: string | null;
+    kitList: string | null;
+    info: string | null;
+    status: "draft" | "shared" | "cancelled" | "__unknown__";
+    runs: boolean;
+    cares: boolean;
+    items: {
+      id: string;
+      day: string;
+      startsAt: string;
+      endsAt: string | null;
+      kind: "travel" | "match" | "training" | "meal" | "stay" | "free" | "other" | "__unknown__";
+      title: string;
+      place: string | null;
+      detail: string | null;
+    }[];
+    staff: {
+      id: string;
+      name: string;
+      job: string | null;
+      firstAider: boolean;
+      phone: string | null;
+    }[];
+    own: {
+      playerId: string;
+      name: string;
+      room: string | null;
+      going: boolean | null;
+      mayAnswer: boolean;
+      clearedAt: string | null;
+      reply: {
+        treatmentOk: boolean | null;
+        contactOneName: string | null;
+        contactOnePhone: string | null;
+        contactTwoName: string | null;
+        contactTwoPhone: string | null;
+        medical: string | null;
+        dietary: string | null;
+        passportUntil: string | null;
+      } | null;
+    }[];
+    people:
+      | {
+          playerId: string;
+          name: string;
+          squadNumber: number;
+          room: string | null;
+          going: boolean | null;
+          repliedBy: string | null;
+          repliedAt: string | null;
+          passportOk: boolean | null;
+          details: {
+            treatmentOk: boolean | null;
+            contactOneName: string | null;
+            contactOnePhone: string | null;
+            contactTwoName: string | null;
+            contactTwoPhone: string | null;
+            medical: string | null;
+            dietary: string | null;
+            passportUntil: string | null;
+          } | null;
+        }[]
+      | null;
+    counts:
+      | {
+          id: string;
+          label: string;
+          at: string;
+          by: string;
+          present: number;
+          expected: number;
+          missing: string[];
+        }[]
+      | null;
+  };
+  gaps: string[];
+  squad: {
+    playerId: string;
+    name: string;
+  }[];
+}
+/** One trip: its plan for families, plus players, replies and head counts for the staff who run it. gaps is what still needs doing and squad the players to choose from, both for staff */
+export function getTrip(input: GetTripInput): Promise<GetTripOutput> {
+  return api.get<GetTripOutput>(`/api/public/trip` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"trip":{"props":{"status":{"enum":["draft","shared","cancelled"]},"items":{"items":{"props":{"kind":{"enum":["travel","match","training","meal","stay","free","other"]}}}}}}}}) as GetTripOutput);
+}
+
 export interface JoinTeamInput {
   teamCode?: string;
   as: "parent" | "player" | "staff";
@@ -2033,6 +2279,30 @@ export interface ListTrainingPlansOutput {
 /** A player's individual training plans with their sessions and what has been done; staff of the team, or the account linked to the player */
 export function listTrainingPlans(input: ListTrainingPlansInput): Promise<ListTrainingPlansOutput> {
   return api.get<ListTrainingPlansOutput>(`/api/public/training-plans` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListTripsOutput {
+  trips: {
+    id: string;
+    teamId: string;
+    teamName: string;
+    name: string;
+    destination: string;
+    startsOn: string;
+    endsOn: string;
+    status: string;
+    runs: boolean;
+    waiting: number;
+  }[];
+  teams: {
+    id: string;
+    name: string;
+    club: string;
+  }[];
+}
+/** Trips away the caller runs, or that one of their players is on once the plan is shared. waiting counts the replies still owed: everyone's for staff, their own for a family */
+export function listTrips(): Promise<ListTripsOutput> {
+  return api.get<ListTripsOutput>(`/api/public/trips`);
 }
 
 export interface ListUsersInput {

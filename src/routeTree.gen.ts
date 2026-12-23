@@ -41,6 +41,7 @@ import { Route as LogRpeTokenRouteImport } from './routes/log-rpe/$token'
 import { Route as PlayersIndexRouteImport } from './routes/players/index'
 import { Route as PlayersIdRouteImport } from './routes/players/$id'
 import { Route as TeamSettingsIdRouteImport } from './routes/team-settings/$id'
+import { Route as TripsIndexRouteImport } from './routes/trips/index'
 import { Route as AcademyIdIndexRouteImport } from './routes/academy/$id/index'
 import { Route as AcademyIdGrowthRouteImport } from './routes/academy/$id/growth'
 import { Route as AcademyIdRecruitmentRouteImport } from './routes/academy/$id/recruitment'
@@ -87,9 +88,13 @@ import { Route as ApiPublicTeamSetupRouteImport } from './routes/api/public/team
 import { Route as ApiPublicTeamSplitRouteImport } from './routes/api/public/team-split'
 import { Route as ApiPublicTeamsRouteImport } from './routes/api/public/teams'
 import { Route as ApiPublicTrainingPlansRouteImport } from './routes/api/public/training-plans'
+import { Route as ApiPublicTripRouteImport } from './routes/api/public/trip'
+import { Route as ApiPublicTripsRouteImport } from './routes/api/public/trips'
 import { Route as ApiPublicUsersRouteImport } from './routes/api/public/users'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWeatherRouteImport } from './routes/api/public/weather'
+import { Route as TripsIdIndexRouteImport } from './routes/trips/$id/index'
+import { Route as TripsIdPackRouteImport } from './routes/trips/$id/pack'
 import { Route as AcademyIdPlayersIndexRouteImport } from './routes/academy/$id/players/index'
 import { Route as AcademyIdPlayersPlayerIdRouteImport } from './routes/academy/$id/players/$playerId'
 import { Route as AcademyIdReviewsReviewIdRouteImport } from './routes/academy/$id/reviews/$reviewId'
@@ -256,6 +261,11 @@ const PlayersIdRoute = PlayersIdRouteImport.update({
 const TeamSettingsIdRoute = TeamSettingsIdRouteImport.update({
   id: '/team-settings/$id',
   path: '/team-settings/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripsIndexRoute = TripsIndexRouteImport.update({
+  id: '/trips/',
+  path: '/trips/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIdIndexRoute = AcademyIdIndexRouteImport.update({
@@ -491,6 +501,16 @@ const ApiPublicTrainingPlansRoute = ApiPublicTrainingPlansRouteImport.update({
   path: '/api/public/training-plans',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTripRoute = ApiPublicTripRouteImport.update({
+  id: '/api/public/trip',
+  path: '/api/public/trip',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTripsRoute = ApiPublicTripsRouteImport.update({
+  id: '/api/public/trips',
+  path: '/api/public/trips',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicUsersRoute = ApiPublicUsersRouteImport.update({
   id: '/api/public/users',
   path: '/api/public/users',
@@ -504,6 +524,16 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 const ApiPublicWeatherRoute = ApiPublicWeatherRouteImport.update({
   id: '/api/public/weather',
   path: '/api/public/weather',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripsIdIndexRoute = TripsIdIndexRouteImport.update({
+  id: '/trips/$id/',
+  path: '/trips/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripsIdPackRoute = TripsIdPackRouteImport.update({
+  id: '/trips/$id/pack',
+  path: '/trips/$id/pack',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIdPlayersIndexRoute = AcademyIdPlayersIndexRouteImport.update({
@@ -572,6 +602,7 @@ export interface FileRoutesByFullPath {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
+  '/trips/': typeof TripsIndexRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
@@ -617,10 +648,14 @@ export interface FileRoutesByFullPath {
   '/api/public/team-split': typeof ApiPublicTeamSplitRoute
   '/api/public/teams': typeof ApiPublicTeamsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
+  '/api/public/trip': typeof ApiPublicTripRoute
+  '/api/public/trips': typeof ApiPublicTripsRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
+  '/trips/$id/pack': typeof TripsIdPackRoute
   '/academy/$id/': typeof AcademyIdIndexRoute
+  '/trips/$id/': typeof TripsIdIndexRoute
   '/academy/$id/players/$playerId': typeof AcademyIdPlayersPlayerIdRoute
   '/academy/$id/reviews/$reviewId': typeof AcademyIdReviewsReviewIdRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
@@ -661,6 +696,7 @@ export interface FileRoutesByTo {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs': typeof ClubsIndexRoute
   '/players': typeof PlayersIndexRoute
+  '/trips': typeof TripsIndexRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
@@ -706,10 +742,14 @@ export interface FileRoutesByTo {
   '/api/public/team-split': typeof ApiPublicTeamSplitRoute
   '/api/public/teams': typeof ApiPublicTeamsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
+  '/api/public/trip': typeof ApiPublicTripRoute
+  '/api/public/trips': typeof ApiPublicTripsRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
+  '/trips/$id/pack': typeof TripsIdPackRoute
   '/academy/$id': typeof AcademyIdIndexRoute
+  '/trips/$id': typeof TripsIdIndexRoute
   '/academy/$id/players/$playerId': typeof AcademyIdPlayersPlayerIdRoute
   '/academy/$id/reviews/$reviewId': typeof AcademyIdReviewsReviewIdRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
@@ -751,6 +791,7 @@ export interface FileRoutesById {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
+  '/trips/': typeof TripsIndexRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
@@ -796,10 +837,14 @@ export interface FileRoutesById {
   '/api/public/team-split': typeof ApiPublicTeamSplitRoute
   '/api/public/teams': typeof ApiPublicTeamsRoute
   '/api/public/training-plans': typeof ApiPublicTrainingPlansRoute
+  '/api/public/trip': typeof ApiPublicTripRoute
+  '/api/public/trips': typeof ApiPublicTripsRoute
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
+  '/trips/$id/pack': typeof TripsIdPackRoute
   '/academy/$id/': typeof AcademyIdIndexRoute
+  '/trips/$id/': typeof TripsIdIndexRoute
   '/academy/$id/players/$playerId': typeof AcademyIdPlayersPlayerIdRoute
   '/academy/$id/reviews/$reviewId': typeof AcademyIdReviewsReviewIdRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
@@ -842,6 +887,7 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs/'
     | '/players/'
+    | '/trips/'
     | '/academy/$id/growth'
     | '/academy/$id/recruitment'
     | '/academy/$id/settings'
@@ -887,10 +933,14 @@ export interface FileRouteTypes {
     | '/api/public/team-split'
     | '/api/public/teams'
     | '/api/public/training-plans'
+    | '/api/public/trip'
+    | '/api/public/trips'
     | '/api/public/users'
     | '/api/public/version'
     | '/api/public/weather'
+    | '/trips/$id/pack'
     | '/academy/$id/'
+    | '/trips/$id/'
     | '/academy/$id/players/$playerId'
     | '/academy/$id/reviews/$reviewId'
     | '/api/public/clubs/$id'
@@ -931,6 +981,7 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs'
     | '/players'
+    | '/trips'
     | '/academy/$id/growth'
     | '/academy/$id/recruitment'
     | '/academy/$id/settings'
@@ -976,10 +1027,14 @@ export interface FileRouteTypes {
     | '/api/public/team-split'
     | '/api/public/teams'
     | '/api/public/training-plans'
+    | '/api/public/trip'
+    | '/api/public/trips'
     | '/api/public/users'
     | '/api/public/version'
     | '/api/public/weather'
+    | '/trips/$id/pack'
     | '/academy/$id'
+    | '/trips/$id'
     | '/academy/$id/players/$playerId'
     | '/academy/$id/reviews/$reviewId'
     | '/api/public/clubs/$id'
@@ -1020,6 +1075,7 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs/'
     | '/players/'
+    | '/trips/'
     | '/academy/$id/growth'
     | '/academy/$id/recruitment'
     | '/academy/$id/settings'
@@ -1065,10 +1121,14 @@ export interface FileRouteTypes {
     | '/api/public/team-split'
     | '/api/public/teams'
     | '/api/public/training-plans'
+    | '/api/public/trip'
+    | '/api/public/trips'
     | '/api/public/users'
     | '/api/public/version'
     | '/api/public/weather'
+    | '/trips/$id/pack'
     | '/academy/$id/'
+    | '/trips/$id/'
     | '/academy/$id/players/$playerId'
     | '/academy/$id/reviews/$reviewId'
     | '/api/public/clubs/$id'
@@ -1110,6 +1170,7 @@ export interface RootRouteChildren {
   TeamSettingsIdRoute: typeof TeamSettingsIdRoute
   ClubsIndexRoute: typeof ClubsIndexRoute
   PlayersIndexRoute: typeof PlayersIndexRoute
+  TripsIndexRoute: typeof TripsIndexRoute
   AcademyIdGrowthRoute: typeof AcademyIdGrowthRoute
   AcademyIdRecruitmentRoute: typeof AcademyIdRecruitmentRoute
   AcademyIdSettingsRoute: typeof AcademyIdSettingsRoute
@@ -1155,10 +1216,14 @@ export interface RootRouteChildren {
   ApiPublicTeamSplitRoute: typeof ApiPublicTeamSplitRoute
   ApiPublicTeamsRoute: typeof ApiPublicTeamsRoute
   ApiPublicTrainingPlansRoute: typeof ApiPublicTrainingPlansRoute
+  ApiPublicTripRoute: typeof ApiPublicTripRoute
+  ApiPublicTripsRoute: typeof ApiPublicTripsRoute
   ApiPublicUsersRoute: typeof ApiPublicUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWeatherRoute: typeof ApiPublicWeatherRoute
+  TripsIdPackRoute: typeof TripsIdPackRoute
   AcademyIdIndexRoute: typeof AcademyIdIndexRoute
+  TripsIdIndexRoute: typeof TripsIdIndexRoute
   AcademyIdPlayersPlayerIdRoute: typeof AcademyIdPlayersPlayerIdRoute
   AcademyIdReviewsReviewIdRoute: typeof AcademyIdReviewsReviewIdRoute
   AcademyIdPlayersIndexRoute: typeof AcademyIdPlayersIndexRoute
@@ -1388,6 +1453,13 @@ declare module '@tanstack/react-router' {
       path: '/team-settings/$id'
       fullPath: '/team-settings/$id'
       preLoaderRoute: typeof TeamSettingsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trips/': {
+      id: '/trips/'
+      path: '/trips'
+      fullPath: '/trips/'
+      preLoaderRoute: typeof TripsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/$id/': {
@@ -1712,6 +1784,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTrainingPlansRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/trip': {
+      id: '/api/public/trip'
+      path: '/api/public/trip'
+      fullPath: '/api/public/trip'
+      preLoaderRoute: typeof ApiPublicTripRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/trips': {
+      id: '/api/public/trips'
+      path: '/api/public/trips'
+      fullPath: '/api/public/trips'
+      preLoaderRoute: typeof ApiPublicTripsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/users': {
       id: '/api/public/users'
       path: '/api/public/users'
@@ -1731,6 +1817,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/weather'
       fullPath: '/api/public/weather'
       preLoaderRoute: typeof ApiPublicWeatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trips/$id/': {
+      id: '/trips/$id/'
+      path: '/trips/$id'
+      fullPath: '/trips/$id/'
+      preLoaderRoute: typeof TripsIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trips/$id/pack': {
+      id: '/trips/$id/pack'
+      path: '/trips/$id/pack'
+      fullPath: '/trips/$id/pack'
+      preLoaderRoute: typeof TripsIdPackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/$id/players/': {
@@ -1845,6 +1945,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamSettingsIdRoute: TeamSettingsIdRoute,
   ClubsIndexRoute: ClubsIndexRoute,
   PlayersIndexRoute: PlayersIndexRoute,
+  TripsIndexRoute: TripsIndexRoute,
   AcademyIdGrowthRoute: AcademyIdGrowthRoute,
   AcademyIdRecruitmentRoute: AcademyIdRecruitmentRoute,
   AcademyIdSettingsRoute: AcademyIdSettingsRoute,
@@ -1890,10 +1991,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTeamSplitRoute: ApiPublicTeamSplitRoute,
   ApiPublicTeamsRoute: ApiPublicTeamsRoute,
   ApiPublicTrainingPlansRoute: ApiPublicTrainingPlansRoute,
+  ApiPublicTripRoute: ApiPublicTripRoute,
+  ApiPublicTripsRoute: ApiPublicTripsRoute,
   ApiPublicUsersRoute: ApiPublicUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWeatherRoute: ApiPublicWeatherRoute,
+  TripsIdPackRoute: TripsIdPackRoute,
   AcademyIdIndexRoute: AcademyIdIndexRoute,
+  TripsIdIndexRoute: TripsIdIndexRoute,
   AcademyIdPlayersPlayerIdRoute: AcademyIdPlayersPlayerIdRoute,
   AcademyIdReviewsReviewIdRoute: AcademyIdReviewsReviewIdRoute,
   AcademyIdPlayersIndexRoute: AcademyIdPlayersIndexRoute,

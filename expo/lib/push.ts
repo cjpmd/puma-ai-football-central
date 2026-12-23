@@ -65,3 +65,9 @@ export function eventIdFromAlert(response: Notifications.NotificationResponse): 
   const id = data["eventId"];
   return typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
 }
+
+/** The trip an alert from the club is about, or null. */
+export function tripIdFromAlert(response: Notifications.NotificationResponse): string | null {
+  const id = (response.notification.request.content.data as Record<string, unknown> | null | undefined)?.["tripId"];
+  return typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+}

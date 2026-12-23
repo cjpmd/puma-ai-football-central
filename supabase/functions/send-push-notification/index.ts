@@ -7,7 +7,29 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+// What an alert opens when it is pressed.
+interface About {
+  eventId?: string;
+  tripId?: string;
+}
+const aboutData = (about: About): Record<string, string> => ({
+  eventId: about.eventId ?? '',
+  // The website's alerts open the url they carry.
+  ...(about.tripId ? { tripId: about.tripId, url: `/trips/${about.tripId}` } : {}),
+});
+
+type TripAlert = 'shared' | 'changed' | 'cancelled' | 'reminder';
+const tripWords: Record<TripAlert, (name: string) => { title: string; body: string }> = {
+  shared: (name) => ({ title: `Trip: ${name}`, body: 'The plan is ready. Please reply for your player.' }),
+  changed: (name) => ({ title: `Trip changed: ${name}`, body: 'Open it to see the latest plan.' }),
+  cancelled: (name) => ({ title: `Trip cancelled: ${name}`, body: 'Open it for details.' }),
+  reminder: (name) => ({ title: `Reply needed: ${name}`, body: "We don't have your player's reply yet." }),
+};
+
 interface NotificationPayload {
+  // A trip's alert. Its words and who gets it are decided here, never by the caller.
+  tripId?: string;
+  tripAlert?: TripAlert;
   eventId?: string;
   title: string;
   body: string;
@@ -345,7 +367,7 @@ async function sendAPNsOnce(
   deviceToken: string,
   title: string,
   body: string,
-  eventId: string | undefined,
+  about: About,
   apnsKeyId: string,
   apnsTeamId: string,
   apnsAuthKey: string,
@@ -360,9 +382,9 @@ async function sendAPNsOnce(
     const url = `https://${host}/3/device/${deviceToken}`;
     const apnsPayload = JSON.stringify({
       aps: { alert: { title, body }, sound: 'default', badge: 1, ...(askReply ? { category: 'reply' } : {}) },
-      eventId: eventId || '',
+      ...aboutData(about),
       // The iPhone app is only handed what is under "body", so a tap can open the event.
-      body: { eventId: eventId || '' }
+      body: aboutData(about)
     });
     const response = await fetch(url, {
       method: 'POST',
@@ -396,7 +418,7 @@ async function sendAPNsNotification(
   deviceToken: string,
   title: string,
   body: string,
-  eventId: string | undefined,
+  about: About,
   apnsKeyId: string,
   apnsTeamId: string,
   apnsAuthKey: string,
@@ -404,9 +426,9 @@ async function sendAPNsNotification(
   sandbox: boolean,
   askReply = false
 ): Promise<{ success: boolean; error?: string; statusCode?: number }> {
-  const first = await sendAPNsOnce(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, sandbox, askReply);
+  const first = await sendAPNsOnce(deviceToken, title, body, about, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, sandbox, askReply);
   if (first.success || first.statusCode !== 400 || !(first.error ?? '').includes('BadDeviceToken')) return first;
-  return await sendAPNsOnce(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, !sandbox, askReply);
+  return await sendAPNsOnce(deviceToken, title, body, about, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, !sandbox, askReply);
 }
 
 // Google's current sending service (HTTP v1), used when FIREBASE_SERVICE_ACCOUNT holds a service account JSON.
@@ -448,7 +470,7 @@ async function sendFCMv1(
   pushToken: string,
   title: string,
   body: string,
-  eventId: string | undefined,
+  about: About,
   serviceAccountJson: string,
   phone: { app: boolean; askReply?: boolean }
 ): Promise<{ success: boolean; error?: string }> {
@@ -468,12 +490,12 @@ async function sendFCMv1(
                 data: {
                   title,
                   message: body,
-                  body: JSON.stringify({ eventId: eventId || '' }),
+                  body: JSON.stringify(aboutData(about)),
                   channelId: phone.askReply ? 'reply' : 'fixture',
                   ...(phone.askReply ? { categoryId: 'reply' } : {})
                 }
               }
-            : { notification: { title, body }, data: { eventId: eventId || '', type: 'availability_request' } }),
+            : { notification: { title, body }, data: { ...aboutData(about), type: 'availability_request' } }),
           android: { priority: 'high' }
         }
       })
@@ -495,12 +517,12 @@ async function sendFCMNotification(
   pushToken: string, 
   title: string, 
   body: string, 
-  eventId: string | undefined,
+  about: About,
   fcmServerKey: string,
   phone: { app: boolean; askReply?: boolean } = { app: false }
 ): Promise<{ success: boolean; error?: string }> {
   const serviceAccount = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
-  if (serviceAccount) return await sendFCMv1(pushToken, title, body, eventId, serviceAccount, phone);
+  if (serviceAccount) return await sendFCMv1(pushToken, title, body, about, serviceAccount, phone);
   try {
     const payload = {
       to: pushToken,
@@ -509,7 +531,7 @@ async function sendFCMNotification(
         body: body
       },
       data: {
-        eventId: eventId || '',
+        ...aboutData(about),
         type: 'availability_request'
       }
     };
@@ -541,7 +563,7 @@ async function sendWebPushNotification(
   subscription: WebPushSubscription,
   title: string,
   body: string,
-  eventId: string | undefined,
+  about: About,
   vapidPrivateKey: string,
   vapidPublicKey: string
 ): Promise<{ success: boolean; error?: string; statusCode?: number }> {
@@ -554,7 +576,7 @@ async function sendWebPushNotification(
       icon: '/pwa-icons/icon-192x192.png',
       badge: '/pwa-icons/badge-72x72.png',
       data: {
-        eventId: eventId || '',
+        ...aboutData(about),
         type: 'availability_request'
       }
     });
@@ -671,11 +693,36 @@ serve(async (req) => {
       }
     }
 
-    const { eventId, title, body, userIds, askReply, reminder }: NotificationPayload = await req.json()
+    const payload: NotificationPayload = await req.json()
+    const { eventId, userIds, askReply, reminder, tripId, tripAlert } = payload
+    let { title, body } = payload
+    const about: About = tripId ? { tripId } : eventId ? { eventId } : {}
     console.log('[Push] Notification request:', { eventId, title, userIds: userIds?.length || 0 });
 
     let targetUserIds = userIds
     let teamId: string | null = null
+
+    if (tripId) {
+      const respond = (status: number, error: string) =>
+        new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      if (eventId || !tripAlert || !Object.hasOwn(tripWords, tripAlert)) return respond(400, 'Say which alert this is')
+      // The database decides who runs the trip, asked as the caller and not with this function's own authority.
+      const asCaller = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+        global: { headers: { Authorization: `Bearer ${callerToken}` } },
+      })
+      const allowed = await asCaller.rpc('runs_trip', { p_trip: tripId })
+      if (allowed.error || allowed.data !== true) return respond(403, "Only the trip's staff can alert its families")
+      const [trip, people] = await Promise.all([
+        supabaseClient.from('team_trips').select('name, status').eq('id', tripId).single(),
+        supabaseClient.rpc('trip_alert_people', { p_trip: tripId, p_waiting_only: tripAlert === 'reminder' }),
+      ])
+      if (trip.error || people.error) throw new Error('The trip could not be read')
+      if ((tripAlert === 'cancelled') !== (trip.data.status === 'cancelled')) return respond(409, "That doesn't match the trip")
+      const words = tripWords[tripAlert](trip.data.name)
+      title = words.title
+      body = words.body
+      targetUserIds = (people.data as { user_id: string }[]).map((row) => row.user_id)
+    }
 
     // An alert about an event comes from the people who run its team. Any other alert a person sends goes to
     // themselves alone, which is what the test buttons do.
@@ -685,7 +732,7 @@ serve(async (req) => {
       teamId = owner.data?.team_id ?? null
     }
     const refused =
-      callerId !== null &&
+      callerId !== null && !tripId &&
       (eventId ? !teamId || !(await mayAlertTeam(supabaseClient, callerId, teamId)) : (userIds ?? []).some((id) => id !== callerId))
     if (refused) {
       return new Response(JSON.stringify({ error: "Only the team's staff can send alerts to its people" }), {
@@ -752,7 +799,7 @@ serve(async (req) => {
     if (!targetUserIds || targetUserIds.length === 0) {
       console.log('[Push] No users to notify');
       return new Response(
-        JSON.stringify({ success: true, message: 'No users to notify' }),
+        JSON.stringify({ success: true, sent: 0, message: 'No users to notify' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
@@ -836,7 +883,7 @@ serve(async (req) => {
     if (jobs.length === 0) {
       console.log('[Push] No push tokens found for users');
       return new Response(
-        JSON.stringify({ success: true, message: 'No push tokens found' }),
+        JSON.stringify({ success: true, sent: 0, message: 'No push tokens found' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
@@ -858,7 +905,7 @@ serve(async (req) => {
           // A phone says which app it registered from; older rows fall back to the configured app.
           const apnsTopic = job.appId || apnsBundleId;
           if (apnsKeyId && apnsTeamId && apnsAuthKey && apnsTopic) {
-            const result = await sendAPNsNotification(job.token, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsTopic, apnsSandbox, askReply);
+            const result = await sendAPNsNotification(job.token, title, body, about, apnsKeyId, apnsTeamId, apnsAuthKey, apnsTopic, apnsSandbox, askReply);
             success = result.success;
             errorMessage = result.error;
             statusCode = result.statusCode;
@@ -869,7 +916,7 @@ serve(async (req) => {
           method = 'fcm_android';
           console.log('[Push] FCM Android → user:', userId);
           if (fcmServerKey) {
-            const result = await sendFCMNotification(job.token, title, body, eventId, fcmServerKey, { app: !!job.appId, askReply });
+            const result = await sendFCMNotification(job.token, title, body, about, fcmServerKey, { app: !!job.appId, askReply });
             success = result.success;
             errorMessage = result.error;
           } else {
@@ -888,7 +935,7 @@ serve(async (req) => {
             try {
               const subscriptionJson = pushToken.substring(8);
               const subscription: WebPushSubscription = JSON.parse(subscriptionJson);
-              const result = await sendWebPushNotification(subscription, title, body, eventId, vapidPrivateKey, vapidPublicKey);
+              const result = await sendWebPushNotification(subscription, title, body, about, vapidPrivateKey, vapidPublicKey);
               success = result.success;
               errorMessage = result.error;
               statusCode = result.statusCode;
@@ -904,13 +951,13 @@ serve(async (req) => {
           const deviceToken = pushToken.substring(11);
           if (apnsKeyId && apnsTeamId && apnsAuthKey && apnsBundleId) {
             method = 'apns';
-            const result = await sendAPNsNotification(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, apnsSandbox);
+            const result = await sendAPNsNotification(deviceToken, title, body, about, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, apnsSandbox);
             success = result.success;
             errorMessage = result.error;
             statusCode = result.statusCode;
           } else if (fcmServerKey) {
             method = 'fcm_ios_legacy';
-            const result = await sendFCMNotification(deviceToken, title, body, eventId, fcmServerKey);
+            const result = await sendFCMNotification(deviceToken, title, body, about, fcmServerKey);
             success = result.success;
             errorMessage = result.error;
           } else {
@@ -921,7 +968,7 @@ serve(async (req) => {
           method = 'fcm_android';
           const deviceToken = pushToken.substring(15);
           if (fcmServerKey) {
-            const result = await sendFCMNotification(deviceToken, title, body, eventId, fcmServerKey);
+            const result = await sendFCMNotification(deviceToken, title, body, about, fcmServerKey);
             success = result.success;
             errorMessage = result.error;
           } else {
@@ -929,7 +976,7 @@ serve(async (req) => {
           }
         } else if (fcmServerKey) {
           method = 'fcm_legacy';
-          const result = await sendFCMNotification(pushToken, title, body, eventId, fcmServerKey);
+          const result = await sendFCMNotification(pushToken, title, body, about, fcmServerKey);
           success = result.success;
           errorMessage = result.error;
         } else {

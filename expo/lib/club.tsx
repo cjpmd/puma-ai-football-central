@@ -11,6 +11,7 @@ import { fixtureEnd } from "./format";
 import { BackendUnavailableError } from "./lovable-api";
 import { forgetThisPhone } from "./push";
 import { signOut as endSession, useSession } from "./supabase-auth";
+import { forgetTrips } from "./trips";
 
 export type Fixture = ListFixturesOutput["upcoming"][number];
 export type Reply = Fixture["replies"][number];
@@ -120,6 +121,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
     setStatus("loading");
     if (!userId) {
       AsyncStorage.removeItem(CACHE).catch(() => undefined);
+      void forgetTrips();
       return;
     }
     let live = true;

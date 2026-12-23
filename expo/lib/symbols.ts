@@ -209,6 +209,8 @@ const material: Partial<Record<string, AndroidSymbol>> = {
   "basketball": "sports_basketball",
   "tennisball": "sports_tennis",
   "circle": "circle",
+  "phone.fill": "call",
+
   "square": "square",
   "app": "apps",
 };

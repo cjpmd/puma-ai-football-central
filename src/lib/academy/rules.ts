@@ -126,6 +126,16 @@ const PROBLEMS: Record<string, string> = {
   name_needed: 'Give the academy a name.',
   academies_assessment_first: 'Record the signed data protection assessment first.',
   academy_reviews_one_open: 'This player already has a review planned.',
+  items_outside_dates: 'Something is planned outside those dates. Move or remove it first.',
+  team_trips_length: 'The last day needs to be on or after the first, and within 30 days of it.',
+  team_trips_people_first: "Name the trip's wellbeing officer and the contact at home first, both with phone numbers.",
+  already_shared: "Families can already see this trip. Cancel it if it isn't going ahead.",
+  player_not_in_team: "That player isn't in this team.",
+  trip_cancelled: 'This trip has been cancelled.',
+  trip_over: 'This trip has finished.',
+  contact_needed: 'Add someone to call and answer the question about medical treatment.',
+  nobody_going: 'Nobody has said they are going yet, so there is nobody to count.',
+  too_long: 'One of the answers is too long. Shorten it and try again.',
   academy_growth_player_id_measured_on_key: 'This player already has a measurement for that day.',
 };
 
