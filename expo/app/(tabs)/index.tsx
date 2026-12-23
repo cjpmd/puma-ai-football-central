@@ -78,7 +78,10 @@ export default function HomeScreen() {
   } else {
     const first = me.name.includes("@") ? null : me.name.split(" ")[0]!;
     const owed = upcoming.reduce((sum, fixture) => sum + fixture.replies.filter((reply) => reply.going === null).length, 0);
-    const mine = me.players.filter((player) => player.teamId === team.id);
+    // Every player linked to this account, whichever team is chosen, with the chosen team's first.
+    const mine = [...me.players].sort((a, b) => Number(b.teamId === team.id) - Number(a.teamId === team.id));
+    const severalTeams = new Set(mine.map((player) => player.teamId)).size > 1;
+    const teamOf = (teamId: string) => (severalTeams ? (me.teams.find((option) => option.id === teamId)?.name ?? null) : null);
     const actions: Action[] = team.isStaff
       ? [
           { symbol: "plus", label: "Add event", to: "/event/edit" },
@@ -140,12 +143,22 @@ export default function HomeScreen() {
                 <Pressable
                   key={player.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`${player.name}, number ${player.squadNumber}. Open their card`}
+                  accessibilityLabel={`${[player.name, `number ${player.squadNumber}`, teamOf(player.teamId)].filter(Boolean).join(", ")}. Open their profile`}
                   onPress={() => router.push({ pathname: "/player/[id]", params: { id: player.id } })}
-                  className="min-h-[52px] flex-row items-center gap-stack rounded-full bg-card py-1 pl-1 pr-inset active:bg-secondary"
+                  // With several teams each has a row to itself, so the team's name fits.
+                  className={`min-h-[52px] max-w-full flex-row items-center gap-stack rounded-full bg-card py-1 pl-1 pr-inset active:bg-secondary ${severalTeams ? "w-full" : ""}`}
                 >
                   <Face name={player.name} photo={player.photoUrl ?? null} size={44} />
-                  <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{player.name}</Text>
+                  <View className={severalTeams ? "flex-1" : "shrink"}>
+                    <Text numberOfLines={1} className="text-[17px] font-semibold leading-[22px] text-foreground">
+                      {player.name}
+                    </Text>
+                    {teamOf(player.teamId) ? (
+                      <Text numberOfLines={1} className="text-[13px] leading-[16px] text-muted-foreground">
+                        {teamOf(player.teamId)}
+                      </Text>
+                    ) : null}
+                  </View>
                   <Text className="font-display text-[20px] leading-[24px] text-primary">{player.squadNumber}</Text>
                 </Pressable>
               ))}
