@@ -39,6 +39,7 @@ const MORE = [
   { path: "/team/kits", label: "Kit designs", detail: "Home, away, training and goalkeeper kits" },
   { path: "/team/kit-items", label: "Kit items and sizes", detail: "What the team hands out, and the sizes it comes in" },
   { path: "/team/kit-issued", label: "Kit handed out", detail: "Who has been given what" },
+  { path: "/team/kit-sizes", label: "Squad sizes", detail: "What each player takes, ready for an order" },
   { path: "/team/equipment", label: "Equipment", detail: "Balls, bibs, cones and their condition" },
   { path: "/team/categories", label: "Performance categories", detail: "The groups a game's teams are picked into" },
   { path: "/team/attributes", label: "Player attributes", detail: "What coaches rate players on" },

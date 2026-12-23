@@ -1,55 +1,20 @@
-import { router } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { fixtureHeadline } from "@/components/FixtureHero";
+import { ResultCard } from "@/components/ResultCard";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { listPastEvents, type ListPastEventsOutput } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
-import { fixtureStart, monthShort, weekdayShort } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
-import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
 type Past = ListPastEventsOutput["events"][number];
 
-function PastRow({ event }: { event: Past }) {
-  const c = useThemeColors();
-  const date = fixtureStart(event);
-  const title = fixtureHeadline(event);
-  const score = event.scores.map((line) => `${line.scored}–${line.conceded}`).join(", ");
-  const when = `${weekdayShort(date)} ${date.getDate()} ${monthShort(date)} ${date.getFullYear()}`;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${title}, ${when}${score ? `, ${score.replace(/–/g, " ")}` : ""}. Open`}
-      onPress={() => router.push({ pathname: "/event/[id]", params: { id: event.id } })}
-      className="min-h-[64px] flex-row items-center gap-item px-margin py-2 active:bg-secondary"
-    >
-      <View className="flex-1">
-        <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
-          {title}
-        </Text>
-        <Text className="text-[15px] leading-[20px] text-muted-foreground">
-          {when} · {event.typeLabel}
-        </Text>
-      </View>
-      {score ? (
-        <Text className="font-display text-[22px] leading-[28px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-          {score}
-        </Text>
-      ) : null}
-      <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
-    </Pressable>
-  );
-}
-
 function Separator() {
-  return <View className="mx-margin h-hairline bg-border" />;
+  return <View className="h-[8px]" />;
 }
 
 /** Every past match, training session and other event of the team, newest first; each opens its full details. */
@@ -97,7 +62,11 @@ export default function PastEventsScreen() {
       contentInsetAdjustmentBehavior="automatic"
       data={events ?? []}
       keyExtractor={(event) => event.id}
-      renderItem={({ item }) => <PastRow event={item} />}
+      renderItem={({ item }) => (
+        <View className="px-margin">
+          <ResultCard event={item} />
+        </View>
+      )}
       ItemSeparatorComponent={Separator}
       onEndReachedThreshold={0.6}
       onEndReached={() => {

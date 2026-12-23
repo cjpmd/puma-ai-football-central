@@ -15,6 +15,7 @@ export interface LinkedPlayer {
   /** In the form the player's team chose. */
   name: string;
   squadNumber: number;
+  photoUrl: string | null;
   teamId: string;
   relationship: string;
 }
@@ -45,7 +46,7 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
   let players: LinkedPlayer[] = [];
   const playerIds = links.data.map((link) => link.player_id);
   if (playerIds.length > 0) {
-    const found = await supabase.from("players").select("id, name, squad_number, team_id, status, teams(name_display_option)").in("id", playerIds);
+    const found = await supabase.from("players").select("id, name, squad_number, photo_url, team_id, status, teams(name_display_option)").in("id", playerIds);
     if (found.error) throw found.error;
     players = found.data
       .filter((player) => player.status !== "left")
@@ -53,6 +54,7 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
         id: player.id,
         name: formatPlayerName(player.name, nameDisplayOf(player.teams?.name_display_option)),
         squadNumber: player.squad_number,
+        photoUrl: player.photo_url,
         teamId: player.team_id,
         relationship: links.data.find((link) => link.player_id === player.id)?.relationship ?? "parent",
       }));

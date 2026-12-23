@@ -79,3 +79,34 @@ export function sizesFromText(text: string): string[] {
     .map((size) => size.trim())
     .filter((size) => size.length > 0 && size.length <= 20 && !seen.has(size.toLowerCase()) && seen.add(size.toLowerCase()) !== undefined);
 }
+
+interface Sized {
+  squadNumber: number;
+  name: string;
+  kitSizes: readonly { item: string; size: string }[];
+}
+const takes = (player: Sized, item: string) => player.kitSizes.find((entry) => entry.item === item)?.size ?? null;
+// A spreadsheet runs a cell that starts like a sum, so such a name is written as plain words.
+const cell = (text: string) => {
+  const safe = /^[=+\-@\t]/.test(text) ? `'${text}` : text;
+  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+
+/** The squad's sizes as comma-separated lines, the way a spreadsheet opens them. */
+export function sizesTable(players: readonly Sized[], items: readonly string[]): string {
+  return [["Number", "Player", ...items], ...players.map((player) => [String(player.squadNumber), player.name, ...items.map((item) => takes(player, item) ?? "")])].map((row) => row.map(cell).join(",")).join("\n");
+}
+
+/** How many of each size an order needs, item by item, and how many players have no size yet. */
+export function sizeTotals(players: readonly Sized[], items: readonly string[]): { item: string; sizes: { size: string; count: number }[]; unset: number }[] {
+  return items.map((item) => {
+    const counts = new Map<string, number>();
+    let unset = 0;
+    for (const player of players) {
+      const size = takes(player, item);
+      if (size) counts.set(size, (counts.get(size) ?? 0) + 1);
+      else unset++;
+    }
+    return { item, sizes: [...counts].map(([size, count]) => ({ size, count })).sort((a, b) => b.count - a.count), unset };
+  });
+}

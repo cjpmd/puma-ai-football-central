@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ageOn,
   attributesAfterRating,
+  cardDesignOf,
+  cardRatings,
+  kitSizesOf,
   bookingClash,
   clubAgeGroups,
   availabilityStatus,
@@ -525,5 +529,37 @@ describe("club summary and facility bookings", () => {
     expect(bookingClash(booked, { startTime: "19:00", endTime: "20:00" })).toBe(false);
     expect(bookingClash(booked, { startTime: "17:00", endTime: "18:00" })).toBe(false);
     expect(bookingClash([], { startTime: "18:00", endTime: "19:00" })).toBe(false);
+  });
+});
+
+describe("a player's card", () => {
+  it("reads the saved ratings, and says which are not set", () => {
+    expect(cardRatings({ PAC: 84, SHO: 0, PAS: "71", DRI: 140 }, false).slice(0, 4)).toEqual([
+      { key: "PAC", value: 84 },
+      { key: "SHO", value: null },
+      { key: "PAS", value: 71 },
+      { key: "DRI", value: 99 },
+    ]);
+    expect(cardRatings(null, true)).toHaveLength(6);
+    expect(cardRatings(null, true).every((entry) => entry.value === null)).toBe(true);
+  });
+
+  it("counts a birthday only once it has come", () => {
+    expect(ageOn("2014-12-24", "2026-12-23")).toBe(11);
+    expect(ageOn("2014-12-23", "2026-12-23")).toBe(12);
+    expect(ageOn(null, "2026-12-23")).toBeNull();
+    expect(ageOn("soon", "2026-12-23")).toBeNull();
+  });
+
+  it("falls back to a design it knows", () => {
+    expect(cardDesignOf("galaxyGems")).toBe("galaxyGems");
+    expect(cardDesignOf("not a design")).toBe(cardDesignOf(null));
+  });
+});
+
+describe("kit sizes on a player's record", () => {
+  it("leaves out the name for the shirt and anything empty", () => {
+    expect(kitSizesOf({ nameOnShirt: "SMITH", Shirt: " YM ", Shorts: "", Socks: 3 })).toEqual([{ item: "Shirt", size: "YM" }]);
+    expect(kitSizesOf(["YM"])).toEqual([]);
   });
 });

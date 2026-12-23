@@ -4,14 +4,14 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MenuButton, Stepper } from "@/components/native";
-import { PitchBoard } from "@/components/Pitch";
+import { type Held, LineupBoard } from "@/components/LineupBoard";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, getSelection, saveSelection } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { type PickedPeriod, type PickedTeam, placeInSlot, placeOf, type Selection, toggleBench, withFormation } from "@/lib/selection";
+import { type Drop, dropPlayer, minutesOf, type PickedPeriod, type PickedTeam, placeOf, type Selection, toggleBench, withFormation } from "@/lib/selection";
 import { space } from "@/lib/theme";
 import { serverReason } from "@/lib/problem";
 
@@ -28,7 +28,8 @@ export default function SelectionScreen() {
   const [teams, setTeams] = useState<PickedTeam[]>([]);
   const [teamIndex, setTeamIndex] = useState(0);
   const [periodIndex, setPeriodIndex] = useState(0);
-  const [slot, setSlot] = useState<number | null>(null);
+  const [held, setHeld] = useState<Held | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -77,19 +78,40 @@ export default function SelectionScreen() {
     for (const entry of other.periods) for (const playerId of [...entry.starters.map((starter) => starter.playerId), ...entry.substitutes]) elsewhere.set(playerId, other.number);
   }
 
+  const minutes = minutesOf(team);
+  const length = team.periods.reduce((sum, entry) => sum + entry.minutes, 0);
+  const whoIs = (one: Held) => ("slot" in one ? period.starters.find((entry) => entry.slot === one.slot)?.playerId : one.benchPlayer);
+  const move = (from: Held, to: Drop) => {
+    const playerId = whoIs(from);
+    if (playerId) editPeriod((current) => dropPlayer(current, playerId, to));
+    setHeld(null);
+  };
+  /** The first tap picks up, the second puts down; the same shirt again lets go of it. */
+  const tapped = (one: Held) => {
+    tick();
+    if (!held) return setHeld(one);
+    const before = whoIs(held);
+    const now = whoIs(one);
+    if (before && before === now) return setHeld(null);
+    if (before && ("slot" in held || "slot" in one)) return move(held, one);
+    // An empty position was waiting for someone.
+    if (now && "slot" in held) return move(one, held);
+    setHeld(one);
+  };
+
   const addTeam = () => {
     const number = Math.max(...teams.map((entry) => entry.number)) + 1;
     setTeams((before) => [...before, { number, categoryId: null, captainId: null, periods: [{ number: 1, formation: formation.id, minutes: selection.defaultMinutes, starters: [], substitutes: [] }] }]);
     setTeamIndex(teams.length);
     setPeriodIndex(0);
-    setSlot(null);
+    setHeld(null);
   };
   const addPeriod = () => {
     const last = team.periods[team.periods.length - 1] ?? period;
     // The next period starts as a copy of the last one: most of the team stays where it was.
     editTeam((current) => ({ ...current, periods: [...current.periods, { ...last, number: last.number + 1 }] }));
     setPeriodIndex(team.periods.length);
-    setSlot(null);
+    setHeld(null);
   };
 
   const save = async () => {
@@ -125,7 +147,7 @@ export default function SelectionScreen() {
             onPress={() => {
               setTeamIndex(index);
               setPeriodIndex(0);
-              setSlot(null);
+              setHeld(null);
             }}
             className={option === team ? chipOn : chipOff}
           >
@@ -148,7 +170,7 @@ export default function SelectionScreen() {
             accessibilityState={{ selected: option === period }}
             onPress={() => {
               setPeriodIndex(index);
-              setSlot(null);
+              setHeld(null);
             }}
             className={option === period ? chipOn : chipOff}
           >
@@ -169,7 +191,7 @@ export default function SelectionScreen() {
             label: option.id,
             onPress: () => {
               editPeriod((current) => withFormation(current, option.id, option.positions.length));
-              setSlot(null);
+              setHeld(null);
             },
           }))}
         />
@@ -193,13 +215,16 @@ export default function SelectionScreen() {
       <Stepper label="Minutes in this period" value={period.minutes} min={1} max={200} step={5} onChange={(minutes) => editPeriod((current) => ({ ...current, minutes }))} />
 
       <View className="mt-item">
-        <PitchBoard
+        <LineupBoard
           look={selection.look}
-          chosen={slot}
-          onPress={(index) => {
-            tick();
-            setSlot(slot === index ? null : index);
-          }}
+          chosen={held}
+          onTap={tapped}
+          onMove={move}
+          onDragging={setDragging}
+          bench={period.substitutes.flatMap((playerId) => {
+            const player = selection.squad.find((entry) => entry.id === playerId);
+            return player ? [{ id: player.id, name: player.name, number: player.squadNumber, goalkeeper: player.goalkeeper }] : [];
+          })}
           players={formation.positions.map((position, index) => {
             const holder = period.starters.find((entry) => entry.slot === index)?.playerId;
             const player = holder ? selection.squad.find((entry) => entry.id === holder) : undefined;
@@ -214,21 +239,47 @@ export default function SelectionScreen() {
         />
       </View>
 
-      <Text className="mt-item text-[15px] leading-[20px] text-muted-foreground">
-        {slot !== null
-          ? `Choose who plays ${formation.positions[slot]?.name ?? "here"}.`
-          : "Tap a position, then a player. Tap a player on their own to put them on the bench or take them out."}
+      <Text accessibilityLiveRegion="polite" className="mt-item text-[15px] leading-[20px] text-muted-foreground">
+        {held && "slot" in held
+          ? `Now tap who plays ${formation.positions[held.slot]?.name ?? "here"}: someone on the pitch, the bench or the list.`
+          : held
+            ? `Now tap where ${nameOf(held.benchPlayer)} plays.`
+            : "Hold a shirt and drag it to swap. Or tap one, then tap where it goes."}
       </Text>
-      {slot !== null && period.starters.some((entry) => entry.slot === slot) ? (
+      {held && "slot" in held && period.starters.some((entry) => entry.slot === held.slot) ? (
         <Button
           variant="ghost"
           onPress={() => {
-            editPeriod((current) => ({ ...current, starters: current.starters.filter((entry) => entry.slot !== slot) }));
-            setSlot(null);
+            const holder = period.starters.find((entry) => entry.slot === held.slot)?.playerId;
+            if (holder) editPeriod((current) => dropPlayer(current, holder, "bench"));
+            setHeld(null);
           }}
         >
-          Clear this position
+          Move to the bench
         </Button>
+      ) : null}
+
+      {minutes.length > 0 ? (
+        <View className="mt-group">
+          <Text accessibilityRole="header" className="mb-stack font-display-semi text-[15px] leading-[20px] text-muted-foreground">
+            {`TIME ON THE PITCH · ${length} MIN`}
+          </Text>
+          <View className="flex-row flex-wrap gap-stack">
+            {minutes.map((entry) => (
+              <View
+                key={entry.playerId}
+                accessible
+                accessibilityLabel={`${nameOf(entry.playerId)}, ${entry.minutes} minutes`}
+                className={`min-h-[32px] flex-row items-center gap-inline rounded-full px-3 ${entry.minutes === 0 ? "border border-destructive" : entry.minutes >= length ? "border border-primary bg-primary/20" : "border border-border bg-secondary"}`}
+              >
+                <Text className="text-[13px] font-semibold leading-[18px] text-foreground">{nameOf(entry.playerId)}</Text>
+                <Text className={`text-[13px] leading-[18px] ${entry.minutes === 0 ? "text-destructive" : "text-muted-foreground"}`} style={{ fontVariant: ["tabular-nums"] }}>
+                  {entry.minutes}'
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
       ) : null}
       <Text accessibilityRole="header" className="mb-inline mt-group font-display-semi text-[15px] leading-[20px] text-muted-foreground">
         SQUAD
@@ -244,7 +295,7 @@ export default function SelectionScreen() {
           onPress={() => {
             editTeam((current) => ({ ...current, periods: current.periods.filter((entry) => entry.number !== period.number) }));
             setPeriodIndex(0);
-            setSlot(null);
+            setHeld(null);
           }}
         >
           {`Remove period ${period.number}`}
@@ -257,7 +308,7 @@ export default function SelectionScreen() {
             setTeams((before) => before.filter((entry) => entry.number !== team.number));
             setTeamIndex(0);
             setPeriodIndex(0);
-            setSlot(null);
+            setHeld(null);
           }}
         >
           {`Remove team ${team.number}`}
@@ -280,7 +331,9 @@ export default function SelectionScreen() {
       contentInsetAdjustmentBehavior="automatic"
       data={selection.squad}
       keyExtractor={(player) => player.id}
-      extraData={[period, slot, team.captainId]}
+      extraData={[period, held, team.captainId]}
+      // A shirt in the air moves over a page that holds still.
+      scrollEnabled={!dragging}
       contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group }]}
       ListHeaderComponent={header}
       ListFooterComponent={footer}
@@ -295,9 +348,9 @@ export default function SelectionScreen() {
             accessibilityLabel={`${player.name}, number ${player.squadNumber}, ${reply}${fit ? `, ${fit}` : ""}${where ? `, ${where}` : ", not picked"}`}
             onPress={() => {
               tick();
-              if (slot !== null) {
-                editPeriod((current) => placeInSlot(current, slot, player.id));
-                setSlot(null);
+              if (held && "slot" in held) {
+                editPeriod((current) => dropPlayer(current, player.id, held));
+                setHeld(null);
               } else editPeriod((current) => toggleBench(current, player.id));
             }}
             className="min-h-[52px] flex-row items-center gap-inset px-margin active:bg-secondary"

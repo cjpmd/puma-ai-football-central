@@ -677,3 +677,38 @@ export function bookingClash(existing: { startTime: string; endTime: string }[],
   const clock = (time: string) => time.slice(0, 5);
   return existing.some((booking) => clock(next.startTime) < clock(booking.endTime) && clock(booking.startTime) < clock(next.endTime));
 }
+
+/* ---------- Player cards ---------- */
+
+/** The card's looks, by the keys players are stored with. */
+export const CARD_DESIGNS = ["goldBallon", "orangeStadium", "blueChampions", "pinkVortex", "redCrystal", "galaxyGems"] as const;
+export type CardDesign = (typeof CARD_DESIGNS)[number];
+const OUTFIELD_RATINGS = ["PAC", "SHO", "PAS", "DRI", "DEF", "PHY"] as const;
+const KEEPER_RATINGS = ["DIV", "HAN", "KIC", "REF", "SPE", "POS"] as const;
+export const RATING_KEYS = [...OUTFIELD_RATINGS, ...KEEPER_RATINGS] as const;
+
+export const cardDesignOf = (stored: unknown): CardDesign => CARD_DESIGNS.find((design) => design === stored) ?? "goldBallon";
+
+/** The six ratings a card carries: a keeper's differ from everyone else's. Null where nobody has set one. */
+export function cardRatings(stored: unknown, goalkeeper: boolean): { key: string; value: number | null }[] {
+  const saved = (stored && typeof stored === "object" ? stored : {}) as Record<string, unknown>;
+  return (goalkeeper ? KEEPER_RATINGS : OUTFIELD_RATINGS).map((key) => {
+    const value = Number(saved[key]);
+    return { key, value: Number.isFinite(value) && value > 0 ? Math.min(99, Math.round(value)) : null };
+  });
+}
+
+/** Whole years between a birthday and a day, both "YYYY-MM-DD"; null when the birthday can't be read. */
+export function ageOn(born: string | null, day: string): number | null {
+  if (!born || !/^\d{4}-\d{2}-\d{2}/.test(born)) return null;
+  const years = Number(day.slice(0, 4)) - Number(born.slice(0, 4)) - (day.slice(5, 10) < born.slice(5, 10) ? 1 : 0);
+  return years >= 0 && years < 120 ? years : null;
+}
+
+/** The sizes on a player's record, one for each kit item; the name for the shirt is kept beside them and is not a size. */
+export function kitSizesOf(stored: unknown): { item: string; size: string }[] {
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return [];
+  return Object.entries(stored as Record<string, unknown>)
+    .filter((entry): entry is [string, string] => entry[0] !== "nameOnShirt" && typeof entry[1] === "string" && entry[1].trim() !== "")
+    .map(([item, size]) => ({ item, size: size.trim() }));
+}
