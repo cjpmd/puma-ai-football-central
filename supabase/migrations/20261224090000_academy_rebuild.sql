@@ -31,6 +31,20 @@ BEGIN
 END;
 $$;
 
+-- What the next step removes is kept here first, so it can be put back. Nobody but the database owner can read it;
+-- drop the table once the change has settled.
+CREATE TABLE IF NOT EXISTS public.academy_rebuild_old_summaries (
+  player_id uuid PRIMARY KEY,
+  performance_summary jsonb NOT NULL,
+  saved_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.academy_rebuild_old_summaries ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.academy_rebuild_old_summaries FROM PUBLIC, anon, authenticated;
+INSERT INTO public.academy_rebuild_old_summaries (player_id, performance_summary)
+SELECT id, performance_summary FROM public.players
+WHERE performance_summary ?| ARRAY['overall_rating', 'maturation_badge', 'acwr']
+ON CONFLICT DO NOTHING;
+
 -- The rating was worked out from training load and injury, and the maturity label was the wrong way round.
 UPDATE public.players
 SET performance_summary = performance_summary - 'overall_rating' - 'maturation_badge' - 'acwr'

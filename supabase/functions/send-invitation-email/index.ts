@@ -31,7 +31,8 @@ const alertOfficers = async (concernId: unknown, userId: string): Promise<Respon
   if (error) throw new Error("The concern's officers couldn't be read");
   const key = Deno.env.get("RESEND_API_KEY");
   if (!officers?.length || !key) return answer(200, false);
-  const appUrl = (Deno.env.get("APP_URL") || "https://puma-ai.co.uk").replace(/\/+$/, "");
+  // puma-ai.co.uk still serves an older site without this page, so the published app is the fallback.
+  const appUrl = (Deno.env.get("APP_URL") || "https://puma-ai-football-central.lovable.app").replace(/\/+$/, "");
   const link = `${appUrl}/academy/${officers[0].academy_id}/wellbeing`;
   const resend = new Resend(key);
   // One email each, so one bad address doesn't stop the others.
