@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { FIFA_PLAY_STYLES } from "@/data/fifaPlayStyles";
 import { dayFromToday, loadCaller, playerNames, teamView } from "@/lib/phone-data.server";
+import { teamShowsCards } from "@/lib/player-cards";
 import { ageOn, attributesToRate, cardDesignOf, cardRatings, parentAccess, playerPlayStyles, teamAttributeGroups } from "@/lib/phone-rules";
 import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
 
@@ -70,6 +71,8 @@ const Player = z.object({
   playStyles: z.array(z.object({ value: z.string(), label: z.string(), emoji: z.string().nullable(), imageUrl: z.string().nullable() })).default([]),
   // The player's card, changed by the staff and the player's own family.
   card: z.object({
+    // False when the team has turned cards off: show a plain profile.
+    shown: z.boolean(),
     // Which of the six looks it has: "goldBallon", "orangeStadium", "blueChampions", "pinkVortex", "redCrystal" or "galaxyGems".
     design: z.string(),
     ratings: z.array(z.object({ key: z.string(), value: z.number().nullable() })),
@@ -123,9 +126,10 @@ export const Route = createFileRoute("/api/public/players/$id")({
           // A profile is for the team's staff and for the player's own family, never for the rest of the squad.
           if (!view.staff && !caller.players.some((linked) => linked.id === player.id)) throw apiError(403, "This player's profile is not shared with you");
 
-          const [teamAttributes, shown] = await Promise.all([
+          const [teamAttributes, shown, showsCards] = await Promise.all([
             supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle(),
             playerNames(supabase, [player.team_id]),
+            teamShowsCards(supabase, player.team_id),
           ]);
           const access = parentAccess({ staff: view.staff, relationship: caller.players.find((linked) => linked.id === player.id)?.relationship ?? null });
           let parents: { name: string; email: string | null; phone: string | null; linked: boolean }[] = [];
@@ -218,6 +222,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
               return [{ value, label: style.label, emoji: image ? null : str(style.icon_emoji), imageUrl: image }];
             }),
             card: {
+              shown: showsCards,
               design: cardDesignOf(player.card_design_id),
               ratings: cardRatings(player.fun_stats, player.type === "goalkeeper"),
               age: ageOn(player.date_of_birth, dayFromToday(0)),

@@ -1,3 +1,4 @@
+import { TeamCardsSettings } from './TeamCardsSettings';
 import { setTeamNameDisplay } from '@/lib/playerNames';
 import { nameDisplayOf } from '@/utils/nameUtils';
 
@@ -98,6 +99,8 @@ export const TeamNameDisplaySettings: React.FC<TeamNameDisplaySettingsProps> = (
           </div>
         </CardContent>
       </Card>
+
+      <TeamCardsSettings teamId={team.id} />
     </div>
   );
 };

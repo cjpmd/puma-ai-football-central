@@ -20,6 +20,8 @@ import {
   FIFA_CATEGORY_LABELS,
   FIFA_CATEGORY_COLORS,
 } from '@/data/fifaPlayStyles';
+import { PlayerCard } from '@/components/players/PlayerCard';
+import { useTeamCards } from '@/hooks/useTeamCards';
 import { MobileImageEditor } from '@/components/players/MobileImageEditor';
 import { formatFileSize, isHeicFormat, isSupportedImageFormat } from '@/utils/imageUtils';
 import { pickPhoto, isNativePlatform } from '@/utils/cameraUtils';
@@ -124,6 +126,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
 }) => {
   const { toast } = useToast();
   const [flipped, setFlipped] = useState(false);
+  const showsCards = useTeamCards(team?.id || player.team_id);
 
   const { user, profile, loading: authLoading } = useAuth();
   const { hasPermission, loading: authzLoading } = useAuthorization();
@@ -504,6 +507,46 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
   };
 
   // Container with perspective for 3D effect
+  // The team's choice is not known yet: hold the space rather than flash a card that is turned off.
+  if (showsCards === undefined) {
+    return <div className="h-[300px] w-full max-w-xs animate-pulse rounded-xl bg-muted" aria-hidden="true" />;
+  }
+  if (!showsCards) {
+    return (
+      <div className="w-full max-w-xs mx-auto space-y-2">
+        <PlayerCard
+          player={player}
+          showSubscription={isUserStaffContext}
+          {...(canManageCard
+            ? {
+                ...(onEdit ? { onEdit } : {}),
+                ...(onManageParents ? { onManageParents } : {}),
+                ...(onUpdatePhoto ? { onUpdatePhoto } : {}),
+                ...(onDeletePhoto ? { onDeletePhoto } : {}),
+                ...(onManageAttributes ? { onManageAttributes } : {}),
+                ...(onManageObjectives ? { onManageObjectives } : {}),
+                ...(onManageComments ? { onManageComments } : {}),
+                ...(onViewStats ? { onViewStats } : {}),
+                ...(onViewHistory ? { onViewHistory } : {}),
+              }
+            : {})}
+          {...(isUserStaffContext
+            ? {
+                ...(onRemoveFromSquad ? { onRemoveFromSquad } : {}),
+                ...(onTransferPlayer ? { onTransfer: onTransferPlayer } : {}),
+                ...(onLeaveTeam ? { onLeave: onLeaveTeam } : {}),
+              }
+            : {})}
+        />
+        {onClose && (
+          <Button variant="secondary" className="w-full" onClick={onClose}>
+            Close
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-[320px] mx-auto aspect-[2/3]" style={{ perspective: '1000px' }}>
       <div 

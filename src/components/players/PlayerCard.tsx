@@ -25,6 +25,8 @@ interface PlayerCardProps {
   onResurrect?: (player: Player) => void;
   onDelete?: (player: Player) => void;
   onUpdatePhoto?: (player: Player, file: File) => void;
+  onDeletePhoto?: (player: Player) => void;
+  onRemoveFromSquad?: (player: Player) => void;
 }
 
 export const PlayerCard: React.FC<PlayerCardProps> = ({
@@ -41,6 +43,8 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
   onResurrect,
   onDelete,
   onUpdatePhoto,
+  onDeletePhoto,
+  onRemoveFromSquad,
   inactive = false,
   showSubscription = true
 }) => {
@@ -301,10 +305,22 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                         View History
                       </Button>
                     )}
+                    {onDeletePhoto && player.photoUrl && (
+                      <Button variant="ghost" size="sm" onClick={() => {onDeletePhoto(player); setShowSettings(false);}} className="justify-start text-xs h-7">
+                        <Trash2 className="h-3 w-3 mr-2" />
+                        Remove Photo
+                      </Button>
+                    )}
                     {onTransfer && (
                       <Button variant="ghost" size="sm" onClick={() => {onTransfer(player); setShowSettings(false);}} className="justify-start text-xs h-7">
                         <ArrowRightLeft className="h-3 w-3 mr-2" />
                         Transfer Player
+                      </Button>
+                    )}
+                    {onRemoveFromSquad && (
+                      <Button variant="ghost" size="sm" onClick={() => {onRemoveFromSquad(player); setShowSettings(false);}} className="justify-start text-xs h-7 text-red-600">
+                        <UserMinus className="h-3 w-3 mr-2" />
+                        Remove from Squad
                       </Button>
                     )}
                     {onLeave && (

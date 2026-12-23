@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MenuButton } from "@/components/native";
 import { PlayerCard } from "@/components/PlayerCard";
+import { PlainProfile } from "@/components/PlainProfile";
 import { StyleBadge } from "@/components/StyleBadge";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
@@ -155,8 +156,8 @@ export default function PlayerScreen() {
 
   const header = (
     <View className="px-margin">
-      <PlayerCard player={player} onChanged={() => void load()} />
-      {fitness ? <Text className="mt-item text-center text-[17px] font-semibold leading-[22px] text-destructive">{fitness}</Text> : null}
+      {player.card.shown ? <PlayerCard player={player} onChanged={() => void load()} /> : <PlainProfile player={player} />}
+      {fitness ? <Text className={`mt-item text-[17px] font-semibold leading-[22px] text-destructive ${player.card.shown ? "text-center" : ""}`}>{fitness}</Text> : null}
 
       {totals ? (
         <>

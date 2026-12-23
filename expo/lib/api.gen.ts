@@ -1183,6 +1183,7 @@ export interface GetPlayerOutput {
     imageUrl: string | null;
   }[];
   card: {
+    shown: boolean;
     design: string;
     ratings: {
       key: string;
@@ -1474,6 +1475,7 @@ export interface GetTeamSettingsOutput {
   managerEmail: string;
   managerPhone: string;
   nameDisplay: string;
+  playerCards: boolean;
   joinCode: string | null;
   joinCodeExpires: string | null;
   plan: string;
@@ -2517,6 +2519,7 @@ export interface SaveTeamSettingsInput {
       | "hide_delete_button_from_parents";
     on: boolean;
   }[];
+  playerCards?: boolean;
   newJoinCode?: boolean;
 }
 export interface SaveTeamSettingsOutput {
@@ -2533,6 +2536,7 @@ export interface SaveTeamSettingsOutput {
   managerEmail: string;
   managerPhone: string;
   nameDisplay: string;
+  playerCards: boolean;
   joinCode: string | null;
   joinCodeExpires: string | null;
   plan: string;
@@ -2542,7 +2546,7 @@ export interface SaveTeamSettingsOutput {
     on: boolean;
   }[];
 }
-/** Changes a team's details, one or more privacy switches, or makes a new join code; the team's staff only */
+/** Changes a team's details, one or more privacy switches, whether players have cards, or makes a new join code; the team's staff only */
 export function saveTeamSettings(input: SaveTeamSettingsInput): Promise<SaveTeamSettingsOutput> {
   return api.post<SaveTeamSettingsOutput>(`/api/public/team-settings`, input);
 }

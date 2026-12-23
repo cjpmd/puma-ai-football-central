@@ -27,6 +27,7 @@
 - [x] Phone app: line-ups drawn in the team's own shirts, sized to the game format, with the team name on the boards and names shown the way the team chose
 - [x] Kit designer (phone and website): one shirt drawing for both, five more patterns, number colour, collar and sleeve length
 - [x] Phone app: Home tab (replies, your players, quick actions, coming up, results as one card per event); drag and drop line-ups with a bench and time on the pitch; player cards in six designs with ratings, play styles and actions on the back; kit cards, a squad size table with order totals and export; a short splash after signing in
+- [x] A team can turn player cards off for plain profiles (website and phone, Team settings)
 - [x] A team's choice of how player names are shown applies on every screen of the phone app and the website; players who would read the same get an extra initial
 - [x] One sign-up on the phone and the website: an account, then join with any code, start a team or start a club; the phone can start a team
 - [ ] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds

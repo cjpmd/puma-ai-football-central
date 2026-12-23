@@ -5632,6 +5632,9 @@
           "card": {
             "type": "object",
             "properties": {
+              "shown": {
+                "type": "boolean"
+              },
               "design": {
                 "type": "string"
               },
@@ -5679,6 +5682,7 @@
               }
             },
             "required": [
+              "shown",
               "design",
               "ratings",
               "age",
@@ -7046,6 +7050,10 @@
           "nameDisplay": {
             "type": "string"
           },
+          "playerCards": {
+            "default": true,
+            "type": "boolean"
+          },
           "joinCode": {
             "anyOf": [
               {
@@ -7108,6 +7116,7 @@
           "managerEmail",
           "managerPhone",
           "nameDisplay",
+          "playerCards",
           "joinCode",
           "joinCodeExpires",
           "plan",
@@ -12211,7 +12220,7 @@
       "method": "POST",
       "path": "/api/public/team-settings",
       "file": "src/routes/api/public/team-settings.ts",
-      "summary": "Changes a team's details, one or more privacy switches, or makes a new join code; the team's staff only",
+      "summary": "Changes a team's details, one or more privacy switches, whether players have cards, or makes a new join code; the team's staff only",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -12346,6 +12355,9 @@
               ]
             }
           },
+          "playerCards": {
+            "type": "boolean"
+          },
           "newJoinCode": {
             "type": "boolean"
           }
@@ -12420,6 +12432,10 @@
           "nameDisplay": {
             "type": "string"
           },
+          "playerCards": {
+            "default": true,
+            "type": "boolean"
+          },
           "joinCode": {
             "anyOf": [
               {
@@ -12482,6 +12498,7 @@
           "managerEmail",
           "managerPhone",
           "nameDisplay",
+          "playerCards",
           "joinCode",
           "joinCodeExpires",
           "plan",
@@ -13226,6 +13243,7 @@
     "src/lib/phone-data.server.ts": "sha256:160af6feae2841778d4ee49cfecf53a9d82e4169f6566ff316f5aa00b45764ce",
     "src/lib/phone-match.server.ts": "sha256:a52bc4ea6e421012147d9399cfd041016c0abbdccef77fcf2452485c7eb384fa",
     "src/lib/phone-rules.ts": "sha256:6de28f77cc7f0dae25bbc01040185fd59dadaa5b280550896fd2447b2c94fb20",
+    "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -13256,7 +13274,7 @@
     "src/routes/api/public/player-card.ts": "sha256:9e24166e163725ea5f827cade7066de23c0cbd5779e918733b965c8b138f2e30",
     "src/routes/api/public/player-development.ts": "sha256:65fafb9b82b5060267e4e2a05721525aebedae27337eb06b40043ca7a9bcb47b",
     "src/routes/api/public/player-play-styles.ts": "sha256:9f60207ee9eaa013a82169eb36c052da1eee33053512af1b5e88c2f48f7c7522",
-    "src/routes/api/public/players.$id.ts": "sha256:866750f45d138e65184751e757503411f3cf3c6b859c9d99989e7929f08e9426",
+    "src/routes/api/public/players.$id.ts": "sha256:9ed0b013b9c033c630de8fe8d719e01bf8585cf615ef219ec265936e5e655a57",
     "src/routes/api/public/players.ts": "sha256:12256ea1b7b3aab13e6da005aef41de5b627fe95ca6652a14992c76ad0c276ff",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
@@ -13264,7 +13282,7 @@
     "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
     "src/routes/api/public/squad.ts": "sha256:7f791fbf8544effe9b6eb3527da5e7924c965558ed350498a1a67f5462d60e5a",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
-    "src/routes/api/public/team-settings.ts": "sha256:3307911c7174ebf07843a72bdbc0802f3090aca494e69b0ee400fd864d677bff",
+    "src/routes/api/public/team-settings.ts": "sha256:6e68e317466bf7dbc62e64b97179bffa2d91b8335cdc58f79bf5ac024b6b497b",
     "src/routes/api/public/team-setup.ts": "sha256:03aea8e24754f7b8ffd11e81f6a461efaba837db7107e201526c3b5d6670fd53",
     "src/routes/api/public/team-split.ts": "sha256:d02e6bf8d4e25048fd252d983814aa9a5e2e01ae2254b199cc4e49aaa5b7f635",
     "src/routes/api/public/teams.ts": "sha256:70ccaaa0f540fcc710f04fca6f261eae22dd7cef8b260f55cb47b2c2fc88c505",
