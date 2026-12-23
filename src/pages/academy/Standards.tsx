@@ -78,7 +78,6 @@ function StandardsBody({ academy }: AcademyContext) {
         return (
           <>
             <PageTitle title={needing === 0 ? 'Every standard has evidence' : `${needing} of ${rows.length} standards need attention`} detail={`${levelLabel[academy.level as Level]}, ${academy.standards_season} criteria`} action={<Button className="min-h-11" onClick={download} disabled={rows.length === 0}>Download evidence</Button>} />
-            {academy.level === 'performance' ? <p className="rounded-xl bg-amber-500/20 p-4 text-sm">Only the wellbeing and medical standards are listed for this level so far. Sections 1 to 4 still need adding from the Scottish FA's criteria.</p> : null}
             <Panel>
               {rows.length === 0 ? <Empty>No standards are listed for this level and season yet.</Empty> : (
                 <ul className="divide-y divide-border">

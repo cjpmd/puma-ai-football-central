@@ -6757,6 +6757,17 @@
                       "type": "null"
                     }
                   ]
+                },
+                "playDown": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -6765,7 +6776,8 @@
                 "squadNumber",
                 "goalkeeper",
                 "going",
-                "fitness"
+                "fitness",
+                "playDown"
               ],
               "additionalProperties": false
             }
@@ -12372,6 +12384,17 @@
                       "type": "null"
                     }
                   ]
+                },
+                "playDown": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -12380,7 +12403,8 @@
                 "squadNumber",
                 "goalkeeper",
                 "going",
-                "fitness"
+                "fitness",
+                "playDown"
               ],
               "additionalProperties": false
             }
@@ -13850,6 +13874,7 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/data/fifaPlayStyles.ts": "sha256:0cd0ecb21eb80f09dc587b54bb409e30dae1ad526004d452a63fe2fba5dd6ab4",
     "src/lib/academy/alert.ts": "sha256:4ae1e401aaf2d3d66ffad4bb2c70fc3555b8e1437c0c5e9396142a06c558d942",
+    "src/lib/academy/playDown.ts": "sha256:2701c5b6bb1267f64b1b82766c16dafa0c09c9adc52c01e636d287d91454d933",
     "src/lib/academy/rules.ts": "sha256:7f1a2fe2b59d459a85ac022165f1becb115a6f55ef660e408c9e6d4c56ee3983",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
@@ -13899,7 +13924,7 @@
     "src/routes/api/public/players.ts": "sha256:12256ea1b7b3aab13e6da005aef41de5b627fe95ca6652a14992c76ad0c276ff",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
-    "src/routes/api/public/selection.ts": "sha256:8bc12de56c4889dd9d7a00516c9a0cba074ab5b7d64a8b9c3377c31c44429b9a",
+    "src/routes/api/public/selection.ts": "sha256:352019994e1b0bd0318b9af532e8349cee04ae2dfbc3d27cb89428d6ed96bbf9",
     "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
     "src/routes/api/public/squad.ts": "sha256:0b4bdd36772feead335bfcf40421e3f8260053941c28aede0dea44b1c2c70f9f",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",

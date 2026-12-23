@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { bandOf, growthPerYear, nextWindow, quarterStart, summarise, type Measurement } from '@/lib/academy/growth';
 import { accessFrom, addDays, areasFor, localDay, problemText, reviewState, seasonOf } from '@/lib/academy/rules';
+import { playDownProblems } from '@/lib/academy/playDown';
 import { countGrowth, countParentReviews, toCsv, writtenState } from '@/lib/academy/standards';
 
 const at = (measured_on: string, height_cm: number, extra: Partial<Measurement> = {}): Measurement => ({ measured_on, height_cm, predicted_adult_cm: null, joint_pain: null, ...extra });
@@ -74,6 +75,15 @@ describe('standards', () => {
   });
   it('downloads text safely into a spreadsheet', () => {
     expect(toCsv([['=HYPERLINK("x")', 'He said "yes", twice']])).toBe('"\'=HYPERLINK(""x"")","He said ""yes"", twice"');
+  });
+});
+
+describe('playing down', () => {
+  const row = (player_id: string, status: string, submitted_on: string, expires_on: string | null = null) => ({ player_id, status, submitted_on, expires_on });
+  it('goes by the newest application and the day of the match', () => {
+    const found = playDownProblems([row('a', 'submitted', '2026-12-01'), row('b', 'approved', '2026-10-01', '2027-01-02'), row('c', 'declined', '2026-10-01'), row('c', 'approved', '2026-12-01', '2027-03-01'), row('d', 'declined', '2026-01-01')], '2027-01-02');
+    expect([...found.keys()]).toEqual(['a']);
+    expect(playDownProblems([row('b', 'approved', '2026-10-01', '2027-01-02')], '2027-01-03').get('b')).toBe("can't play down, approval ended 2 January");
   });
 });
 

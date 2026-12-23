@@ -25,6 +25,7 @@ import { useMobileDetection } from '@/hooks/useMobileDetection';
 import { AvailabilityDrivenSquadManagement } from './AvailabilityDrivenSquadManagement';
 import { loadAnswers, withAnswers } from '@/lib/event-availability';
 import { getFormationsByFormat, getPositionsForFormation, startingFormation } from '@/utils/formationUtils';
+import { PlayDownNotice } from '@/components/academy/PlayDownNotice';
 import { EventStaffAssignmentSection } from './EventStaffAssignmentSection';
 import { AITeamBuilderDialog } from './AITeamBuilderDialog';
 import { useTeamPrivacy } from '@/hooks/useTeamPrivacy';
@@ -1080,6 +1081,8 @@ return (
               )}
             </div>
           </div>
+
+        {!isTrainingEvent && !isFormationReadOnly && currentTeam && <PlayDownNotice players={currentTeam.squadPlayers} day={event.date.slice(0, 10)} />}
 
         {/* Persistent 3-box hero - all tabs (mobile, non-training) */}
         {isMobile && !isTrainingEvent && currentTeam && (

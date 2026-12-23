@@ -1406,6 +1406,7 @@ export interface GetSelectionOutput {
     goalkeeper: boolean;
     going: boolean | null;
     fitness: string | null;
+    playDown: string | null;
   }[];
   teams: {
     number: number;
@@ -2516,6 +2517,7 @@ export interface SaveSelectionOutput {
     goalkeeper: boolean;
     going: boolean | null;
     fitness: string | null;
+    playDown: string | null;
   }[];
   teams: {
     number: number;

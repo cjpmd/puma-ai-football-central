@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import type { Json } from "@/integrations/supabase/types";
+import { playDownProblems } from "@/lib/academy/playDown";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { LineupLook } from "@/lib/api-schemas/phone";
 import { loadCaller, playerNames, requireTeamStaff } from "@/lib/phone-data.server";
@@ -27,8 +28,9 @@ const Selection = z.object({
   defaultMinutes: z.number(),
   formations: z.array(z.object({ id: z.string(), positions: z.array(z.object({ name: z.string(), short: z.string(), x: z.number(), y: z.number() })) })),
   categories: z.array(z.object({ id: z.uuid(), name: z.string() })),
-  // going: the player's reply to this event; null when there is none yet.
-  squad: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), going: z.boolean().nullable(), fitness: z.string().nullable() })),
+  // going: the player's reply to this event; null when there is none yet. playDown: why an academy player may not play
+  // down an age group on the day; null when nothing stands in the way or nothing is recorded.
+  squad: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), going: z.boolean().nullable(), fitness: z.string().nullable(), playDown: z.string().nullable().default(null) })),
   teams: z.array(Team),
   look: LineupLook,
 });
@@ -43,7 +45,7 @@ interface Placed {
 }
 
 async function loadSelection(supabase: Db, userId: string, eventId: string): Promise<z.input<typeof Selection>> {
-  const found = await supabase.from("events").select("id, team_id, title, game_format, game_duration, kit_selection").eq("id", eventId).maybeSingle();
+  const found = await supabase.from("events").select("id, team_id, title, date, event_type, game_format, game_duration, kit_selection").eq("id", eventId).maybeSingle();
   if (found.error) throw found.error;
   if (!found.data) throw apiError(404, "Event not found");
   const event = found.data;
@@ -75,6 +77,10 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
   const inSquad = new Set(squad.map((player) => player.id));
   const replied = new Map((replies.data ?? []).map((row) => [row.player_id, goingFromStatus(row.status)]));
   const defaultMinutes = event.game_duration ?? team.data?.game_duration ?? 90;
+
+  // Picking a team still works when this can't be read.
+  const applied = await supabase.from("academy_play_down").select("player_id, status, submitted_on, expires_on").in("player_id", [...inSquad]);
+  const playDown = event.event_type === "training" ? new Map<string, string>() : playDownProblems(applied.data ?? [], event.date.slice(0, 10));
 
   const teams: z.input<typeof Team>[] = [];
   for (const row of rows.data ?? []) {
@@ -129,6 +135,7 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
       goalkeeper: player.type === "goalkeeper",
       going: replied.get(player.id) ?? null,
       fitness: player.availability,
+      playDown: playDown.get(player.id) ?? null,
     })),
     teams,
     look: { teamName: team.data?.name ?? "", gameFormat, ...lineupKits(team.data?.kit_designs, event.kit_selection) },

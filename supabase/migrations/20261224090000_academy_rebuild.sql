@@ -872,8 +872,8 @@ CREATE POLICY "academy_evidence_select" ON public.academy_evidence FOR SELECT TO
 CREATE POLICY "academy_evidence_write" ON public.academy_evidence FOR ALL TO authenticated
   USING (public.is_academy_head(academy_id)) WITH CHECK (public.is_academy_head(academy_id));
 
--- In our own words, from the Scottish FA's 2025/26 minimum criteria. Performance has only the sections that could be read
--- with certainty; sections 1 to 4 still need adding.
+-- In our own words, from the Scottish FA's 2025/26 minimum criteria, the latest published. A selection, not
+-- every criterion. Performance shares the wording of Performance (Progressive) for the ones listed here.
 INSERT INTO public.academy_standards (framework, level, season, code, title, measure, target, sort)
 SELECT 'cas', l.level, '2025/26', s.code, s.title, s.measure, s.target, s.sort
 FROM (VALUES
@@ -888,7 +888,8 @@ FROM (VALUES
   ('performance_progressive', '1.6', 'Written education plan, reviewed every year', NULL, NULL, 40),
   ('performance_progressive', '2.7', '15 hours of CPD a year for full-time coaches', NULL, NULL, 50)
 ) AS s(only_level, code, title, measure, target, sort)
-JOIN (VALUES ('elite'), ('performance_progressive')) AS l(level) ON l.level = s.only_level
+JOIN (VALUES ('elite', 'elite'), ('performance_progressive', 'performance_progressive'), ('performance', 'performance_progressive')) AS l(level, wording)
+  ON l.wording = s.only_level
 UNION ALL
 SELECT 'cas', l.level, '2025/26', s.code, s.title, s.measure, NULL, s.sort
 FROM (VALUES
@@ -896,7 +897,7 @@ FROM (VALUES
   ('4.5', 'Written recruitment plan', NULL, 70),
   ('4.6', 'Recruitment and exit database', NULL, 80),
   ('4.7', 'Player identification and evaluation system', NULL, 90)
-) AS s(code, title, measure, sort) CROSS JOIN (VALUES ('elite'), ('performance_progressive')) AS l(level)
+) AS s(code, title, measure, sort) CROSS JOIN (VALUES ('elite'), ('performance_progressive'), ('performance')) AS l(level)
 UNION ALL
 SELECT 'cas', l.level, '2025/26', s.code, s.title, s.measure, NULL, s.sort
 FROM (VALUES
