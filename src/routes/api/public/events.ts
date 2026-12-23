@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiDelete, apiError, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
+import { sendEventAlert } from "@/lib/event-alerts";
 import { EVENT_TYPES, eventTitle, repeatDates } from "@/lib/phone-rules";
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -166,6 +167,9 @@ export const Route = createFileRoute("/api/public/events")({
               }
             }
           }
+          // One alert however often the event repeats, and none to whoever has just made it.
+          const alerted = [...new Set(asked.flatMap((person) => (person.user_id && person.user_id !== userId ? [person.user_id] : [])))];
+          await sendEventAlert(supabase, { id: eventId, title: fields.title, opponent: fields.opponent, date: dates[0]!, startTime: fields.start_time, place: fields.location, count: dates.length }, alerted);
           return { id: eventId, created: eventIds.length };
         },
       }),

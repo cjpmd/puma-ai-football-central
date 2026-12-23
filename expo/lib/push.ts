@@ -9,6 +9,15 @@ import { defineNotifications } from "./os/notifications";
 
 export const reminders = defineNotifications({
   fixture: { label: "Fixture reminders" },
+  // "reply" is also the name the backend gives an alert that asks for one. The buttons open the app: a reply saved
+  // unseen could fail unseen, and on Android it is lost when the app is closed.
+  reply: {
+    label: "Replies needed",
+    actions: [
+      { id: "going", title: "Going", opensApp: true },
+      { id: "out", title: "Can't make it", opensApp: true },
+    ],
+  },
 });
 
 export const pushCapable = Platform.OS === "ios" || Platform.OS === "android";
@@ -49,6 +58,8 @@ export async function forgetThisPhone(): Promise<void> {
 
 /** The event an alert from the club is about, or null for anything else (the app's own reminders included). */
 export function eventIdFromAlert(response: Notifications.NotificationResponse): string | null {
+  // One that asks for a reply is handled with the app's own, buttons and all.
+  if (response.notification.request.content.categoryIdentifier === "reply") return null;
   const data = response.notification.request.content.data as Record<string, unknown> | null | undefined;
   if (!data || data["lov"]) return null;
   const id = data["eventId"];

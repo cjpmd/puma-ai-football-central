@@ -18,7 +18,19 @@ export interface Reminder {
   fixtureId: string;
   title: string;
   body?: string;
+  /** One reply is missing, so the reminder itself can take it. */
+  ask: boolean;
   at: Date;
+}
+
+/**
+ * Which reply an alert's button answers: the only one there is, or the only one missing. Null when it could mean
+ * more than one person, so nobody is answered for by mistake.
+ */
+export function replyMeant<T extends { going: boolean | null }>(replies: readonly T[]): T | null {
+  if (replies.length === 1) return replies[0]!;
+  const missing = replies.filter((reply) => reply.going === null);
+  return missing.length === 1 ? missing[0]! : null;
 }
 
 const DAY = 24 * 60 * 60_000;
@@ -45,6 +57,7 @@ export function planReminders(fixtures: Remindable[], now: Date, limit = 24): Re
           fixtureId: fixture.id,
           title: `Reply needed: ${name}`,
           body: fixture.startTime ? `Tomorrow at ${fixture.startTime}. Say if you're going.` : "Tomorrow. Say if you're going.",
+          ask: fixture.replies.filter((reply) => reply.going === null).length === 1,
           at: evening,
         });
       }
@@ -59,6 +72,7 @@ export function planReminders(fixtures: Remindable[], now: Date, limit = 24): Re
           fixtureId: fixture.id,
           title: fixture.startTime ? `${name} at ${fixture.startTime}` : `${name} today`,
           ...(details ? { body: details } : {}),
+          ask: false,
           at,
         });
       }

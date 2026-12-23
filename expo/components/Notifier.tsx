@@ -2,22 +2,25 @@ import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
+import { useToast } from "@/components/ui/Toast";
+import { getFixture, setAvailability } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { eventIdFromAlert, pushCapable, registerThisPhone, reminders } from "@/lib/push";
-import { planReminders } from "@/lib/reminders";
+import { planReminders, replyMeant } from "@/lib/reminders";
 
 /** Keeps this phone's reminders in step with the fixtures, registers it for the club's alerts, and opens the fixture a notification was about. */
 export function Notifier() {
   const router = useRouter();
-  const { signedIn, upcoming, now, me } = useClub();
+  const toast = useToast();
+  const { signedIn, upcoming, now, me, refresh } = useClub();
   const { allowed } = useNotificationPermission();
 
   const plan = useMemo(
     () =>
       (signedIn ? planReminders(upcoming, now) : []).map((reminder) => ({
         id: reminder.id,
-        kind: "fixture" as const,
+        kind: reminder.ask ? ("reply" as const) : ("fixture" as const),
         title: reminder.title,
         ...(reminder.body ? { body: reminder.body } : {}),
         at: reminder.at,
@@ -29,25 +32,45 @@ export function Notifier() {
   reminders.useSchedule(plan);
 
   // A tap can arrive before the saved session has been read; it waits here until the fixture can open.
-  const waiting = useRef<string | null>(null);
+  const waiting = useRef<{ id: string; going: boolean | null } | null>(null);
+  /** Opens the event, saving the reply first when one of the buttons was pressed. */
   const open = useCallback(
-    (id: string) => {
+    async (id: string, going: boolean | null = null) => {
       if (!signedIn) {
-        waiting.current = id;
+        waiting.current = { id, going };
         return;
       }
       waiting.current = null;
+      let message: string | null = null;
+      if (going !== null) {
+        try {
+          const reply = replyMeant((await getFixture({ id })).fixture.replies);
+          if (reply) {
+            await setAvailability({ eventId: id, playerId: reply.playerId, going });
+            message = `${reply.playerId === null ? "You're" : `${reply.name} is`} ${going ? "going" : "not going"}`;
+            void refresh();
+          } else message = "Choose who this reply is for.";
+        } catch {
+          message = "That reply wasn't saved. Try again here.";
+        }
+      }
       router.push({ pathname: "/event/[id]", params: { id } });
+      if (message) toast.show({ message });
     },
-    [signedIn, router],
+    [signedIn, router, refresh, toast],
   );
   useEffect(() => {
-    if (signedIn && waiting.current) open(waiting.current);
+    if (signedIn && waiting.current) void open(waiting.current.id, waiting.current.going);
   }, [signedIn, open]);
 
   reminders.useAction("fixture", (event) => {
     const id = event.data["fixtureId"];
-    if (typeof id === "string") open(id);
+    if (typeof id === "string") void open(id);
+  });
+  reminders.useAction("reply", (event) => {
+    // The phone's own reminder names the fixture, the club's alert names the event: the same thing.
+    const id = event.data["fixtureId"] ?? event.data["eventId"];
+    if (typeof id === "string" && id) void open(id, event.action === "going" ? true : event.action === "out" ? false : null);
   });
 
   const seen = useRef(new Set<string>());
@@ -58,7 +81,7 @@ export function Notifier() {
       if (seen.current.has(key)) return;
       seen.current.add(key);
       const id = eventIdFromAlert(response);
-      if (id) open(id);
+      if (id) void open(id);
     };
     const subscription = Notifications.addNotificationResponseReceivedListener(handle);
     // The app may have been opened by the tap itself.

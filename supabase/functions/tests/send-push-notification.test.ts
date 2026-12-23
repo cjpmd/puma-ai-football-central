@@ -44,6 +44,17 @@ test(`${FN}: user with no device tokens is a safe no-op`, async () => {
   );
 });
 
+test(`${FN}: a person can't alert anyone else without running their team`, async () => {
+  const someoneElse = crypto.randomUUID();
+  const own = await invoke(FN, { token: ctx.user.token, body: { userIds: [someoneElse], title: 'edge test', body: 'edge test' } });
+  assertStatus(own, 403, 'no event, someone else');
+  const event = await invoke(FN, {
+    token: ctx.user.token,
+    body: { eventId: crypto.randomUUID(), userIds: [ctx.user.id], title: 'edge test', body: 'edge test' },
+  });
+  assertStatus(event, 403, 'an event the caller does not run');
+});
+
 rateLimitBurnTest(FN, {
   quota: 30, // rate_limiting_config: push_notification_send 30/hour
   body: {}, // resolves to "no users to notify" — nothing is sent
