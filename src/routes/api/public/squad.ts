@@ -14,6 +14,8 @@ const Squad = z.object({
   record: z
     .object({ played: z.number(), won: z.number(), drawn: z.number(), lost: z.number(), scored: z.number(), conceded: z.number() })
     .nullable(),
+  // The caller coaches this team and it is an academy squad: there is a before-training list to open.
+  academy: z.boolean().default(false),
 });
 
 export const Route = createFileRoute("/api/public/squad")({
@@ -28,11 +30,13 @@ export const Route = createFileRoute("/api/public/squad")({
           const caller = await loadCaller(supabase, userId);
           requireTeamAccess(caller, input.teamId);
 
-          const [players, team, showScores, shown] = await Promise.all([
+          const [players, team, showScores, shown, academy] = await Promise.all([
             supabase.from("players").select("id, name, squad_number, type, photo_url, status").eq("team_id", input.teamId).order("squad_number").limit(200),
             supabase.from("teams").select("season_start, season_end").eq("id", input.teamId).maybeSingle(),
             scoresVisible(supabase, caller, input.teamId),
             playerNames(supabase, [input.teamId]),
+            // Only the academy's staff get a row. When it can't be read the squad still opens.
+            supabase.from("academy_squads").select("team_id").eq("team_id", input.teamId).maybeSingle(),
           ]);
           if (players.error) throw players.error;
           if (team.error) throw team.error;
@@ -66,6 +70,7 @@ export const Route = createFileRoute("/api/public/squad")({
                 profile: caller.isAdmin || isTeamStaff(caller, input.teamId) || caller.players.some((linked) => linked.id === player.id),
               })),
             record,
+            academy: isTeamStaff(caller, input.teamId) && !academy.error && academy.data !== null,
           };
         },
       }),

@@ -345,7 +345,7 @@ export default function SelectionScreen() {
         return (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${player.name}, number ${player.squadNumber}, ${reply}${fit ? `, ${fit}` : ""}${where ? `, ${where}` : ", not picked"}`}
+            accessibilityLabel={`${player.name}, number ${player.squadNumber}, ${reply}${fit ? `, ${fit}` : ""}${player.playDown ? `, ${player.playDown}` : ""}${where ? `, ${where}` : ", not picked"}`}
             onPress={() => {
               tick();
               if (held && "slot" in held) {
@@ -365,6 +365,7 @@ export default function SelectionScreen() {
               <Text className={player.going === true ? "text-[13px] leading-[16px] text-success" : "text-[13px] leading-[16px] text-muted-foreground"}>
                 {[reply, fit, player.goalkeeper ? "Goalkeeper" : null].filter(Boolean).join(" · ")}
               </Text>
+              {player.playDown ? <Text className="text-[13px] leading-[16px] text-destructive">{`${player.playDown.charAt(0).toUpperCase()}${player.playDown.slice(1)}`}</Text> : null}
             </View>
             <Text className={place ? "font-display-semi text-[17px] leading-[22px] text-primary" : "text-[15px] leading-[20px] text-muted-foreground"}>{where}</Text>
           </Pressable>

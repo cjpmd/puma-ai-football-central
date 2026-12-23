@@ -258,7 +258,12 @@ export default function PlayerScreen() {
         );
       })}
 
-      <Button variant="tinted" className="mt-pause min-h-[52px]" onPress={() => router.push({ pathname: "/training/[playerId]", params: { playerId: id } })}>
+      {player.academyPlan ? (
+        <Button className="mt-pause min-h-[52px]" onPress={() => router.push({ pathname: "/academy/plan", params: { playerId: id } })}>
+          Academy plan
+        </Button>
+      ) : null}
+      <Button variant="tinted" className={player.academyPlan ? "mt-stack min-h-[52px]" : "mt-pause min-h-[52px]"} onPress={() => router.push({ pathname: "/training/[playerId]", params: { playerId: id } })}>
         Individual training
       </Button>
 

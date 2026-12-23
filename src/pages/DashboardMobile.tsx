@@ -4,12 +4,13 @@ import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Calendar, Users, Plus, User, Link2, AlertCircle, Check, ChevronRight, ChevronDown, TrendingUp, Settings, Building2 } from 'lucide-react';
+import { Calendar, Users, Plus, User, Link2, AlertCircle, Check, ChevronRight, ChevronDown, TrendingUp, Settings, Building2, BookOpen } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Link, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTeamContext } from '@/contexts/TeamContext';
-import { useState, useEffect, useMemo } from 'react';
+import { Fragment, useState, useEffect, useMemo } from 'react';
+import { useMyAcademies } from '@/hooks/useMyAcademies';
 import { supabase } from '@/integrations/supabase/client';
 import { staleLabel } from '@/lib/offlineCache';
 import { useDashboardData, EMPTY_DASHBOARD } from '@/hooks/useDashboardData';
@@ -38,6 +39,7 @@ export default function DashboardMobile() {
   const navigate = useNavigate();
   const { teams, allTeams, connectedPlayers, profile, user, clubs } = useAuth();
   const { currentTeam, viewMode, availableTeams, setCurrentTeam, setViewMode } = useTeamContext();
+  const myAcademies = useMyAcademies();
   const { toast } = useToast();
   const { hasStaffAccess, isRestrictedParent, isRestrictedPlayer } = useEffectiveRole();
   const [showEditProfile, setShowEditProfile] = useState(false);
@@ -685,6 +687,21 @@ export default function DashboardMobile() {
                 <div className="h-px bg-white/10 mx-4" />
               </>
             )}
+
+            {myAcademies.map((academy) => (
+              <Fragment key={academy.id}>
+                <Link to={`/academy/${academy.id}`} className="w-full flex items-center justify-between px-4 py-2.5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+                      <BookOpen className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="text-sm text-white">{academy.name}</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-white/40" />
+                </Link>
+                <div className="h-px bg-white/10 mx-4" />
+              </Fragment>
+            ))}
 
             {/* Club Management - for users with clubs */}
             {clubs && clubs.length > 0 && (

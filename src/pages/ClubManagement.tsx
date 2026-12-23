@@ -21,7 +21,6 @@ import { LinkedClubCard } from '@/components/clubs/LinkedClubCard';
 import { YearGroupManagement } from '@/components/clubs/YearGroupManagement';
 import { ClubAcademySection } from '@/components/clubs/ClubAcademySection';
 import { useAuth } from '@/contexts/AuthContext';
-import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase as supabaseClient } from '@/integrations/supabase/client';
 const supabase = supabaseClient as any;
@@ -30,7 +29,6 @@ import { PlusCircle, Settings, Users, Building, Eye } from 'lucide-react';
 
 export const ClubManagement = () => {
   const { clubs, refreshUserData, teams, user } = useAuth();
-  const { isGlobalAdmin } = useAuthorization();
   const navigate = useNavigate();
   const [linkedClubs, setLinkedClubs] = useState<Club[]>([]);
   const [isClubDialogOpen, setIsClubDialogOpen] = useState(false);
@@ -290,7 +288,6 @@ export const ClubManagement = () => {
                       clubId={selectedClubData.id}
                       clubName={selectedClubData.name}
                       userGroupTier={selectedClubData.userGroupTier}
-                      isClubAdmin={!selectedClubData.isReadOnly && (isGlobalAdmin || selectedClubData.userRole === 'club_admin' || selectedClubData.userRole === 'club_chair')}
                     />
                   </TabsContent>
                 </Tabs>

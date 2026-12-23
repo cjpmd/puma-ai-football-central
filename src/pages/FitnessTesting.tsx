@@ -4,8 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { supabase as supabaseClient } from '@/integrations/supabase/client';
-const supabase = supabaseClient as any;
+import { supabase } from '@/integrations/supabase/client';
+import { LoadProblem } from '@/components/academy/parts';
 import FitnessTestModal from '@/components/fitness/FitnessTestModal';
 
 export interface Benchmark {
@@ -48,63 +48,76 @@ export default function FitnessTesting() {
   const qc = useQueryClient();
   const [showModal, setShowModal] = useState(false);
 
-  const { data: players = [] } = useQuery({
+  const { data: players = [], error: playersError, refetch: refetchPlayers } = useQuery({
     queryKey: ['players-fitness'],
     queryFn: async () => {
-      const { data } = await supabase.from('players').select('id, name, position, squad_number');
-      return data ?? [];
+      const { data, error } = await supabase.from('players').select('id, name, squad_number, team_id');
+      if (error) throw error;
+      return data;
     },
   });
 
-  const { data: maturation = [] } = useQuery({
+  const { data: maturation = [], error: maturationError, refetch: refetchMaturation } = useQuery({
     queryKey: ['maturation-records'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('maturation_record')
         .select('player_id, bio_age_estimate, recorded_date')
         .order('recorded_date', { ascending: false });
-      return data ?? [];
+      if (error) throw error;
+      return data;
     },
   });
 
-  const { data: benchmarks = [] } = useQuery({
+  const { data: benchmarks = [], error: benchmarksError, refetch: refetchBenchmarks } = useQuery({
     queryKey: ['fitness-benchmarks'],
     queryFn: async () => {
-      const { data } = await supabase.from('fitness_benchmark').select('*');
-      return (data ?? []) as Benchmark[];
+      const { data, error } = await supabase.from('fitness_benchmark').select('*');
+      if (error) throw error;
+      return data;
     },
   });
 
-  const { data: results = [] } = useQuery({
+  const { data: results = [], error: resultsError, refetch: refetchResults } = useQuery({
     queryKey: ['fitness-results'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('fitness_test_result')
         .select('*')
         .order('test_date', { ascending: false });
-      return data ?? [];
+      if (error) throw error;
+      return data;
     },
   });
 
   const bioAgeMap = new Map<string, number>();
-  for (const m of maturation as any[]) {
+  for (const m of maturation) {
     if (!bioAgeMap.has(m.player_id)) bioAgeMap.set(m.player_id, m.bio_age_estimate);
   }
 
-  const resultMap = new Map<string, Map<string, any>>();
-  for (const r of results as any[]) {
+  const resultMap = new Map<string, Map<string, (typeof results)[number]>>();
+  for (const r of results) {
     if (!resultMap.has(r.player_id)) resultMap.set(r.player_id, new Map());
     const pm = resultMap.get(r.player_id)!;
     if (!pm.has(r.test_name)) pm.set(r.test_name, r);
   }
 
-  const testNames = [...new Set((results as any[]).map((r: any) => r.test_name))];
+  const testNames = [...new Set(results.map((r) => r.test_name))];
 
   function getBenchmark(testName: string, bioAge: number): Benchmark | null {
-    const bms = (benchmarks as Benchmark[]).filter(b => b.test_name === testName);
+    const bms = benchmarks.filter(b => b.test_name === testName);
     if (bms.length === 0) return null;
     return bms.reduce((closest, b) =>
       Math.abs(b.bio_age - bioAge) < Math.abs(closest.bio_age - bioAge) ? b : closest
+    );
+  }
+
+  const problem = playersError ?? maturationError ?? benchmarksError ?? resultsError;
+  if (problem) {
+    return (
+      <SafeDashboardLayout>
+        <LoadProblem error={problem} retry={() => { void refetchPlayers(); void refetchMaturation(); void refetchBenchmarks(); void refetchResults(); }} />
+      </SafeDashboardLayout>
     );
   }
 
@@ -136,7 +149,7 @@ export default function FitnessTesting() {
                   </tr>
                 </thead>
                 <tbody>
-                  {(players as any[]).map(player => {
+                  {players.map(player => {
                     const bioAge = bioAgeMap.get(player.id);
                     const pm = resultMap.get(player.id);
                     return (
@@ -166,8 +179,8 @@ export default function FitnessTesting() {
 
       {showModal && (
         <FitnessTestModal
-          players={players as any[]}
-          benchmarks={benchmarks as Benchmark[]}
+          players={players}
+          benchmarks={benchmarks}
           bioAgeMap={bioAgeMap}
           onClose={() => setShowModal(false)}
           onSaved={() => {

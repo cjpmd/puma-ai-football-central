@@ -35,6 +35,11 @@
 - [x] Website team selection: nothing can be saved until it has loaded; training plan changes survive switching tabs; new teams start with a formation that fits the game size
 - [x] A team's choice of how player names are shown applies on every screen of the phone app and the website; players who would read the same get an extra initial
 - [x] One sign-up on the phone and the website: an account, then join with any code, start a team or start a club; the phone can start a team
+- [x] Academies rebuilt for Club Academy Scotland (website and phone): goals and notes, reviews with the family, growth and load, recruitment and trials, a "report a concern" button, standards evidence, squads and roles. The first version's pages are gone
+- [ ] Apply `supabase/migrations/20261224090000_academy_rebuild.sql` to the live database — before publishing: the academy pages call the tables and functions it adds. Then redeploy `send-invitation-email`, `sync-performance-summary`, `import-gps` and `test-welfare-rls`
+- [ ] Academy pilot — waits on the club: its Club Academy Scotland level, two squads, a named wellbeing officer, and a signed data protection impact assessment before growth or concerns are switched on
+- [ ] Academy standards: swap in the 2026/27 criteria once the Scottish FA publishes them (2025/26 is the latest found)
+- [ ] Academy: EPPP levels and standards
 - [ ] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds
 - [ ] Inviting someone with no account to a club by email — waits on the owner: the website's own invitation for this does not save today, so it needs deciding how a new person's club role is granted once they sign up
 - [ ] Try the phone app signed in with a real account — waits on someone with an account signing in (no test account can be made for this backend from here)

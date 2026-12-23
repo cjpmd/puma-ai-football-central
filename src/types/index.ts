@@ -100,30 +100,6 @@ export type Club = {
   updatedAt: string;
 };
 
-export type Academy = {
-  id: string;
-  clubId: string;
-  name: string;
-  logoUrl?: string | null;
-  faRegistrationNumber?: string | null;
-  epppCategory?: number | null;
-  foundedYear?: number | null;
-  headOfAcademyUserId?: string | null;
-  performanceAppUrl?: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type AcademyRole = 'academy_admin' | 'academy_welfare_officer';
-
-export type UserAcademy = {
-  id: string;
-  userId: string;
-  academyId: string;
-  role: AcademyRole;
-  createdAt: string;
-};
-
 export type PlayerAttribute = {
   id: string;
   name: string;

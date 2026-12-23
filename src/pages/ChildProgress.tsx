@@ -15,6 +15,7 @@ import { toast } from '@/hooks/use-toast';
 import { ChildSummaryCard } from '@/components/child-progress/ChildSummaryCard';
 import { ChildMatchHistory } from '@/components/child-progress/ChildMatchHistory';
 import { ChildTrainingProgress } from '@/components/child-progress/ChildTrainingProgress';
+import { FamilyPlan } from '@/components/academy/FamilyPlan';
 import { ChildCalendarView } from '@/components/child-progress/ChildCalendarView';
 
 type AvailabilityStatus = 'available' | 'unavailable' | 'unknown';
@@ -111,7 +112,6 @@ const ChildProgress = () => {
   }
 
   const availability = selectedChild ? resolveAvailability(selectedChild.performance_summary) : 'unknown';
-  const overallRating = selectedChild?.performance_summary?.overall_rating;
 
   return (
     <DashboardLayout>
@@ -152,16 +152,17 @@ const ChildProgress = () => {
 
             {/* Detailed Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="matches">Match History</TabsTrigger>
                 <TabsTrigger value="training">Training</TabsTrigger>
                 <TabsTrigger value="calendar">Calendar</TabsTrigger>
+                <TabsTrigger value="academy">Academy</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="space-y-6">
                 {/* Performance Summary from Origin Sports Performance app */}
-                {(availability !== 'unknown' || overallRating != null) && (
+                {availability !== 'unknown' && (
                   <Card className="border-purple-200 bg-purple-50/50">
                     <CardHeader className="pb-3">
                       <CardTitle className="text-base flex items-center gap-2">
@@ -178,20 +179,6 @@ const ChildProgress = () => {
                         <p className="text-xs text-muted-foreground">Availability</p>
                         <AvailabilityBadge status={availability} />
                       </div>
-                      {overallRating != null && (
-                        <div className="space-y-1 min-w-[140px]">
-                          <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground">Overall Rating</span>
-                            <span className="font-semibold text-purple-700">
-                              {typeof overallRating === 'number' ? overallRating.toFixed(1) : overallRating}
-                            </span>
-                          </div>
-                          <Progress
-                            value={typeof overallRating === 'number' ? Math.min(overallRating, 100) : 0}
-                            className="h-2 [&>div]:bg-purple-500"
-                          />
-                        </div>
-                      )}
                     </CardContent>
                   </Card>
                 )}
@@ -306,6 +293,10 @@ const ChildProgress = () => {
 
               <TabsContent value="calendar">
                 <ChildCalendarView child={selectedChild} />
+              </TabsContent>
+
+              <TabsContent value="academy">
+                <FamilyPlan key={selectedChild.id} player={{ id: selectedChild.id, label: shownName(selectedChild) }} />
               </TabsContent>
             </Tabs>
           </>

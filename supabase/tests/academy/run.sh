@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Checks who can read and change what in the academy, on a throwaway Postgres. Needs Postgres 15 or later installed.
+#   bash supabase/tests/academy/run.sh
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"; migrations="$here/../../migrations"
+bin="${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}"; [ -n "$bin" ] || bin="$(dirname "$(command -v initdb)")"
+dir="$(mktemp -d)"; as=(); if [ "$(id -u)" = 0 ]; then chown postgres "$dir"; as=(runuser -u postgres --); fi
+cd /; trap '"${as[@]}" "$bin/pg_ctl" -D "$dir/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$dir"' EXIT
+"${as[@]}" "$bin/initdb" -D "$dir/data" -U postgres -A trust >/dev/null
+"${as[@]}" "$bin/pg_ctl" -D "$dir/data" -o "-k $dir -p 54329 -c listen_addresses=''" -l "$dir/log" -w start >/dev/null
+export PGOPTIONS='-c client_min_messages=warning'
+sql() { psql -h "$dir" -p 54329 -U postgres -v ON_ERROR_STOP=1 -q -X "$@"; }
+sql -f "$here/base.sql"
+sql -f "$migrations/20260505151033_2bebc14f-829f-469f-948e-da690614b87f.sql" -f "$migrations/20260505154652_d55b02ee-2e9f-4045-b7e4-d7c5193f5490.sql"
+sql -c 'ALTER TABLE academies ADD COLUMN club_id uuid NOT NULL' -c 'DROP POLICY "Academies viewable by authenticated users" ON academies'
+sql -f "$migrations/20260610160000_medical_load_and_integrations_scoped.sql"
+# A leftover from the first version, with the open rule it shipped with.
+sql -c "CREATE TABLE prospect (id int, name text); ALTER TABLE prospect ENABLE ROW LEVEL SECURITY; CREATE POLICY open ON prospect USING (true); INSERT INTO prospect VALUES (1, 'A child')"
+sql -f "$migrations/20261224090000_academy_rebuild.sql"
+sql -At -f "$here/access.sql" | grep -v "^$"

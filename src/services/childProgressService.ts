@@ -15,7 +15,6 @@ export interface ChildProgressData {
   performanceTrend: 'improving' | 'maintaining' | 'needs-work';
   performance_summary?: {
     availability_status?: string;
-    overall_rating?: number;
     [key: string]: any;
   } | null;
   stats: {

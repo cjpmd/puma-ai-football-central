@@ -12,13 +12,15 @@ import { toast } from '@/hooks/use-toast';
 import { ChildSummaryCard } from '@/components/child-progress/ChildSummaryCard';
 import { ChildMatchHistory } from '@/components/child-progress/ChildMatchHistory';
 import { ChildTrainingProgress } from '@/components/child-progress/ChildTrainingProgress';
+import { FamilyPlan } from '@/components/academy/FamilyPlan';
 import { ChildCalendarView } from '@/components/child-progress/ChildCalendarView';
 
 const tabs = [
   { id: 'overview', label: 'Overview' },
   { id: 'matches', label: 'Matches' },
   { id: 'training', label: 'Training' },
-  { id: 'calendar', label: 'Calendar' }
+  { id: 'calendar', label: 'Calendar' },
+  { id: 'academy', label: 'Academy' }
 ];
 
 const ChildProgressMobile = () => {
@@ -140,6 +142,10 @@ const ChildProgressMobile = () => {
 
             {activeTab === 'calendar' && (
               <ChildCalendarView child={selectedChild} />
+            )}
+
+            {activeTab === 'academy' && (
+              <FamilyPlan key={selectedChild.id} player={{ id: selectedChild.id, label: shownName(selectedChild) }} />
             )}
           </>
         )}

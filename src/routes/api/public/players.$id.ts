@@ -96,6 +96,8 @@ const Player = z.object({
     .nullable()
     .default(null),
   // The player's parents and guardians: staff and parents see them, the player themselves does not.
+  // The caller is the player or their family, and the player is in an academy squad: they have a plan to open.
+  academyPlan: z.boolean().default(false),
   parents: z.array(z.object({ name: z.string(), email: z.string().nullable(), phone: z.string().nullable(), linked: z.boolean() })).default([]),
   // Null when nothing is recorded.
   medical: z.object({ conditions: z.string().nullable(), treatment: z.string().nullable() }).nullable(),
@@ -153,6 +155,8 @@ export const Route = createFileRoute("/api/public/players/$id")({
           // The website's own styles are drawn by the app, so they come with a name and no picture; an admin's have theirs.
           const styleByValue = new Map<string, { label: string; icon_type: string | null; icon_emoji: string | null; icon_image_url: string | null }>(styles.data.map((style) => [style.value, style]));
           for (const { value, label } of FIFA_PLAY_STYLES) if (!styleByValue.has(value)) styleByValue.set(value, { label, icon_type: null, icon_emoji: null, icon_image_url: null });
+          // Left false when it can't be read, so a profile never fails to open because of the academy.
+          const plan = caller.players.some((linked) => linked.id === player.id) ? await supabase.rpc("academy_family_plan", { p_player: player.id }) : null;
           const kit = (player.kit_sizes && typeof player.kit_sizes === "object" ? player.kit_sizes : {}) as Record<string, unknown>;
 
           const stats = (player.match_stats && typeof player.match_stats === "object" ? player.match_stats : {}) as Record<string, unknown>;
@@ -161,6 +165,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
 
           return {
             id: player.id,
+            academyPlan: !!plan && !plan.error && plan.data !== null,
             name: player.name,
             shownName: shown(player),
             squadNumber: player.squad_number,
