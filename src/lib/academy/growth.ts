@@ -26,6 +26,9 @@ export interface GrowthSummary {
   signs: number;
 }
 
+/** Fast growth, cm a year. 7.2 is the point used in the academy studies reviewed by Hall and Erskine (Sports Medicine, 2025). */
+export const FAST_GROWTH = 7.2;
+
 const DAY = 86_400_000;
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 
@@ -56,7 +59,7 @@ export function summarise(rows: Measurement[]): GrowthSummary | null {
   const predicted = latest.predicted_adult_cm ?? [...sorted].reverse().find((row) => row.predicted_adult_cm !== null)?.predicted_adult_cm ?? null;
   const percent = predicted ? Math.round((latest.height_cm / predicted) * 1000) / 10 : null;
   const cmPerYear = growthPerYear(sorted);
-  const signs = [percent !== null && percent >= 86 && percent <= 94, cmPerYear !== null && cmPerYear > 8, latest.joint_pain === true].filter(Boolean).length;
+  const signs = [percent !== null && percent >= 86 && percent <= 94, cmPerYear !== null && cmPerYear >= FAST_GROWTH, latest.joint_pain === true].filter(Boolean).length;
   return { measuredOn: latest.measured_on, heightCm: latest.height_cm, percent, band: percent === null ? null : bandOf(percent), cmPerYear, jointPain: latest.joint_pain, signs };
 }
 

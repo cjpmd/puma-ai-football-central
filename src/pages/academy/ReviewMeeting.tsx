@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
-import { addDays, cornerLabel, dayText, goalStatusLabel, localDay, type Corner, type GoalStatus } from '@/lib/academy/rules';
+import { addDays, cornerLabel, dayText, goalStatusLabel, localDay, problemText, type Corner, type GoalStatus } from '@/lib/academy/rules';
+import { useToast } from '@/hooks/use-toast';
 import { shownName } from '@/lib/playerNames';
 import { useNavigate, useParams } from '@/lib/router-compat';
+import { draftReview } from '@/services/academyCareService';
 import { changeReview, loadPlayers, loadReview, saveVoice, setGoalStatus, signReview } from '@/services/academyService';
 
 const voiceLabel: Record<string, string> = { player: 'Player', parent: 'Parent or guardian', coach: 'Coach', physio: 'Physio', staff: 'Staff' };
@@ -20,6 +22,8 @@ function ReviewBody({ academy, access }: AcademyContext) {
   const navigate = useNavigate();
   const { save, saving } = useSave();
   const today = localDay();
+  const { toast } = useToast();
+  const [drafting, setDrafting] = useState(false);
   const [mine, setMine] = useState<string | null>(null);
   const [agreed, setAgreed] = useState<string | null>(null);
   const [next, setNext] = useState(addDays(today, 84));
@@ -33,6 +37,18 @@ function ReviewBody({ academy, access }: AcademyContext) {
       return { ...found, player };
     },
   });
+  const draft = async (id: string) => {
+    setDrafting(true);
+    try {
+      const words = await draftReview(id);
+      // Anything typed meanwhile wins over the draft.
+      setAgreed((now) => (now?.trim() ? now : words));
+    } catch (error) {
+      toast({ title: 'No draft', description: problemText(error), variant: 'destructive' });
+    } finally {
+      setDrafting(false);
+    }
+  };
   const saved = read.data;
   // Words typed but not saved survive the screen reading its data again.
   const dirty = agreed !== null && agreed !== (saved?.review.agreed ?? '');
@@ -120,6 +136,12 @@ function ReviewBody({ academy, access }: AcademyContext) {
                   <Field id="agreed" label={`Write this so ${name} would understand it`}>
                     <Textarea id="agreed" rows={4} maxLength={4000} value={agreedText} onChange={(event) => setAgreed(event.target.value)} />
                   </Field>
+                  {academy.ai_drafts_enabled ? (
+                    <div>
+                      <Button variant="outline" className="min-h-11" disabled={saving || drafting || !!agreedText.trim()} onClick={() => void draft(review.id)}>{drafting ? 'Writing a draft…' : 'Draft from goals and notes'}</Button>
+                      <p className="mt-2 text-xs text-muted-foreground">{agreedText.trim() ? 'Clear the box to ask for a draft.' : 'It can be wrong. Read every word and change it before you sign.'}</p>
+                    </div>
+                  ) : null}
                   <div className="flex flex-wrap items-end gap-4">
                     <Field id="next" label="Next review"><Input id="next" type="date" className="h-11 text-base" min={today} value={next} onChange={(event) => setNext(event.target.value)} /></Field>
                     <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="h-5 w-5" checked={nextWithParent} onChange={(event) => setNextWithParent(event.target.checked)} />With a parent or guardian</label>

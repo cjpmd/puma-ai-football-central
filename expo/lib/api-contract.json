@@ -254,6 +254,162 @@
       }
     },
     {
+      "name": "changeAcademyCare",
+      "method": "POST",
+      "path": "/api/public/academy-care",
+      "file": "src/routes/api/public/academy-care.ts",
+      "summary": "What a player or parent sends back: how a day of recovery went, a daily check-in, or a parent's agreement to check-ins. Taking the agreement away deletes past check-ins",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "recovery"
+                  },
+                  "injuryId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "day": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "done": {
+                    "type": "string",
+                    "enum": [
+                      "all",
+                      "some",
+                      "none"
+                    ]
+                  },
+                  "pain": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "kind",
+                  "injuryId",
+                  "day",
+                  "done",
+                  "pain",
+                  "note"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "checkin"
+                  },
+                  "day": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "sleep": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "energy": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "body": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "mood": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "talkTo": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "coach",
+                          "physio",
+                          "officer"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "day",
+                  "sleep",
+                  "energy",
+                  "body",
+                  "mood",
+                  "talkTo"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "agree"
+                  },
+                  "agree": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "agree"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "playerId",
+          "change"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "changeAcademyPlan",
       "method": "POST",
       "path": "/api/public/academy-plan",
@@ -4094,6 +4250,41 @@
       }
     },
     {
+      "name": "draftAcademyReview",
+      "method": "POST",
+      "path": "/api/public/academy-review-draft",
+      "file": "src/routes/api/public/academy-review-draft.ts",
+      "summary": "A first draft of what was agreed at a review, for the coach to correct. Only where the academy has switched drafting on; names and health are left out of what is sent away, and nothing is saved",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reviewId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "reviewId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "findJoinCode",
       "method": "GET",
       "path": "/api/public/code",
@@ -4221,6 +4412,411 @@
           "teamName",
           "clubName",
           "expired"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getAcademyCare",
+      "method": "GET",
+      "path": "/api/public/academy-care",
+      "file": "src/routes/api/public/academy-care.ts",
+      "summary": "For an academy player and their family: recovery plans the physio shared, approved food guides, daily check-ins and clips on goals. Null when the player isn't in an academy squad",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "playerId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "care": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "recovery": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "injuryId": {
+                          "type": "string"
+                        },
+                        "concussion": {
+                          "type": "boolean"
+                        },
+                        "step": {
+                          "type": "number"
+                        },
+                        "injuredOn": {
+                          "type": "string"
+                        },
+                        "symptomFreeSince": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "aim": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "nextOn": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "nextTime": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "nextPlace": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "contactName": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "contactPhone": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "exercises": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "how": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "link": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "how",
+                              "link"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "days": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "day": {
+                                "type": "string"
+                              },
+                              "done": {
+                                "type": "string",
+                                "enum": [
+                                  "all",
+                                  "some",
+                                  "none"
+                                ]
+                              },
+                              "pain": {
+                                "type": "number"
+                              },
+                              "note": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "day",
+                              "done",
+                              "pain",
+                              "note"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "injuryId",
+                        "concussion",
+                        "step",
+                        "injuredOn",
+                        "symptomFreeSince",
+                        "summary",
+                        "aim",
+                        "nextOn",
+                        "nextTime",
+                        "nextPlace",
+                        "contactName",
+                        "contactPhone",
+                        "exercises",
+                        "days"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "food": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "moment": {
+                          "type": "string",
+                          "enum": [
+                            "every_day",
+                            "before_training",
+                            "match_day",
+                            "afterwards",
+                            "drinks",
+                            "travel",
+                            "fasting",
+                            "injured",
+                            "supplements",
+                            "help"
+                          ]
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "approvedBy": {
+                          "type": "string"
+                        },
+                        "qualification": {
+                          "type": "string"
+                        },
+                        "approvedOn": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "moment",
+                        "title",
+                        "body",
+                        "approvedBy",
+                        "qualification",
+                        "approvedOn"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "checkin": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "agreed": {
+                            "type": "boolean"
+                          },
+                          "mayAgree": {
+                            "type": "boolean"
+                          },
+                          "latest": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "day": {
+                                    "type": "string"
+                                  },
+                                  "sleep": {
+                                    "type": "number"
+                                  },
+                                  "energy": {
+                                    "type": "number"
+                                  },
+                                  "body": {
+                                    "type": "number"
+                                  },
+                                  "mood": {
+                                    "type": "number"
+                                  },
+                                  "talkTo": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "coach",
+                                          "physio",
+                                          "officer"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "seenBy": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "day",
+                                  "sleep",
+                                  "energy",
+                                  "body",
+                                  "mood",
+                                  "talkTo",
+                                  "seenBy"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "agreed",
+                          "mayAgree",
+                          "latest"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "clips": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "goalId": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "goalId",
+                        "title",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "recovery",
+                  "food",
+                  "checkin",
+                  "clips"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "care"
         ],
         "additionalProperties": false
       }
@@ -15590,8 +16186,10 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/data/fifaPlayStyles.ts": "sha256:0cd0ecb21eb80f09dc587b54bb409e30dae1ad526004d452a63fe2fba5dd6ab4",
     "src/lib/academy/alert.ts": "sha256:4ae1e401aaf2d3d66ffad4bb2c70fc3555b8e1437c0c5e9396142a06c558d942",
+    "src/lib/academy/care.ts": "sha256:b6d4b31414ac665d7c0d056f13be439d33f2f498b7b34e7426ab268c4ac5dc95",
+    "src/lib/academy/draft.ts": "sha256:4513ca32e0fe20b89970814282e5fe7e6a2f4128fe5bf89e09c2af9853e3df0e",
     "src/lib/academy/playDown.ts": "sha256:2701c5b6bb1267f64b1b82766c16dafa0c09c9adc52c01e636d287d91454d933",
-    "src/lib/academy/rules.ts": "sha256:8c1c13e77e662539921c540562a101ad1ee5c98d419f23e89e36699e0668e483",
+    "src/lib/academy/rules.ts": "sha256:eb40a1a8ac39851e3d1f4d626a8c3f753fdddb3eb2cd6d6cf2d0c9746d450895",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
@@ -15607,8 +16205,10 @@
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/trips.ts": "sha256:b59e442df41cc45f344ee0b0ea684e9137153b5881d140998650d2e35b59f3cc",
+    "src/routes/api/public/academy-care.ts": "sha256:9c9e0d87995c07ed1aa24c53181de5ee9cc544a2b4f9e8cc182c81509e501a33",
     "src/routes/api/public/academy-concern.ts": "sha256:6ddd520efb046c3dc94f07f13de5b56f9bd8b9e31a63ec4e3e040292db7ecbb9",
     "src/routes/api/public/academy-plan.ts": "sha256:0a8bc60dbb94953b8c4268eff6415f0b5dbe30b4af33957a081135d688955eb8",
+    "src/routes/api/public/academy-review-draft.ts": "sha256:c21ad213a61156d6e421bb8abf72ffa4ed14bbaa9452deacf5c649a84e110c4c",
     "src/routes/api/public/academy-squad.ts": "sha256:d1fa547c92bca4de22d0f7b9e13a329fb684aaf588b8efb723e5f7e0ad3ec548",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
     "src/routes/api/public/analytics.ts": "sha256:e46c94167cedb7dabd4fd50796f124b9eb71d72702fd55162a1e339ab7fe9130",

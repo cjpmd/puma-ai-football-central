@@ -146,7 +146,7 @@ CREATE INDEX academy_food_guides_academy ON public.academy_food_guides (academy_
 
 CREATE OR REPLACE FUNCTION public.writes_food_guides(p_academy uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-  SELECT public.is_academy_member(p_academy, ARRAY['head_of_academy', 'academy_admin', 'nutritionist']);
+  SELECT public.is_academy_head(p_academy) OR public.is_academy_member(p_academy, ARRAY['nutritionist']);
 $$;
 
 -- An approval is for the words that were read. Changing them takes it away.
@@ -474,7 +474,9 @@ $$;
 CREATE POLICY "recovery_plans_physio" ON public.recovery_plans FOR ALL TO authenticated USING (public.treats_injury(injury_id)) WITH CHECK (public.treats_injury(injury_id));
 CREATE POLICY "recovery_exercises_physio" ON public.recovery_exercises FOR ALL TO authenticated USING (public.treats_injury(injury_id)) WITH CHECK (public.treats_injury(injury_id));
 CREATE POLICY "recovery_days_physio" ON public.recovery_days FOR SELECT TO authenticated USING (public.treats_injury(injury_id));
-CREATE POLICY "academy_food_guides_read" ON public.academy_food_guides FOR SELECT TO authenticated USING (public.is_academy_member(academy_id));
+CREATE POLICY "academy_food_guides_read" ON public.academy_food_guides FOR SELECT TO authenticated
+  USING (public.is_academy_head(academy_id) OR public.is_academy_member(academy_id)
+    OR EXISTS (SELECT 1 FROM public.academy_squads s WHERE s.academy_id = academy_food_guides.academy_id AND public.coaches_academy_team(s.team_id)));
 CREATE POLICY "academy_food_guides_insert" ON public.academy_food_guides FOR INSERT TO authenticated WITH CHECK (public.writes_food_guides(academy_id));
 CREATE POLICY "academy_food_guides_update" ON public.academy_food_guides FOR UPDATE TO authenticated USING (public.writes_food_guides(academy_id)) WITH CHECK (public.writes_food_guides(academy_id));
 CREATE POLICY "academy_food_guides_delete" ON public.academy_food_guides FOR DELETE TO authenticated USING (public.writes_food_guides(academy_id));

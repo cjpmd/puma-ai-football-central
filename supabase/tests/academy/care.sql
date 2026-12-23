@@ -44,6 +44,7 @@ SELECT t.gives(20, 'SELECT approve_food_guide(id, updated_at, ''N'', '' '')::tex
 SELECT t.gives(20, 'SELECT approve_food_guide(id, updated_at, ''N'', ''Registered dietitian'')::text FROM academy_food_guides', '', 'the nutritionist approves');
 SELECT t.gives(7, format('SELECT academy_family_care(%L)->''food''->0->>''approvedBy''', t.id(301)), 'N', 'families then read it');
 SELECT t.gives(1, 'UPDATE academy_food_guides SET body = ''Eat less'' RETURNING COALESCE(approved_by, ''none'')', 'none', 'editing takes the approval away');
+SELECT t.rows(3, 'SELECT id FROM academy_food_guides', 1, 'the team''s own coach reads the guides');
 SELECT t.rows(14, 'SELECT * FROM academy_food_guides', 0, 'another academy sees none of it');
 -- Check-ins
 SELECT t.gives(7, format('SELECT agree_to_checkins(%L, true)::text', t.id(301)), 'error: not_allowed', 'no agreement while check-ins are off');

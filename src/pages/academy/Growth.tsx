@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AcademyShell, areaPath, type AcademyContext } from '@/components/academy/AcademyShell';
-import { InjuriesPanel } from '@/components/academy/InjuriesPanel';
 import { Choice, Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } from '@/components/academy/parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { bandLabel, nextWindow, quarterStart, summarise, type GrowthSummary } from '@/lib/academy/growth';
+import { bandLabel, FAST_GROWTH, nextWindow, quarterStart, summarise, type GrowthSummary } from '@/lib/academy/growth';
 import { dayText, localDay } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
 import { Link } from '@/lib/router-compat';
@@ -175,7 +174,7 @@ function GrowthBody({ academy, access }: AcademyContext) {
                 </Panel>
                 <Panel title="Keep an eye on">
                   {watch.length === 0 ? (
-                    <Empty>Nobody shows two or more of the signs: 86% to 94% of adult height, growing over 8 cm a year{access.physio || access.head || access.analyst ? ', or pain around a joint' : ''}.</Empty>
+                    <Empty>Nobody shows two or more of the signs: 86% to 94% of adult height, growing {FAST_GROWTH} cm a year or more{access.physio || access.head || access.analyst ? ', or pain around a joint' : ''}.</Empty>
                   ) : (
                     <ul className="divide-y divide-border">
                       {watch.map((player) => {
@@ -220,7 +219,6 @@ function GrowthBody({ academy, access }: AcademyContext) {
               <p className="mt-3 text-xs text-muted-foreground">The line marks the player's own average week over the last four. It doesn't predict injury.</p>
             </Panel>
             {academy.growth_enabled ? <PlayDownPanel players={players} canChange={canMeasure} /> : null}
-            {access.physio ? <InjuriesPanel players={players} /> : null}
             {measuring ? <MeasureSheet players={players} measured={measured} onClose={() => setMeasuring(false)} /> : null}
           </>
         );

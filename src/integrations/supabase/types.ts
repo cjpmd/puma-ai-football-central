@@ -1696,42 +1696,42 @@ export type Database = {
       }
       checkins: {
         Row: {
-          body: string
+          body: number
           day: string
-          energy: string
+          energy: number
           id: string
-          mood: string
+          mood: number
           player_id: string
           seen_at: string | null
           seen_by_name: string | null
-          sleep: string
+          sleep: number
           talk_to: string | null
           written_at: string
         }
         ComputedFields: never
         Insert: {
-          body: string
+          body: number
           day: string
-          energy: string
+          energy: number
           id?: string
-          mood: string
+          mood: number
           player_id: string
           seen_at?: string | null
           seen_by_name?: string | null
-          sleep: string
+          sleep: number
           talk_to?: string | null
           written_at?: string
         }
         Update: {
-          body?: string
+          body?: number
           day?: string
-          energy?: string
+          energy?: number
           id?: string
-          mood?: string
+          mood?: number
           player_id?: string
           seen_at?: string | null
           seen_by_name?: string | null
-          sleep?: string
+          sleep?: number
           talk_to?: string | null
           written_at?: string
         }
@@ -4699,7 +4699,7 @@ export type Database = {
           done: string
           injury_id: string
           note: string | null
-          pain: string
+          pain: number
           written_at: string
           written_by_name: string
         }
@@ -4709,7 +4709,7 @@ export type Database = {
           done: string
           injury_id: string
           note?: string | null
-          pain: string
+          pain: number
           written_at?: string
           written_by_name: string
         }
@@ -4718,7 +4718,7 @@ export type Database = {
           done?: string
           injury_id?: string
           note?: string | null
-          pain?: string
+          pain?: number
           written_at?: string
           written_by_name?: string
         }

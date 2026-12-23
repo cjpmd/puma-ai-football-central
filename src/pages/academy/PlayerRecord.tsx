@@ -8,9 +8,28 @@ import { Textarea } from '@/components/ui/textarea';
 import { addDays, audienceLabel, cornerLabel, CORNERS, dayText, goalStatusLabel, GOAL_STATUSES, localDay, type Corner, type GoalStatus, type NoteAudience } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
 import { Link, useNavigate, useParams } from '@/lib/router-compat';
+import { addClip, loadClips, removeClip } from '@/services/academyCareService';
 import { addGoal, addNote, changeTraining, endTrainingChanges, loadPlayers, loadRecord, planReview, setGoalStatus, type Goal } from '@/services/academyService';
 
-type Open = 'note' | 'goal' | 'change' | 'review' | null;
+type Open = 'note' | 'goal' | 'change' | 'review' | 'clip' | null;
+
+function ClipSheet({ playerId, goals, onClose }: { playerId: string; goals: Goal[]; onClose: () => void }) {
+  const { save, saving } = useSave();
+  const [goal, setGoal] = useState(goals.length === 1 ? goals[0]!.id : '');
+  const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
+  const [audience, setAudience] = useState<'family' | 'staff'>('family');
+  const badLink = url.trim() !== '' && !url.trim().startsWith('https://');
+  return (
+    <Sheet title="Add a clip" detail="Link to a video that shows the goal. Check that other children in it may be shown to this family." onClose={onClose}>
+      <Field id="clip-goal" label="Goal"><Choice id="clip-goal" value={goal} onChange={setGoal} placeholder="Choose a goal" options={goals.map((entry) => ({ value: entry.id, label: entry.title }))} /></Field>
+      <Field id="clip-title" label="What it shows"><Input id="clip-title" className="h-11 text-base" maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} /></Field>
+      <Field id="clip-url" label="Link" {...(badLink ? { hint: 'The link needs to start with https://' } : {})}><Input id="clip-url" type="url" className="h-11 text-base" maxLength={500} value={url} onChange={(event) => setUrl(event.target.value)} /></Field>
+      <Field id="clip-who" label="Who can see it?"><Choice id="clip-who" value={audience} onChange={(value) => setAudience(value as 'family' | 'staff')} options={[{ value: 'family', label: audienceLabel.family }, { value: 'staff', label: audienceLabel.staff }]} /></Field>
+      <Button className="min-h-11 w-full" disabled={saving || !goal || !title.trim() || !url.trim() || badLink} onClick={() => void save(() => addClip({ goal_id: goal, player_id: playerId, title: title.trim(), url: url.trim(), audience }), 'Clip added').then((ok) => ok && onClose())}>{saving ? 'Saving…' : 'Add clip'}</Button>
+    </Sheet>
+  );
+}
 
 function NoteSheet({ playerId, name, goals, physio, coach, onClose }: { playerId: string; name: string; goals: Goal[]; physio: boolean; coach: boolean; onClose: () => void }) {
   const { save, saving } = useSave();
@@ -117,16 +136,16 @@ function RecordBody({ academy, access }: AcademyContext) {
   const read = useQuery({
     queryKey: ['academy', academy.id, 'record', playerId],
     queryFn: async () => {
-      const [players, record] = await Promise.all([loadPlayers(academy.id), loadRecord(playerId)]);
+      const [players, record, clips] = await Promise.all([loadPlayers(academy.id), loadRecord(playerId), loadClips(playerId)]);
       const player = players.find((entry) => entry.id === playerId);
       if (!player) throw new Error('not_allowed');
-      return { player, ...record };
+      return { player, clips, ...record };
     },
   });
   const works = access.coach || access.physio;
   return (
     <Loaded read={read}>
-      {({ player, goals, notes, reviews }) => {
+      {({ player, goals, notes, reviews, clips }) => {
         const name = shownName(player);
         const planned = reviews.find((review) => !review.coach_signed_at);
         const current = goals.filter((goal) => goal.status !== 'dropped');
@@ -139,6 +158,7 @@ function RecordBody({ academy, access }: AcademyContext) {
               action={
                 works ? (
                   <>
+                    {access.coach ? <Button asChild variant="ghost" className="min-h-11"><Link to={`/passport/${player.id}`}>Passport</Link></Button> : null}
                     <Button variant="outline" className="min-h-11" onClick={() => setOpen('note')}>Add a note</Button>
                     {planned ? (
                       <Button asChild className="min-h-11"><Link to={`/academy/${academy.id}/reviews/${planned.id}`}>Open review</Link></Button>
@@ -200,6 +220,21 @@ function RecordBody({ academy, access }: AcademyContext) {
                 {works ? <Button variant="outline" className="mt-4 min-h-11 w-full" onClick={() => setOpen('change')}>Change their training</Button> : null}
               </Panel>
             </div>
+            {access.coach && current.length ? (
+              <Panel title="Clips" action={<Button variant="outline" size="sm" className="min-h-11" onClick={() => setOpen('clip')}>Add a clip</Button>}>
+                {clips.length === 0 ? <Empty>Link a video that shows what a goal looks like.</Empty> : (
+                  <ul className="divide-y divide-border">
+                    {clips.map((clip) => (
+                      <li key={clip.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                        <span className="min-w-0 flex-1 basis-52"><a className="font-medium underline underline-offset-4" href={clip.url} target="_blank" rel="noreferrer">{clip.title}</a><span className="block text-xs text-muted-foreground">{goals.find((goal) => goal.id === clip.goal_id)?.title}</span></span>
+                        <Tag tone={clip.audience === 'family' ? 'good' : 'plain'}>{audienceLabel[clip.audience as NoteAudience]}</Tag>
+                        <Button variant="ghost" size="sm" className="min-h-11" disabled={saving} aria-label={`Remove ${clip.title}`} onClick={() => void save(() => removeClip(clip.id), 'Clip removed')}>Remove</Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+            ) : null}
             <Panel title="Notes">
               {notes.length === 0 ? (
                 <Empty>No notes yet.</Empty>
@@ -218,6 +253,7 @@ function RecordBody({ academy, access }: AcademyContext) {
               )}
             </Panel>
             {open === 'note' ? <NoteSheet playerId={player.id} name={name} goals={current} physio={access.physio} coach={access.coach} onClose={close} /> : null}
+            {open === 'clip' ? <ClipSheet playerId={player.id} goals={current} onClose={close} /> : null}
             {open === 'goal' ? <GoalSheet playerId={player.id} name={name} physioOnly={!access.coach} onClose={close} /> : null}
             {open === 'change' ? <ChangeSheet playerId={player.id} name={name} onClose={close} /> : null}
             {open === 'review' ? <PlanSheet playerId={player.id} name={name} academyId={academy.id} onClose={close} /> : null}
