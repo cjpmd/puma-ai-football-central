@@ -24,7 +24,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMobileDetection } from '@/hooks/useMobileDetection';
 import { AvailabilityDrivenSquadManagement } from './AvailabilityDrivenSquadManagement';
 import { loadAnswers, withAnswers } from '@/lib/event-availability';
-import { getFormationsByFormat, getPositionsForFormation } from '@/utils/formationUtils';
+import { getFormationsByFormat, getPositionsForFormation, startingFormation } from '@/utils/formationUtils';
 import { EventStaffAssignmentSection } from './EventStaffAssignmentSection';
 import { AITeamBuilderDialog } from './AITeamBuilderDialog';
 import { useTeamPrivacy } from '@/hooks/useTeamPrivacy';
@@ -32,13 +32,10 @@ import { useEffectiveRole } from '@/hooks/useEffectiveRole';
 
 // Helper function to create a default period with the first available formation
 const createDefaultPeriod = (gameFormat: string, gameDuration: number = 50): FormationPeriod => {
-  const formations = getFormationsByFormat(gameFormat as any);
-  const defaultFormation = formations[0]?.id || '4-3-3';
-  
   return {
     id: 'period-1',
     periodNumber: 1,
-    formation: defaultFormation,
+    formation: startingFormation(gameFormat),
     duration: gameDuration,
     positions: [], // Will be populated by DragDropFormationEditor
     substitutes: []
@@ -148,7 +145,10 @@ export const EnhancedTeamSelectionManager: React.FC<EnhancedTeamSelectionManager
   const [teamSelections, setTeamSelections] = useState<TeamSelection[]>([]);
   const [currentTeamIndex, setCurrentTeamIndex] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [isInitializing, setIsInitializing] = useState(false);
+  // Nothing can be changed or saved until the saved line-ups have been read: saving blanks would replace them
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const isInitializing = loadState === 'loading';
   const [activeTab, setActiveTab] = useState('squad');
   const [showMatchDayPack, setShowMatchDayPack] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
@@ -157,6 +157,16 @@ export const EnhancedTeamSelectionManager: React.FC<EnhancedTeamSelectionManager
   const [hasAutoSyncedFormation, setHasAutoSyncedFormation] = useState(false);
   const [showAIBuilder, setShowAIBuilder] = useState(false);
   const trainingPlanRef = useRef<TrainingPlanEditorHandle>(null);
+
+  // Once opened, the training plan stays in place behind the other tabs, so its changes are kept and saved
+  const [planOpened, setPlanOpened] = useState(false);
+  useEffect(() => {
+    setPlanOpened(isOpen && activeTab === 'training-plan');
+    // Only opening, closing or another event starts afresh
+  }, [isOpen, event.id]);
+  useEffect(() => {
+    if (activeTab === 'training-plan') setPlanOpened(true);
+  }, [activeTab]);
 
   // Sync currentTeamIndex when modal opens with initialTeamIndex
   useEffect(() => {
@@ -246,8 +256,10 @@ const { data: teamData } = useQuery({
   useEffect(() => {
     if (!isOpen) return;
 
+    let current = true;
     const initializeData = async () => {
-      setIsInitializing(true);
+      setLoadState('loading');
+      setTeamSelections([]);
       logger.log('Initializing team selection data...');
       
       // Determine number of teams from event data
@@ -343,7 +355,12 @@ const { data: teamData } = useQuery({
               const periods: FormationPeriod[] = selections.map(selection => {
                 // First, create all position slots from the formation template
                 const formations = getFormationsByFormat(event.game_format as any);
-                const formationConfig = formations.find(f => f.id === selection.formation);
+                const savedPositions = Array.isArray(selection.player_positions) ? selection.player_positions : [];
+                // Teams were once added with a formation that does not exist for smaller games, leaving an empty pitch
+                const formation = savedPositions.length > 0 || formations.some(f => f.id === selection.formation)
+                  ? selection.formation
+                  : startingFormation(event.game_format);
+                const formationConfig = formations.find(f => f.id === formation);
                 
                 let positions: any[] = [];
                 
@@ -392,7 +409,7 @@ const { data: teamData } = useQuery({
                 return {
                   id: `period-${selection.period_number}`,
                   periodNumber: selection.period_number,
-                  formation: selection.formation,
+                  formation,
                   duration: selection.duration_minutes,
                   positions,
                   substitutes: selection.substitute_players || [],
@@ -422,24 +439,19 @@ const { data: teamData } = useQuery({
           }
         }
 
+        if (!current) return;
         logger.log('Final initialized team selections:', initialTeamSelections);
         setTeamSelections(initialTeamSelections);
+        setLoadState('ready');
       } catch (error) {
         logger.error('Error loading existing selections:', error);
-        toast.error('Failed to load existing team selections');
-        for (let i = 0; i < initialTeamSelections.length; i++) {
-          if (initialTeamSelections[i]!.periods.length === 0) {
-            initialTeamSelections[i]!.periods = [createDefaultPeriod(event.game_format || '7-a-side', event.game_duration || 50)];
-          }
-        }
-        setTeamSelections(initialTeamSelections);
-      } finally {
-        setIsInitializing(false);
+        if (current) setLoadState('failed');
       }
     };
 
     initializeData();
-  }, [isOpen, event.id, teamId]);
+    return () => { current = false; };
+  }, [isOpen, event.id, teamId, loadAttempt]);
 
   // When someone replies, show their answer. Only the answers change: the coach may have picks not saved yet.
   const pickedIds = useRef<string[]>([]);
@@ -622,7 +634,7 @@ const { data: teamData } = useQuery({
           team_id: teamId,
           team_number: newTeamNumber,
           period_number: 1,
-          formation: '4-3-3',
+          formation: startingFormation(event.game_format),
           duration_minutes: event.game_duration || 90,
           player_positions: [],
           substitute_players: [],
@@ -852,7 +864,7 @@ const { data: teamData } = useQuery({
             team_id: teamId,
             team_number: teamNumber,
             period_number: 1,
-            formation: '4-3-3',
+            formation: startingFormation(event.game_format),
             duration_minutes: event.game_duration || 90,
             player_positions: [],
             substitute_players: [],
@@ -913,7 +925,7 @@ const { data: teamData } = useQuery({
           team.squadPlayers.length > 0 ? [{
             id: `period-1`,
             periodNumber: 1,
-            formation: '4-3-3',
+            formation: startingFormation(event.game_format),
             duration: event.game_duration || 90,
             positions: [],
             substitutes: [],
@@ -1056,7 +1068,7 @@ return (
               {!isFormationReadOnly ? (
                 <Button
                   onClick={saveAndClose}
-                  disabled={saving}
+                  disabled={saving || loadState !== 'ready'}
                   size="sm"
                   className={`${isMobile ? 'h-10 px-3 bg-primary text-primary-foreground' : 'h-8 px-3'} shrink-0`}
                 >
@@ -1222,8 +1234,17 @@ return (
         })()}
 
         <div className="flex-1 min-h-0 overflow-hidden w-full max-w-full">
+          {loadState === 'failed' ? (
+            <div role="alert" className="flex flex-col items-center gap-4 px-6 py-16 text-center">
+              <div className="space-y-1">
+                <p className="font-semibold">Couldn't load the team selection</p>
+                <p className="text-sm text-white/70">Nothing has been changed. Check your connection and try again.</p>
+              </div>
+              <Button onClick={() => setLoadAttempt(attempt => attempt + 1)}>Try again</Button>
+            </div>
+          ) : null}
           {/* Determine if Formation tab should be shown based on privacy settings */}
-          {(() => {
+          {loadState === 'failed' ? null : (() => {
             const showFormationTab = !(
               (isRestrictedParent && privacySettings.hideFormationFromParents) ||
               (isRestrictedPlayer && privacySettings.hideFormationFromPlayers)
@@ -1293,7 +1314,7 @@ return (
               </TabsContent>
 
               {isTrainingEvent ? (
-                <TabsContent value="training-plan" className="mt-0 h-auto data-[state=active]:block data-[state=inactive]:hidden" style={{ height: 'auto' }}>
+                <TabsContent value="training-plan" {...(planOpened ? { forceMount: true as const } : {})} className="mt-0 h-auto data-[state=active]:block data-[state=inactive]:hidden" style={{ height: 'auto' }}>
                   {currentTeam && (
                     <TrainingPlanEditor
                       ref={trainingPlanRef}
@@ -1301,6 +1322,7 @@ return (
                       eventId={event.id}
                       squadPlayers={currentTeam.squadPlayers}
                       teamNumber={currentTeam.teamNumber}
+                      showing={activeTab === 'training-plan'}
                       {...(currentTeam.performanceCategory !== undefined ? { performanceCategoryId: currentTeam.performanceCategory } : {})}
                     />
                   )}

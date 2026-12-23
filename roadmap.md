@@ -32,6 +32,7 @@
 - [x] Phone app: simpler Training: next session, each player's next thing to do, the drill library on its own screen, one drill picker for plans and sessions
 - [x] Website: the same simpler Training on desktop and mobile, with real progress only; made-up figures and the fixed “AI” advice removed
 - [x] Website team selection: a failed save keeps the window open; replies update in place instead of reloading the page
+- [x] Website team selection: nothing can be saved until it has loaded; training plan changes survive switching tabs; new teams start with a formation that fits the game size
 - [x] A team's choice of how player names are shown applies on every screen of the phone app and the website; players who would read the same get an extra initial
 - [x] One sign-up on the phone and the website: an account, then join with any code, start a team or start a club; the phone can start a team
 - [x] Academies rebuilt for Club Academy Scotland (website and phone): goals and notes, reviews with the family, growth and load, recruitment and trials, a "report a concern" button, standards evidence, squads and roles. The first version's pages are gone
