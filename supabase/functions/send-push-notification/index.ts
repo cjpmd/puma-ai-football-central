@@ -12,6 +12,40 @@ interface NotificationPayload {
   title: string;
   body: string;
   userIds?: string[];
+  // The alert asks for a reply to its event: the phone app shows "Going" and "Can't make it" on it.
+  askReply?: boolean;
+  // A reminder of an event soon to start. The phone app sets its own, so it is left out.
+  reminder?: boolean;
+}
+
+// Who may alert a team's people: those who run the team, or its club. The same roles as STAFF_TEAM_ROLES in src/lib/phone-rules.ts.
+const TEAM_STAFF_ROLES = ['team_manager', 'team_assistant_manager', 'team_coach', 'manager', 'assistant_manager', 'coach', 'assistant_coach', 'staff', 'admin'];
+const CLUB_RUNNER_ROLES = ['club_admin', 'club_chair'];
+
+async function mayAlertTeam(supabase: any, callerId: string, teamId: string): Promise<boolean> {
+  const [profile, memberships, team] = await Promise.all([
+    supabase.from('profiles').select('roles').eq('id', callerId).maybeSingle(),
+    supabase.from('user_teams').select('role').eq('user_id', callerId).eq('team_id', teamId),
+    supabase.from('teams').select('club_id').eq('id', teamId).maybeSingle(),
+  ]);
+  if ((profile.data?.roles ?? []).includes('global_admin')) return true;
+  if ((memberships.data ?? []).some((row: any) => TEAM_STAFF_ROLES.includes(row.role))) return true;
+  if (!team.data?.club_id) return false;
+  const club = await supabase.from('user_clubs').select('role').eq('user_id', callerId).eq('club_id', team.data.club_id);
+  return (club.data ?? []).some((row: any) => CLUB_RUNNER_ROLES.includes(row.role));
+}
+
+// Of these accounts, the ones that belong to the team: its members, its players' families and its staff.
+// Invitations are not proof, because whoever makes an event writes them.
+async function onlyTeamPeople(supabase: any, teamId: string, userIds: string[]): Promise<string[]> {
+  const [members, players, staff] = await Promise.all([
+    supabase.from('user_teams').select('user_id').eq('team_id', teamId).in('user_id', userIds),
+    supabase.from('user_players').select('user_id, players!inner(team_id)').eq('players.team_id', teamId).in('user_id', userIds),
+    supabase.from('user_staff').select('user_id, team_staff!inner(team_id)').eq('team_staff.team_id', teamId).in('user_id', userIds),
+  ]);
+  for (const found of [members, players, staff]) if (found.error) throw new Error(`Could not check the team: ${found.error.message}`);
+  const known = new Set([...members.data, ...players.data, ...staff.data].map((row: any) => row.user_id));
+  return [...new Set(userIds)].filter((id) => known.has(id));
 }
 
 interface WebPushSubscription {
@@ -313,7 +347,8 @@ async function sendAPNsOnce(
   apnsTeamId: string,
   apnsAuthKey: string,
   apnsBundleId: string,
-  sandbox: boolean
+  sandbox: boolean,
+  askReply = false
 ): Promise<{ success: boolean; error?: string; statusCode?: number }> {
   try {
     const privateKey = await importAPNsKey(apnsAuthKey);
@@ -321,7 +356,7 @@ async function sendAPNsOnce(
     const host = sandbox ? 'api.sandbox.push.apple.com' : 'api.push.apple.com';
     const url = `https://${host}/3/device/${deviceToken}`;
     const apnsPayload = JSON.stringify({
-      aps: { alert: { title, body }, sound: 'default', badge: 1 },
+      aps: { alert: { title, body }, sound: 'default', badge: 1, ...(askReply ? { category: 'reply' } : {}) },
       eventId: eventId || '',
       // The iPhone app is only handed what is under "body", so a tap can open the event.
       body: { eventId: eventId || '' }
@@ -363,11 +398,12 @@ async function sendAPNsNotification(
   apnsTeamId: string,
   apnsAuthKey: string,
   apnsBundleId: string,
-  sandbox: boolean
+  sandbox: boolean,
+  askReply = false
 ): Promise<{ success: boolean; error?: string; statusCode?: number }> {
-  const first = await sendAPNsOnce(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, sandbox);
+  const first = await sendAPNsOnce(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, sandbox, askReply);
   if (first.success || first.statusCode !== 400 || !(first.error ?? '').includes('BadDeviceToken')) return first;
-  return await sendAPNsOnce(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, !sandbox);
+  return await sendAPNsOnce(deviceToken, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsBundleId, !sandbox, askReply);
 }
 
 // Google's current sending service (HTTP v1), used when FIREBASE_SERVICE_ACCOUNT holds a service account JSON.
@@ -410,7 +446,8 @@ async function sendFCMv1(
   title: string,
   body: string,
   eventId: string | undefined,
-  serviceAccountJson: string
+  serviceAccountJson: string,
+  phone: { app: boolean; askReply?: boolean }
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const account = JSON.parse(serviceAccountJson);
@@ -421,8 +458,19 @@ async function sendFCMv1(
       body: JSON.stringify({
         message: {
           token: pushToken,
-          notification: { title, body },
-          data: { eventId: eventId || '', type: 'availability_request' },
+          // The phone app draws the alert itself, which is what puts the reply buttons on it; Android would draw one
+          // sent as a "notification" without them.
+          ...(phone.app
+            ? {
+                data: {
+                  title,
+                  message: body,
+                  body: JSON.stringify({ eventId: eventId || '' }),
+                  channelId: phone.askReply ? 'reply' : 'fixture',
+                  ...(phone.askReply ? { categoryId: 'reply' } : {})
+                }
+              }
+            : { notification: { title, body }, data: { eventId: eventId || '', type: 'availability_request' } }),
           android: { priority: 'high' }
         }
       })
@@ -445,10 +493,11 @@ async function sendFCMNotification(
   title: string, 
   body: string, 
   eventId: string | undefined,
-  fcmServerKey: string
+  fcmServerKey: string,
+  phone: { app: boolean; askReply?: boolean } = { app: false }
 ): Promise<{ success: boolean; error?: string }> {
   const serviceAccount = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
-  if (serviceAccount) return await sendFCMv1(pushToken, title, body, eventId, serviceAccount);
+  if (serviceAccount) return await sendFCMv1(pushToken, title, body, eventId, serviceAccount, phone);
   try {
     const payload = {
       to: pushToken,
@@ -590,9 +639,10 @@ serve(async (req) => {
     const callerToken = (req.headers.get('Authorization') ?? '').replace('Bearer ', '')
     const isServiceRoleCaller = callerToken === (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '')
 
+    let callerId: string | null = null
     if (!isServiceRoleCaller) {
       const { data: callerData, error: callerError } = await supabaseClient.auth.getUser(callerToken)
-      const callerId = callerData?.user?.id
+      callerId = callerData?.user?.id ?? null
       if (callerError || !callerId) {
         return new Response(JSON.stringify({ error: 'Unauthorized' }), {
           status: 401,
@@ -618,10 +668,28 @@ serve(async (req) => {
       }
     }
 
-    const { eventId, title, body, userIds }: NotificationPayload = await req.json()
+    const { eventId, title, body, userIds, askReply, reminder }: NotificationPayload = await req.json()
     console.log('[Push] Notification request:', { eventId, title, userIds: userIds?.length || 0 });
 
     let targetUserIds = userIds
+    let teamId: string | null = null
+
+    // An alert about an event comes from the people who run its team. Any other alert a person sends goes to
+    // themselves alone, which is what the test buttons do.
+    if (eventId) {
+      const owner = await supabaseClient.from('events').select('team_id').eq('id', eventId).maybeSingle()
+      if (owner.error) throw new Error(`Event not found: ${owner.error.message}`)
+      teamId = owner.data?.team_id ?? null
+    }
+    const refused =
+      callerId !== null &&
+      (eventId ? !teamId || !(await mayAlertTeam(supabaseClient, callerId, teamId)) : (userIds ?? []).some((id) => id !== callerId))
+    if (refused) {
+      return new Response(JSON.stringify({ error: "Only the team's staff can send alerts to its people" }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
 
     // If eventId provided and no specific users, get users from event
     if (eventId && (!targetUserIds || targetUserIds.length === 0)) {
@@ -671,6 +739,11 @@ serve(async (req) => {
       }
 
       targetUserIds = Array.from(allUserIds)
+    }
+
+    // Whoever asked, and whatever was queued, an event's alert reaches only that team's people.
+    if (teamId && targetUserIds && targetUserIds.length > 0) {
+      targetUserIds = await onlyTeamPeople(supabaseClient, teamId, targetUserIds)
     }
 
     if (!targetUserIds || targetUserIds.length === 0) {
@@ -732,6 +805,11 @@ serve(async (req) => {
     const coveredNative = new Set<string>();
 
     for (const row of deviceTokenRows ?? []) {
+      // Counted as reached, so the older address of the same phone is not used in its place.
+      if (reminder && row.app_id) {
+        coveredNative.add(`${row.user_id}:${row.platform}`);
+        continue;
+      }
       jobs.push({ source: 'device_tokens', userId: row.user_id, token: row.token, platform: row.platform, appId: row.app_id });
       coveredNative.add(`${row.user_id}:${row.platform}`);
     }
@@ -777,7 +855,7 @@ serve(async (req) => {
           // A phone says which app it registered from; older rows fall back to the configured app.
           const apnsTopic = job.appId || apnsBundleId;
           if (apnsKeyId && apnsTeamId && apnsAuthKey && apnsTopic) {
-            const result = await sendAPNsNotification(job.token, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsTopic, apnsSandbox);
+            const result = await sendAPNsNotification(job.token, title, body, eventId, apnsKeyId, apnsTeamId, apnsAuthKey, apnsTopic, apnsSandbox, askReply);
             success = result.success;
             errorMessage = result.error;
             statusCode = result.statusCode;
@@ -788,7 +866,7 @@ serve(async (req) => {
           method = 'fcm_android';
           console.log('[Push] FCM Android → user:', userId);
           if (fcmServerKey) {
-            const result = await sendFCMNotification(job.token, title, body, eventId, fcmServerKey);
+            const result = await sendFCMNotification(job.token, title, body, eventId, fcmServerKey, { app: !!job.appId, askReply });
             success = result.success;
             errorMessage = result.error;
           } else {

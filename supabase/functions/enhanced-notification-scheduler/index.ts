@@ -34,15 +34,24 @@ serve(async (req) => {
     );
 
     const { action, data } = await req.json();
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    const bearer = (req.headers.get('Authorization') ?? '').replace('Bearer ', '');
 
     switch (action) {
       case 'process_scheduled_notifications':
         return await processScheduledNotifications(supabaseClient);
       case 'send_manual_reminder':
-        return await sendManualReminder(supabaseClient, data);
+        return await sendManualReminder(supabaseClient, data, bearer);
       case 'schedule_event_reminders':
         return await scheduleEventReminders(supabaseClient, data);
       case 'schedule_weekly_nudges':
+        // Each run queues alerts for every team, so it is for the backend's own schedule, never for a signed-in person.
+        if (bearer !== serviceKey) {
+          return new Response(JSON.stringify({ error: 'Not allowed' }), {
+            status: 403,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
         return await scheduleWeeklyNudges(supabaseClient);
       default:
         throw new Error(`Unknown action: ${action}`);
@@ -62,18 +71,19 @@ async function callSendPushNotification(
   userIds: string[],
   title: string,
   body: string,
-  eventId?: string
+  eventId?: string,
+  options: { bearer?: string; reminder?: boolean; askReply?: boolean } = {}
 ): Promise<{ sent: number; total: number }> {
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const { bearer = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', ...kind } = options;
 
   const response = await fetch(`${supabaseUrl}/functions/v1/send-push-notification`, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${serviceKey}`,
+      'Authorization': `Bearer ${bearer}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ title, body, userIds, eventId }),
+    body: JSON.stringify({ title, body, userIds, eventId, ...kind }),
   });
 
   if (!response.ok) {
@@ -150,10 +160,13 @@ async function sendScheduledNotification(supabaseClient: any, notification: Sche
   console.log(`Sending ${notification.notification_type} to ${filteredUserIds.length} users for event ${notification.event_id}`);
 
   // Delegate delivery to send-push-notification (handles APNs + FCM + web push)
-  await callSendPushNotification(filteredUserIds, eventData.title, eventData.body, notification.event_id);
+  await callSendPushNotification(filteredUserIds, eventData.title, eventData.body, notification.event_id, {
+    reminder: ['3_hour_reminder', 'morning_reminder'].includes(notification.notification_type),
+    askReply: notification.notification_type === 'weekly_nudge',
+  });
 }
 
-async function sendManualReminder(supabaseClient: any, data: any) {
+async function sendManualReminder(supabaseClient: any, data: any, bearer: string) {
   const { eventId, selectedUserIds, message, title } = data;
 
   const { data: event, error: eventError } = await supabaseClient
@@ -168,7 +181,8 @@ async function sendManualReminder(supabaseClient: any, data: any) {
 
   console.log(`Sending manual reminder to ${selectedUserIds.length} users for event ${eventId}`);
 
-  const result = await callSendPushNotification(selectedUserIds, notifTitle, message, eventId);
+  // Sent as the person who asked, so send-push-notification checks that they run this event's team.
+  const result = await callSendPushNotification(selectedUserIds, notifTitle, message, eventId, { bearer });
 
   return new Response(
     JSON.stringify({

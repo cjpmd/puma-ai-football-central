@@ -770,7 +770,8 @@ export const eventsService = {
           eventId,
           title,
           body,
-          userIds
+          userIds,
+          askReply: true
         }
       });
 

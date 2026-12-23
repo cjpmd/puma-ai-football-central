@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { planReminders, type Remindable } from "./reminders";
+import { planReminders, type Remindable, replyMeant } from "./reminders";
 
 const fixture = (over: Partial<Remindable>): Remindable => ({
   id: "f1",
@@ -45,4 +45,20 @@ describe("fixture reminders", () => {
   test("leaves out fixtures already started or more than two weeks away", () => {
     expect(planReminders([fixture({ date: "2027-01-04" }), fixture({ date: "2027-02-20" })], now)).toEqual([]);
   });
+});
+
+test("a reminder takes the reply itself only when it can mean one person", () => {
+  expect(planReminders([fixture({})], now)[0]?.ask).toBe(true);
+  expect(planReminders([fixture({ replies: [{ going: null }, { going: null }] })], now)[0]?.ask).toBe(false);
+  expect(planReminders([fixture({ replies: [{ going: true }] })], now)[0]?.ask).toBe(false);
+});
+
+test("a button answers the only reply, or the only one missing, and never guesses between children", () => {
+  const rory = { name: "Rory", going: null };
+  const isla = { name: "Isla", going: true };
+  expect(replyMeant([isla])).toBe(isla);
+  expect(replyMeant([rory, isla])).toBe(rory);
+  expect(replyMeant([rory, { name: "Finlay", going: null }])).toBeNull();
+  expect(replyMeant([isla, { name: "Finlay", going: false }])).toBeNull();
+  expect(replyMeant([])).toBeNull();
 });
