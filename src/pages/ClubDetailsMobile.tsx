@@ -35,7 +35,6 @@ export default function ClubDetailsMobile() {
   const { refreshUserData, user } = useAuth();
   const [club, setClub] = useState<Club | null>(null);
   const [userGroupTier, setUserGroupTier] = useState<UserGroupTier | undefined>(undefined);
-  const [userClubRole, setUserClubRole] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('summary');
 
@@ -69,17 +68,6 @@ export default function ClubDetailsMobile() {
         updatedAt: data.updated_at as string
       });
       setUserGroupTier(data.user_group_tier as UserGroupTier | undefined);
-
-      // Fetch caller's role in this club
-      if (user?.id) {
-        const { data: uc } = await supabase
-          .from('user_clubs')
-          .select('role')
-          .eq('club_id', id)
-          .eq('user_id', user.id)
-          .maybeSingle();
-        setUserClubRole(uc?.role ?? undefined);
-      }
     } catch (error: any) {
       logger.error('Error loading club:', error);
       toast({
@@ -228,7 +216,6 @@ export default function ClubDetailsMobile() {
               clubId={club.id}
               clubName={club.name}
               userGroupTier={userGroupTier}
-              isClubAdmin={userClubRole === 'club_admin' || userClubRole === 'club_chair'}
             />
           </TabsContent>
         </Tabs>

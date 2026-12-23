@@ -16,32 +16,23 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AvailabilityConfirmationRouteImport } from './routes/availability-confirmation'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChildProgressRouteImport } from './routes/child-progress'
-import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DataRecoveryRouteImport } from './routes/data-recovery'
 import { Route as EmailTestRouteImport } from './routes/email-test'
 import { Route as FitnessTestingRouteImport } from './routes/fitness-testing'
 import { Route as IndividualTrainingRouteImport } from './routes/individual-training'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as MedicalRouteImport } from './routes/medical'
 import { Route as MyTeamRouteImport } from './routes/my-team'
 import { Route as PlayerRouteImport } from './routes/player'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as ReportBuilderRouteImport } from './routes/report-builder'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as ScoutingRouteImport } from './routes/scouting'
-import { Route as SessionPlansRouteImport } from './routes/session-plans'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SquadGridRouteImport } from './routes/squad-grid'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
 import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as WelfareRouteImport } from './routes/welfare'
-import { Route as AcademyIdRouteImport } from './routes/academy/$id'
 import { Route as AdminPlayStylesRouteImport } from './routes/admin/play-styles'
 import { Route as ClubsIndexRouteImport } from './routes/clubs/index'
 import { Route as ClubsIdRouteImport } from './routes/clubs/$id'
@@ -50,6 +41,15 @@ import { Route as LogRpeTokenRouteImport } from './routes/log-rpe/$token'
 import { Route as PlayersIndexRouteImport } from './routes/players/index'
 import { Route as PlayersIdRouteImport } from './routes/players/$id'
 import { Route as TeamSettingsIdRouteImport } from './routes/team-settings/$id'
+import { Route as AcademyIdIndexRouteImport } from './routes/academy/$id/index'
+import { Route as AcademyIdGrowthRouteImport } from './routes/academy/$id/growth'
+import { Route as AcademyIdRecruitmentRouteImport } from './routes/academy/$id/recruitment'
+import { Route as AcademyIdSettingsRouteImport } from './routes/academy/$id/settings'
+import { Route as AcademyIdStandardsRouteImport } from './routes/academy/$id/standards'
+import { Route as AcademyIdWellbeingRouteImport } from './routes/academy/$id/wellbeing'
+import { Route as ApiPublicAcademyConcernRouteImport } from './routes/api/public/academy-concern'
+import { Route as ApiPublicAcademyPlanRouteImport } from './routes/api/public/academy-plan'
+import { Route as ApiPublicAcademySquadRouteImport } from './routes/api/public/academy-squad'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicAnalyticsRouteImport } from './routes/api/public/analytics'
 import { Route as ApiPublicAvailabilityRouteImport } from './routes/api/public/availability'
@@ -90,6 +90,9 @@ import { Route as ApiPublicTrainingPlansRouteImport } from './routes/api/public/
 import { Route as ApiPublicUsersRouteImport } from './routes/api/public/users'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWeatherRouteImport } from './routes/api/public/weather'
+import { Route as AcademyIdPlayersIndexRouteImport } from './routes/academy/$id/players/index'
+import { Route as AcademyIdPlayersPlayerIdRouteImport } from './routes/academy/$id/players/$playerId'
+import { Route as AcademyIdReviewsReviewIdRouteImport } from './routes/academy/$id/reviews/$reviewId'
 import { Route as ApiPublicClubsIdRouteImport } from './routes/api/public/clubs.$id'
 import { Route as ApiPublicFixturesIdRouteImport } from './routes/api/public/fixtures.$id'
 import { Route as ApiPublicPlayersIdRouteImport } from './routes/api/public/players.$id'
@@ -130,11 +133,6 @@ const ChildProgressRoute = ChildProgressRouteImport.update({
   path: '/child-progress',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ComplianceRoute = ComplianceRouteImport.update({
-  id: '/compliance',
-  path: '/compliance',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -165,11 +163,6 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MedicalRoute = MedicalRouteImport.update({
-  id: '/medical',
-  path: '/medical',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MyTeamRoute = MyTeamRouteImport.update({
   id: '/my-team',
   path: '/my-team',
@@ -190,34 +183,9 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ReportBuilderRoute = ReportBuilderRouteImport.update({
-  id: '/report-builder',
-  path: '/report-builder',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ScoutingRoute = ScoutingRouteImport.update({
-  id: '/scouting',
-  path: '/scouting',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SessionPlansRoute = SessionPlansRouteImport.update({
-  id: '/session-plans',
-  path: '/session-plans',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SquadGridRoute = SquadGridRouteImport.update({
-  id: '/squad-grid',
-  path: '/squad-grid',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StaffRoute = StaffRouteImport.update({
@@ -248,16 +216,6 @@ const UsersRoute = UsersRouteImport.update({
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WelfareRoute = WelfareRouteImport.update({
-  id: '/welfare',
-  path: '/welfare',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcademyIdRoute = AcademyIdRouteImport.update({
-  id: '/academy/$id',
-  path: '/academy/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminPlayStylesRoute = AdminPlayStylesRouteImport.update({
@@ -298,6 +256,51 @@ const PlayersIdRoute = PlayersIdRouteImport.update({
 const TeamSettingsIdRoute = TeamSettingsIdRouteImport.update({
   id: '/team-settings/$id',
   path: '/team-settings/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdIndexRoute = AcademyIdIndexRouteImport.update({
+  id: '/academy/$id/',
+  path: '/academy/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdGrowthRoute = AcademyIdGrowthRouteImport.update({
+  id: '/academy/$id/growth',
+  path: '/academy/$id/growth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdRecruitmentRoute = AcademyIdRecruitmentRouteImport.update({
+  id: '/academy/$id/recruitment',
+  path: '/academy/$id/recruitment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdSettingsRoute = AcademyIdSettingsRouteImport.update({
+  id: '/academy/$id/settings',
+  path: '/academy/$id/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdStandardsRoute = AcademyIdStandardsRouteImport.update({
+  id: '/academy/$id/standards',
+  path: '/academy/$id/standards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdWellbeingRoute = AcademyIdWellbeingRouteImport.update({
+  id: '/academy/$id/wellbeing',
+  path: '/academy/$id/wellbeing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAcademyConcernRoute = ApiPublicAcademyConcernRouteImport.update({
+  id: '/api/public/academy-concern',
+  path: '/api/public/academy-concern',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAcademyPlanRoute = ApiPublicAcademyPlanRouteImport.update({
+  id: '/api/public/academy-plan',
+  path: '/api/public/academy-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAcademySquadRoute = ApiPublicAcademySquadRouteImport.update({
+  id: '/api/public/academy-squad',
+  path: '/api/public/academy-squad',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
@@ -503,6 +506,23 @@ const ApiPublicWeatherRoute = ApiPublicWeatherRouteImport.update({
   path: '/api/public/weather',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademyIdPlayersIndexRoute = AcademyIdPlayersIndexRouteImport.update({
+  id: '/academy/$id/players/',
+  path: '/academy/$id/players/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdPlayersPlayerIdRoute =
+  AcademyIdPlayersPlayerIdRouteImport.update({
+    id: '/academy/$id/players/$playerId',
+    path: '/academy/$id/players/$playerId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AcademyIdReviewsReviewIdRoute =
+  AcademyIdReviewsReviewIdRouteImport.update({
+    id: '/academy/$id/reviews/$reviewId',
+    path: '/academy/$id/reviews/$reviewId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicClubsIdRoute = ApiPublicClubsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -527,32 +547,23 @@ export interface FileRoutesByFullPath {
   '/availability-confirmation': typeof AvailabilityConfirmationRoute
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
-  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
   '/email-test': typeof EmailTestRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
-  '/medical': typeof MedicalRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
-  '/report-builder': typeof ReportBuilderRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/scouting': typeof ScoutingRoute
-  '/session-plans': typeof SessionPlansRoute
-  '/settings': typeof SettingsRoute
-  '/squad-grid': typeof SquadGridRoute
   '/staff': typeof StaffRoute
   '/subscriptions': typeof SubscriptionsRoute
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
   '/welcome': typeof WelcomeRoute
-  '/welfare': typeof WelfareRoute
-  '/academy/$id': typeof AcademyIdRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
   '/game-day/$eventId': typeof GameDayEventIdRoute
@@ -561,6 +572,14 @@ export interface FileRoutesByFullPath {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
+  '/academy/$id/growth': typeof AcademyIdGrowthRoute
+  '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/settings': typeof AcademyIdSettingsRoute
+  '/academy/$id/standards': typeof AcademyIdStandardsRoute
+  '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
+  '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
+  '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
+  '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
@@ -601,9 +620,13 @@ export interface FileRoutesByFullPath {
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
+  '/academy/$id/': typeof AcademyIdIndexRoute
+  '/academy/$id/players/$playerId': typeof AcademyIdPlayersPlayerIdRoute
+  '/academy/$id/reviews/$reviewId': typeof AcademyIdReviewsReviewIdRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
+  '/academy/$id/players/': typeof AcademyIdPlayersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -613,32 +636,23 @@ export interface FileRoutesByTo {
   '/availability-confirmation': typeof AvailabilityConfirmationRoute
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
-  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
   '/email-test': typeof EmailTestRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
-  '/medical': typeof MedicalRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
-  '/report-builder': typeof ReportBuilderRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/scouting': typeof ScoutingRoute
-  '/session-plans': typeof SessionPlansRoute
-  '/settings': typeof SettingsRoute
-  '/squad-grid': typeof SquadGridRoute
   '/staff': typeof StaffRoute
   '/subscriptions': typeof SubscriptionsRoute
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
   '/welcome': typeof WelcomeRoute
-  '/welfare': typeof WelfareRoute
-  '/academy/$id': typeof AcademyIdRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
   '/game-day/$eventId': typeof GameDayEventIdRoute
@@ -647,6 +661,14 @@ export interface FileRoutesByTo {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs': typeof ClubsIndexRoute
   '/players': typeof PlayersIndexRoute
+  '/academy/$id/growth': typeof AcademyIdGrowthRoute
+  '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/settings': typeof AcademyIdSettingsRoute
+  '/academy/$id/standards': typeof AcademyIdStandardsRoute
+  '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
+  '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
+  '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
+  '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
@@ -687,9 +709,13 @@ export interface FileRoutesByTo {
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
+  '/academy/$id': typeof AcademyIdIndexRoute
+  '/academy/$id/players/$playerId': typeof AcademyIdPlayersPlayerIdRoute
+  '/academy/$id/reviews/$reviewId': typeof AcademyIdReviewsReviewIdRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
+  '/academy/$id/players': typeof AcademyIdPlayersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -700,32 +726,23 @@ export interface FileRoutesById {
   '/availability-confirmation': typeof AvailabilityConfirmationRoute
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
-  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
   '/email-test': typeof EmailTestRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
-  '/medical': typeof MedicalRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
-  '/report-builder': typeof ReportBuilderRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/scouting': typeof ScoutingRoute
-  '/session-plans': typeof SessionPlansRoute
-  '/settings': typeof SettingsRoute
-  '/squad-grid': typeof SquadGridRoute
   '/staff': typeof StaffRoute
   '/subscriptions': typeof SubscriptionsRoute
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
   '/welcome': typeof WelcomeRoute
-  '/welfare': typeof WelfareRoute
-  '/academy/$id': typeof AcademyIdRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
   '/game-day/$eventId': typeof GameDayEventIdRoute
@@ -734,6 +751,14 @@ export interface FileRoutesById {
   '/team-settings/$id': typeof TeamSettingsIdRoute
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
+  '/academy/$id/growth': typeof AcademyIdGrowthRoute
+  '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/settings': typeof AcademyIdSettingsRoute
+  '/academy/$id/standards': typeof AcademyIdStandardsRoute
+  '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
+  '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
+  '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
+  '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
   '/api/public/availability': typeof ApiPublicAvailabilityRoute
@@ -774,9 +799,13 @@ export interface FileRoutesById {
   '/api/public/users': typeof ApiPublicUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
+  '/academy/$id/': typeof AcademyIdIndexRoute
+  '/academy/$id/players/$playerId': typeof AcademyIdPlayersPlayerIdRoute
+  '/academy/$id/reviews/$reviewId': typeof AcademyIdReviewsReviewIdRoute
   '/api/public/clubs/$id': typeof ApiPublicClubsIdRoute
   '/api/public/fixtures/$id': typeof ApiPublicFixturesIdRoute
   '/api/public/players/$id': typeof ApiPublicPlayersIdRoute
+  '/academy/$id/players/': typeof AcademyIdPlayersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -788,32 +817,23 @@ export interface FileRouteTypes {
     | '/availability-confirmation'
     | '/calendar'
     | '/child-progress'
-    | '/compliance'
     | '/dashboard'
     | '/data-recovery'
     | '/email-test'
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
-    | '/medical'
     | '/my-team'
     | '/player'
     | '/privacy'
     | '/profile'
-    | '/report-builder'
     | '/reset-password'
-    | '/scouting'
-    | '/session-plans'
-    | '/settings'
-    | '/squad-grid'
     | '/staff'
     | '/subscriptions'
     | '/teams'
     | '/training'
     | '/users'
     | '/welcome'
-    | '/welfare'
-    | '/academy/$id'
     | '/admin/play-styles'
     | '/clubs/$id'
     | '/game-day/$eventId'
@@ -822,6 +842,14 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs/'
     | '/players/'
+    | '/academy/$id/growth'
+    | '/academy/$id/recruitment'
+    | '/academy/$id/settings'
+    | '/academy/$id/standards'
+    | '/academy/$id/wellbeing'
+    | '/api/public/academy-concern'
+    | '/api/public/academy-plan'
+    | '/api/public/academy-squad'
     | '/api/public/account'
     | '/api/public/analytics'
     | '/api/public/availability'
@@ -862,9 +890,13 @@ export interface FileRouteTypes {
     | '/api/public/users'
     | '/api/public/version'
     | '/api/public/weather'
+    | '/academy/$id/'
+    | '/academy/$id/players/$playerId'
+    | '/academy/$id/reviews/$reviewId'
     | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
+    | '/academy/$id/players/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -874,32 +906,23 @@ export interface FileRouteTypes {
     | '/availability-confirmation'
     | '/calendar'
     | '/child-progress'
-    | '/compliance'
     | '/dashboard'
     | '/data-recovery'
     | '/email-test'
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
-    | '/medical'
     | '/my-team'
     | '/player'
     | '/privacy'
     | '/profile'
-    | '/report-builder'
     | '/reset-password'
-    | '/scouting'
-    | '/session-plans'
-    | '/settings'
-    | '/squad-grid'
     | '/staff'
     | '/subscriptions'
     | '/teams'
     | '/training'
     | '/users'
     | '/welcome'
-    | '/welfare'
-    | '/academy/$id'
     | '/admin/play-styles'
     | '/clubs/$id'
     | '/game-day/$eventId'
@@ -908,6 +931,14 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs'
     | '/players'
+    | '/academy/$id/growth'
+    | '/academy/$id/recruitment'
+    | '/academy/$id/settings'
+    | '/academy/$id/standards'
+    | '/academy/$id/wellbeing'
+    | '/api/public/academy-concern'
+    | '/api/public/academy-plan'
+    | '/api/public/academy-squad'
     | '/api/public/account'
     | '/api/public/analytics'
     | '/api/public/availability'
@@ -948,9 +979,13 @@ export interface FileRouteTypes {
     | '/api/public/users'
     | '/api/public/version'
     | '/api/public/weather'
+    | '/academy/$id'
+    | '/academy/$id/players/$playerId'
+    | '/academy/$id/reviews/$reviewId'
     | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
+    | '/academy/$id/players'
   id:
     | '__root__'
     | '/'
@@ -960,32 +995,23 @@ export interface FileRouteTypes {
     | '/availability-confirmation'
     | '/calendar'
     | '/child-progress'
-    | '/compliance'
     | '/dashboard'
     | '/data-recovery'
     | '/email-test'
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
-    | '/medical'
     | '/my-team'
     | '/player'
     | '/privacy'
     | '/profile'
-    | '/report-builder'
     | '/reset-password'
-    | '/scouting'
-    | '/session-plans'
-    | '/settings'
-    | '/squad-grid'
     | '/staff'
     | '/subscriptions'
     | '/teams'
     | '/training'
     | '/users'
     | '/welcome'
-    | '/welfare'
-    | '/academy/$id'
     | '/admin/play-styles'
     | '/clubs/$id'
     | '/game-day/$eventId'
@@ -994,6 +1020,14 @@ export interface FileRouteTypes {
     | '/team-settings/$id'
     | '/clubs/'
     | '/players/'
+    | '/academy/$id/growth'
+    | '/academy/$id/recruitment'
+    | '/academy/$id/settings'
+    | '/academy/$id/standards'
+    | '/academy/$id/wellbeing'
+    | '/api/public/academy-concern'
+    | '/api/public/academy-plan'
+    | '/api/public/academy-squad'
     | '/api/public/account'
     | '/api/public/analytics'
     | '/api/public/availability'
@@ -1034,9 +1068,13 @@ export interface FileRouteTypes {
     | '/api/public/users'
     | '/api/public/version'
     | '/api/public/weather'
+    | '/academy/$id/'
+    | '/academy/$id/players/$playerId'
+    | '/academy/$id/reviews/$reviewId'
     | '/api/public/clubs/$id'
     | '/api/public/fixtures/$id'
     | '/api/public/players/$id'
+    | '/academy/$id/players/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1047,32 +1085,23 @@ export interface RootRouteChildren {
   AvailabilityConfirmationRoute: typeof AvailabilityConfirmationRoute
   CalendarRoute: typeof CalendarRoute
   ChildProgressRoute: typeof ChildProgressRoute
-  ComplianceRoute: typeof ComplianceRoute
   DashboardRoute: typeof DashboardRoute
   DataRecoveryRoute: typeof DataRecoveryRoute
   EmailTestRoute: typeof EmailTestRoute
   FitnessTestingRoute: typeof FitnessTestingRoute
   IndividualTrainingRoute: typeof IndividualTrainingRoute
   LoginRoute: typeof LoginRoute
-  MedicalRoute: typeof MedicalRoute
   MyTeamRoute: typeof MyTeamRoute
   PlayerRoute: typeof PlayerRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
-  ReportBuilderRoute: typeof ReportBuilderRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  ScoutingRoute: typeof ScoutingRoute
-  SessionPlansRoute: typeof SessionPlansRoute
-  SettingsRoute: typeof SettingsRoute
-  SquadGridRoute: typeof SquadGridRoute
   StaffRoute: typeof StaffRoute
   SubscriptionsRoute: typeof SubscriptionsRoute
   TeamsRoute: typeof TeamsRoute
   TrainingRoute: typeof TrainingRoute
   UsersRoute: typeof UsersRoute
   WelcomeRoute: typeof WelcomeRoute
-  WelfareRoute: typeof WelfareRoute
-  AcademyIdRoute: typeof AcademyIdRoute
   AdminPlayStylesRoute: typeof AdminPlayStylesRoute
   ClubsIdRoute: typeof ClubsIdRoute
   GameDayEventIdRoute: typeof GameDayEventIdRoute
@@ -1081,6 +1110,14 @@ export interface RootRouteChildren {
   TeamSettingsIdRoute: typeof TeamSettingsIdRoute
   ClubsIndexRoute: typeof ClubsIndexRoute
   PlayersIndexRoute: typeof PlayersIndexRoute
+  AcademyIdGrowthRoute: typeof AcademyIdGrowthRoute
+  AcademyIdRecruitmentRoute: typeof AcademyIdRecruitmentRoute
+  AcademyIdSettingsRoute: typeof AcademyIdSettingsRoute
+  AcademyIdStandardsRoute: typeof AcademyIdStandardsRoute
+  AcademyIdWellbeingRoute: typeof AcademyIdWellbeingRoute
+  ApiPublicAcademyConcernRoute: typeof ApiPublicAcademyConcernRoute
+  ApiPublicAcademyPlanRoute: typeof ApiPublicAcademyPlanRoute
+  ApiPublicAcademySquadRoute: typeof ApiPublicAcademySquadRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicAnalyticsRoute: typeof ApiPublicAnalyticsRoute
   ApiPublicAvailabilityRoute: typeof ApiPublicAvailabilityRoute
@@ -1121,6 +1158,10 @@ export interface RootRouteChildren {
   ApiPublicUsersRoute: typeof ApiPublicUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWeatherRoute: typeof ApiPublicWeatherRoute
+  AcademyIdIndexRoute: typeof AcademyIdIndexRoute
+  AcademyIdPlayersPlayerIdRoute: typeof AcademyIdPlayersPlayerIdRoute
+  AcademyIdReviewsReviewIdRoute: typeof AcademyIdReviewsReviewIdRoute
+  AcademyIdPlayersIndexRoute: typeof AcademyIdPlayersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1174,13 +1215,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChildProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/compliance': {
-      id: '/compliance'
-      path: '/compliance'
-      fullPath: '/compliance'
-      preLoaderRoute: typeof ComplianceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -1223,13 +1257,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/medical': {
-      id: '/medical'
-      path: '/medical'
-      fullPath: '/medical'
-      preLoaderRoute: typeof MedicalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/my-team': {
       id: '/my-team'
       path: '/my-team'
@@ -1258,46 +1285,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/report-builder': {
-      id: '/report-builder'
-      path: '/report-builder'
-      fullPath: '/report-builder'
-      preLoaderRoute: typeof ReportBuilderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/scouting': {
-      id: '/scouting'
-      path: '/scouting'
-      fullPath: '/scouting'
-      preLoaderRoute: typeof ScoutingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/session-plans': {
-      id: '/session-plans'
-      path: '/session-plans'
-      fullPath: '/session-plans'
-      preLoaderRoute: typeof SessionPlansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/squad-grid': {
-      id: '/squad-grid'
-      path: '/squad-grid'
-      fullPath: '/squad-grid'
-      preLoaderRoute: typeof SquadGridRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/staff': {
@@ -1340,20 +1332,6 @@ declare module '@tanstack/react-router' {
       path: '/welcome'
       fullPath: '/welcome'
       preLoaderRoute: typeof WelcomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/welfare': {
-      id: '/welfare'
-      path: '/welfare'
-      fullPath: '/welfare'
-      preLoaderRoute: typeof WelfareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/academy/$id': {
-      id: '/academy/$id'
-      path: '/academy/$id'
-      fullPath: '/academy/$id'
-      preLoaderRoute: typeof AcademyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/play-styles': {
@@ -1410,6 +1388,69 @@ declare module '@tanstack/react-router' {
       path: '/team-settings/$id'
       fullPath: '/team-settings/$id'
       preLoaderRoute: typeof TeamSettingsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/': {
+      id: '/academy/$id/'
+      path: '/academy/$id'
+      fullPath: '/academy/$id/'
+      preLoaderRoute: typeof AcademyIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/growth': {
+      id: '/academy/$id/growth'
+      path: '/academy/$id/growth'
+      fullPath: '/academy/$id/growth'
+      preLoaderRoute: typeof AcademyIdGrowthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/recruitment': {
+      id: '/academy/$id/recruitment'
+      path: '/academy/$id/recruitment'
+      fullPath: '/academy/$id/recruitment'
+      preLoaderRoute: typeof AcademyIdRecruitmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/settings': {
+      id: '/academy/$id/settings'
+      path: '/academy/$id/settings'
+      fullPath: '/academy/$id/settings'
+      preLoaderRoute: typeof AcademyIdSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/standards': {
+      id: '/academy/$id/standards'
+      path: '/academy/$id/standards'
+      fullPath: '/academy/$id/standards'
+      preLoaderRoute: typeof AcademyIdStandardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/wellbeing': {
+      id: '/academy/$id/wellbeing'
+      path: '/academy/$id/wellbeing'
+      fullPath: '/academy/$id/wellbeing'
+      preLoaderRoute: typeof AcademyIdWellbeingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/academy-concern': {
+      id: '/api/public/academy-concern'
+      path: '/api/public/academy-concern'
+      fullPath: '/api/public/academy-concern'
+      preLoaderRoute: typeof ApiPublicAcademyConcernRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/academy-plan': {
+      id: '/api/public/academy-plan'
+      path: '/api/public/academy-plan'
+      fullPath: '/api/public/academy-plan'
+      preLoaderRoute: typeof ApiPublicAcademyPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/academy-squad': {
+      id: '/api/public/academy-squad'
+      path: '/api/public/academy-squad'
+      fullPath: '/api/public/academy-squad'
+      preLoaderRoute: typeof ApiPublicAcademySquadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/account': {
@@ -1692,6 +1733,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWeatherRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academy/$id/players/': {
+      id: '/academy/$id/players/'
+      path: '/academy/$id/players'
+      fullPath: '/academy/$id/players/'
+      preLoaderRoute: typeof AcademyIdPlayersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/players/$playerId': {
+      id: '/academy/$id/players/$playerId'
+      path: '/academy/$id/players/$playerId'
+      fullPath: '/academy/$id/players/$playerId'
+      preLoaderRoute: typeof AcademyIdPlayersPlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/reviews/$reviewId': {
+      id: '/academy/$id/reviews/$reviewId'
+      path: '/academy/$id/reviews/$reviewId'
+      fullPath: '/academy/$id/reviews/$reviewId'
+      preLoaderRoute: typeof AcademyIdReviewsReviewIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/clubs/$id': {
       id: '/api/public/clubs/$id'
       path: '/$id'
@@ -1758,32 +1820,23 @@ const rootRouteChildren: RootRouteChildren = {
   AvailabilityConfirmationRoute: AvailabilityConfirmationRoute,
   CalendarRoute: CalendarRoute,
   ChildProgressRoute: ChildProgressRoute,
-  ComplianceRoute: ComplianceRoute,
   DashboardRoute: DashboardRoute,
   DataRecoveryRoute: DataRecoveryRoute,
   EmailTestRoute: EmailTestRoute,
   FitnessTestingRoute: FitnessTestingRoute,
   IndividualTrainingRoute: IndividualTrainingRoute,
   LoginRoute: LoginRoute,
-  MedicalRoute: MedicalRoute,
   MyTeamRoute: MyTeamRoute,
   PlayerRoute: PlayerRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
-  ReportBuilderRoute: ReportBuilderRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  ScoutingRoute: ScoutingRoute,
-  SessionPlansRoute: SessionPlansRoute,
-  SettingsRoute: SettingsRoute,
-  SquadGridRoute: SquadGridRoute,
   StaffRoute: StaffRoute,
   SubscriptionsRoute: SubscriptionsRoute,
   TeamsRoute: TeamsRoute,
   TrainingRoute: TrainingRoute,
   UsersRoute: UsersRoute,
   WelcomeRoute: WelcomeRoute,
-  WelfareRoute: WelfareRoute,
-  AcademyIdRoute: AcademyIdRoute,
   AdminPlayStylesRoute: AdminPlayStylesRoute,
   ClubsIdRoute: ClubsIdRoute,
   GameDayEventIdRoute: GameDayEventIdRoute,
@@ -1792,6 +1845,14 @@ const rootRouteChildren: RootRouteChildren = {
   TeamSettingsIdRoute: TeamSettingsIdRoute,
   ClubsIndexRoute: ClubsIndexRoute,
   PlayersIndexRoute: PlayersIndexRoute,
+  AcademyIdGrowthRoute: AcademyIdGrowthRoute,
+  AcademyIdRecruitmentRoute: AcademyIdRecruitmentRoute,
+  AcademyIdSettingsRoute: AcademyIdSettingsRoute,
+  AcademyIdStandardsRoute: AcademyIdStandardsRoute,
+  AcademyIdWellbeingRoute: AcademyIdWellbeingRoute,
+  ApiPublicAcademyConcernRoute: ApiPublicAcademyConcernRoute,
+  ApiPublicAcademyPlanRoute: ApiPublicAcademyPlanRoute,
+  ApiPublicAcademySquadRoute: ApiPublicAcademySquadRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicAnalyticsRoute: ApiPublicAnalyticsRoute,
   ApiPublicAvailabilityRoute: ApiPublicAvailabilityRoute,
@@ -1832,6 +1893,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicUsersRoute: ApiPublicUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWeatherRoute: ApiPublicWeatherRoute,
+  AcademyIdIndexRoute: AcademyIdIndexRoute,
+  AcademyIdPlayersPlayerIdRoute: AcademyIdPlayersPlayerIdRoute,
+  AcademyIdReviewsReviewIdRoute: AcademyIdReviewsReviewIdRoute,
+  AcademyIdPlayersIndexRoute: AcademyIdPlayersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

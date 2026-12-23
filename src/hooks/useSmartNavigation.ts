@@ -1,8 +1,8 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useSmartView } from '@/contexts/SmartViewContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useMyAcademies } from '@/hooks/useMyAcademies';
 import { 
   Home, 
   Users, 
@@ -31,45 +31,7 @@ export const useSmartNavigation = () => {
   const { currentView } = useSmartView();
   const { connectedPlayers, teams, clubs } = useAuth();
   const { hasPermission } = useAuthorization();
-  const [userAcademies, setUserAcademies] = useState<{ id: string; name: string }[]>([]);
-
-  // Fetch academies where current user is a member or head — not needed for global_admin
-  // (they manage all academies via /clubs).
-  useEffect(() => {
-    if (currentView === 'global_admin') return;
-
-    const fetchAcademies = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      const sb = supabase as any;
-      const [memberRes, headRes] = await Promise.all([
-        sb
-          .from('user_academies')
-          .select('academies!inner(id, name)')
-          .eq('user_id', user.id),
-        sb
-          .from('academies')
-          .select('id, name')
-          .eq('head_of_academy_user_id', user.id),
-      ]);
-
-      const seen = new Set<string>();
-      const merged: { id: string; name: string }[] = [];
-
-      for (const row of (memberRes.data ?? [])) {
-        const a = (row as any).academies;
-        if (a && !seen.has(a.id)) { seen.add(a.id); merged.push(a); }
-      }
-      for (const a of ((headRes.data ?? []) as any[])) {
-        if (!seen.has(a.id)) { seen.add(a.id); merged.push(a); }
-      }
-
-      setUserAcademies(merged);
-    };
-
-    fetchAcademies();
-  }, [currentView]);
+  const userAcademies = useMyAcademies();
 
   const navigation = useMemo((): NavigationItem[] => {
     const items: NavigationItem[] = [];
@@ -285,19 +247,11 @@ export const useSmartNavigation = () => {
       case 'global_admin':
         // Global Admin navigation - system-wide management
         items.push({
-          name: 'Academies',
-          href: '/clubs',
-          icon: BookOpen,
-          priority: 2,
-          description: 'Manage academies and year groups'
-        });
-
-        items.push({
           name: 'Clubs',
           href: '/clubs',
           icon: Building2,
           priority: 3,
-          description: 'Manage all clubs'
+          description: 'Manage clubs and their academies'
         });
 
         items.push({
@@ -365,7 +319,7 @@ export const useSmartNavigation = () => {
         href: `/academy/${academy.id}`,
         icon: BookOpen,
         priority: 20 + i,
-        description: 'Academy dashboard',
+        description: 'Players, reviews and wellbeing',
       });
     });
 

@@ -35,6 +35,52 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AddAcademyNoteInput {
+  playerId: string;
+  body: string;
+  audience: "family" | "staff";
+  goalId: string | null;
+}
+export interface AddAcademyNoteOutput {
+  saved: boolean;
+}
+/** A coach's note on an academy player, kept with the staff or shared with the family */
+export function addAcademyNote(input: AddAcademyNoteInput): Promise<AddAcademyNoteOutput> {
+  return api.post<AddAcademyNoteOutput>(`/api/public/academy-squad`, input);
+}
+
+export interface ChangeAcademyPlanInput {
+  playerId: string;
+  change:
+    | {
+        kind: "words";
+        reviewId: string;
+        body: string;
+      }
+    | {
+        kind: "coming";
+        reviewId: string;
+        coming: boolean;
+      }
+    | {
+        kind: "sign";
+        reviewId: string;
+      }
+    | {
+        kind: "session";
+        day: string;
+        effort: number;
+        minutes: number;
+      };
+}
+export interface ChangeAcademyPlanOutput {
+  saved: boolean;
+}
+/** What the player or a parent can do on an academy plan: send words before a review, say a parent is coming, sign a review, or log how hard a session was */
+export function changeAcademyPlan(input: ChangeAcademyPlanInput): Promise<ChangeAcademyPlanOutput> {
+  return api.post<ChangeAcademyPlanOutput>(`/api/public/academy-plan`, input);
+}
+
 export interface ChangeClubMemberInput {
   id: string;
   change:
@@ -700,6 +746,80 @@ export function findTeamByCode(input: FindTeamByCodeInput): Promise<FindTeamByCo
   return api.get<FindTeamByCodeOutput>(`/api/public/join` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetAcademyPlanInput {
+  playerId: string;
+}
+export interface GetAcademyPlanOutput {
+  plan: {
+    academyId: string;
+    academyName: string;
+    teamName: string;
+    concernsOpen: boolean;
+    isParent: boolean;
+    goals: {
+      id: string;
+      title: string;
+      corner: string;
+      status: string;
+    }[];
+    notes: {
+      id: string;
+      body: string;
+      author: string;
+      at: string;
+    }[];
+    change: {
+      what: string;
+      until: string;
+    } | null;
+    nextReview: {
+      id: string;
+      dueOn: string;
+      time: string | null;
+      place: string | null;
+      withParent: boolean;
+      coming: boolean;
+      myWords: string | null;
+    } | null;
+    reviews: {
+      id: string;
+      on: string;
+      agreed: string;
+      coach: string;
+      parentSigned: boolean;
+    }[];
+  } | null;
+}
+/** A player's academy plan for the player and their family: goals, notes shared with them, changed training, and reviews. Null when the player isn't in an academy squad */
+export function getAcademyPlan(input: GetAcademyPlanInput): Promise<GetAcademyPlanOutput> {
+  return api.get<GetAcademyPlanOutput>(`/api/public/academy-plan` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetAcademySquadInput {
+  teamId: string;
+}
+export interface GetAcademySquadOutput {
+  academyId: string;
+  concernsOpen: boolean;
+  players: {
+    id: string;
+    name: string;
+    squadNumber: number;
+    change: {
+      what: string;
+      until: string;
+    } | null;
+    goals: {
+      id: string;
+      title: string;
+    }[];
+  }[];
+}
+/** An academy squad for its coaches before training: whose training is changed and until when, and what each player is working on */
+export function getAcademySquad(input: GetAcademySquadInput): Promise<GetAcademySquadOutput> {
+  return api.get<GetAcademySquadOutput>(`/api/public/academy-squad` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetAppLinksOutput {
   resetPasswordUrl: string;
   privacyUrl: string;
@@ -1201,6 +1321,7 @@ export interface GetPlayerOutput {
     parentCode: string | null;
     parentCodeExpires: string | null;
   } | null;
+  academyPlan: boolean;
   parents: {
     name: string;
     email: string | null;
@@ -1400,6 +1521,7 @@ export interface GetSquadOutput {
     scored: number;
     conceded: number;
   } | null;
+  academy: boolean;
 }
 /** A team's current players and its record this season */
 export function getSquad(input: GetSquadInput): Promise<GetSquadOutput> {
@@ -2094,6 +2216,20 @@ export interface RemovePlayStyleOutput {
 /** Removes a play style from the list; players who carried it no longer show it. Global admins only */
 export function removePlayStyle(input: RemovePlayStyleInput): Promise<RemovePlayStyleOutput> {
   return api.delete<RemovePlayStyleOutput>(`/api/public/play-styles` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ReportAcademyConcernInput {
+  academyId: string;
+  playerId: string | null;
+  about: string;
+  body: string;
+}
+export interface ReportAcademyConcernOutput {
+  alerted: boolean;
+}
+/** Gives a wellbeing concern to the academy's named officers. Nothing here can read it back; alerted is false when it was saved but no officer could be emailed */
+export function reportAcademyConcern(input: ReportAcademyConcernInput): Promise<ReportAcademyConcernOutput> {
+  return api.post<ReportAcademyConcernOutput>(`/api/public/academy-concern`, input);
 }
 
 export interface SaveClubInput {

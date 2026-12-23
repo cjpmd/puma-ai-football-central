@@ -21,6 +21,32 @@ interface InvitationEmailRequest {
   role: string;
 }
 
+/** Tells the academy's wellbeing officers a concern is waiting. The email never says who or what it is about. */
+const alertOfficers = async (concernId: unknown, userId: string): Promise<Response> => {
+  const answer = (status: number, success: boolean) =>
+    new Response(JSON.stringify({ success }), { status, headers: { "Content-Type": "application/json", ...corsHeaders } });
+  if (typeof concernId !== "string" || !/^[0-9a-f-]{36}$/i.test(concernId)) return answer(400, false);
+  // Answers only the person who reported it, and only once.
+  const { data: officers, error } = await supabaseAdmin.rpc("claim_concern_alert", { p_concern: concernId, p_reporter: userId });
+  if (error) throw new Error("The concern's officers couldn't be read");
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!officers?.length || !key) return answer(200, false);
+  const appUrl = (Deno.env.get("APP_URL") || "https://puma-ai.co.uk").replace(/\/+$/, "");
+  const link = `${appUrl}/academy/${officers[0].academy_id}/wellbeing`;
+  const resend = new Resend(key);
+  // One email each, so one bad address doesn't stop the others.
+  const sent = await Promise.all(officers.map((officer: { email: string }) =>
+    resend.emails.send({
+      from: "Origin Sports <noreply@puma-ai.co.uk>",
+      to: [officer.email],
+      subject: "A wellbeing concern is waiting for you",
+      html: `<p>Someone has reported a wellbeing concern to your academy.</p><p><a href="${link}">Sign in to read it</a></p><p>For privacy, this email has no details.</p>`,
+    }).then((result: { error: unknown }) => !result.error).catch(() => false)
+  ));
+  if (sent.includes(false)) console.error("A wellbeing alert email was not accepted");
+  return answer(200, sent.includes(true));
+};
+
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -39,6 +65,10 @@ const handler = async (req: Request): Promise<Response> => {
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
+
+    const payload = await req.json();
+    // Never held back by the limit on invitations.
+    if (payload?.kind === "wellbeing-alert") return await alertOfficers(payload.concernId, userId);
 
     const { data: rateLimit, error: rateLimitError } = await supabaseAdmin.rpc("check_rate_limit_enhanced", {
       p_action_type: "invitation_send",
@@ -68,7 +98,7 @@ const handler = async (req: Request): Promise<Response> => {
     console.log("Resend API key found, initializing Resend client");
     const resend = new Resend(resendApiKey);
     
-    const { email, name, invitationCode, role }: InvitationEmailRequest = await req.json();
+    const { email, name, invitationCode, role }: InvitationEmailRequest = payload;
     console.log(`Sending invitation to ${email} for role ${role}`);
 
     // Get the app URL from environment variables

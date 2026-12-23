@@ -1,0 +1,161 @@
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Text, View } from "react-native";
+
+import { FormScreen, Heading, Problem } from "@/components/FormScreen";
+import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { useToast } from "@/components/ui/Toast";
+import { dayWords, goalWord, storedDay } from "@/lib/academy";
+import { changeAcademyPlan, getAcademyPlan, type GetAcademyPlanOutput } from "@/lib/api.gen";
+import { BackendUnavailableError } from "@/lib/lovable-api";
+import { serverReason } from "@/lib/problem";
+
+type Change = Parameters<typeof changeAcademyPlan>[0]["change"];
+
+/** A child's academy plan, for the player and their family. */
+export default function AcademyPlanScreen() {
+  const { playerId } = useLocalSearchParams<{ playerId: string }>();
+  const router = useRouter();
+  const toast = useToast();
+  const [plan, setPlan] = useState<GetAcademyPlanOutput["plan"] | undefined>(undefined);
+  const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
+  // Null until something is typed, so a reload never wipes a half-written message.
+  const [words, setWords] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setFailed(null);
+    try {
+      setPlan((await getAcademyPlan({ playerId })).plan);
+    } catch (error) {
+      setFailed(error instanceof BackendUnavailableError ? "unavailable" : "error");
+    }
+  }, [playerId]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  const send = async (change: Change, done: string) => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await changeAcademyPlan({ playerId, change });
+      toast.show({ message: done });
+      if (change.kind === "words") setWords(null);
+      await load();
+    } catch (error) {
+      setProblem(`Not saved. ${serverReason(error)}.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!plan) {
+    return (
+      <FormScreen title="ACADEMY PLAN">
+        <View className="mt-group">
+          {plan === null ? (
+            <Text className="text-[17px] leading-[22px] text-muted-foreground">This player isn't in an academy squad.</Text>
+          ) : failed ? (
+            <LoadFailed what="the plan" unavailable={failed === "unavailable"} onRetry={() => void load()} />
+          ) : (
+            <ListSkeleton hero={false} />
+          )}
+        </View>
+      </FormScreen>
+    );
+  }
+
+  const next = plan.nextReview;
+  const typed = words ?? next?.myWords ?? "";
+  return (
+    <FormScreen title="ACADEMY PLAN">
+      <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">
+        {plan.teamName}, {plan.academyName}
+      </Text>
+      {failed ? <Problem>This may be out of date. The latest couldn't be loaded.</Problem> : null}
+
+      {plan.change ? (
+        <View accessible className="mt-group rounded-card bg-secondary p-inset">
+          <Text className="text-[17px] font-semibold leading-[22px] text-foreground">Changed training until {dayWords(plan.change.until)}</Text>
+          <Text className="mt-inline text-[17px] leading-[24px] text-foreground">{plan.change.what}</Text>
+        </View>
+      ) : null}
+
+      {next ? (
+        <>
+          <Heading>{`${next.dueOn < storedDay(new Date()) ? "REVIEW WAS DUE" : "NEXT REVIEW,"} ${dayWords(next.dueOn).toUpperCase()}`}</Heading>
+          <Text className="text-[17px] leading-[22px] text-foreground">{[next.time, next.place].filter(Boolean).join(", ") || "The coach will confirm the time and place."}</Text>
+          {next.withParent && plan.isParent ? (
+            <Button
+              variant={next.coming ? "tinted" : undefined}
+              className="mt-item min-h-[52px]"
+              disabled={busy}
+              onPress={() => void send({ kind: "coming", reviewId: next.id, coming: !next.coming }, next.coming ? "The coach knows you can't make it" : "The coach knows you're coming")}
+            >
+              {next.coming ? "You're coming. Change" : "I'll be there"}
+            </Button>
+          ) : null}
+          <View className="mt-group">
+            <Field label="Anything the coaches should know before it?" value={typed} onChangeText={setWords} multiline maxLength={2000} className="min-h-[100px]" style={{ textAlignVertical: "top" }} />
+          </View>
+          <Button variant="tinted" className="mt-item min-h-[52px]" disabled={busy || !typed.trim() || typed === next.myWords} onPress={() => void send({ kind: "words", reviewId: next.id, body: typed }, "Sent to the coaches")}>
+            Send to the coaches
+          </Button>
+        </>
+      ) : null}
+      <Problem>{problem}</Problem>
+
+      <Heading>WORKING ON</Heading>
+      {plan.goals.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">No goals have been set yet.</Text> : null}
+      {plan.goals.map((goal) => (
+        <View key={goal.id} accessible className="flex-row items-baseline justify-between gap-item py-stack">
+          <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground">{goal.title}</Text>
+          <Text className={`text-[15px] leading-[20px] ${goal.status === "achieved" ? "text-success" : "text-primary"}`}>{goalWord(goal.status)}</Text>
+        </View>
+      ))}
+
+      <Button variant="tinted" className="mt-group min-h-[52px]" onPress={() => router.push({ pathname: "/academy/session", params: { playerId } })}>
+        Log how a session felt
+      </Button>
+
+      {plan.notes.length > 0 ? <Heading>FROM THE COACHES</Heading> : null}
+      {plan.notes.map((note) => (
+        <View key={note.id} accessible className="py-stack">
+          <Text className="text-[17px] leading-[24px] text-foreground">{note.body}</Text>
+          <Text className="mt-inline text-[13px] leading-[16px] text-muted-foreground">
+            {note.author}, {dayWords(note.at)}
+          </Text>
+        </View>
+      ))}
+
+      {plan.reviews.length > 0 ? <Heading>PAST REVIEWS</Heading> : null}
+      {plan.reviews.map((review) => (
+        <View key={review.id} className="py-stack">
+          <Text className="text-[15px] font-semibold leading-[20px] text-foreground">
+            {dayWords(review.on)}, with {review.coach}
+          </Text>
+          <Text className="mt-inline text-[17px] leading-[24px] text-foreground">{review.agreed}</Text>
+          {review.parentSigned ? (
+            <Text className="mt-inline text-[15px] leading-[20px] text-success">Signed by a parent</Text>
+          ) : plan.isParent ? (
+            <Button className="mt-stack" disabled={busy} onPress={() => void send({ kind: "sign", reviewId: review.id }, "Signed")}>
+              Sign this review
+            </Button>
+          ) : null}
+        </View>
+      ))}
+
+      {plan.concernsOpen ? (
+        <Button variant="ghost" className="mt-pause min-h-[52px]" onPress={() => router.push({ pathname: "/academy/concern", params: { academyId: plan.academyId, playerId } })}>
+          Raise a wellbeing concern
+        </Button>
+      ) : null}
+    </FormScreen>
+  );
+}

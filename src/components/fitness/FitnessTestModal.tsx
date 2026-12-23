@@ -1,7 +1,7 @@
 import { shownName } from '@/lib/playerNames';
 import { useState, useEffect } from 'react';
-import { supabase as supabaseClient } from '@/integrations/supabase/client';
-const supabase = supabaseClient as any;
+import { supabase } from '@/integrations/supabase/client';
+import { problemText } from '@/lib/academy/rules';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,7 +28,7 @@ const PRESET_TESTS = [
 export default function FitnessTestModal({ players, benchmarks, bioAgeMap, onClose, onSaved }: Props) {
   const [form, setForm] = useState({
     player_id: '',
-    test_date: new Date().toISOString().split('T')[0],
+    test_date: new Date().toISOString().slice(0, 10),
     test_name: '',
     custom_name: '',
     value: '',
@@ -37,6 +37,7 @@ export default function FitnessTestModal({ players, benchmarks, bioAgeMap, onClo
   });
   const [preview, setPreview] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const effectiveTestName = form.test_name === '__custom__' ? form.custom_name : form.test_name;
 
@@ -54,7 +55,8 @@ export default function FitnessTestModal({ players, benchmarks, bioAgeMap, onClo
     if (!form.player_id || !effectiveTestName || !form.value) return;
     setSaving(true);
     const bioAge = bioAgeMap.get(form.player_id) ?? null;
-    await supabase.from('fitness_test_result').insert({
+    setProblem(null);
+    const { error } = await supabase.from('fitness_test_result').insert({
       player_id: form.player_id,
       test_date: form.test_date,
       test_name: effectiveTestName,
@@ -65,6 +67,10 @@ export default function FitnessTestModal({ players, benchmarks, bioAgeMap, onClo
       notes: form.notes || null,
     });
     setSaving(false);
+    if (error) {
+      setProblem(problemText(error));
+      return;
+    }
     onSaved();
   }
 
@@ -135,6 +141,8 @@ export default function FitnessTestModal({ players, benchmarks, bioAgeMap, onClo
             <Label>Notes</Label>
             <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Optional" />
           </div>
+
+          {problem && <p role="alert" className="text-sm text-red-300">{problem}</p>}
 
           <div className="flex gap-2 justify-end pt-2">
             <Button variant="outline" onClick={onClose}>Cancel</Button>
