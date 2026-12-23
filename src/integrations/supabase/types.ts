@@ -5589,6 +5589,7 @@ export type Database = {
         }
         Returns: string
       }
+      add_my_profile_role: { Args: { p_role: string }; Returns: undefined }
       backup_event_selections: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5629,6 +5630,13 @@ export type Database = {
       cleanup_expired_notification_tokens: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      create_my_team: {
+        Args: { p_age_group: string; p_game_format: string; p_name: string }
+        Returns: {
+          join_code: string
+          team_id: string
+        }[]
       }
       debug_player_positions: {
         Args: { p_player_id: string; p_player_name?: string }
@@ -5748,6 +5756,16 @@ export type Database = {
       is_user_club_admin_secure: {
         Args: { p_club_id: string; p_user_id: string }
         Returns: boolean
+      }
+      join_team_with_code: {
+        Args: { p_as: string; p_code: string; p_team_code?: string }
+        Returns: {
+          pending: boolean
+          player_id: string
+          player_name: string
+          team_id: string
+          team_name: string
+        }[]
       }
       log_security_event: {
         Args: { details?: Json; event_type: string; risk_level?: string }
