@@ -13292,7 +13292,7 @@
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/weather.ts": "sha256:f1f062b32412f84e34ef04b9b90ac4a4546c406b4ce44bdae394d93c39797dd0",
     "src/types/playerAttributes.ts": "sha256:eaaec205226b88f79e7d99b2b79c38bf946cae8464d391885dada3c5f6f03b45",
-    "src/utils/formationUtils.ts": "sha256:0641f0d5a56d07ad38b17948e1dde238f62a9bc9fd48b82668b3df977dc58fe3",
+    "src/utils/formationUtils.ts": "sha256:f1f56bba40bd124bcb3d0dc3df3d40f2b20f6e08bf6ac40f88e56e99bc253755",
     "src/utils/nameUtils.ts": "sha256:407d0ea0d068a38fb4d254e39304eac59c8832c62af009f7ef163a7d21cad0e3"
   }
 }
