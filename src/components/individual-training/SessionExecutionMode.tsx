@@ -262,6 +262,7 @@ export function SessionExecutionMode({
             </div>
 
             {/* Progress */}
+            {drills.length > 0 && (
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Progress</span>
@@ -269,6 +270,7 @@ export function SessionExecutionMode({
               </div>
               <Progress value={progress} className="w-full" />
             </div>
+            )}
 
             {/* Timer Controls */}
             <div className="flex justify-center gap-4">
