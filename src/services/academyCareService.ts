@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables, TablesUpdate } from '@/integrations/supabase/types';
 import { FamilyCare, type FoodMoment, type SeasonPlan, type TalkTo } from '@/lib/academy/care';
+import type { MilestoneKind } from '@/lib/academy/growing';
 
 /** Reads and writes for academy care. Like academyService, each one throws when the database says no. */
 
@@ -94,7 +95,7 @@ export async function sawCheckin(id: string): Promise<void> {
 export async function loadClips(playerId: string): Promise<GoalClip[]> {
   return must(await supabase.from('academy_goal_clips').select('*').eq('player_id', playerId).order('created_at', { ascending: false }));
 }
-export async function addClip(row: Pick<GoalClip, 'goal_id' | 'player_id' | 'title' | 'url' | 'audience'>): Promise<void> {
+export async function addClip(row: Pick<GoalClip, 'goal_id' | 'player_id' | 'title' | 'url' | 'audience' | 'position' | 'moment' | 'starts_at_seconds' | 'question'>): Promise<void> {
   mustChange(await supabase.from('academy_goal_clips').insert(row).select('id'));
 }
 export async function removeClip(id: string): Promise<void> {
@@ -156,6 +157,7 @@ export interface Passport {
   name: string;
   teamName: string | null;
   clubName: string | null;
+  milestones: { kind: MilestoneKind; day: string; until: string | null; detail: string | null }[];
   goals: { title: string; corner: string; status: string; since: string }[];
   reviews: { on: string; agreed: string; coach: string }[];
   notes: { body: string; author: string; at: string }[];

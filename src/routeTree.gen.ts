@@ -44,16 +44,26 @@ import { Route as PlayersIdRouteImport } from './routes/players/$id'
 import { Route as TeamSettingsIdRouteImport } from './routes/team-settings/$id'
 import { Route as TripsIndexRouteImport } from './routes/trips/index'
 import { Route as AcademyIdIndexRouteImport } from './routes/academy/$id/index'
+import { Route as AcademyIdCoachesRouteImport } from './routes/academy/$id/coaches'
 import { Route as AcademyIdFoodRouteImport } from './routes/academy/$id/food'
 import { Route as AcademyIdGrowthRouteImport } from './routes/academy/$id/growth'
 import { Route as AcademyIdInjuriesRouteImport } from './routes/academy/$id/injuries'
+import { Route as AcademyIdLateRouteImport } from './routes/academy/$id/late'
+import { Route as AcademyIdMeetingRouteImport } from './routes/academy/$id/meeting'
+import { Route as AcademyIdMindRouteImport } from './routes/academy/$id/mind'
+import { Route as AcademyIdPlayingRouteImport } from './routes/academy/$id/playing'
 import { Route as AcademyIdRecruitmentRouteImport } from './routes/academy/$id/recruitment'
+import { Route as AcademyIdSchoolRouteImport } from './routes/academy/$id/school'
 import { Route as AcademyIdSeasonRouteImport } from './routes/academy/$id/season'
 import { Route as AcademyIdSettingsRouteImport } from './routes/academy/$id/settings'
 import { Route as AcademyIdStandardsRouteImport } from './routes/academy/$id/standards'
+import { Route as AcademyIdStepsRouteImport } from './routes/academy/$id/steps'
+import { Route as AcademyIdTestsRouteImport } from './routes/academy/$id/tests'
+import { Route as AcademyIdVideoRouteImport } from './routes/academy/$id/video'
 import { Route as AcademyIdWellbeingRouteImport } from './routes/academy/$id/wellbeing'
 import { Route as ApiPublicAcademyCareRouteImport } from './routes/api/public/academy-care'
 import { Route as ApiPublicAcademyConcernRouteImport } from './routes/api/public/academy-concern'
+import { Route as ApiPublicAcademyGrowingRouteImport } from './routes/api/public/academy-growing'
 import { Route as ApiPublicAcademyPlanRouteImport } from './routes/api/public/academy-plan'
 import { Route as ApiPublicAcademyReviewDraftRouteImport } from './routes/api/public/academy-review-draft'
 import { Route as ApiPublicAcademySquadRouteImport } from './routes/api/public/academy-squad'
@@ -284,6 +294,11 @@ const AcademyIdIndexRoute = AcademyIdIndexRouteImport.update({
   path: '/academy/$id/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademyIdCoachesRoute = AcademyIdCoachesRouteImport.update({
+  id: '/academy/$id/coaches',
+  path: '/academy/$id/coaches',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AcademyIdFoodRoute = AcademyIdFoodRouteImport.update({
   id: '/academy/$id/food',
   path: '/academy/$id/food',
@@ -299,9 +314,34 @@ const AcademyIdInjuriesRoute = AcademyIdInjuriesRouteImport.update({
   path: '/academy/$id/injuries',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademyIdLateRoute = AcademyIdLateRouteImport.update({
+  id: '/academy/$id/late',
+  path: '/academy/$id/late',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdMeetingRoute = AcademyIdMeetingRouteImport.update({
+  id: '/academy/$id/meeting',
+  path: '/academy/$id/meeting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdMindRoute = AcademyIdMindRouteImport.update({
+  id: '/academy/$id/mind',
+  path: '/academy/$id/mind',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdPlayingRoute = AcademyIdPlayingRouteImport.update({
+  id: '/academy/$id/playing',
+  path: '/academy/$id/playing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AcademyIdRecruitmentRoute = AcademyIdRecruitmentRouteImport.update({
   id: '/academy/$id/recruitment',
   path: '/academy/$id/recruitment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdSchoolRoute = AcademyIdSchoolRouteImport.update({
+  id: '/academy/$id/school',
+  path: '/academy/$id/school',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIdSeasonRoute = AcademyIdSeasonRouteImport.update({
@@ -319,6 +359,21 @@ const AcademyIdStandardsRoute = AcademyIdStandardsRouteImport.update({
   path: '/academy/$id/standards',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademyIdStepsRoute = AcademyIdStepsRouteImport.update({
+  id: '/academy/$id/steps',
+  path: '/academy/$id/steps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdTestsRoute = AcademyIdTestsRouteImport.update({
+  id: '/academy/$id/tests',
+  path: '/academy/$id/tests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdVideoRoute = AcademyIdVideoRouteImport.update({
+  id: '/academy/$id/video',
+  path: '/academy/$id/video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AcademyIdWellbeingRoute = AcademyIdWellbeingRouteImport.update({
   id: '/academy/$id/wellbeing',
   path: '/academy/$id/wellbeing',
@@ -332,6 +387,11 @@ const ApiPublicAcademyCareRoute = ApiPublicAcademyCareRouteImport.update({
 const ApiPublicAcademyConcernRoute = ApiPublicAcademyConcernRouteImport.update({
   id: '/api/public/academy-concern',
   path: '/api/public/academy-concern',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAcademyGrowingRoute = ApiPublicAcademyGrowingRouteImport.update({
+  id: '/api/public/academy-growing',
+  path: '/api/public/academy-growing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAcademyPlanRoute = ApiPublicAcademyPlanRouteImport.update({
@@ -641,16 +701,26 @@ export interface FileRoutesByFullPath {
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
   '/trips/': typeof TripsIndexRoute
+  '/academy/$id/coaches': typeof AcademyIdCoachesRoute
   '/academy/$id/food': typeof AcademyIdFoodRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/injuries': typeof AcademyIdInjuriesRoute
+  '/academy/$id/late': typeof AcademyIdLateRoute
+  '/academy/$id/meeting': typeof AcademyIdMeetingRoute
+  '/academy/$id/mind': typeof AcademyIdMindRoute
+  '/academy/$id/playing': typeof AcademyIdPlayingRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
   '/academy/$id/standards': typeof AcademyIdStandardsRoute
+  '/academy/$id/steps': typeof AcademyIdStepsRoute
+  '/academy/$id/tests': typeof AcademyIdTestsRoute
+  '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
+  '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
   '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
   '/api/public/academy-review-draft': typeof ApiPublicAcademyReviewDraftRoute
   '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
@@ -741,16 +811,26 @@ export interface FileRoutesByTo {
   '/clubs': typeof ClubsIndexRoute
   '/players': typeof PlayersIndexRoute
   '/trips': typeof TripsIndexRoute
+  '/academy/$id/coaches': typeof AcademyIdCoachesRoute
   '/academy/$id/food': typeof AcademyIdFoodRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/injuries': typeof AcademyIdInjuriesRoute
+  '/academy/$id/late': typeof AcademyIdLateRoute
+  '/academy/$id/meeting': typeof AcademyIdMeetingRoute
+  '/academy/$id/mind': typeof AcademyIdMindRoute
+  '/academy/$id/playing': typeof AcademyIdPlayingRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
   '/academy/$id/standards': typeof AcademyIdStandardsRoute
+  '/academy/$id/steps': typeof AcademyIdStepsRoute
+  '/academy/$id/tests': typeof AcademyIdTestsRoute
+  '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
+  '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
   '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
   '/api/public/academy-review-draft': typeof ApiPublicAcademyReviewDraftRoute
   '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
@@ -842,16 +922,26 @@ export interface FileRoutesById {
   '/clubs/': typeof ClubsIndexRoute
   '/players/': typeof PlayersIndexRoute
   '/trips/': typeof TripsIndexRoute
+  '/academy/$id/coaches': typeof AcademyIdCoachesRoute
   '/academy/$id/food': typeof AcademyIdFoodRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/injuries': typeof AcademyIdInjuriesRoute
+  '/academy/$id/late': typeof AcademyIdLateRoute
+  '/academy/$id/meeting': typeof AcademyIdMeetingRoute
+  '/academy/$id/mind': typeof AcademyIdMindRoute
+  '/academy/$id/playing': typeof AcademyIdPlayingRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
   '/academy/$id/standards': typeof AcademyIdStandardsRoute
+  '/academy/$id/steps': typeof AcademyIdStepsRoute
+  '/academy/$id/tests': typeof AcademyIdTestsRoute
+  '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
+  '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
   '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
   '/api/public/academy-review-draft': typeof ApiPublicAcademyReviewDraftRoute
   '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
@@ -944,16 +1034,26 @@ export interface FileRouteTypes {
     | '/clubs/'
     | '/players/'
     | '/trips/'
+    | '/academy/$id/coaches'
     | '/academy/$id/food'
     | '/academy/$id/growth'
     | '/academy/$id/injuries'
+    | '/academy/$id/late'
+    | '/academy/$id/meeting'
+    | '/academy/$id/mind'
+    | '/academy/$id/playing'
     | '/academy/$id/recruitment'
+    | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
     | '/academy/$id/standards'
+    | '/academy/$id/steps'
+    | '/academy/$id/tests'
+    | '/academy/$id/video'
     | '/academy/$id/wellbeing'
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
+    | '/api/public/academy-growing'
     | '/api/public/academy-plan'
     | '/api/public/academy-review-draft'
     | '/api/public/academy-squad'
@@ -1044,16 +1144,26 @@ export interface FileRouteTypes {
     | '/clubs'
     | '/players'
     | '/trips'
+    | '/academy/$id/coaches'
     | '/academy/$id/food'
     | '/academy/$id/growth'
     | '/academy/$id/injuries'
+    | '/academy/$id/late'
+    | '/academy/$id/meeting'
+    | '/academy/$id/mind'
+    | '/academy/$id/playing'
     | '/academy/$id/recruitment'
+    | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
     | '/academy/$id/standards'
+    | '/academy/$id/steps'
+    | '/academy/$id/tests'
+    | '/academy/$id/video'
     | '/academy/$id/wellbeing'
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
+    | '/api/public/academy-growing'
     | '/api/public/academy-plan'
     | '/api/public/academy-review-draft'
     | '/api/public/academy-squad'
@@ -1144,16 +1254,26 @@ export interface FileRouteTypes {
     | '/clubs/'
     | '/players/'
     | '/trips/'
+    | '/academy/$id/coaches'
     | '/academy/$id/food'
     | '/academy/$id/growth'
     | '/academy/$id/injuries'
+    | '/academy/$id/late'
+    | '/academy/$id/meeting'
+    | '/academy/$id/mind'
+    | '/academy/$id/playing'
     | '/academy/$id/recruitment'
+    | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
     | '/academy/$id/standards'
+    | '/academy/$id/steps'
+    | '/academy/$id/tests'
+    | '/academy/$id/video'
     | '/academy/$id/wellbeing'
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
+    | '/api/public/academy-growing'
     | '/api/public/academy-plan'
     | '/api/public/academy-review-draft'
     | '/api/public/academy-squad'
@@ -1245,16 +1365,26 @@ export interface RootRouteChildren {
   ClubsIndexRoute: typeof ClubsIndexRoute
   PlayersIndexRoute: typeof PlayersIndexRoute
   TripsIndexRoute: typeof TripsIndexRoute
+  AcademyIdCoachesRoute: typeof AcademyIdCoachesRoute
   AcademyIdFoodRoute: typeof AcademyIdFoodRoute
   AcademyIdGrowthRoute: typeof AcademyIdGrowthRoute
   AcademyIdInjuriesRoute: typeof AcademyIdInjuriesRoute
+  AcademyIdLateRoute: typeof AcademyIdLateRoute
+  AcademyIdMeetingRoute: typeof AcademyIdMeetingRoute
+  AcademyIdMindRoute: typeof AcademyIdMindRoute
+  AcademyIdPlayingRoute: typeof AcademyIdPlayingRoute
   AcademyIdRecruitmentRoute: typeof AcademyIdRecruitmentRoute
+  AcademyIdSchoolRoute: typeof AcademyIdSchoolRoute
   AcademyIdSeasonRoute: typeof AcademyIdSeasonRoute
   AcademyIdSettingsRoute: typeof AcademyIdSettingsRoute
   AcademyIdStandardsRoute: typeof AcademyIdStandardsRoute
+  AcademyIdStepsRoute: typeof AcademyIdStepsRoute
+  AcademyIdTestsRoute: typeof AcademyIdTestsRoute
+  AcademyIdVideoRoute: typeof AcademyIdVideoRoute
   AcademyIdWellbeingRoute: typeof AcademyIdWellbeingRoute
   ApiPublicAcademyCareRoute: typeof ApiPublicAcademyCareRoute
   ApiPublicAcademyConcernRoute: typeof ApiPublicAcademyConcernRoute
+  ApiPublicAcademyGrowingRoute: typeof ApiPublicAcademyGrowingRoute
   ApiPublicAcademyPlanRoute: typeof ApiPublicAcademyPlanRoute
   ApiPublicAcademyReviewDraftRoute: typeof ApiPublicAcademyReviewDraftRoute
   ApiPublicAcademySquadRoute: typeof ApiPublicAcademySquadRoute
@@ -1555,6 +1685,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademyIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academy/$id/coaches': {
+      id: '/academy/$id/coaches'
+      path: '/academy/$id/coaches'
+      fullPath: '/academy/$id/coaches'
+      preLoaderRoute: typeof AcademyIdCoachesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/academy/$id/food': {
       id: '/academy/$id/food'
       path: '/academy/$id/food'
@@ -1576,11 +1713,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademyIdInjuriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academy/$id/late': {
+      id: '/academy/$id/late'
+      path: '/academy/$id/late'
+      fullPath: '/academy/$id/late'
+      preLoaderRoute: typeof AcademyIdLateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/meeting': {
+      id: '/academy/$id/meeting'
+      path: '/academy/$id/meeting'
+      fullPath: '/academy/$id/meeting'
+      preLoaderRoute: typeof AcademyIdMeetingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/mind': {
+      id: '/academy/$id/mind'
+      path: '/academy/$id/mind'
+      fullPath: '/academy/$id/mind'
+      preLoaderRoute: typeof AcademyIdMindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/playing': {
+      id: '/academy/$id/playing'
+      path: '/academy/$id/playing'
+      fullPath: '/academy/$id/playing'
+      preLoaderRoute: typeof AcademyIdPlayingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/academy/$id/recruitment': {
       id: '/academy/$id/recruitment'
       path: '/academy/$id/recruitment'
       fullPath: '/academy/$id/recruitment'
       preLoaderRoute: typeof AcademyIdRecruitmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/school': {
+      id: '/academy/$id/school'
+      path: '/academy/$id/school'
+      fullPath: '/academy/$id/school'
+      preLoaderRoute: typeof AcademyIdSchoolRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/$id/season': {
@@ -1604,6 +1776,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademyIdStandardsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academy/$id/steps': {
+      id: '/academy/$id/steps'
+      path: '/academy/$id/steps'
+      fullPath: '/academy/$id/steps'
+      preLoaderRoute: typeof AcademyIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/tests': {
+      id: '/academy/$id/tests'
+      path: '/academy/$id/tests'
+      fullPath: '/academy/$id/tests'
+      preLoaderRoute: typeof AcademyIdTestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/video': {
+      id: '/academy/$id/video'
+      path: '/academy/$id/video'
+      fullPath: '/academy/$id/video'
+      preLoaderRoute: typeof AcademyIdVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/academy/$id/wellbeing': {
       id: '/academy/$id/wellbeing'
       path: '/academy/$id/wellbeing'
@@ -1623,6 +1816,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/academy-concern'
       fullPath: '/api/public/academy-concern'
       preLoaderRoute: typeof ApiPublicAcademyConcernRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/academy-growing': {
+      id: '/api/public/academy-growing'
+      path: '/api/public/academy-growing'
+      fullPath: '/api/public/academy-growing'
+      preLoaderRoute: typeof ApiPublicAcademyGrowingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/academy-plan': {
@@ -2068,16 +2268,26 @@ const rootRouteChildren: RootRouteChildren = {
   ClubsIndexRoute: ClubsIndexRoute,
   PlayersIndexRoute: PlayersIndexRoute,
   TripsIndexRoute: TripsIndexRoute,
+  AcademyIdCoachesRoute: AcademyIdCoachesRoute,
   AcademyIdFoodRoute: AcademyIdFoodRoute,
   AcademyIdGrowthRoute: AcademyIdGrowthRoute,
   AcademyIdInjuriesRoute: AcademyIdInjuriesRoute,
+  AcademyIdLateRoute: AcademyIdLateRoute,
+  AcademyIdMeetingRoute: AcademyIdMeetingRoute,
+  AcademyIdMindRoute: AcademyIdMindRoute,
+  AcademyIdPlayingRoute: AcademyIdPlayingRoute,
   AcademyIdRecruitmentRoute: AcademyIdRecruitmentRoute,
+  AcademyIdSchoolRoute: AcademyIdSchoolRoute,
   AcademyIdSeasonRoute: AcademyIdSeasonRoute,
   AcademyIdSettingsRoute: AcademyIdSettingsRoute,
   AcademyIdStandardsRoute: AcademyIdStandardsRoute,
+  AcademyIdStepsRoute: AcademyIdStepsRoute,
+  AcademyIdTestsRoute: AcademyIdTestsRoute,
+  AcademyIdVideoRoute: AcademyIdVideoRoute,
   AcademyIdWellbeingRoute: AcademyIdWellbeingRoute,
   ApiPublicAcademyCareRoute: ApiPublicAcademyCareRoute,
   ApiPublicAcademyConcernRoute: ApiPublicAcademyConcernRoute,
+  ApiPublicAcademyGrowingRoute: ApiPublicAcademyGrowingRoute,
   ApiPublicAcademyPlanRoute: ApiPublicAcademyPlanRoute,
   ApiPublicAcademyReviewDraftRoute: ApiPublicAcademyReviewDraftRoute,
   ApiPublicAcademySquadRoute: ApiPublicAcademySquadRoute,

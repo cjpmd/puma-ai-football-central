@@ -41,9 +41,11 @@ export const roleLabel: Record<string, string> = {
   scout: 'Scout',
   analyst: 'Analyst',
   nutritionist: 'Nutritionist',
+  education_officer: 'Education officer',
+  psychologist: 'Sport psychologist',
 };
 /** Offered when adding someone; the second wellbeing name is only kept for people who already hold it. */
-export const ROLES_TO_GIVE = ['head_of_academy', 'academy_admin', 'academy_coach', 'physio', 'academy_welfare_officer', 'nutritionist', 'scout', 'analyst', 'academy_staff'];
+export const ROLES_TO_GIVE = ['head_of_academy', 'academy_admin', 'academy_coach', 'physio', 'academy_welfare_officer', 'nutritionist', 'education_officer', 'psychologist', 'scout', 'analyst', 'academy_staff'];
 
 export interface AcademyAccess {
   head: boolean;
@@ -55,22 +57,51 @@ export interface AcademyAccess {
   scout: boolean;
   analyst: boolean;
   nutritionist: boolean;
+  education: boolean;
+  psychologist: boolean;
+  /** Coaches here in their own right, so has a development plan of their own. A system admin does not. */
+  onStaff: boolean;
 }
 
-export type Area = 'overview' | 'players' | 'growth' | 'injuries' | 'food' | 'season' | 'recruitment' | 'wellbeing' | 'standards' | 'settings';
+export type Area =
+  | 'overview' | 'meeting' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
+  | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'coaches' | 'standards' | 'settings';
+
+/** Nineteen tabs in a row is a wall, so areas sit in six groups. */
+export const areaGroups: { label: string; areas: Area[] }[] = [
+  { label: 'Today', areas: ['overview', 'meeting'] },
+  { label: 'Development', areas: ['players', 'playing', 'video', 'mind', 'school'] },
+  { label: 'Body', areas: ['growth', 'late', 'tests', 'injuries', 'food'] },
+  { label: 'Pathway', areas: ['season', 'steps', 'recruitment'] },
+  { label: 'Wellbeing', areas: ['wellbeing'] },
+  { label: 'Club', areas: ['coaches', 'standards', 'settings'] },
+];
 
 /** The areas someone can open. The database decides what they then see; this only spares them empty screens. */
 export function areasFor(access: AcademyAccess): Area[] {
-  const areas: Area[] = ['overview'];
-  if (access.head || access.coach || access.physio || access.officer) areas.push('players');
-  if (access.head || access.coach || access.physio) areas.push('growth');
-  if (access.physio) areas.push('injuries');
-  if (access.head || access.coach || access.physio || access.officer || access.nutritionist) areas.push('food');
-  if (access.head || access.scout) areas.push('recruitment');
-  areas.push('wellbeing');
-  if (access.leads) areas.push('season');
-  if (access.head) areas.push('standards', 'settings');
-  return areas;
+  const { head, coach, physio, officer, education, psychologist } = access;
+  const open: Record<Area, boolean> = {
+    overview: true,
+    meeting: coach || physio || officer || education || psychologist,
+    players: coach || physio || officer,
+    playing: coach || physio,
+    video: coach,
+    mind: coach || psychologist,
+    school: coach || officer || education,
+    growth: coach || physio,
+    late: coach,
+    tests: coach || physio,
+    injuries: physio,
+    food: coach || physio || officer || access.nutritionist,
+    season: access.leads,
+    steps: coach,
+    recruitment: head || access.scout,
+    wellbeing: true,
+    coaches: access.leads || access.onStaff,
+    standards: head,
+    settings: head,
+  };
+  return areaGroups.flatMap((group) => group.areas).filter((area) => open[area]);
 }
 
 export function accessFrom(roles: string[], coachesASquad: boolean, globalAdmin: boolean): AcademyAccess {
@@ -85,6 +116,9 @@ export function accessFrom(roles: string[], coachesASquad: boolean, globalAdmin:
     scout: has('scout'),
     analyst: has('analyst'),
     nutritionist: has('nutritionist'),
+    education: has('education_officer'),
+    psychologist: has('psychologist'),
+    onStaff: coachesASquad || has('head_of_academy', 'academy_coach', 'academy_staff', 'analyst', 'physio'),
   };
 }
 
@@ -137,6 +171,16 @@ const PROBLEMS: Record<string, string> = {
   concussion_21_days: 'After a concussion, no matches before day 21, and only after 14 days with no symptoms.',
   concussion_dates: 'The first day without symptoms needs to be after the injury and no later than today.',
   concussion_fixed: "A concussion's type can't be changed, and its date can't be moved back.",
+  practice_day_range: 'Choose a day in the last two weeks.',
+  practice_too_long: "That's more than ten hours in one day. Check the minutes.",
+  training_day_range: 'Choose a day in the last two months.',
+  group_needs_players: 'Choose at least one player.',
+  group_in_past: 'Choose today or a later day.',
+  owner_not_staff: "That person doesn't work in the academy any more. Choose someone else.",
+  answer_needed: 'Write an answer first.',
+  test_incomplete: 'Choose a test, a day that has happened, and at least one result.',
+  academy_exams_dates: 'The last day needs to be on or after the first, and within 60 days of it.',
+  academy_mind_focus_one: 'This player already has a skill. Finish it before starting another.',
   day_out_of_range: 'Choose a day in the last week.',
   guide_changed: 'Somebody has changed this guide since you opened it. Read it again before you approve it.',
   nutritionist_needed: "Add the nutritionist's name and qualification.",

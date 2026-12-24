@@ -23,3 +23,5 @@ CREATE FUNCTION is_linked_to_player(user_uuid uuid, player_uuid uuid) RETURNS bo
   $$ SELECT EXISTS (SELECT 1 FROM user_players WHERE user_id = user_uuid AND player_id = player_uuid) $$;
 CREATE FUNCTION update_updated_at_column() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.updated_at = now(); RETURN NEW; END $$;
 ALTER TABLE players ENABLE ROW LEVEL SECURITY;
+CREATE TABLE events (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid, title text, opponent text, date date, event_type text);
+CREATE TABLE event_player_stats (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), event_id uuid, player_id uuid, minutes_played int, position text);

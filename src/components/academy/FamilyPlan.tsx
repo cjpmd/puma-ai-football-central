@@ -7,6 +7,7 @@ import { answerInvite, loadFamilyPlan, saveVoice, signAsParent, type FamilyPlan 
 import { Link } from '@/lib/router-compat';
 import { EffortForm } from './EffortForm';
 import { FamilyCare } from './FamilyCare';
+import { FamilyGrowing } from './FamilyGrowing';
 import { ReportConcern } from './ReportConcern';
 import { Empty, Field, Loaded, Panel, Sheet, Tag, useSave } from './parts';
 
@@ -35,7 +36,8 @@ function PlanView({ plan, player }: { plan: Plan; player: { id: string; label: s
         {plan.goals.length === 0 ? <Empty>No goals have been set yet.</Empty> : <ul className="divide-y divide-border">{plan.goals.map((goal) => <li key={goal.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><span className="font-medium">{goal.title}</span><Tag tone={goal.status === 'achieved' ? 'good' : 'plain'}>{goalStatusLabel[goal.status]}</Tag></li>)}</ul>}
       </Panel>
       <FamilyCare playerId={player.id} goals={plan.goals} />
-      <Panel title="Log a session"><EffortForm playerId={player.id} /></Panel>
+      <FamilyGrowing playerId={player.id} />
+      <Panel title="How a session felt"><EffortForm playerId={player.id} /></Panel>
       {plan.notes.length ? <Panel title="From the coaches"><ul className="divide-y divide-border">{plan.notes.map((note) => <li key={note.id} className="py-3"><p className="whitespace-pre-line">{note.body}</p><p className="mt-1 text-xs text-muted-foreground">{note.author}, {dayText(note.at)}</p></li>)}</ul></Panel> : null}
       {plan.reviews.length ? (
         <Panel title="Past reviews">

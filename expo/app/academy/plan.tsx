@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { stepName, useCare } from "@/lib/academy-care";
+import { lastWeek, lengthWords, skillWords, useGrowing } from "@/lib/academy-growing";
 import { dayWords, goalWord, storedDay } from "@/lib/academy";
 import { changeAcademyPlan, getAcademyPlan, type GetAcademyPlanOutput } from "@/lib/api.gen";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -26,6 +27,7 @@ export default function AcademyPlanScreen() {
   // Null until something is typed, so a reload never wipes a half-written message.
   const [words, setWords] = useState<string | null>(null);
   const { care, failed: careFailed, reload: reloadCare } = useCare(playerId);
+  const { growing, failed: growingFailed, reload: reloadGrowing } = useGrowing(playerId);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -75,6 +77,8 @@ export default function AcademyPlanScreen() {
   }
 
   const next = plan.nextReview;
+  const week = lastWeek(growing?.practice ?? [], storedDay(new Date()));
+  const waiting = (growing?.clips ?? []).filter((clip) => !clip.answer).length;
   const typed = words ?? next?.myWords ?? "";
   return (
     <FormScreen title="ACADEMY PLAN">
@@ -107,6 +111,33 @@ export default function AcademyPlanScreen() {
       ) : careFailed && !care ? (
         <View className="mt-group rounded-card bg-card px-inset py-stack">
           <Row title="Recovery, check-ins and food" detail="Couldn't be loaded. Try again" onPress={() => void reloadCare()} />
+        </View>
+      ) : null}
+
+      {(growing?.groups ?? []).map((group) => (
+        <View key={group.id} accessible className="mt-group rounded-card bg-card p-inset">
+          <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{group.title}</Text>
+          <Text className="mt-inline text-[17px] leading-[24px] text-foreground">{[dayWords(group.day), group.time, group.place].filter(Boolean).join(", ")}</Text>
+        </View>
+      ))}
+
+      {growing ? (
+        <View className="mt-group rounded-card bg-card px-inset py-stack">
+          {growing.clips.length > 0 ? (
+            <Row
+              title="Coach's questions"
+              detail={waiting === 0 ? "All answered" : waiting === 1 ? "One clip to answer" : `${waiting} clips to answer`}
+              onPress={() => router.push({ pathname: "/academy/clips", params: { playerId } })}
+            />
+          ) : null}
+          {growing.practice ? <Row title="Time on the ball" detail={week.days === 0 ? "Nothing logged this week" : `${lengthWords(week.minutes)} on ${week.days} ${week.days === 1 ? "day" : "days"} this week`} onPress={() => router.push({ pathname: "/academy/practice", params: { playerId } })} /> : null}
+          {growing.mind ? <Row title="Mind skill" detail={skillWords[growing.mind.skill] ?? "One to practise"} onPress={() => router.push({ pathname: "/academy/mind", params: { playerId } })} /> : null}
+          {growing.exams ? <Row title="Exams" detail={growing.exams[0] ? `${growing.exams[0].what}, ${dayWords(growing.exams[0].from)}` : "Tell the coaches the dates"} onPress={() => router.push({ pathname: "/academy/exams", params: { playerId } })} /> : null}
+          <Row title="Progress" detail="Steps, fitness tests and workshops" onPress={() => router.push({ pathname: "/academy/progress", params: { playerId } })} />
+        </View>
+      ) : growingFailed ? (
+        <View className="mt-group rounded-card bg-card px-inset py-stack">
+          <Row title="Practice, exams and progress" detail="Couldn't be loaded. Try again" onPress={() => void reloadGrowing()} />
         </View>
       ) : null}
 

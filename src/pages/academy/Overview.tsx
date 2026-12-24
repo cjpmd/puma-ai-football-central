@@ -1,19 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
 import { AcademyShell, areaPath, type AcademyContext } from '@/components/academy/AcademyShell';
 import { Empty, Loaded, PageTitle, Panel } from '@/components/academy/parts';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { nextSeason, painUp } from '@/lib/academy/care';
 import { quarterStart } from '@/lib/academy/growth';
 import { addDays, dayText, localDay, reviewState } from '@/lib/academy/rules';
 import { Link } from '@/lib/router-compat';
 import { loadAftercare, loadCheckins, loadPathway, loadRecovery } from '@/services/academyCareService';
+import { loadFutures, loadOpenActions } from '@/services/academyGrowingService';
 import { loadConcerns, loadGrowth, loadInjuries, loadPlayDowns, loadPlayers, loadProspects, loadReviews } from '@/services/academyService';
 
 const MATCHES = ['match', 'fixture', 'friendly', 'tournament', 'festival'] as const;
 
 function OverviewBody({ academy, access }: AcademyContext) {
   const today = localDay();
-  const seesPlayers = access.head || access.coach || access.physio || access.officer;
+  const { user } = useAuth();
+  const seesPlayers = access.coach || access.physio || access.officer || access.education || access.psychologist;
   const seesGrowth = academy.growth_enabled && (access.head || access.coach || access.physio);
   const read = useQuery({
     queryKey: ['academy', academy.id, 'overview', access],
@@ -21,7 +24,7 @@ function OverviewBody({ academy, access }: AcademyContext) {
       const players = seesPlayers ? await loadPlayers(academy.id) : [];
       const ids = players.map((player) => player.id);
       const teamIds = [...new Set(players.map((player) => player.team_id))];
-      const [reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, fixtures] = await Promise.all([
+      const [reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures, fixtures] = await Promise.all([
         access.coach || access.physio ? loadReviews(ids) : [],
         seesGrowth ? loadGrowth(academy.id) : [],
         seesGrowth ? loadPlayDowns(ids) : [],
@@ -36,6 +39,8 @@ function OverviewBody({ academy, access }: AcademyContext) {
         })(),
         access.leads || access.officer ? loadAftercare(academy.id) : null,
         access.leads ? loadPathway(ids, nextSeason(today)) : [],
+        loadOpenActions(ids),
+        access.coach ? loadFutures(ids) : [],
         (async () => {
           if (teamIds.length === 0 || !access.coach) return [];
           const found = await supabase.from('events').select('id, team_id, title, opponent, date, start_time, location, event_type').in('team_id', teamIds).in('event_type', [...MATCHES]).gte('date', today).lte('date', addDays(today, 21)).order('date').order('start_time').limit(12);
@@ -43,13 +48,13 @@ function OverviewBody({ academy, access }: AcademyContext) {
           return found.data;
         })(),
       ]);
-      return { players, reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, fixtures };
+      return { players, reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures, fixtures };
     },
   });
 
   return (
     <Loaded read={read}>
-      {({ players, reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, fixtures }) => {
+      {({ players, reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures, fixtures }) => {
         const open = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
         const state = (id: string) => reviewState(open.get(id), today);
         const measured = new Set(growth.filter((row) => row.measured_on >= quarterStart(today)).map((row) => row.player_id));
@@ -63,11 +68,15 @@ function OverviewBody({ academy, access }: AcademyContext) {
         const asking = checkins.filter((row) => row.talk_to && !row.seen_at).length;
         const callsDue = (leavers?.calls ?? []).filter((call) => !call.done_on && call.due_on <= today).length;
         const toTell = season.filter((row) => !row.told_on && row.tell_by && row.tell_by <= addDays(today, 14)).length;
+        const mine = actions.filter((row) => row.owner_id === user?.id && row.due_on <= addDays(today, 7)).length;
+        const wait = futures.filter((row) => row.review_on <= today).length;
         const items = [
           asking ? { count: asking, text: asking === 1 ? 'player would like a word with you' : 'players would like a word with you', to: areaPath(academy.id, 'wellbeing'), urgent: true } : null,
           sore ? { count: sore, text: sore === 1 ? 'injured player says pain is up' : 'injured players say pain is up', to: areaPath(academy.id, 'injuries'), urgent: true } : null,
           toTell ? { count: toTell, text: toTell === 1 ? 'family to tell about next season' : 'families to tell about next season', to: areaPath(academy.id, 'season'), urgent: false } : null,
           callsDue ? { count: callsDue, text: callsDue === 1 ? 'catch-up due with a player who left' : 'catch-ups due with players who left', to: areaPath(academy.id, access.leads ? 'season' : 'wellbeing'), urgent: false } : null,
+          mine ? { count: mine, text: mine === 1 ? 'action of yours due this week' : 'actions of yours due this week', to: areaPath(academy.id, 'meeting'), urgent: false } : null,
+          wait ? { count: wait, text: wait === 1 ? 'player on Futures to look at again' : 'players on Futures to look at again', to: areaPath(academy.id, 'late'), urgent: false } : null,
           waiting.length ? { count: waiting.length, text: waiting.length === 1 ? 'concern to deal with' : 'concerns to deal with', to: areaPath(academy.id, 'wellbeing'), urgent: true } : null,
           overdue.length ? { count: overdue.length, text: overdue.length === 1 ? 'player review overdue' : 'player reviews overdue', to: areaPath(academy.id, 'players'), urgent: true } : null,
           ending.length ? { count: ending.length, text: ending.length === 1 ? 'play-down approval ending' : 'play-down approvals ending', to: areaPath(academy.id, 'growth'), urgent: false } : null,
