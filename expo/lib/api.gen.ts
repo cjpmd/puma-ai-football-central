@@ -110,6 +110,50 @@ export function changeAcademyCare(input: ChangeAcademyCareInput): Promise<Change
   return api.post<ChangeAcademyCareOutput>(`/api/public/academy-care`, input);
 }
 
+export interface ChangeAcademyGrowingInput {
+  playerId: string;
+  change:
+    | {
+        kind: "practice";
+        day: string;
+        where: "home" | "school" | "grassroots" | "other_sport";
+        minutes: number;
+        what: string;
+      }
+    | {
+        kind: "removePractice";
+        id: string;
+      }
+    | {
+        kind: "exam";
+        what: string;
+        from: string;
+        to: string;
+      }
+    | {
+        kind: "removeExam";
+        id: string;
+      }
+    | {
+        kind: "answer";
+        clipId: string;
+        answer: string;
+      }
+    | {
+        kind: "mind";
+        focusId: string;
+        day: string;
+        helped: "yes" | "a_bit" | "not_yet";
+      };
+}
+export interface ChangeAcademyGrowingOutput {
+  saved: boolean;
+}
+/** What a player or parent adds: practice outside the club, exam dates, an answer about a clip, or how a mind skill went. They can take their own practice and exams away again */
+export function changeAcademyGrowing(input: ChangeAcademyGrowingInput): Promise<ChangeAcademyGrowingOutput> {
+  return api.post<ChangeAcademyGrowingOutput>(`/api/public/academy-growing`, input);
+}
+
 export interface ChangeAcademyPlanInput {
   playerId: string;
   change:
@@ -1005,6 +1049,90 @@ export interface GetAcademyCareOutput {
 /** For an academy player and their family: recovery plans the physio shared, approved food guides, daily check-ins and clips on goals. Null when the player isn't in an academy squad */
 export function getAcademyCare(input: GetAcademyCareInput): Promise<GetAcademyCareOutput> {
   return api.get<GetAcademyCareOutput>(`/api/public/academy-care` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"care":{"anyOf":{"object":{"props":{"recovery":{"items":{"props":{"days":{"items":{"props":{"done":{"enum":["all","some","none"]}}}}}}},"food":{"items":{"props":{"moment":{"enum":["every_day","before_training","match_day","afterwards","drinks","travel","fasting","injured","supplements","help"]}}}},"checkin":{"anyOf":{"object":{"props":{"latest":{"anyOf":{"object":{"props":{"talkTo":{"anyOf":{"string":{"enum":["coach","physio","officer"]}}}}}}}}}}}}}}}}}) as GetAcademyCareOutput);
+}
+
+export interface GetAcademyGrowingInput {
+  playerId: string;
+}
+export interface GetAcademyGrowingOutput {
+  growing: {
+    practice:
+      | {
+          id: string;
+          day: string;
+          kind: "club" | "match" | "home" | "school" | "grassroots" | "other_sport" | "__unknown__";
+          minutes: number;
+          what: string | null;
+        }[]
+      | null;
+    groups: {
+      id: string;
+      title: string;
+      day: string;
+      time: string | null;
+      place: string | null;
+    }[];
+    exams:
+      | {
+          id: string;
+          what: string;
+          from: string;
+          to: string;
+        }[]
+      | null;
+    workshops: {
+      id: string;
+      title: string;
+      day: string;
+    }[];
+    clips: {
+      id: string;
+      goalId: string;
+      title: string;
+      url: string;
+      startsAt: number | null;
+      question: string;
+      answer: string | null;
+    }[];
+    tests: {
+      test: string;
+      unit: string | null;
+      day: string;
+      value: number;
+    }[];
+    milestones: {
+      id: string;
+      kind:
+        | "trained_up"
+        | "played_up"
+        | "dual_registration"
+        | "loan"
+        | "first_team_training"
+        | "first_team_squad"
+        | "debut"
+        | "international"
+        | "contract"
+        | "__unknown__";
+      day: string;
+      until: string | null;
+      detail: string | null;
+    }[];
+    mindOn: boolean;
+    mind: {
+      id: string;
+      skill: "goal" | "picture" | "self_talk" | "reset" | "routine" | "focus" | "speak_up" | "__unknown__";
+      practice: string;
+      setBy: string;
+      tries: {
+        day: string;
+        helped: "yes" | "a_bit" | "not_yet" | "__unknown__";
+      }[];
+    } | null;
+  } | null;
+}
+/** For an academy player and their family: time on the ball, exams, extra sessions, clip questions, fitness tests, steps and the current mind skill. Null when the player isn't in an academy squad */
+export function getAcademyGrowing(input: GetAcademyGrowingInput): Promise<GetAcademyGrowingOutput> {
+  return api.get<GetAcademyGrowingOutput>(`/api/public/academy-growing` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"growing":{"anyOf":{"object":{"props":{"practice":{"anyOf":{"array":{"items":{"props":{"kind":{"enum":["club","match","home","school","grassroots","other_sport"]}}}}}},"milestones":{"items":{"props":{"kind":{"enum":["trained_up","played_up","dual_registration","loan","first_team_training","first_team_squad","debut","international","contract"]}}}},"mind":{"anyOf":{"object":{"props":{"skill":{"enum":["goal","picture","self_talk","reset","routine","focus","speak_up"]},"tries":{"items":{"props":{"helped":{"enum":["yes","a_bit","not_yet"]}}}}}}}}}}}}}}) as GetAcademyGrowingOutput);
 }
 
 export interface GetAcademyPlanInput {
