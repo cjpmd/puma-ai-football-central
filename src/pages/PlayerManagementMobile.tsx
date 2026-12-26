@@ -57,7 +57,6 @@ type DatabasePlayerRow = {
   card_design_id?: string;
   fun_stats?: any;
   play_style?: string;
-  linking_code?: string;
   parent_id?: string;
   created_at: string;
   updated_at: string;
@@ -170,7 +169,7 @@ export default function PlayerManagementMobile() {
       
       const { data, error } = await supabase
         .from('players')
-        .select('id,name,squad_number,team_id,availability,type,date_of_birth,attributes,objectives,comments,match_stats,kit_sizes,subscription_type,subscription_status,status,leave_date,leave_comments,performance_category_id,photo_url,card_design_id,fun_stats,play_style,linking_code,parent_id,created_at,updated_at')
+        .select('id,name,squad_number,team_id,availability,type,date_of_birth,attributes,objectives,comments,match_stats,kit_sizes,subscription_type,subscription_status,status,leave_date,leave_comments,performance_category_id,photo_url,card_design_id,fun_stats,play_style,parent_id,created_at,updated_at')
         .eq('team_id', currentTeam.id)
         .order('squad_number', { ascending: true });
 
@@ -199,7 +198,6 @@ export default function PlayerManagementMobile() {
         cardDesignId: player.card_design_id || 'goldRare',
         funStats: player.fun_stats || {},
         ...(player.play_style !== undefined ? { playStyle: player.play_style } : {}),
-        ...(player.linking_code !== undefined ? { linkingCode: player.linking_code } : {}),
         ...(player.parent_id !== undefined ? { parentId: player.parent_id } : {}),
         ...(player.leave_date !== undefined ? { leaveDate: player.leave_date } : {}),
         ...(player.leave_comments !== undefined ? { leaveComments: player.leave_comments } : {}),
@@ -225,9 +223,8 @@ export default function PlayerManagementMobile() {
     try {
       const { data, error } = await supabase
         .from('players')
-        .select('id,name,squad_number,photo_url,medical_conditions,medical_treatment')
+        .select('id,name,squad_number,photo_url,player_medical!inner(conditions,treatment)')
         .eq('team_id', currentTeam.id)
-        .or('medical_conditions.neq.,medical_treatment.neq.')
         .order('squad_number', { ascending: true });
       if (error) throw error;
       setMedicalData(
@@ -236,8 +233,8 @@ export default function PlayerManagementMobile() {
           name: r.name,
           squadNumber: r.squad_number,
           photoUrl: r.photo_url,
-          medicalConditions: r.medical_conditions || undefined,
-          medicalTreatment: r.medical_treatment || undefined,
+          medicalConditions: r.player_medical?.conditions || undefined,
+          medicalTreatment: r.player_medical?.treatment || undefined,
         })).filter(r => r.medicalConditions || r.medicalTreatment)
       );
     } catch {
@@ -934,7 +931,10 @@ export default function PlayerManagementMobile() {
                       availability: playerData.availability || 'green',
                       subscription_type: playerData.subscriptionType || 'full_squad',
                       team_id: currentTeam.id,
-                      kit_sizes: playerData.kit_sizes || {}
+                      kit_sizes: playerData.kit_sizes || {},
+                      // Passed on to player_medical, where only the staff and the player's family read them.
+                      medical_conditions: playerData.medicalConditions || null,
+                      medical_treatment: playerData.medicalTreatment || null
                     });
                   if (error) throw error;
                   toast({ title: 'Player Added', description: `${shownName({ name: playerData.name })} has been added to the team` });

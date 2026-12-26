@@ -66,11 +66,7 @@ export function PlayerLinkModal({ isOpen, onClose, onSuccess }: PlayerLinkModalP
   const handleLinkToPlayer = async () => {
     setIsLoading(true);
     try {
-      if (linkType === 'player') {
-        await playerCodeService.linkUserToPlayer(linkingCode.trim());
-      } else {
-        await playerCodeService.linkUserToPlayerAsParent(linkingCode.trim());
-      }
+      await playerCodeService.linkWithCode(linkType, linkingCode.trim());
       
       toast({
         title: "Success",

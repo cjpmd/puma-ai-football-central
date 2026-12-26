@@ -115,7 +115,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
           const found = await supabase
             .from("players")
             .select(
-              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, medical_conditions, medical_treatment, date_of_birth, subscription_type, kit_sizes, play_style, card_design_id, fun_stats, linking_code, parent_linking_code, parent_linking_code_expires_at",
+              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, date_of_birth, subscription_type, kit_sizes, play_style, card_design_id, fun_stats",
             )
             .eq("id", input.id)
             .maybeSingle();
@@ -128,11 +128,15 @@ export const Route = createFileRoute("/api/public/players/$id")({
           // A profile is for the team's staff and for the player's own family, never for the rest of the squad.
           if (!view.staff && !caller.players.some((linked) => linked.id === player.id)) throw apiError(403, "This player's profile is not shared with you");
 
-          const [teamAttributes, shown, showsCards] = await Promise.all([
+          const [teamAttributes, shown, showsCards, notes, codes] = await Promise.all([
             supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle(),
             playerNames(supabase, [player.team_id]),
             teamShowsCards(supabase, player.team_id),
+            supabase.from("player_medical").select("conditions, treatment").eq("player_id", player.id).maybeSingle(),
+            view.staff ? supabase.from("player_codes").select("linking_code, parent_linking_code, parent_linking_code_expires_at").eq("player_id", player.id).maybeSingle() : null,
           ]);
+          if (notes.error) throw notes.error;
+          if (codes?.error) throw codes.error;
           const access = parentAccess({ staff: view.staff, relationship: caller.players.find((linked) => linked.id === player.id)?.relationship ?? null });
           let parents: { name: string; email: string | null; phone: string | null; linked: boolean }[] = [];
           if (access !== "none") {
@@ -161,7 +165,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
 
           const stats = (player.match_stats && typeof player.match_stats === "object" ? player.match_stats : {}) as Record<string, unknown>;
           const showStats = view.playerStats;
-          const medical = { conditions: str(player.medical_conditions), treatment: str(player.medical_treatment) };
+          const medical = { conditions: str(notes.data?.conditions), treatment: str(notes.data?.treatment) };
 
           return {
             id: player.id,
@@ -246,9 +250,9 @@ export const Route = createFileRoute("/api/public/players/$id")({
                   dateOfBirth: player.date_of_birth,
                   subscriptionType: player.subscription_type,
                   nameOnShirt: str(kit["nameOnShirt"]),
-                  playerCode: str(player.linking_code),
-                  parentCode: str(player.parent_linking_code),
-                  parentCodeExpires: player.parent_linking_code_expires_at,
+                  playerCode: str(codes?.data?.linking_code),
+                  parentCode: str(codes?.data?.parent_linking_code),
+                  parentCodeExpires: codes?.data?.parent_linking_code_expires_at ?? null,
                 }
               : null,
             parents,

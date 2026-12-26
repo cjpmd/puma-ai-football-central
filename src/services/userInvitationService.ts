@@ -377,59 +377,5 @@ export const userInvitationService = {
       logger.error('Error processing user invitation:', error);
       return { processed: false, message: error.message };
     }
-  },
-
-  async linkPlayerAccount(linkingCode: string, userId: string): Promise<void> {
-    // Find the player with the linking code
-    const { data: player, error: playerError } = await supabase
-      .from('players')
-      .select('*')
-      .eq('linking_code', linkingCode)
-      .single();
-
-    if (playerError || !player) {
-      throw new Error('Invalid linking code');
-    }
-
-    // Create the user-player relationship
-    const { error: linkError } = await supabase
-      .from('user_players')
-      .insert([{
-        user_id: userId,
-        player_id: player.id,
-        relationship: 'self'
-      }]);
-
-    if (linkError) {
-      logger.error('Error linking player account:', linkError);
-      throw linkError;
-    }
-  },
-
-  async linkStaffAccount(linkingCode: string, userId: string): Promise<void> {
-    // Find the staff member with the linking code
-    const { data: staff, error: staffError } = await supabase
-      .from('team_staff')
-      .select('*')
-      .eq('linking_code', linkingCode)
-      .single();
-
-    if (staffError || !staff) {
-      throw new Error('Invalid linking code');
-    }
-
-    // Create the user-staff relationship
-    const { error: linkError } = await supabase
-      .from('user_staff')
-      .insert([{
-        user_id: userId,
-        staff_id: staff.id,
-        relationship: 'self'
-      }]);
-
-    if (linkError) {
-      logger.error('Error linking staff account:', linkError);
-      throw linkError;
-    }
   }
 };

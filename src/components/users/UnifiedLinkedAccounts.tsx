@@ -4,8 +4,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -52,10 +50,6 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
   const [linkedEntities, setLinkedEntities] = useState<LinkedEntity[]>([]);
   const [teamJoinModalOpen, setTeamJoinModalOpen] = useState(false);
   const [playerLinkModalOpen, setPlayerLinkModalOpen] = useState(false);
-  
-  // Manual linking codes
-  const [clubCode, setClubCode] = useState('');
-  const [staffCode, setStaffCode] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -223,98 +217,6 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
     }
   };
 
-  const handleClubConnection = async () => {
-    if (!clubCode.trim()) return;
-    
-    setLoading(true);
-    try {
-      const { data: clubData, error: clubError } = await supabase
-        .from('clubs')
-        .select('*')
-        .or(`serial_number.eq.${clubCode.trim()},reference_number.eq.${clubCode.trim()}`)
-        .single();
-
-      if (clubError || !clubData) {
-        throw new Error('Invalid club connection code');
-      }
-
-      if (!user) throw new TypeError('user is null');
-      const { error: linkError } = await supabase
-        .from('user_clubs')
-        .insert({
-          user_id: user.id,
-          club_id: clubData.id,
-          role: 'member'
-        });
-
-      if (linkError) throw linkError;
-
-      toast({
-        title: 'Success',
-        description: `Connected to ${clubData.name}`
-      });
-
-      setClubCode('');
-      await loadLinkedEntities();
-      await refreshUserData();
-      onUpdate?.();
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive'
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleStaffConnection = async () => {
-    if (!staffCode.trim()) return;
-    
-    setLoading(true);
-    try {
-      const { data: staffData, error: staffError } = await supabase
-        .from('team_staff')
-        .select('*, teams(name)')
-        .eq('linking_code', staffCode.trim())
-        .single();
-
-      if (staffError || !staffData) {
-        throw new Error('Invalid staff connection code');
-      }
-
-      if (!user) throw new TypeError('user is null');
-      const { error: linkError } = await supabase
-        .from('user_staff')
-        .insert({
-          user_id: user.id,
-          staff_id: staffData.id,
-          relationship: 'self'
-        });
-
-      if (linkError) throw linkError;
-
-      toast({
-        title: 'Success',
-        description: `Connected to ${(staffData.teams as any)?.name || 'team'} as ${staffData.role}`
-      });
-
-      setStaffCode('');
-      await loadLinkedEntities();
-      await refreshUserData();
-      onUpdate?.();
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive'
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const getEntityIcon = (type: string) => {
     switch (type) {
       case 'team': return <Trophy className="h-4 w-4" />;
@@ -456,62 +358,6 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Link to Player
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Club Connection */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Building2 className="h-5 w-5" />
-                  Connect to Club
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div>
-                  <Label htmlFor="clubCode">Club Code</Label>
-                  <Input
-                    id="clubCode"
-                    value={clubCode}
-                    onChange={(e) => setClubCode(e.target.value)}
-                    placeholder="Enter club serial or reference number"
-                  />
-                </div>
-                <Button 
-                  onClick={handleClubConnection} 
-                  disabled={loading || !clubCode.trim()}
-                  className="w-full"
-                >
-                  Connect to Club
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Staff Connection */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Shield className="h-5 w-5" />
-                  Connect as Staff
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div>
-                  <Label htmlFor="staffCode">Staff Linking Code</Label>
-                  <Input
-                    id="staffCode"
-                    value={staffCode}
-                    onChange={(e) => setStaffCode(e.target.value)}
-                    placeholder="Enter staff linking code"
-                  />
-                </div>
-                <Button 
-                  onClick={handleStaffConnection} 
-                  disabled={loading || !staffCode.trim()}
-                  className="w-full"
-                >
-                  Connect as Staff
                 </Button>
               </CardContent>
             </Card>
