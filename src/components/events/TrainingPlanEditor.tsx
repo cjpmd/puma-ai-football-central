@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Plus, Clock, Users, Play, Search, Filter, Upload, Tag, Trash2, Edit, Target, Sparkles, ChevronDown, UserCheck } from 'lucide-react';
+import { SessionCarePanel } from '@/components/training/SessionCarePanel';
 import { RecommendedDrillsPanel } from '@/components/training/RecommendedDrillsPanel';
 import { AITrainingBuilderDialog } from '@/components/training/AITrainingBuilderDialog';
 import { DrillLibraryManager } from '@/components/training/DrillLibraryManager';
@@ -541,6 +542,8 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
           className="bg-white/5 border-white/15 text-white placeholder:text-white/35 text-sm resize-none focus:border-white/30"
         />
       </div>
+
+      <SessionCarePanel eventId={eventId} />
 
       {/* Recommended Drills — collapsible, collapsed by default */}
       <div className="ios-card overflow-hidden">

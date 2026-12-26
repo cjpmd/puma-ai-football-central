@@ -1761,6 +1761,104 @@
       }
     },
     {
+      "name": "changeFamily",
+      "method": "POST",
+      "path": "/api/public/family",
+      "file": "src/routes/api/public/family.ts",
+      "summary": "A parent says that two player records are the same child, takes one apart again, or decides whether the child's teams may count each other's minutes and heading practice",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "join"
+                  },
+                  "first": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "second": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "first",
+                  "second"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "separate"
+                  },
+                  "playerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "playerId"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "share"
+                  },
+                  "playerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "share": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "playerId",
+                  "share"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "change"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "changePlayerRecord",
       "method": "POST",
       "path": "/api/public/player-development",
@@ -8050,6 +8148,115 @@
               "additionalProperties": false
             }
           },
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "playerIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "shares": {
+                  "type": "boolean"
+                },
+                "mayChange": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "photoUrl",
+                "playerIds",
+                "shares",
+                "mayChange"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "alike": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "first": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "second": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                }
+              },
+              "required": [
+                "first",
+                "second"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "clashes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "eventId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "childId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "otherId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "other": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "eventId",
+                "childId",
+                "otherId",
+                "other",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          },
           "players": {
             "type": "array",
             "items": {
@@ -8557,6 +8764,9 @@
         },
         "required": [
           "teams",
+          "children",
+          "alike",
+          "clashes",
           "players",
           "upcoming",
           "recent"
@@ -11070,6 +11280,170 @@
           "squad",
           "teams",
           "look"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getSessionCare",
+      "method": "GET",
+      "path": "/api/public/session-care",
+      "file": "src/routes/api/public/session-care.ts",
+      "summary": "The care taken in a training session: its warm-up and any heading practice. Staff also get the Scottish FA's limit for the squad's age, what goes against it, and which players have headed with another team",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "eventId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warmUp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "kids",
+                  "plus",
+                  "own"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warmUpDone": {
+            "type": "boolean"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limitWords": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "noHeading": {
+            "type": "boolean"
+          },
+          "suggested": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "day": {
+            "type": "string"
+          },
+          "others": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "advice": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "every": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month"
+            ]
+          },
+          "already": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warmUpWords": {
+            "type": "string"
+          },
+          "warmUps": {
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "number"
+              },
+              "of": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "done",
+              "of"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "canEdit",
+          "headers",
+          "warmUp",
+          "warmUpDone",
+          "age",
+          "limitWords",
+          "noHeading",
+          "suggested",
+          "day",
+          "others",
+          "matches",
+          "advice",
+          "every",
+          "already",
+          "warmUpWords",
+          "warmUps"
         ],
         "additionalProperties": false
       }
@@ -17581,6 +17955,203 @@
       }
     },
     {
+      "name": "saveSessionCare",
+      "method": "POST",
+      "path": "/api/public/session-care",
+      "file": "src/routes/api/public/session-care.ts",
+      "summary": "Saves a session's warm-up and heading practice; the team's staff only. Going over a limit is said and never refused",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warmUp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "kids",
+                  "plus",
+                  "own"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warmUpDone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "eventId",
+          "headers",
+          "warmUp",
+          "warmUpDone"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warmUp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "kids",
+                  "plus",
+                  "own"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warmUpDone": {
+            "type": "boolean"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limitWords": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "noHeading": {
+            "type": "boolean"
+          },
+          "suggested": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "day": {
+            "type": "string"
+          },
+          "others": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "advice": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "every": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month"
+            ]
+          },
+          "already": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warmUpWords": {
+            "type": "string"
+          },
+          "warmUps": {
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "number"
+              },
+              "of": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "done",
+              "of"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "canEdit",
+          "headers",
+          "warmUp",
+          "warmUpDone",
+          "age",
+          "limitWords",
+          "noHeading",
+          "suggested",
+          "day",
+          "others",
+          "matches",
+          "advice",
+          "every",
+          "already",
+          "warmUpWords",
+          "warmUps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "saveSessionPlan",
       "method": "POST",
       "path": "/api/public/session-plan",
@@ -18778,27 +19349,30 @@
     "src/lib/academy/growth.ts": "sha256:36fcd5b5c9a42f0b388da0ab0044865f6e56019df9c5c6be6efb4610c21d5ae8",
     "src/lib/academy/phone/body.ts": "sha256:c5203fade9af31d81fd596d5a9dab01ae3d9f4749c0c11092bea92dc56680c27",
     "src/lib/academy/phone/club.ts": "sha256:370200bf41a641634655ecaff7e8b39a90d71750dd889414d336317c86a3f22a",
-    "src/lib/academy/phone/development.ts": "sha256:fb195027a2fb32da1752972677e323a62efa9f9df83b2afa00856c6a1c53498a",
+    "src/lib/academy/phone/development.ts": "sha256:1246547c56bbbfa637432077222a59426ea2e188e1c5d774657b7c45c203b357",
     "src/lib/academy/phone/index.server.ts": "sha256:027f7145f3dd27f375873fe777b39c87ff8255c1df01def05331e840d52655a6",
     "src/lib/academy/phone/kit.ts": "sha256:c121b83f9fe7409c0b0b330d0a0a40ef5ae562994aade58a69e5a7f892c4b98f",
     "src/lib/academy/phone/screen.ts": "sha256:b9b7a022b564b9a19ff22bb368c520a20539c2a75ee77b9f4c8ae4de8a6d48f1",
     "src/lib/academy/playDown.ts": "sha256:2701c5b6bb1267f64b1b82766c16dafa0c09c9adc52c01e636d287d91454d933",
-    "src/lib/academy/rules.ts": "sha256:5ea5a1d65e5abc363a306f79b28189021c134953eed08779367877c89ea2c8d5",
+    "src/lib/academy/rules.ts": "sha256:b3a0b6bb93c20b11fc89fafc00f7eadf0702348f3c0499190b00190354f7dfb4",
     "src/lib/academy/standards.ts": "sha256:e7bf861f0e799eb9833acb6427bb5a2899c14d034b38f9e76492a02058da3f5c",
     "src/lib/academy/today.ts": "sha256:e21c18c3e5fede8cf0ca851b2e6ab52c424e5bd98862bc26ef84145116357f62",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/family.ts": "sha256:3f8fd60f55d3aff35c44b9d2324859eab6152410db2a0d9d202b1ec8323ef3af",
+    "src/lib/api-schemas/family.ts": "sha256:538baddca45a0b418110661f5e50da4eed14ade0957d42254cca3f0efb3bae81",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
     "src/lib/api-schemas/phone.ts": "sha256:9ea7e20d6bd56495fedfc170fe042f24713c84cfa7fb6f95ff958f2a24eb08e2",
+    "src/lib/api-schemas/session-care.ts": "sha256:6c05ccc72896810729d1fb4694b2de4f578e6c9e2efd5b1f57d6cbc6a10aa8bd",
     "src/lib/event-alerts.ts": "sha256:179e96af65bdb823b38b7340b9026be5c9fe9b4210e5701d54a7260f1e6656d5",
+    "src/lib/family-children.ts": "sha256:35ca81186d39010461ec6c65d3d13dff1768ce90eb1f352b695bc7e99a8d60ce",
     "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
-    "src/lib/phone-data.server.ts": "sha256:f408e84bfec1f5a8e7015740768973a35347c68a4f3beec692b46d24b3556a11",
+    "src/lib/phone-data.server.ts": "sha256:6a7f231c949345bfbf9f4174eb3e42798b1c0780ad02e8d1b66690b0413bdb7b",
     "src/lib/phone-match.server.ts": "sha256:a52bc4ea6e421012147d9399cfd041016c0abbdccef77fcf2452485c7eb384fa",
     "src/lib/phone-rules.ts": "sha256:6de28f77cc7f0dae25bbc01040185fd59dadaa5b280550896fd2447b2c94fb20",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
+    "src/lib/session-care.ts": "sha256:c7180a82d074a6a8096dbcded3ae98fadb7a08785905f7f0949a8ee818d246eb",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/trips.ts": "sha256:b59e442df41cc45f344ee0b0ea684e9137153b5881d140998650d2e35b59f3cc",
@@ -18824,7 +19398,7 @@
     "src/routes/api/public/drills.ts": "sha256:792ca0178cbd6bc7cf7d3f1c1cafe1465b5a08a25099f40867675b0caf53e29f",
     "src/routes/api/public/events.ts": "sha256:854b7fd457effaa947c68d1dc26d549f013b57988630ee6c2d33054ad455643a",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
-    "src/routes/api/public/family.ts": "sha256:720a24e39442df7d4290d5efffa1dda1d6247cbb156e9838cc751f4ceb4aa12f",
+    "src/routes/api/public/family.ts": "sha256:329578574771134850320e5093e12243f8f8b677d76b8ffcf19891cd964593c1",
     "src/routes/api/public/fixtures-past.ts": "sha256:71b5346b41097b67ec50f1fc4c39260d1dd38983c1748ee03c80179a3d9c9937",
     "src/routes/api/public/fixtures.$id.ts": "sha256:86e33146463b2b6f25a0fbde1b55ec510ec9b11cc957f5e0e03c9f5083e1532d",
     "src/routes/api/public/fixtures.ts": "sha256:c442d484958cc05482c6a868668e653eb63378eb7244e96f3b729f858f6c8f92",
@@ -18843,6 +19417,7 @@
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
     "src/routes/api/public/selection.ts": "sha256:352019994e1b0bd0318b9af532e8349cee04ae2dfbc3d27cb89428d6ed96bbf9",
+    "src/routes/api/public/session-care.ts": "sha256:350570cee05b95f3ba76a015dba5386b227045c0bbab7f3ce6ac2309a2f338d7",
     "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
     "src/routes/api/public/squad.ts": "sha256:0b4bdd36772feead335bfcf40421e3f8260053941c28aede0dea44b1c2c70f9f",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",

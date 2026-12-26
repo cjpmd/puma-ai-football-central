@@ -19,6 +19,7 @@ import { Route as ChildProgressRouteImport } from './routes/child-progress'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DataRecoveryRouteImport } from './routes/data-recovery'
 import { Route as EmailTestRouteImport } from './routes/email-test'
+import { Route as FamilyTeamsRouteImport } from './routes/family-teams'
 import { Route as FitnessTestingRouteImport } from './routes/fitness-testing'
 import { Route as IndividualTrainingRouteImport } from './routes/individual-training'
 import { Route as LoginRouteImport } from './routes/login'
@@ -99,6 +100,7 @@ import { Route as ApiPublicPlayersRouteImport } from './routes/api/public/player
 import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privacy'
 import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
 import { Route as ApiPublicSelectionRouteImport } from './routes/api/public/selection'
+import { Route as ApiPublicSessionCareRouteImport } from './routes/api/public/session-care'
 import { Route as ApiPublicSessionPlanRouteImport } from './routes/api/public/session-plan'
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
 import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
@@ -170,6 +172,11 @@ const DataRecoveryRoute = DataRecoveryRouteImport.update({
 const EmailTestRoute = EmailTestRouteImport.update({
   id: '/email-test',
   path: '/email-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilyTeamsRoute = FamilyTeamsRouteImport.update({
+  id: '/family-teams',
+  path: '/family-teams',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FitnessTestingRoute = FitnessTestingRouteImport.update({
@@ -576,6 +583,11 @@ const ApiPublicSelectionRoute = ApiPublicSelectionRouteImport.update({
   path: '/api/public/selection',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSessionCareRoute = ApiPublicSessionCareRouteImport.update({
+  id: '/api/public/session-care',
+  path: '/api/public/session-care',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSessionPlanRoute = ApiPublicSessionPlanRouteImport.update({
   id: '/api/public/session-plan',
   path: '/api/public/session-plan',
@@ -695,6 +707,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
   '/email-test': typeof EmailTestRoute
+  '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
@@ -774,6 +787,7 @@ export interface FileRoutesByFullPath {
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
+  '/api/public/session-care': typeof ApiPublicSessionCareRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
@@ -808,6 +822,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
   '/email-test': typeof EmailTestRoute
+  '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
@@ -887,6 +902,7 @@ export interface FileRoutesByTo {
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
+  '/api/public/session-care': typeof ApiPublicSessionCareRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
@@ -922,6 +938,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
   '/email-test': typeof EmailTestRoute
+  '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
@@ -1001,6 +1018,7 @@ export interface FileRoutesById {
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/selection': typeof ApiPublicSelectionRoute
+  '/api/public/session-care': typeof ApiPublicSessionCareRoute
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
@@ -1037,6 +1055,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/data-recovery'
     | '/email-test'
+    | '/family-teams'
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
@@ -1116,6 +1135,7 @@ export interface FileRouteTypes {
     | '/api/public/privacy'
     | '/api/public/profile'
     | '/api/public/selection'
+    | '/api/public/session-care'
     | '/api/public/session-plan'
     | '/api/public/squad'
     | '/api/public/staff'
@@ -1150,6 +1170,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/data-recovery'
     | '/email-test'
+    | '/family-teams'
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
@@ -1229,6 +1250,7 @@ export interface FileRouteTypes {
     | '/api/public/privacy'
     | '/api/public/profile'
     | '/api/public/selection'
+    | '/api/public/session-care'
     | '/api/public/session-plan'
     | '/api/public/squad'
     | '/api/public/staff'
@@ -1263,6 +1285,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/data-recovery'
     | '/email-test'
+    | '/family-teams'
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
@@ -1342,6 +1365,7 @@ export interface FileRouteTypes {
     | '/api/public/privacy'
     | '/api/public/profile'
     | '/api/public/selection'
+    | '/api/public/session-care'
     | '/api/public/session-plan'
     | '/api/public/squad'
     | '/api/public/staff'
@@ -1377,6 +1401,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DataRecoveryRoute: typeof DataRecoveryRoute
   EmailTestRoute: typeof EmailTestRoute
+  FamilyTeamsRoute: typeof FamilyTeamsRoute
   FitnessTestingRoute: typeof FitnessTestingRoute
   IndividualTrainingRoute: typeof IndividualTrainingRoute
   LoginRoute: typeof LoginRoute
@@ -1456,6 +1481,7 @@ export interface RootRouteChildren {
   ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
   ApiPublicProfileRoute: typeof ApiPublicProfileRoute
   ApiPublicSelectionRoute: typeof ApiPublicSelectionRoute
+  ApiPublicSessionCareRoute: typeof ApiPublicSessionCareRoute
   ApiPublicSessionPlanRoute: typeof ApiPublicSessionPlanRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
   ApiPublicStaffRoute: typeof ApiPublicStaffRoute
@@ -1547,6 +1573,13 @@ declare module '@tanstack/react-router' {
       path: '/email-test'
       fullPath: '/email-test'
       preLoaderRoute: typeof EmailTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/family-teams': {
+      id: '/family-teams'
+      path: '/family-teams'
+      fullPath: '/family-teams'
+      preLoaderRoute: typeof FamilyTeamsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fitness-testing': {
@@ -2109,6 +2142,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSelectionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/session-care': {
+      id: '/api/public/session-care'
+      path: '/api/public/session-care'
+      fullPath: '/api/public/session-care'
+      preLoaderRoute: typeof ApiPublicSessionCareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/session-plan': {
       id: '/api/public/session-plan'
       path: '/api/public/session-plan'
@@ -2304,6 +2344,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DataRecoveryRoute: DataRecoveryRoute,
   EmailTestRoute: EmailTestRoute,
+  FamilyTeamsRoute: FamilyTeamsRoute,
   FitnessTestingRoute: FitnessTestingRoute,
   IndividualTrainingRoute: IndividualTrainingRoute,
   LoginRoute: LoginRoute,
@@ -2383,6 +2424,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,
   ApiPublicProfileRoute: ApiPublicProfileRoute,
   ApiPublicSelectionRoute: ApiPublicSelectionRoute,
+  ApiPublicSessionCareRoute: ApiPublicSessionCareRoute,
   ApiPublicSessionPlanRoute: ApiPublicSessionPlanRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,
   ApiPublicStaffRoute: ApiPublicStaffRoute,

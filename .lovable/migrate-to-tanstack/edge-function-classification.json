@@ -73,12 +73,6 @@
    "outcome": "left"
   },
   {
-   "name": "import-hudl-clip",
-   "classification": "unknown",
-   "signal": "no src/ call sites",
-   "outcome": "left"
-  },
-  {
    "name": "sync-performance-summary",
    "classification": "unknown",
    "signal": "no src/ call sites",

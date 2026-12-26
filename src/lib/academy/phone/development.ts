@@ -277,7 +277,7 @@ async function playing(phone: Phone): Promise<Screen> {
       return row(entry.id, entry.shown, {
         lines: [
           part === null ? 'No match minutes yet' : `${Math.round(part * 100)}% of the squad's minutes`,
-          found && found.matches > 0 && words(count(found.matches, 'match', 'matches'), `${found.minutes} minutes`, found.other_team_matches > 0 && `${found.other_team_matches} for another squad`),
+          found && found.matches > 0 && words(count(found.matches, 'match', 'matches'), `${found.minutes} minutes`, found.other_team_matches > 0 && `${found.other_team_matches} for another team`),
           (found?.positions ?? []).slice(0, 3).map((place) => `${place.position} ${Math.round((place.minutes / total) * 100)}%`).join(', '),
         ],
         tags: [part !== null && part < 0.5 && tag('Under half', 'warn')], bar: part === null ? null : { share: part, mark: 0.5 },

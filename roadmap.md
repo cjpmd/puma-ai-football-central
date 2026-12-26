@@ -50,7 +50,11 @@
 - [ ] Before practice, school or mind skills are switched on: the data protection assessment covers each, and a sport psychologist checks the seven mind-skill texts
 - [x] Academy staff tools in the phone app: every academy area, from the Academy card on the Home tab
 - [x] One Home for families with several children, in an academy or not, at any club (website and phone)
-- [ ] One child in two teams, such as a club and an academy, is still two player records
+- [x] One child in several teams: a parent joins the records, overlapping events are flagged, and minutes are shared once a parent agrees (website and phone)
+- [x] Session plans: heading practice against the Scottish FA's limits, and injury-prevention warm-ups (website and phone)
+- [ ] Apply `supabase/migrations/20261228090000_child_teams_and_session_care.sql` to the live database before this code is published: the family Home calls the functions it adds
+- [ ] Delete the `import-hudl-clip` edge function from the live backend if it is still there: it wrote to players' records without checking who was calling. Its code is gone from here
+- [ ] Before the pilot: check the heading limits against the Scottish FA's current page
 - [ ] Try the academy staff screens on a real iPhone and Android phone (so far only in the browser version of the app)
 - [ ] Trips: the club's data protection assessment must cover the health and contact details families send, before the first real trip
 - [ ] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds

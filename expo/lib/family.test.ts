@@ -12,9 +12,14 @@ describe("a family's screen", () => {
     expect(split([club, academy], null)).toEqual({ owed: [club], settled: [academy], missing: 1 });
   });
   test("with a child chosen, only their own events and replies count", () => {
-    expect(about([club, academy, shared], "jamie")).toEqual([academy, shared]);
-    expect(split([shared], "jamie").missing).toBe(0);
-    expect(split([shared], "ailsa").missing).toBe(1);
+    expect(about([club, academy, shared], ["jamie"])).toEqual([academy, shared]);
+    expect(split([shared], ["jamie"]).missing).toBe(0);
+    expect(split([shared], ["ailsa"]).missing).toBe(1);
+  });
+  test("a child in two teams is one child", () => {
+    const local = event("club", [["jamie-club", null]]);
+    expect(about([club, academy, local], ["jamie", "jamie-club"])).toEqual([academy, local]);
+    expect(split([academy, local], ["jamie", "jamie-club"]).missing).toBe(1);
   });
   test("says what is waiting", () => {
     expect(waitingWords(1, 0)).toBe("1 reply waiting");

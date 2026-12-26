@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useClub } from "@/lib/club";
 import { dayWords, storedDay } from "@/lib/academy";
+import { SameChild } from "@/components/SameChild";
 import { useMyAcademies } from "@/lib/academy-app";
 import { initials, longDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
@@ -71,7 +72,8 @@ export default function HomeScreen() {
   const { data: trips } = useTrips(60_000);
   const { status, me, team, selectTeam, upcoming, results, family, refresh, refreshing, refreshIfStale, now } = useClub();
   const [child, setChild] = useState<string | null>(null);
-  const chosen = family?.players.some((player) => player.id === child) ? child : null;
+  const chosenChild = family?.children.find((entry) => entry.id === child) ?? null;
+  const chosen = chosenChild?.playerIds ?? null;
   const { first: toAnswer, rest } = useReplies(family, chosen);
   const top = (Platform.OS === "ios" ? 0 : insets.top) + space.inset;
 
@@ -105,7 +107,7 @@ export default function HomeScreen() {
     const first = me.name.includes("@") ? null : me.name.split(" ")[0]!;
     const owed = upcoming.reduce((sum, fixture) => sum + fixture.replies.filter((reply) => reply.going === null).length, 0);
     // Every player linked to this account, whichever team is chosen, with the chosen team's first.
-    const mine = me.players.filter((player) => !chosen || player.id === chosen).sort((a, b) => Number(b.teamId === team.id) - Number(a.teamId === team.id));
+    const mine = me.players.filter((player) => !chosen || chosen.includes(player.id)).sort((a, b) => Number(b.teamId === team.id) - Number(a.teamId === team.id));
     const severalTeams = new Set(me.players.map((player) => player.teamId)).size > 1;
     const teamOf = (teamId: string) => (severalTeams ? (me.teams.find((option) => option.id === teamId)?.name ?? null) : null);
     const today = storedDay(now);
@@ -168,17 +170,19 @@ export default function HomeScreen() {
         {family ? null : teamCard}
         {family ? (
           <>
-            {family.players.length > 1 ? (
+            {family.children.length > 1 ? (
               <ChildPicker
-                players={family.players}
-                chosen={chosen}
+                children={family.children}
+                chosen={chosenChild?.id ?? null}
                 onChoose={(next) => {
                   setChild(next?.id ?? null);
                   // The other tabs follow the child.
-                  if (next) selectTeam(next.teamId);
+                  const theirs = family.players.filter((player) => next?.playerIds.includes(player.id)).map((player) => player.teamId);
+                  if (theirs[0] && !theirs.includes(team.id)) selectTeam(theirs[0]);
                 }}
               />
             ) : null}
+            <SameChild family={family} onChanged={() => void refresh()} />
             <WaitingLine family={family} chosen={chosen} />
             <FamilyNeeds family={family} chosen={chosen} events={toAnswer} />
           </>
@@ -217,6 +221,11 @@ export default function HomeScreen() {
           </>
         ) : null}
 
+        {family && family.players.length > 1 ? (
+          <Button variant="ghost" className="mt-stack" onPress={() => router.push("/family")}>
+            One child in more than one team?
+          </Button>
+        ) : null}
         {family && me.teams.length > 1 ? <View className="mt-group" style={{ zIndex: 1 }}>{teamCard}</View> : null}
         <View className="mt-group flex-row gap-stack">
           {actions.map((action) => (

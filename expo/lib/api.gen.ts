@@ -381,6 +381,31 @@ export function changeFacilityBooking(input: ChangeFacilityBookingInput): Promis
   return api.post<ChangeFacilityBookingOutput>(`/api/public/facility-bookings`, input);
 }
 
+export interface ChangeFamilyInput {
+  change:
+    | {
+        kind: "join";
+        first: string;
+        second: string;
+      }
+    | {
+        kind: "separate";
+        playerId: string;
+      }
+    | {
+        kind: "share";
+        playerId: string;
+        share: boolean;
+      };
+}
+export interface ChangeFamilyOutput {
+  saved: boolean;
+}
+/** A parent says that two player records are the same child, takes one apart again, or decides whether the child's teams may count each other's minutes and heading practice */
+export function changeFamily(input: ChangeFamilyInput): Promise<ChangeFamilyOutput> {
+  return api.post<ChangeFamilyOutput>(`/api/public/family`, input);
+}
+
 export interface ChangePlayerRecordInput {
   playerId: string;
   change:
@@ -1658,6 +1683,25 @@ export interface GetFamilyOutput {
     id: string;
     name: string;
   }[];
+  children: {
+    id: string;
+    name: string;
+    photoUrl: string | null;
+    playerIds: string[];
+    shares: boolean;
+    mayChange: boolean;
+  }[];
+  alike: {
+    first: string;
+    second: string;
+  }[];
+  clashes: {
+    eventId: string;
+    childId: string;
+    otherId: string;
+    other: string;
+    at: string;
+  }[];
   players: {
     id: string;
     name: string;
@@ -2211,6 +2255,35 @@ export interface GetSelectionOutput {
 /** The team picked for an event, with the squad, their replies and the formations for the team's game format; the team's staff only */
 export function getSelection(input: GetSelectionInput): Promise<GetSelectionOutput> {
   return api.get<GetSelectionOutput>(`/api/public/selection` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as GetSelectionOutput);
+}
+
+export interface GetSessionCareInput {
+  eventId: string;
+}
+export interface GetSessionCareOutput {
+  canEdit: boolean;
+  headers: number | null;
+  warmUp: ("kids" | "plus" | "own" | "__unknown__") | null;
+  warmUpDone: boolean;
+  age: number | null;
+  limitWords: string | null;
+  noHeading: boolean;
+  suggested: number | null;
+  day: string;
+  others: string[];
+  matches: string[];
+  advice: string[];
+  every: "week" | "month" | "__unknown__";
+  already: string[];
+  warmUpWords: string;
+  warmUps: {
+    done: number;
+    of: number;
+  };
+}
+/** The care taken in a training session: its warm-up and any heading practice. Staff also get the Scottish FA's limit for the squad's age, what goes against it, and which players have headed with another team */
+export function getSessionCare(input: GetSessionCareInput): Promise<GetSessionCareOutput> {
+  return api.get<GetSessionCareOutput>(`/api/public/session-care` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"warmUp":{"anyOf":{"string":{"enum":["kids","plus","own"]}}},"every":{"enum":["week","month"]}}}) as GetSessionCareOutput);
 }
 
 export interface GetSessionPlanInput {
@@ -3463,6 +3536,38 @@ export interface SaveSelectionOutput {
 /** Saves the teams picked for an event: each period's formation, who plays where, the bench and the captain */
 export function saveSelection(input: SaveSelectionInput): Promise<SaveSelectionOutput> {
   return api.post<SaveSelectionOutput>(`/api/public/selection`, input).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as SaveSelectionOutput);
+}
+
+export interface SaveSessionCareInput {
+  eventId: string;
+  headers: number | null;
+  warmUp: ("kids" | "plus" | "own") | null;
+  warmUpDone: boolean;
+}
+export interface SaveSessionCareOutput {
+  canEdit: boolean;
+  headers: number | null;
+  warmUp: ("kids" | "plus" | "own" | "__unknown__") | null;
+  warmUpDone: boolean;
+  age: number | null;
+  limitWords: string | null;
+  noHeading: boolean;
+  suggested: number | null;
+  day: string;
+  others: string[];
+  matches: string[];
+  advice: string[];
+  every: "week" | "month" | "__unknown__";
+  already: string[];
+  warmUpWords: string;
+  warmUps: {
+    done: number;
+    of: number;
+  };
+}
+/** Saves a session's warm-up and heading practice; the team's staff only. Going over a limit is said and never refused */
+export function saveSessionCare(input: SaveSessionCareInput): Promise<SaveSessionCareOutput> {
+  return api.post<SaveSessionCareOutput>(`/api/public/session-care`, input).then((data) => _knownEnums(data, {"props":{"warmUp":{"anyOf":{"string":{"enum":["kids","plus","own"]}}},"every":{"enum":["week","month"]}}}) as SaveSessionCareOutput);
 }
 
 export interface SaveSessionPlanInput {

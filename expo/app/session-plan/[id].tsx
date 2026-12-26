@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Disclosure } from "@/components/Disclosure";
 import { DrillPicker } from "@/components/DrillPicker";
 import { SegmentedControl, Stepper } from "@/components/native";
+import { SessionCare } from "@/components/SessionCare";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -110,6 +111,8 @@ export default function SessionPlanScreen() {
 
             {!edit && objectives ? <Text className="mt-inset text-[17px] leading-[24px] text-foreground">{objectives}</Text> : null}
             {!edit && intensity !== "none" ? <Text className="mt-stack text-[15px] leading-[20px] text-muted-foreground">{intensity.replace(/^./, (first) => first.toUpperCase())} intensity</Text> : null}
+
+            <SessionCare eventId={id} />
 
             <View className="mt-group" />
             {rows.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">{edit ? "No drills yet." : "No drills have been added yet."}</Text> : null}

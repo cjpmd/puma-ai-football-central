@@ -103,6 +103,7 @@ function Screens() {
         <Stack.Screen name="play-style" options={pushed("Back")} />
         <Stack.Screen name="player/attributes" options={pushed("Back")} />
         <Stack.Screen name="academy/plan" options={pushed("Back")} />
+        <Stack.Screen name="family" options={pushed("Home")} />
         <Stack.Screen name="academy/home" options={pushed("Home")} />
         <Stack.Screen name="academy/area" options={pushed("Back")} />
         <Stack.Screen name="academy/form" options={pushed("Back")} />

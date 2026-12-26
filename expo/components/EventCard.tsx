@@ -50,7 +50,7 @@ function QuickReply({ fixture, reply, named }: { fixture: Fixture; reply: Reply;
 }
 
 /** A coming event on its own card: its day, a bar that shows where the replies stand, and the replies themselves. */
-export function EventCard({ fixture, team = null }: { fixture: Fixture; /** Named where several teams are listed together. */ team?: string | null }) {
+export function EventCard({ fixture, team = null, note = null }: { fixture: Fixture; /** Something to know before replying. */ note?: string | null; /** Named where several teams are listed together. */ team?: string | null }) {
   const { now } = useClub();
   const start = fixtureStart(fixture);
   const title = fixtureHeadline(fixture);
@@ -81,6 +81,7 @@ export function EventCard({ fixture, team = null }: { fixture: Fixture; /** Name
           </Text>
         </View>
       </Pressable>
+      {note ? <Text className="mt-stack text-[15px] font-semibold leading-[20px] text-destructive">{note}</Text> : null}
       {replies.map((reply) => (
         <QuickReply key={reply.key} fixture={fixture} reply={reply} named={replies.length > 1 || reply.playerId !== null} />
       ))}
