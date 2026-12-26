@@ -20,7 +20,6 @@ interface ConnectedPlayer {
   team: Team;
   relationship: string;
   squadNumber: number;
-  age: number;
 }
 
 interface AuthContextType {
@@ -608,7 +607,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             id,
             name,
             squad_number,
-            date_of_birth,
             photo_url,
             team_id,
             teams!inner(
@@ -635,7 +633,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const connectedPlayersData: ConnectedPlayer[] = playerConnections.map(connection => {
         const player = connection.players;
         const team = player.teams;
-        const age = new Date().getFullYear() - new Date(player.date_of_birth).getFullYear();
         
         return {
           id: player.id,
@@ -662,8 +659,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             updatedAt: team.updated_at,
           } as Team,
           relationship: connection.relationship,
-          squadNumber: player.squad_number,
-          age: age
+          squadNumber: player.squad_number
         };
       });
 

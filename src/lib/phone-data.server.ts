@@ -6,6 +6,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { formatPlayerName, nameDisplayOf, squadNames } from "@/utils/nameUtils";
 
 import { apiError } from "./api-route";
+import { withPlayerDetails } from "./player-details";
 import { canSeeLineup, canSeePlayerStats, canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
 
 type Db = SupabaseClient<Database>;
@@ -46,7 +47,7 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
   let players: LinkedPlayer[] = [];
   const playerIds = links.data.map((link) => link.player_id);
   if (playerIds.length > 0) {
-    const found = await supabase.from("players").select("id, name, squad_number, photo_url, team_id, status, date_of_birth, teams(name_display_option)").in("id", playerIds);
+    const found = await supabase.from("players").select("id, name, squad_number, photo_url, team_id, status, teams(name_display_option)").in("id", playerIds);
     if (found.error) throw found.error;
     players = found.data
       .filter((player) => player.status !== "left")
@@ -62,7 +63,8 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
     // a reply or a check-in must never go to the wrong one, and this list is only for their own family.
     const full = new Map(found.data.map((player) => [player.id, formatPlayerName(player.name, "fullName")]));
     // One child in two teams reads the same because it is the same child.
-    const born = new Map(found.data.map((player) => [player.id, player.date_of_birth]));
+    const alike = players.some((player, at) => players.findIndex((other) => other.name === player.name) !== at);
+    const born = new Map((alike ? await withPlayerDetails(supabase, found.data) : []).map((player) => [player.id, player.date_of_birth]));
     const same = (a: string, b: string) => full.get(a)?.toLowerCase() === full.get(b)?.toLowerCase() && born.get(a) === born.get(b);
     const clashing = new Set(players.filter((player) => players.some((other) => other.name === player.name && !same(player.id, other.id))).map((player) => player.id));
     players = players.map((player) => (clashing.has(player.id) ? { ...player, name: full.get(player.id)! } : player));

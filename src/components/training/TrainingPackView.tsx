@@ -134,7 +134,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
         .from('team_squads')
         .select(`
           player_id,
-          players(*)
+          players(id, name, squad_number, type, photo_url, team_id)
         `)
         .eq('event_id', event.id);
       

@@ -1,5 +1,6 @@
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import { withDetails, withPlayerDetails } from '@/lib/player-details';
 import { calculatePerformanceTrend, getPlayerMatchHistory } from '@/utils/performanceUtils';
 
 export interface ChildProgressData {
@@ -89,7 +90,6 @@ export const childProgressService = {
             id,
             name,
             photo_url,
-            date_of_birth,
             squad_number,
             play_style,
             match_stats,
@@ -107,6 +107,7 @@ export const childProgressService = {
 
       if (playersError) throw playersError;
 
+      const born = new Map((await withPlayerDetails(supabase, (userPlayers || []).map(row => row.players))).map(player => [player.id, player.date_of_birth]));
       const childrenData: ChildProgressData[] = [];
 
       for (const userPlayer of userPlayers || []) {
@@ -114,7 +115,7 @@ export const childProgressService = {
           const player = userPlayer.players;
           
           // Calculate age
-          const age = new Date().getFullYear() - new Date(player.date_of_birth).getFullYear();
+          const age = new Date().getFullYear() - new Date(born.get(player.id) ?? Date.now()).getFullYear();
           
           // Get club name separately to avoid complex join
           let clubName = null;
@@ -287,11 +288,12 @@ export const childProgressService = {
         .order('created_at', { ascending: false });
 
       // Get player attributes from the players table
-      const { data: playerData } = await supabase
+      const { data: found } = await supabase
         .from('players')
-        .select('attributes, objectives')
+        .select('id, attributes')
         .eq('id', playerId)
         .single();
+      const playerData = found && await withDetails(supabase, found);
 
       // Get attribute history if available
       const { data: attributeHistory } = await supabase

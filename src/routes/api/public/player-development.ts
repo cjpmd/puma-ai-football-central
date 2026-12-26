@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
+import { withDetails } from "@/lib/player-details";
 import { attributesAfterRating, teamAttributeGroups } from "@/lib/phone-rules";
 import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
 
@@ -38,20 +39,22 @@ export const Route = createFileRoute("/api/public/player-development")({
         input: z.object({ playerId: z.uuid(), change: Change }),
         output: z.object({ saved: z.boolean() }),
         handler: async ({ input, supabase, userId }) => {
-          const found = await supabase.from("players").select("team_id, attributes, objectives, comments").eq("id", input.playerId).maybeSingle();
+          const found = await supabase.from("players").select("id, team_id, attributes").eq("id", input.playerId).maybeSingle();
           if (found.error) throw found.error;
           if (!found.data) throw apiError(404, "Player not found");
           const caller = await loadCaller(supabase, userId);
           requireTeamStaff(caller, found.data.team_id);
           const change = input.change;
+          // Read, not guessed: a comment or objective is added to the list as it stands.
+          const written = await withDetails(supabase, found.data);
           const now = new Date();
 
           let patch: Database["public"]["Tables"]["players"]["Update"];
           if (change.kind === "comment") {
             const me = await supabase.from("profiles").select("name").eq("id", userId).maybeSingle();
-            patch = { comments: [...list(found.data.comments), { id: `comment-${now.getTime()}`, text: change.text, createdAt: now.toISOString(), createdBy: me.data?.name?.trim() || "Coach" }] };
+            patch = { comments: [...list(written.comments), { id: `comment-${now.getTime()}`, text: change.text, createdAt: now.toISOString(), createdBy: me.data?.name?.trim() || "Coach" }] };
           } else if (change.kind === "objective") {
-            const objectives = list(found.data.objectives);
+            const objectives = list(written.objectives);
             const fields = { title: change.title, description: change.description ?? "", status: change.status, ...(change.reviewDate ? { reviewDate: change.reviewDate } : {}) };
             if (change.id) {
               if (!objectives.some((objective) => objective["id"] === change.id)) throw apiError(404, "That objective was removed");
@@ -61,7 +64,7 @@ export const Route = createFileRoute("/api/public/player-development")({
               patch = { objectives: [...objectives, { id: `obj-${now.getTime()}`, ...fields, createdAt: now.toISOString(), createdBy: me.data?.name?.trim() || "Coach" }] };
             }
           } else if (change.kind === "removeObjective") {
-            patch = { objectives: list(found.data.objectives).filter((objective) => objective["id"] !== change.id) };
+            patch = { objectives: list(written.objectives).filter((objective) => objective["id"] !== change.id) };
           } else if (change.kind === "attributes") {
             // The team's own list decides what can be rated, so a first rating adds the attribute to the player.
             const team = await supabase.from("teams").select("player_attributes").eq("id", found.data.team_id).maybeSingle();

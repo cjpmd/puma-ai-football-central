@@ -61,7 +61,7 @@ export async function fetchRoster(teamId: string) {
     .from('players')
     .select(
       'id,name,squad_number,team_id,type,availability,status,' +
-      'date_of_birth,photo_url,subscription_type,subscription_status,' +
+      'photo_url,subscription_type,subscription_status,' +
       'performance_category_id,attributes,card_design_id,play_style,' +
       'parent_id,leave_date,created_at,updated_at'
     )

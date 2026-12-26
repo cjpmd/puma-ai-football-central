@@ -10,14 +10,11 @@ export interface TeamPlayer {
   type: string;
   availability: string;
   status: string;
-  date_of_birth?: string;
   photo_url?: string;
   subscription_type?: string;
   subscription_status?: string;
   performance_category_id?: string;
   attributes?: any;
-  objectives?: any;
-  comments?: any;
   match_stats?: any;
   kit_sizes?: any;
   card_design_id?: string;
@@ -25,7 +22,6 @@ export interface TeamPlayer {
   play_style?: string;
   parent_id?: string;
   leave_date?: string;
-  leave_comments?: string;
   created_at: string;
   updated_at: string;
 }

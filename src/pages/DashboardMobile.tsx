@@ -15,6 +15,7 @@ import { useFamily } from '@/hooks/useFamily';
 import { useMyAcademies } from '@/hooks/useMyAcademies';
 import { useShowTrips } from '@/hooks/useTrips';
 import { supabase } from '@/integrations/supabase/client';
+import { PLAYER_COLUMNS, withDetails } from '@/lib/player-details';
 import { staleLabel } from '@/lib/offlineCache';
 import { useDashboardData, EMPTY_DASHBOARD } from '@/hooks/useDashboardData';
 import { useToast } from '@/hooks/use-toast';
@@ -145,14 +146,15 @@ export default function DashboardMobile() {
   const handlePlayerClick = async (connectedPlayer: any) => {
     try {
       // Fetch full player data from the database including all card-related fields
-      const { data: playerData, error } = await supabase
+      const { data: found, error } = await supabase
         .from('players')
-        .select('*')
+        .select(PLAYER_COLUMNS)
         .eq('id', connectedPlayer.id)
         .maybeSingle();
       
       if (error) throw error;
-      if (!playerData) return;
+      if (!found) return;
+      const playerData = await withDetails(supabase, found);
       
       // Find the team for this player
       const playerTeam = (allTeams || teams)?.find(t => t.id === playerData.team_id);

@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Search, Plus, Key, UserPlus, Heart, LayoutGrid, List, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { withPlayerDetails } from '@/lib/player-details';
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClubContext } from '@/contexts/ClubContext';
@@ -169,14 +170,14 @@ export default function PlayerManagementMobile() {
       
       const { data, error } = await supabase
         .from('players')
-        .select('id,name,squad_number,team_id,availability,type,date_of_birth,attributes,objectives,comments,match_stats,kit_sizes,subscription_type,subscription_status,status,leave_date,leave_comments,performance_category_id,photo_url,card_design_id,fun_stats,play_style,parent_id,created_at,updated_at')
+        .select('id,name,squad_number,team_id,availability,type,attributes,match_stats,kit_sizes,subscription_type,subscription_status,status,leave_date,performance_category_id,photo_url,card_design_id,fun_stats,play_style,parent_id,created_at,updated_at')
         .eq('team_id', currentTeam.id)
         .order('squad_number', { ascending: true });
 
       if (error) throw error;
       
       // Transform database players to display format
-      const transformedPlayers: Player[] = ((data || []) as DatabasePlayerRow[]).map((player: DatabasePlayerRow) => ({
+      const transformedPlayers: Player[] = ((await withPlayerDetails(supabase, data || [])) as unknown as DatabasePlayerRow[]).map((player: DatabasePlayerRow) => ({
         id: player.id,
         name: player.name,
         squadNumber: player.squad_number,

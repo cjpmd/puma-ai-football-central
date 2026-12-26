@@ -116,18 +116,15 @@ export class IndividualTrainingService {
   private static async createObjectiveForPlayer(plan: IndividualTrainingPlan, playerId: string): Promise<void> {
     try {
       // Get current player objectives
-      const { data: playerData, error: playerError } = await supabase
-        .from('players')
-        .select('objectives')
-        .eq('id', playerId)
-        .single();
-
-      if (playerError) {
-        logger.warn('Could not fetch player objectives:', playerError);
+      const found = await supabase.rpc('player_details', { p_players: [playerId] });
+      const details = found.data?.[0];
+      // Without the list as it stands, adding to it would replace it.
+      if (found.error || !details) {
+        logger.warn('Could not fetch player objectives:', found.error);
         return;
       }
 
-      const currentObjectives = playerData?.objectives || [];
+      const currentObjectives = details.objectives || [];
       const objectiveId = `obj-${Date.now()}`;
       
       // Create summary from plan details

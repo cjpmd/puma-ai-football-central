@@ -81,8 +81,7 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
         first_name,
         last_name,
         position,
-        kit_number,
-        date_of_birth
+        kit_number
       `)
       .eq('team_id', teamId)
       .order('kit_number');
