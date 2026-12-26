@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/public/players")({
           requireTeamStaff(await loadCaller(supabase, userId), input.teamId);
           const found = await supabase
             .from("players")
-            .select("id, name, squad_number, status, medical_conditions, medical_treatment")
+            .select("id, name, squad_number, status, player_medical!inner(conditions, treatment)")
             .eq("team_id", input.teamId)
             .order("squad_number")
             .limit(300);
@@ -29,13 +29,13 @@ export const Route = createFileRoute("/api/public/players")({
           const shown = await playerNames(supabase, [input.teamId]);
           return {
             players: found.data
-              .filter((player) => player.status !== "left" && (player.medical_conditions?.trim() || player.medical_treatment?.trim()))
+              .filter((player) => player.status !== "left" && (player.player_medical?.conditions?.trim() || player.player_medical?.treatment?.trim()))
               .map((player) => ({
                 id: player.id,
                 name: shown(player),
                 squadNumber: player.squad_number,
-                conditions: player.medical_conditions?.trim() || null,
-                treatment: player.medical_treatment?.trim() || null,
+                conditions: player.player_medical?.conditions?.trim() || null,
+                treatment: player.player_medical?.treatment?.trim() || null,
               })),
           };
         },
@@ -67,8 +67,11 @@ export const Route = createFileRoute("/api/public/players")({
             type: input.goalkeeper ? "goalkeeper" : "outfield",
             availability: input.fitness,
             subscription_type: input.subscriptionType,
-            medical_conditions: filled(input.medicalConditions),
-            medical_treatment: filled(input.medicalTreatment),
+          };
+          const medical = { conditions: filled(input.medicalConditions), treatment: filled(input.medicalTreatment) };
+          const saveMedical = async (playerId: string) => {
+            const saved = await supabase.from("player_medical").upsert({ player_id: playerId, ...medical, updated_at: new Date().toISOString() });
+            if (saved.error) throw saved.error;
           };
 
           if (input.id) {
@@ -81,6 +84,7 @@ export const Route = createFileRoute("/api/public/players")({
             const changed = await supabase.from("players").update({ ...fields, kit_sizes: kit }).eq("id", input.id).eq("team_id", input.teamId).select("id");
             if (changed.error) throw changed.error;
             if (changed.data.length === 0) throw apiError(403, "Only the team's manager and coaches can change its players");
+            await saveMedical(input.id);
             return { id: input.id };
           }
 
@@ -90,6 +94,9 @@ export const Route = createFileRoute("/api/public/players")({
             .from("players")
             .insert({
               ...fields,
+              // The record passes these on to player_medical and player_codes, so a new player is saved whole or not at all.
+              medical_conditions: medical.conditions,
+              medical_treatment: medical.treatment,
               team_id: input.teamId,
               kit_sizes: filled(input.nameOnShirt) ? { nameOnShirt: filled(input.nameOnShirt) } : {},
               ...(code.error || !code.data ? {} : { parent_linking_code: code.data, parent_linking_code_expires_at: new Date(Date.now() + MONTH).toISOString() }),

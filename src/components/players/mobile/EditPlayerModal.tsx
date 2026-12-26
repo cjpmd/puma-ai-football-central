@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,11 @@ interface EditPlayerModalProps {
   onSave: () => void;
 }
 
+interface Medical {
+  conditions: string;
+  treatment: string;
+}
+
 export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
   player,
   isOpen,
@@ -38,9 +43,33 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
     dateOfBirth: player.dateOfBirth || '',
     type: player.type || 'outfield',
     availability: player.availability || 'green',
-    medicalConditions: player.medicalConditions || '',
-    medicalTreatment: player.medicalTreatment || ''
   });
+  // Medical notes are kept apart from the record. Null until they are read, and saved only when changed, so a failed read never clears them.
+  const [medical, setMedical] = useState<Medical | null>(null);
+  const [savedMedical, setSavedMedical] = useState<Medical | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let current = true;
+    setMedical(null);
+    setSavedMedical(null);
+    void supabase
+      .from('player_medical')
+      .select('conditions, treatment')
+      .eq('player_id', player.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!current) return;
+        if (error) {
+          toast({ title: 'Error', description: "Couldn't read the medical notes", variant: 'destructive' });
+          return;
+        }
+        const read = { conditions: data?.conditions ?? '', treatment: data?.treatment ?? '' };
+        setMedical(read);
+        setSavedMedical(read);
+      });
+    return () => { current = false; };
+  }, [isOpen, player.id]);
 
   const handleSave = async () => {
     if (!formData.name.trim()) {
@@ -61,13 +90,22 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
           squad_number: formData.squadNumber,
           date_of_birth: formData.dateOfBirth,
           type: formData.type,
-          availability: formData.availability,
-          medical_conditions: formData.medicalConditions || null,
-          medical_treatment: formData.medicalTreatment || null
+          availability: formData.availability
         })
         .eq('id', player.id);
 
       if (error) throw error;
+
+      if (medical && savedMedical && (medical.conditions !== savedMedical.conditions || medical.treatment !== savedMedical.treatment)) {
+        const saved = await supabase.from('player_medical').upsert({
+          player_id: player.id,
+          conditions: medical.conditions.trim() || null,
+          treatment: medical.treatment.trim() || null,
+          updated_at: new Date().toISOString()
+        });
+        if (saved.error) throw saved.error;
+        setSavedMedical(medical);
+      }
 
       toast({
         title: 'Success',
@@ -179,8 +217,9 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
                   <Label htmlFor="medicalConditions">Medical Conditions</Label>
                   <Textarea
                     id="medicalConditions"
-                    value={formData.medicalConditions}
-                    onChange={(e) => setFormData(prev => ({ ...prev, medicalConditions: e.target.value }))}
+                    value={medical?.conditions ?? ''}
+                    disabled={!medical}
+                    onChange={(e) => setMedical(prev => prev && { ...prev, conditions: e.target.value })}
                     placeholder="e.g., Asthma, Diabetes, Allergies..."
                     rows={2}
                   />
@@ -190,8 +229,9 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
                   <Label htmlFor="medicalTreatment">Treatment / Medicines</Label>
                   <Textarea
                     id="medicalTreatment"
-                    value={formData.medicalTreatment}
-                    onChange={(e) => setFormData(prev => ({ ...prev, medicalTreatment: e.target.value }))}
+                    value={medical?.treatment ?? ''}
+                    disabled={!medical}
+                    onChange={(e) => setMedical(prev => prev && { ...prev, treatment: e.target.value })}
                     placeholder="e.g., Inhaler for asthma, EpiPen..."
                     rows={2}
                   />

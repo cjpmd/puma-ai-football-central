@@ -52,7 +52,8 @@
 - [x] One Home for families with several children, in an academy or not, at any club (website and phone)
 - [x] One child in several teams: a parent joins the records, overlapping events are flagged, and minutes are shared once a parent agrees (website and phone)
 - [x] Session plans: heading practice against the Scottish FA's limits, and injury-prevention warm-ups (website and phone)
-- [ ] Apply `supabase/migrations/20261228090000_child_teams_and_session_care.sql` to the live database before this code is published: the family Home calls the functions it adds
+- [x] Apply `supabase/migrations/20261228090000_child_teams_and_session_care.sql` to the live database before this code is published: the family Home calls the functions it adds
+- [ ] Apply `supabase/migrations/20261229090000_close_player_access.sql` to the live database and publish straight after: the published website reads medical notes and codes from the tables it adds
 - [ ] Delete the `import-hudl-clip` edge function from the live backend if it is still there: it wrote to players' records without checking who was calling. Its code is gone from here
 - [ ] Before the pilot: check the heading limits against the Scottish FA's current page
 - [ ] Try the academy staff screens on a real iPhone and Android phone (so far only in the browser version of the app)

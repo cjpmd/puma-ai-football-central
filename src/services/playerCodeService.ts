@@ -1,5 +1,6 @@
 import { logger } from '@/lib/logger';
 import { supabase } from "@/integrations/supabase/client";
+import { JoinError, joinWithCode } from "@/lib/joining";
 
 export interface PlayerWithCodes {
   id: string;
@@ -74,137 +75,14 @@ export const playerCodeService = {
     };
   },
 
-  // Link user to player account
-  async linkUserToPlayer(linkingCode: string): Promise<void> {
-    const player = await this.getPlayerByLinkingCode(linkingCode);
-    if (!player) {
-      throw new Error('Invalid player linking code');
+  // Joins the person to the player the code belongs to, and to that player's team
+  async linkWithCode(as: 'player' | 'parent', code: string): Promise<void> {
+    try {
+      await joinWithCode(supabase, as, code);
+    } catch (error) {
+      if (!(error instanceof JoinError)) throw error;
+      throw new Error(error.problem === 'code_expired' ? 'That code has expired. Ask the coach for a new one.' : 'That code no longer works. Ask the coach for a new one.');
     }
-    
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      throw new Error('User must be authenticated to link to player');
-    }
-    
-    // Check if user is already linked to this player
-    const { data: existingLink } = await supabase
-      .from('user_players')
-      .select('id')
-      .eq('player_id', player.id)
-      .eq('user_id', user.id)
-      .single();
-    
-    if (existingLink) {
-      throw new Error('You are already linked to this player');
-    }
-    
-    // Create player link
-    const { error: linkError } = await supabase
-      .from('user_players')
-      .insert({
-        player_id: player.id,
-        user_id: user.id,
-        relationship: 'self'
-      });
-    
-    if (linkError) throw linkError;
-    
-    // Add user to team as player
-    const { error: teamError } = await supabase
-      .from('user_teams')
-      .insert({
-        team_id: player.team_id,
-        user_id: user.id,
-        role: 'team_player'
-      });
-    
-    if (teamError) throw teamError;
-  },
-
-  // Link user to player as parent
-  async linkUserToPlayerAsParent(parentCode: string): Promise<void> {
-    const player = await this.getPlayerByParentLinkingCode(parentCode);
-    if (!player) {
-      throw new Error('Invalid parent linking code');
-    }
-    
-    // Check if code is expired
-    if (new Date(player.parent_linking_code_expires_at) < new Date()) {
-      throw new Error('Parent linking code has expired');
-    }
-    
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      throw new Error('User must be authenticated to link as parent');
-    }
-    
-    // Check if user is already linked to this player as parent
-    const { data: existingLink } = await supabase
-      .from('user_players')
-      .select('id')
-      .eq('player_id', player.id)
-      .eq('user_id', user.id)
-      .eq('relationship', 'parent')
-      .maybeSingle();
-    
-    if (existingLink) {
-      throw new Error('You are already linked as a parent to this player');
-    }
-    
-    // Check for cross-team parent links to prevent accidental linking to wrong team
-    const { data: existingParentLinks } = await supabase
-      .from('user_players')
-      .select('id, player_id')
-      .eq('user_id', user.id)
-      .eq('relationship', 'parent');
-    
-    if (existingParentLinks && existingParentLinks.length > 0) {
-      // Get team IDs for existing linked players
-      const playerIds = existingParentLinks.map(l => l.player_id);
-      const { data: linkedPlayers } = await supabase
-        .from('players')
-        .select('id, team_id, teams(name)')
-        .in('id', playerIds);
-      
-      if (linkedPlayers && linkedPlayers.length > 0) {
-        const otherTeamLinks = linkedPlayers.filter(p => p.team_id !== player.team_id);
-        
-        if (otherTeamLinks.length > 0) {
-          const teamNames = otherTeamLinks
-            .map(l => (l.teams as any)?.name)
-            .filter(Boolean)
-            .join(', ');
-          throw new Error(
-            `You are already linked as a parent to players on other teams (${teamNames}). ` +
-            `Please contact the team manager if you need to link to players on multiple teams.`
-          );
-        }
-      }
-    }
-    
-    // Create parent link with audit info
-    const { error: linkError } = await supabase
-      .from('user_players')
-      .insert({
-        player_id: player.id,
-        user_id: user.id,
-        relationship: 'parent',
-        created_by: user.id,
-        creation_method: 'code_link'
-      });
-    
-    if (linkError) throw linkError;
-    
-    // Add user to team as parent
-    const { error: teamError } = await supabase
-      .from('user_teams')
-      .insert({
-        team_id: player.team_id,
-        user_id: user.id,
-        role: 'team_parent'
-      });
-    
-    if (teamError) throw teamError;
   },
 
   // Get players with codes for a team (for admin view)
@@ -216,10 +94,8 @@ export const playerCodeService = {
         name,
         squad_number,
         team_id,
-        linking_code,
-        parent_linking_code,
-        parent_linking_code_expires_at,
         photo_url,
+        player_codes (linking_code, parent_linking_code, parent_linking_code_expires_at),
         teams!players_team_id_fkey (
           name
         )
@@ -230,18 +106,18 @@ export const playerCodeService = {
     
     if (error) throw error;
     
-    return data?.map(player => ({
+    return data?.map(({ player_codes: codes, ...player }) => ({
       ...player,
-      linking_code: player.linking_code as string,
-      parent_linking_code: player.parent_linking_code as string,
-      parent_linking_code_expires_at: player.parent_linking_code_expires_at as string,
+      linking_code: codes?.linking_code ?? '',
+      parent_linking_code: codes?.parent_linking_code ?? '',
+      parent_linking_code_expires_at: codes?.parent_linking_code_expires_at ?? '',
       team_name: player.teams?.name || 'Unknown Team'
     })) || [];
   },
 
-  // Regenerate player linking code
+  // Renews a player's own code. The record passes codes on to player_codes, where only the team's staff read them.
   async regeneratePlayerLinkingCode(playerId: string): Promise<string> {
-    const newCode = Math.random().toString(36).substring(2, 18);
+    const newCode = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0')).join('');
     
     const { error } = await supabase
       .from('players')

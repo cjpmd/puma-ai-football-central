@@ -26,3 +26,8 @@ sql -f "$migrations/20261227090000_academy_growing.sql"
 sql -At -f "$here/growing.sql" | grep -v "^$"
 sql -f "$migrations/20261228090000_child_teams_and_session_care.sql"
 sql -At -f "$here/teams.sql" | grep -v "^$"
+sql -f "$here/links_before.sql"
+# Before the change a stranger could do this. If the first line stops working, the checks after the change prove nothing.
+sql -At -c "BEGIN; SELECT t.gives(9, format('INSERT INTO user_players (user_id, player_id, relationship) VALUES (auth.uid(), %L, ''parent'') RETURNING relationship', t.id(301)), 'parent', 'the gap was there'); ROLLBACK" | grep -v "^$" || true
+sql -1 -f "$migrations/20261229090000_close_player_access.sql"
+sql -At -f "$here/links.sql" | grep -v "^$"

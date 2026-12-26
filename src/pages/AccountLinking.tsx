@@ -1,22 +1,24 @@
-
-import React from 'react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { QuickAccountLinking } from '@/components/users/QuickAccountLinking';
+import { JoinTeam } from '@/components/start/JoinTeam';
+import { useAuth } from '@/contexts/AuthContext';
 
+/** Linking an account to a player: only with the code their coach gives out, checked by the database. */
 const AccountLinking = () => {
+  const { refreshUserData } = useAuth();
+  const [joins, setJoins] = useState(0);
   return (
     <DashboardLayout>
-      <div className="safe-area-root container mx-auto py-6">
-        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6">
-          <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold">Account Linking</h1>
-            <p className="text-muted-foreground">
-              Link your account to a player to receive availability notifications and see colored event indicators.
-            </p>
-          </div>
-          
-          <QuickAccountLinking />
-        </div>
+      <div className="safe-area-root container mx-auto max-w-md py-10">
+        <JoinTeam
+          key={joins}
+          onJoined={(joined) => {
+            toast.success(joined.pending ? `Request sent. ${joined.teamName}'s staff approve you first.` : `You've joined ${joined.teamName}`);
+            setJoins((count) => count + 1);
+            void refreshUserData();
+          }}
+        />
       </div>
     </DashboardLayout>
   );

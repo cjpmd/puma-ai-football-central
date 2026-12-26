@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
+import { drillVideoUrl } from '@/lib/drill-video';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { DrillTagPill } from './DrillTagPill';
 import type { DrillWithRelations } from './types';
@@ -37,13 +38,7 @@ export function DrillDetailModal({ drill, open, onOpenChange }: DrillDetailModal
     queryKey: ['drill-video-url', drill?.id, media?.file_url],
     enabled: open && !!media?.file_url,
     staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke('drill-video-url', {
-        body: { file_path: media!.file_url },
-      });
-      if (error) throw error;
-      return (data as { url: string }).url;
-    },
+    queryFn: () => drillVideoUrl(supabase, media!.file_url),
   });
 
   if (!drill) return null;

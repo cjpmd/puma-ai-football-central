@@ -3,12 +3,10 @@ import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Link2, Building2, X, QrCode, Hash } from 'lucide-react';
+import { Link2, X, QrCode, Hash } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -18,13 +16,6 @@ import { PlayerLinkModal } from '@/components/codes/PlayerLinkModal';
 interface ManageConnectionsModalProps {
   isOpen: boolean;
   onClose: () => void;
-}
-
-interface LinkablePlayer {
-  id: string;
-  name: string;
-  team_name: string;
-  linking_code: string;
 }
 
 interface ConnectedPlayer {
@@ -37,7 +28,7 @@ interface ConnectedPlayer {
 }
 
 // All queries in this component are scoped to the authenticated user's own data
-// (user_players filtered by user.id, clubs searched by serial number).
+// (user_players filtered by user.id). Joining a team or a player goes through a code, which the database checks.
 // There is no cross-user data exposure — no admin RLS bypass is needed here.
 export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
   isOpen, onClose
@@ -45,46 +36,15 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
   const { user, profile, teams, clubs, refreshUserData } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [clubCode, setClubCode] = useState('');
-  const [availablePlayers, setAvailablePlayers] = useState<LinkablePlayer[]>([]);
   const [connectedPlayers, setConnectedPlayers] = useState<ConnectedPlayer[]>([]);
   const [teamJoinModalOpen, setTeamJoinModalOpen] = useState(false);
   const [playerLinkModalOpen, setPlayerLinkModalOpen] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
-      loadAvailablePlayers();
       loadConnectedPlayers();
     }
   }, [isOpen]);
-
-  const loadAvailablePlayers = async () => {
-    try {
-      // Load players that could be linked to this user as parent
-      const { data, error } = await supabase
-        .from('players')
-        .select(`
-          id,
-          name,
-          linking_code,
-          teams!inner(name)
-        `)
-        .not('linking_code', 'is', null);
-
-      if (error) throw error;
-
-      const players = data?.map(player => ({
-        id: player.id,
-        name: player.name,
-        team_name: (player.teams as any)?.name || 'Unknown Team',
-        linking_code: player.linking_code
-      })) || [];
-
-      setAvailablePlayers(players);
-    } catch (error: any) {
-      logger.error('Error loading players:', error);
-    }
-  };
 
   const loadConnectedPlayers = async () => {
     try {
@@ -139,52 +99,6 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
       });
 
       await loadConnectedPlayers();
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive'
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleClubConnection = async () => {
-    if (!clubCode.trim()) return;
-    
-    setLoading(true);
-    try {
-      // Find club by serial number or reference number
-      const { data: clubData, error: clubError } = await supabase
-        .from('clubs')
-        .select('*')
-        .or(`serial_number.eq.${clubCode.trim()},reference_number.eq.${clubCode.trim()}`)
-        .single();
-
-      if (clubError || !clubData) {
-        throw new Error('Invalid club connection code');
-      }
-
-      // Add user to club with default role
-      if (!user) throw new Error('User not authenticated');
-      const { error: linkError } = await supabase
-        .from('user_clubs')
-        .insert({
-          user_id: user.id,
-          club_id: clubData.id,
-          role: 'member'
-        });
-
-      if (linkError) throw linkError;
-
-      toast({
-        title: 'Success',
-        description: `Connected to ${clubData.name}`
-      });
-
-      setClubCode('');
-      await refreshUserData();
     } catch (error: any) {
       toast({
         title: 'Error',
@@ -251,31 +165,6 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
                   className="w-full"
                 >
                   Link to Player
-                </Button>
-              </CardContent>
-            </Card>
-
-
-            {/* Club Connection */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Building2 className="h-5 w-5" />
-                  Connect to Club
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div>
-                  <Label htmlFor="clubCode">Club Code</Label>
-                  <Input
-                    id="clubCode"
-                    value={clubCode}
-                    onChange={(e) => setClubCode(e.target.value)}
-                    placeholder="Enter club serial or reference number"
-                  />
-                </div>
-                <Button onClick={handleClubConnection} disabled={loading || !clubCode.trim()}>
-                  Connect to Club
                 </Button>
               </CardContent>
             </Card>
