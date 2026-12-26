@@ -116,13 +116,6 @@ export type Database = {
             foreignKeyName: "academies_head_of_academy_user_id_fkey"
             columns: ["head_of_academy_user_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "academies_head_of_academy_user_id_fkey"
-            columns: ["head_of_academy_user_id"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -182,13 +175,6 @@ export type Database = {
             foreignKeyName: "academy_actions_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "academy_actions_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -242,13 +228,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "academies"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "academy_aftercare_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "academy_aftercare_player_id_fkey"
@@ -358,13 +337,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "academy_band_groups"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "academy_band_players_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "academy_band_players_player_id_fkey"
@@ -510,13 +482,6 @@ export type Database = {
             foreignKeyName: "academy_concern_openings_opened_by_fkey"
             columns: ["opened_by"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "academy_concern_openings_opened_by_fkey"
-            columns: ["opened_by"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -598,13 +563,6 @@ export type Database = {
             foreignKeyName: "academy_concerns_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "academy_concerns_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -614,13 +572,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "academy_concerns_reporter_id_fkey"
-            columns: ["reporter_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "academy_concerns_reporter_id_fkey"
@@ -725,13 +676,6 @@ export type Database = {
             foreignKeyName: "academy_exams_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "academy_exams_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -818,13 +762,6 @@ export type Database = {
           why?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "academy_futures_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: true
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "academy_futures_player_id_fkey"
             columns: ["player_id"]
@@ -944,13 +881,6 @@ export type Database = {
             foreignKeyName: "academy_goals_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "academy_goals_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -967,13 +897,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "team_staff_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "academy_goals_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "academy_goals_player_id_fkey"
@@ -1024,13 +947,6 @@ export type Database = {
             foreignKeyName: "academy_growth_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "academy_growth_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -1040,13 +956,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "academy_growth_recorded_by_fkey"
-            columns: ["recorded_by"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "academy_growth_recorded_by_fkey"
@@ -1108,13 +1017,6 @@ export type Database = {
             foreignKeyName: "academy_milestones_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "academy_milestones_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -1150,13 +1052,6 @@ export type Database = {
           skill?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "academy_mind_focus_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "academy_mind_focus_player_id_fkey"
             columns: ["player_id"]
@@ -1237,13 +1132,6 @@ export type Database = {
             foreignKeyName: "academy_notes_author_id_fkey"
             columns: ["author_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "academy_notes_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -1267,13 +1155,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "academy_goals"
             referencedColumns: ["id", "player_id"]
-          },
-          {
-            foreignKeyName: "academy_notes_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "academy_notes_player_id_fkey"
@@ -1321,13 +1202,6 @@ export type Database = {
             foreignKeyName: "academy_pathway_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "academy_pathway_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -1363,13 +1237,6 @@ export type Database = {
           submitted_on?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "academy_play_down_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "academy_play_down_player_id_fkey"
             columns: ["player_id"]
@@ -1412,13 +1279,6 @@ export type Database = {
           what?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "academy_practice_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "academy_practice_player_id_fkey"
             columns: ["player_id"]
@@ -1506,13 +1366,6 @@ export type Database = {
             foreignKeyName: "academy_prospects_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "academy_prospects_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -1587,13 +1440,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "academy_review_voices_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "academy_review_voices_author_id_fkey"
@@ -1690,13 +1536,6 @@ export type Database = {
             foreignKeyName: "academy_reviews_coach_signed_by_fkey"
             columns: ["coach_signed_by"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "academy_reviews_coach_signed_by_fkey"
-            columns: ["coach_signed_by"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -1725,13 +1564,6 @@ export type Database = {
             foreignKeyName: "academy_reviews_parent_signed_by_fkey"
             columns: ["parent_signed_by"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "academy_reviews_parent_signed_by_fkey"
-            columns: ["parent_signed_by"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -1748,13 +1580,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "team_staff_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "academy_reviews_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "academy_reviews_player_id_fkey"
@@ -1798,13 +1623,6 @@ export type Database = {
           player_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "academy_school_notes_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "academy_school_notes_player_id_fkey"
             columns: ["player_id"]
@@ -1853,13 +1671,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "academy_scout_reports_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "academy_scout_reports_author_id_fkey"
@@ -2070,13 +1881,6 @@ export type Database = {
             foreignKeyName: "academy_training_changes_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "academy_training_changes_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -2086,13 +1890,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "academy_training_changes_set_by_fkey"
-            columns: ["set_by"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "academy_training_changes_set_by_fkey"
@@ -2165,13 +1962,6 @@ export type Database = {
           workshop_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "academy_workshop_players_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "academy_workshop_players_player_id_fkey"
             columns: ["player_id"]
@@ -2273,13 +2063,6 @@ export type Database = {
             foreignKeyName: "ai_training_recommendations_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "ai_training_recommendations_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -2347,13 +2130,6 @@ export type Database = {
             foreignKeyName: "checkin_agreements_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: true
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "checkin_agreements_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: true
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -2401,13 +2177,6 @@ export type Database = {
           written_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "checkins_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "checkins_player_id_fkey"
             columns: ["player_id"]
@@ -2518,13 +2287,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "fk_club_officials_user_id"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "fk_club_officials_user_id"
@@ -2677,13 +2439,6 @@ export type Database = {
             foreignKeyName: "coaching_badges_staff_id_fkey"
             columns: ["staff_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["team_staff_id"]
-          },
-          {
-            foreignKeyName: "coaching_badges_staff_id_fkey"
-            columns: ["staff_id"]
-            isOneToOne: false
             referencedRelation: "team_staff"
             referencedColumns: ["id"]
           },
@@ -2722,13 +2477,6 @@ export type Database = {
           staff_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "coaching_courses_staff_id_fkey"
-            columns: ["staff_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["team_staff_id"]
-          },
           {
             foreignKeyName: "coaching_courses_staff_id_fkey"
             columns: ["staff_id"]
@@ -2777,13 +2525,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "device_tokens_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "device_tokens_user_id_fkey"
@@ -2879,13 +2620,6 @@ export type Database = {
             foreignKeyName: "drill_subgroup_players_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "drill_subgroup_players_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -2921,13 +2655,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "drill_subgroups_coach_id_fkey"
-            columns: ["coach_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "drill_subgroups_coach_id_fkey"
@@ -3152,13 +2879,6 @@ export type Database = {
             foreignKeyName: "event_attendees_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "event_attendees_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -3231,13 +2951,6 @@ export type Database = {
             foreignKeyName: "event_availability_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "event_availability_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -3284,22 +2997,8 @@ export type Database = {
             foreignKeyName: "event_invitations_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "event_invitations_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "event_invitations_staff_id_fkey"
-            columns: ["staff_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["team_staff_id"]
           },
           {
             foreignKeyName: "event_invitations_staff_id_fkey"
@@ -3364,13 +3063,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "events"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "event_player_stats_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "event_player_stats_player_id_fkey"
@@ -3444,13 +3136,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "event_selections_captain_id_fkey"
-            columns: ["captain_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "event_selections_captain_id_fkey"
             columns: ["captain_id"]
@@ -3678,13 +3363,6 @@ export type Database = {
             foreignKeyName: "events_player_of_match_id_fkey"
             columns: ["player_of_match_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "events_player_of_match_id_fkey"
-            columns: ["player_of_match_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -3896,13 +3574,6 @@ export type Database = {
             foreignKeyName: "fitness_test_result_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "fitness_test_result_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -3947,13 +3618,6 @@ export type Database = {
           training_period_start?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "individual_performance_correlations_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "individual_performance_correlations_player_id_fkey"
             columns: ["player_id"]
@@ -4105,13 +3769,6 @@ export type Database = {
             foreignKeyName: "individual_session_completions_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "individual_session_completions_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -4259,13 +3916,6 @@ export type Database = {
             foreignKeyName: "individual_training_analytics_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "individual_training_analytics_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -4342,13 +3992,6 @@ export type Database = {
             foreignKeyName: "individual_training_plans_coach_id_fkey"
             columns: ["coach_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "individual_training_plans_coach_id_fkey"
-            columns: ["coach_id"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -4365,13 +4008,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "team_staff_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "individual_training_plans_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "individual_training_plans_player_id_fkey"
@@ -4491,13 +4127,6 @@ export type Database = {
             foreignKeyName: "injury_record_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "injury_record_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -4527,13 +4156,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "joined_children"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "joined_child_records_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: true
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "joined_child_records_player_id_fkey"
@@ -4650,13 +4272,6 @@ export type Database = {
             foreignKeyName: "match_events_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "match_events_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -4713,13 +4328,6 @@ export type Database = {
           recorded_date?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "maturation_record_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "maturation_record_player_id_fkey"
             columns: ["player_id"]
@@ -4870,13 +4478,6 @@ export type Database = {
             foreignKeyName: "parents_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "parents_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -5004,13 +4605,6 @@ export type Database = {
             foreignKeyName: "player_attribute_history_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "player_attribute_history_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -5041,13 +4635,6 @@ export type Database = {
             foreignKeyName: "player_codes_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: true
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "player_codes_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: true
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -5074,13 +4661,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "player_medical_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: true
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "player_medical_player_id_fkey"
             columns: ["player_id"]
@@ -5152,13 +4732,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teams"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "player_transfers_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "player_transfers_player_id_fkey"
@@ -6080,13 +5653,6 @@ export type Database = {
             foreignKeyName: "team_code_usage_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "team_code_usage_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -6431,13 +5997,6 @@ export type Database = {
             foreignKeyName: "team_squads_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "team_squads_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -6708,13 +6267,6 @@ export type Database = {
           trip_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "team_trip_players_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "team_trip_players_player_id_fkey"
             columns: ["player_id"]
@@ -7148,13 +6700,6 @@ export type Database = {
             foreignKeyName: "training_load_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "training_load_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -7187,13 +6732,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "individual_training_plans"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "training_plan_players_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "training_plan_players_player_id_fkey"
@@ -7480,13 +7018,6 @@ export type Database = {
             foreignKeyName: "user_academies_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
-          },
-          {
-            foreignKeyName: "user_academies_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "profile_player_team"
             referencedColumns: ["profile_id"]
           },
@@ -7546,13 +7077,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "fk_user_clubs_user_id"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "fk_user_clubs_user_id"
@@ -7642,22 +7166,8 @@ export type Database = {
             foreignKeyName: "user_invitations_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
-          {
-            foreignKeyName: "user_invitations_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_invitations_staff_id_fkey"
-            columns: ["staff_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["team_staff_id"]
           },
           {
             foreignKeyName: "user_invitations_staff_id_fkey"
@@ -7722,13 +7232,6 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "user_players_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
-          },
           {
             foreignKeyName: "user_players_player_id_fkey"
             columns: ["player_id"]
@@ -7806,13 +7309,6 @@ export type Database = {
             foreignKeyName: "user_staff_staff_id_fkey"
             columns: ["staff_id"]
             isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["team_staff_id"]
-          },
-          {
-            foreignKeyName: "user_staff_staff_id_fkey"
-            columns: ["staff_id"]
-            isOneToOne: false
             referencedRelation: "team_staff"
             referencedColumns: ["id"]
           },
@@ -7872,13 +7368,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "all_user_roles"
             referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "fk_user_teams_user_id"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["profile_id"]
           },
           {
             foreignKeyName: "fk_user_teams_user_id"
@@ -7981,13 +7470,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "academies"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "video_clip_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "video_clip_player_id_fkey"
@@ -8100,13 +7582,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teams"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_players_player_id_fkey"
-            columns: ["linked_player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "user_players_player_id_fkey"
@@ -8255,69 +7730,6 @@ export type Database = {
           },
         ]
       }
-      player_profiles: {
-        Row: {
-          age_group: string | null
-          attributes: Json | null
-          availability: string | null
-          certificates: Json | null
-          coaching_badges: Json | null
-          comments: Json | null
-          date_of_birth: string | null
-          email: string | null
-          manager_email: string | null
-          manager_name: string | null
-          manager_phone: string | null
-          match_stats: Json | null
-          objectives: Json | null
-          phone: string | null
-          player_id: string | null
-          player_name: string | null
-          player_type: string | null
-          profile_created_at: string | null
-          profile_id: string | null
-          profile_name: string | null
-          profile_updated_at: string | null
-          pvg_checked: boolean | null
-          pvg_checked_at: string | null
-          pvg_checked_by: string | null
-          roles: string[] | null
-          season_end: string | null
-          season_start: string | null
-          squad_number: number | null
-          staff_role: string | null
-          subscription_status: string | null
-          subscription_type: string | null
-          team_id: string | null
-          team_name: string | null
-          team_staff_id: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Relationships: [
-          {
-            foreignKeyName: "team_staff_team_id_fkey"
-            columns: ["team_id"]
-            isOneToOne: false
-            referencedRelation: "linked_teams"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "team_staff_team_id_fkey"
-            columns: ["team_id"]
-            isOneToOne: false
-            referencedRelation: "team_staff_roles"
-            referencedColumns: ["team_id"]
-          },
-          {
-            foreignKeyName: "team_staff_team_id_fkey"
-            columns: ["team_id"]
-            isOneToOne: false
-            referencedRelation: "teams"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       profile_player_team: {
         Row: {
           player_id: string | null
@@ -8349,13 +7761,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teams"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_players_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "player_profiles"
-            referencedColumns: ["player_id"]
           },
           {
             foreignKeyName: "user_players_player_id_fkey"
@@ -8920,6 +8325,16 @@ export type Database = {
           p_title: string
         }
         Returns: string
+      }
+      player_details: {
+        Args: { p_players: string[] }
+        Returns: {
+          comments: Json
+          date_of_birth: string
+          leave_comments: string
+          objectives: Json
+          player_id: string
+        }[]
       }
       player_passport: { Args: { p_player: string }; Returns: Json }
       reads_school: { Args: { p_player: string }; Returns: boolean }
