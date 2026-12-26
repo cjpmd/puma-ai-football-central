@@ -3,13 +3,15 @@ import { Pressable, Text, View } from "react-native";
 
 import { FormScreen } from "@/components/FormScreen";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
+import { useChildName } from "@/lib/child";
 import { useCare, type Care } from "@/lib/academy-care";
 
 /** A screen on one part of a player's care, with loading and failure handled once. */
 export function CareScreen({ playerId, title, children }: { playerId: string; title: string; children: (care: Care, reload: () => Promise<void>) => ReactNode }) {
   const { care, failed, reload } = useCare(playerId);
+  const who = useChildName(playerId);
   return (
-    <FormScreen title={title}>
+    <FormScreen title={title} who={who}>
       {care ? (
         children(care, reload)
       ) : (

@@ -82,6 +82,7 @@ import { Route as ApiPublicDrillVideoRouteImport } from './routes/api/public/dri
 import { Route as ApiPublicDrillsRouteImport } from './routes/api/public/drills'
 import { Route as ApiPublicEventsRouteImport } from './routes/api/public/events'
 import { Route as ApiPublicFacilityBookingsRouteImport } from './routes/api/public/facility-bookings'
+import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
 import { Route as ApiPublicFixturesRouteImport } from './routes/api/public/fixtures'
 import { Route as ApiPublicFixturesPastRouteImport } from './routes/api/public/fixtures-past'
 import { Route as ApiPublicJoinRouteImport } from './routes/api/public/join'
@@ -488,6 +489,11 @@ const ApiPublicFacilityBookingsRoute =
     path: '/api/public/facility-bookings',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicFamilyRoute = ApiPublicFamilyRouteImport.update({
+  id: '/api/public/family',
+  path: '/api/public/family',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFixturesRoute = ApiPublicFixturesRouteImport.update({
   id: '/api/public/fixtures',
   path: '/api/public/fixtures',
@@ -751,6 +757,7 @@ export interface FileRoutesByFullPath {
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
+  '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
@@ -863,6 +870,7 @@ export interface FileRoutesByTo {
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
+  '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
@@ -976,6 +984,7 @@ export interface FileRoutesById {
   '/api/public/drills': typeof ApiPublicDrillsRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
+  '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/join': typeof ApiPublicJoinRoute
@@ -1090,6 +1099,7 @@ export interface FileRouteTypes {
     | '/api/public/drills'
     | '/api/public/events'
     | '/api/public/facility-bookings'
+    | '/api/public/family'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
     | '/api/public/join'
@@ -1202,6 +1212,7 @@ export interface FileRouteTypes {
     | '/api/public/drills'
     | '/api/public/events'
     | '/api/public/facility-bookings'
+    | '/api/public/family'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
     | '/api/public/join'
@@ -1314,6 +1325,7 @@ export interface FileRouteTypes {
     | '/api/public/drills'
     | '/api/public/events'
     | '/api/public/facility-bookings'
+    | '/api/public/family'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
     | '/api/public/join'
@@ -1427,6 +1439,7 @@ export interface RootRouteChildren {
   ApiPublicDrillsRoute: typeof ApiPublicDrillsRoute
   ApiPublicEventsRoute: typeof ApiPublicEventsRoute
   ApiPublicFacilityBookingsRoute: typeof ApiPublicFacilityBookingsRoute
+  ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
   ApiPublicFixturesRoute: typeof ApiPublicFixturesRouteWithChildren
   ApiPublicFixturesPastRoute: typeof ApiPublicFixturesPastRoute
   ApiPublicJoinRoute: typeof ApiPublicJoinRoute
@@ -1977,6 +1990,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFacilityBookingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/family': {
+      id: '/api/public/family'
+      path: '/api/public/family'
+      fullPath: '/api/public/family'
+      preLoaderRoute: typeof ApiPublicFamilyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/fixtures': {
       id: '/api/public/fixtures'
       path: '/api/public/fixtures'
@@ -2346,6 +2366,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDrillsRoute: ApiPublicDrillsRoute,
   ApiPublicEventsRoute: ApiPublicEventsRoute,
   ApiPublicFacilityBookingsRoute: ApiPublicFacilityBookingsRoute,
+  ApiPublicFamilyRoute: ApiPublicFamilyRoute,
   ApiPublicFixturesRoute: ApiPublicFixturesRouteWithChildren,
   ApiPublicFixturesPastRoute: ApiPublicFixturesPastRoute,
   ApiPublicJoinRoute: ApiPublicJoinRoute,

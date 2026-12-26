@@ -34,7 +34,7 @@ export default function EventScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const toast = useToast();
-  const { upcoming, now, refresh } = useClub();
+  const { upcoming, everyone, now, refresh } = useClub();
   const [team, setTeam] = useState(0);
   const [period, setPeriod] = useState(0);
   const [removing, setRemoving] = useState<"ask" | "busy" | null>(null);
@@ -73,7 +73,7 @@ export default function EventScreen() {
   );
 
   // The list's copy carries a reply the moment it is tapped; the detail fills in what only staff see.
-  const listed = upcoming.find((f) => f.id === id);
+  const listed = upcoming.find((f) => f.id === id) ?? everyone.find((f) => f.id === id);
   // An edit is newer than the list until the list refreshes: the event's facts come from the detail, the replies from the list.
   const fixture = detail ? { ...detail.fixture, replies: listed?.replies ?? detail.fixture.replies } : listed;
 

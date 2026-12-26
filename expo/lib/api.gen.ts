@@ -1650,6 +1650,89 @@ export function getEventWeather(input: GetEventWeatherInput): Promise<GetEventWe
   return api.get<GetEventWeatherOutput>(`/api/public/weather` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetFamilyInput {
+  today: string;
+}
+export interface GetFamilyOutput {
+  teams: {
+    id: string;
+    name: string;
+  }[];
+  players: {
+    id: string;
+    name: string;
+    teamId: string;
+    photoUrl: string | null;
+    academy: string | null;
+    academyFailed: boolean;
+    items: {
+      kind: "change" | "recovery" | "review" | "sign" | "clips" | "checkin" | "__unknown__";
+      title: string;
+      detail: string;
+      about: string | null;
+      waiting: boolean;
+    }[];
+  }[];
+  upcoming: {
+    id: string;
+    teamId: string;
+    isMatch: boolean;
+    typeLabel: string;
+    title: string;
+    opponent: string | null;
+    date: string;
+    startTime: string | null;
+    endTime: string | null;
+    meetTime: string | null;
+    home: boolean | null;
+    place: string | null;
+    kit: string | null;
+    notes: string | null;
+    replies: {
+      key: string;
+      playerId: string | null;
+      name: string;
+      going: boolean | null;
+    }[];
+    scores: {
+      label: string | null;
+      scored: number;
+      conceded: number;
+    }[];
+  }[];
+  recent: {
+    id: string;
+    teamId: string;
+    isMatch: boolean;
+    typeLabel: string;
+    title: string;
+    opponent: string | null;
+    date: string;
+    startTime: string | null;
+    endTime: string | null;
+    meetTime: string | null;
+    home: boolean | null;
+    place: string | null;
+    kit: string | null;
+    notes: string | null;
+    replies: {
+      key: string;
+      playerId: string | null;
+      name: string;
+      going: boolean | null;
+    }[];
+    scores: {
+      label: string | null;
+      scored: number;
+      conceded: number;
+    }[];
+  }[];
+}
+/** Every player linked to the caller's account together, whichever clubs and teams they are in: what is coming up with each one's reply, recent results, and what a player in an academy has waiting. Includes the teams the caller helps run */
+export function getFamily(input: GetFamilyInput): Promise<GetFamilyOutput> {
+  return api.get<GetFamilyOutput>(`/api/public/family` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"players":{"items":{"props":{"items":{"items":{"props":{"kind":{"enum":["change","recovery","review","sign","clips","checkin"]}}}}}}}}}) as GetFamilyOutput);
+}
+
 export interface GetFixtureInput {
   id: string;
 }

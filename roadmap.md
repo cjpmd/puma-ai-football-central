@@ -49,6 +49,8 @@
 - [x] Apply `supabase/migrations/20261227090000_academy_growing.sql` to the live database before this code is published. Check the daily `clear-old-growing` job exists afterwards
 - [ ] Before practice, school or mind skills are switched on: the data protection assessment covers each, and a sport psychologist checks the seven mind-skill texts
 - [x] Academy staff tools in the phone app: every academy area, from the Academy card on the Home tab
+- [x] One Home for families with several children, in an academy or not, at any club (website and phone)
+- [ ] One child in two teams, such as a club and an academy, is still two player records
 - [ ] Try the academy staff screens on a real iPhone and Android phone (so far only in the browser version of the app)
 - [ ] Trips: the club's data protection assessment must cover the health and contact details families send, before the first real trip
 - [ ] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds

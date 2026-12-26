@@ -24,7 +24,7 @@ export function DayBlock({ date }: { date: Date }) {
 }
 
 /** One past event on its own card: its day, a bar in the colour of the result, and every team's score with it. */
-export function ResultCard({ event }: { event: Fixture }) {
+export function ResultCard({ event, team = null }: { event: Fixture; /** Named where several teams are listed together. */ team?: string | null }) {
   const date = fixtureStart(event);
   const outcome = eventOutcome(event.scores);
   const title = fixtureHeadline(event);
@@ -44,7 +44,7 @@ export function ResultCard({ event }: { event: Fixture }) {
           {title}
         </Text>
         <Text className="text-[13px] leading-[18px] text-muted-foreground" numberOfLines={1}>
-          {[event.typeLabel, side].filter(Boolean).join(" · ")}
+          {[team, event.typeLabel, side].filter(Boolean).join(" · ")}
         </Text>
         {event.scores.length > 1 ? <View className="mt-stack h-hairline bg-border" /> : null}
         {event.scores.length > 1

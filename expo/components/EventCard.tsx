@@ -50,7 +50,7 @@ function QuickReply({ fixture, reply, named }: { fixture: Fixture; reply: Reply;
 }
 
 /** A coming event on its own card: its day, a bar that shows where the replies stand, and the replies themselves. */
-export function EventCard({ fixture }: { fixture: Fixture }) {
+export function EventCard({ fixture, team = null }: { fixture: Fixture; /** Named where several teams are listed together. */ team?: string | null }) {
   const { now } = useClub();
   const start = fixtureStart(fixture);
   const title = fixtureHeadline(fixture);
@@ -63,7 +63,7 @@ export function EventCard({ fixture }: { fixture: Fixture }) {
     <View className="rounded-control bg-card p-item">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${title}, ${when}. ${owed ? "Reply needed. " : ""}Open`}
+        accessibilityLabel={`${title}, ${team ? `${team}, ` : ""}${when}. ${owed ? "Reply needed. " : ""}Open`}
         onPress={() => router.push({ pathname: "/event/[id]", params: { id: fixture.id } })}
         className="flex-row gap-item active:opacity-70"
       >
@@ -77,7 +77,7 @@ export function EventCard({ fixture }: { fixture: Fixture }) {
             {when}
           </Text>
           <Text className="text-[13px] leading-[18px] text-muted-foreground" numberOfLines={1}>
-            {fixturePlace(fixture) ?? fixture.typeLabel}
+            {[team, fixturePlace(fixture) ?? fixture.typeLabel].filter(Boolean).join(" · ")}
           </Text>
         </View>
       </Pressable>

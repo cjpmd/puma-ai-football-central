@@ -80,6 +80,8 @@ export function useSave() {
       await work();
       toast({ title: done });
       await client.invalidateQueries({ queryKey: refresh });
+      // The family's dashboard counts what is waiting here.
+      void client.invalidateQueries({ queryKey: ['family'] });
       return true;
     } catch (error) {
       logger.error('Academy change failed:', error);

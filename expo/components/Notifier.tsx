@@ -13,12 +13,12 @@ import { planReminders, replyMeant } from "@/lib/reminders";
 export function Notifier() {
   const router = useRouter();
   const toast = useToast();
-  const { signedIn, upcoming, now, me, refresh } = useClub();
+  const { signedIn, everyone, now, me, refresh } = useClub();
   const { allowed } = useNotificationPermission();
 
   const plan = useMemo(
     () =>
-      (signedIn ? planReminders(upcoming, now) : []).map((reminder) => ({
+      (signedIn ? planReminders(everyone, now) : []).map((reminder) => ({
         id: reminder.id,
         kind: reminder.ask ? ("reply" as const) : ("fixture" as const),
         title: reminder.title,
@@ -26,7 +26,7 @@ export function Notifier() {
         at: reminder.at,
         data: { fixtureId: reminder.fixtureId },
       })),
-    [signedIn, upcoming, now],
+    [signedIn, everyone, now],
   );
   // Signed out, the list is empty and every waiting reminder is cancelled.
   reminders.useSchedule(plan);

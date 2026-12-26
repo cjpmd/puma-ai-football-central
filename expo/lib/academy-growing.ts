@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 
 import type { Failed } from "./academy-care";
 import { changeAcademyGrowing, getAcademyGrowing, type ChangeAcademyGrowingInput, type GetAcademyGrowingOutput } from "./api.gen";
+import { homeChanged } from "./freshness";
 import { BackendUnavailableError } from "./lovable-api";
 
 export * from "./growing-words";
@@ -30,4 +31,8 @@ export function useGrowing(playerId: string) {
   );
   return { growing, failed, reload };
 }
-export const sendGrowing = (playerId: string, change: GrowingChange) => changeAcademyGrowing({ playerId, change });
+export const sendGrowing = async (playerId: string, change: GrowingChange) => {
+  const saved = await changeAcademyGrowing({ playerId, change });
+  homeChanged();
+  return saved;
+};

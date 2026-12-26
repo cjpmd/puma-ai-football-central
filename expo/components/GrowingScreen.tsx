@@ -5,6 +5,7 @@ import { FormScreen } from "@/components/FormScreen";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { useToast } from "@/components/ui/Toast";
 import { sendGrowing, useGrowing, type Growing, type GrowingChange } from "@/lib/academy-growing";
+import { useChildName } from "@/lib/child";
 import { reasonOrSignal } from "@/lib/problem";
 
 export interface Sending {
@@ -17,6 +18,7 @@ export interface Sending {
 /** A screen on one part of how a player is getting on, with loading, saving and failure handled once. */
 export function GrowingScreen({ playerId, title, children }: { playerId: string; title: string; children: (growing: Growing, sending: Sending) => ReactNode }) {
   const { growing, failed, reload } = useGrowing(playerId);
+  const who = useChildName(playerId);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export function GrowingScreen({ playerId, title, children }: { playerId: string;
     }
   };
   return (
-    <FormScreen title={title}>
+    <FormScreen title={title} who={who}>
       {growing ? (
         children(growing, { busy, problem, send })
       ) : (

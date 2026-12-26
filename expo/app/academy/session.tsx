@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { effortWords, sessionMinutes, storedDay } from "@/lib/academy";
+import { useChildName } from "@/lib/child";
 import { changeAcademyPlan } from "@/lib/api.gen";
 import { serverReason } from "@/lib/problem";
 
@@ -16,6 +17,7 @@ export default function LogSessionScreen() {
   const { playerId } = useLocalSearchParams<{ playerId: string }>();
   const router = useRouter();
   const toast = useToast();
+  const who = useChildName(playerId);
   const [effort, setEffort] = useState<number | null>(null);
   const [minutes, setMinutes] = useState("90");
   const [day, setDay] = useState(() => new Date());
@@ -40,7 +42,7 @@ export default function LogSessionScreen() {
   };
 
   return (
-    <FormScreen title="LOG A SESSION">
+    <FormScreen title="LOG A SESSION" who={who}>
       <Text className="mt-group text-[15px] font-semibold leading-[20px] text-foreground">How hard did it feel?</Text>
       <View accessibilityRole="radiogroup" className="mt-stack flex-row flex-wrap justify-between gap-y-stack">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (

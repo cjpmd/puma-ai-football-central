@@ -6,9 +6,11 @@ import { useNow } from "@/components/native";
 
 import { supabase } from "@/integrations/supabase/client";
 
-import { deleteAccount as removeAccount, getMe, listFixtures, setAvailability, type GetMeOutput, type ListFixturesOutput } from "./api.gen";
+import { deleteAccount as removeAccount, getFamily, getMe, listFixtures, setAvailability, type GetFamilyOutput, type GetMeOutput, type ListFixturesOutput } from "./api.gen";
 import { forgetAcademy } from "./academy-app";
+import { storedDay } from "./academy";
 import { fixtureEnd } from "./format";
+import { takeChanged } from "./freshness";
 import { BackendUnavailableError } from "./lovable-api";
 import { forgetThisPhone } from "./push";
 import { signOut as endSession, useSession } from "./supabase-auth";
@@ -27,6 +29,7 @@ interface Cached {
   me: GetMeOutput;
   teamId: string | null;
   fixtures: ListFixturesOutput | null;
+  family?: GetFamilyOutput | null;
 }
 
 type Status = "loading" | "ready" | "error" | "unavailable";
@@ -42,6 +45,10 @@ interface Club {
   upcoming: Fixture[];
   /** Finished matches with a score the caller may see, newest first. */
   results: Fixture[];
+  /** Every linked player together, whichever team is chosen. Null for someone with no linked players, or when it couldn't be read. */
+  family: GetFamilyOutput | null;
+  /** Coming events for the whole family where there is one, otherwise the chosen team's. */
+  everyone: Fixture[];
   refreshing: boolean;
   /** Loads the club data again; false when it could not be reached. */
   refresh: () => Promise<boolean>;
@@ -57,7 +64,7 @@ interface Club {
 
 const ClubContext = createContext<Club | null>(null);
 
-function withReply(data: ListFixturesOutput | null, fixtureId: string, key: string, going: boolean | null) {
+function withReply<T extends { upcoming: Fixture[] }>(data: T | null, fixtureId: string, key: string, going: boolean | null): T | null {
   if (!data) return data;
   return {
     ...data,
@@ -77,6 +84,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<GetMeOutput | null>(null);
   const [teamId, setTeamId] = useState<string | null>(null);
   const [data, setData] = useState<ListFixturesOutput | null>(null);
+  const [family, setFamily] = useState<GetFamilyOutput | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [refreshing, setRefreshing] = useState(false);
 
@@ -84,11 +92,13 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   const run = useRef(0);
   const loadedAt = useRef(0);
   const dataRef = useRef(data);
+  const familyRef = useRef(family);
   const teamRef = useRef(teamId);
   useEffect(() => {
     dataRef.current = data;
+    familyRef.current = family;
     teamRef.current = teamId;
-  }, [data, teamId]);
+  }, [data, family, teamId]);
 
   const load = useCallback(async (preferredTeam: string | null): Promise<boolean> => {
     const id = ++run.current;
@@ -96,11 +106,16 @@ export function ClubProvider({ children }: { children: ReactNode }) {
       const profile = await getMe();
       if (id !== run.current) return true;
       const team = profile.teams.find((t) => t.id === preferredTeam) ?? profile.teams[0] ?? null;
-      const fixtures = team ? await listFixtures({ teamId: team.id }) : null;
+      const [fixtures, together] = await Promise.all([
+        team ? listFixtures({ teamId: team.id }) : null,
+        // Without it the screens fall back to one team at a time, and say so.
+        profile.players.length > 0 ? getFamily({ today: storedDay(new Date()) }).catch(() => null) : null,
+      ]);
       if (id !== run.current) return true;
       setMe(profile);
       setTeamId(team?.id ?? null);
       setData(fixtures);
+      setFamily(together);
       setStatus("ready");
       loadedAt.current = Date.now();
       return true;
@@ -121,6 +136,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
     setMe(null);
     setTeamId(null);
     setData(null);
+    setFamily(null);
     setStatus("loading");
     if (!userId) {
       AsyncStorage.removeItem(CACHE).catch(() => undefined);
@@ -137,6 +153,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
           setMe(cached.me);
           setTeamId(cached.teamId);
           setData(cached.fixtures);
+          setFamily(cached.family ?? null);
           setStatus("ready");
           preferred = cached.teamId;
         }
@@ -152,9 +169,11 @@ export function ClubProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!userId || !me || status !== "ready") return;
-    const cached: Cached = { userId, me, teamId, fixtures: data };
+    // What a child has waiting at an academy can be about an injury, so it is never written to the phone.
+    const kept = family && { ...family, players: family.players.map((player) => ({ ...player, academy: null, academyFailed: player.academy !== null || player.academyFailed, items: [] })) };
+    const cached: Cached = { userId, me, teamId, fixtures: data, family: kept };
     AsyncStorage.setItem(CACHE, JSON.stringify(cached)).catch(() => undefined);
-  }, [userId, me, teamId, data, status]);
+  }, [userId, me, teamId, data, family, status]);
 
   const refresh = useCallback(async () => {
     if (!userId) return false;
@@ -166,7 +185,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   }, [userId, load]);
 
   const refreshIfStale = useCallback(() => {
-    if (userId && loadedAt.current > 0 && Date.now() - loadedAt.current > STALE_AFTER) void load(teamRef.current);
+    if (userId && loadedAt.current > 0 && (takeChanged() || Date.now() - loadedAt.current > STALE_AFTER)) void load(teamRef.current);
   }, [userId, load]);
 
   useEffect(() => {
@@ -188,14 +207,18 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   );
 
   const reply = useCallback(async (fixtureId: string, key: string, going: boolean | null) => {
-    const target = dataRef.current?.upcoming.find((fixture) => fixture.id === fixtureId)?.replies.find((r) => r.key === key);
+    const target = [...(dataRef.current?.upcoming ?? []), ...(familyRef.current?.upcoming ?? [])].find((fixture) => fixture.id === fixtureId)?.replies.find((r) => r.key === key);
     if (!target) return false;
-    setData((prev) => withReply(prev, fixtureId, key, going));
+    const show = (answer: boolean | null) => {
+      setData((prev) => withReply(prev, fixtureId, key, answer));
+      setFamily((prev) => withReply(prev, fixtureId, key, answer));
+    };
+    show(going);
     try {
       await setAvailability({ eventId: fixtureId, playerId: target.playerId, going });
       return true;
     } catch {
-      setData((prev) => withReply(prev, fixtureId, key, target.going));
+      show(target.going);
       return false;
     }
   }, []);
@@ -220,8 +243,11 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Club>(() => {
-    const upcoming = (data?.upcoming ?? []).filter((fixture) => fixtureEnd(fixture) > now);
-    const results = (data?.recent ?? []).filter((fixture) => fixtureEnd(fixture) <= now && fixture.scores.length > 0);
+    const ahead = (fixtures: Fixture[]) => fixtures.filter((fixture) => fixtureEnd(fixture) > now);
+    const played = (fixtures: Fixture[]) => fixtures.filter((fixture) => fixtureEnd(fixture) <= now && fixture.scores.length > 0);
+    const upcoming = ahead(data?.upcoming ?? []);
+    const results = played(data?.recent ?? []);
+    const together = family && { ...family, upcoming: ahead(family.upcoming), recent: played(family.recent) };
     return {
       sessionLoading,
       signedIn: userId !== null,
@@ -231,6 +257,8 @@ export function ClubProvider({ children }: { children: ReactNode }) {
       selectTeam,
       upcoming,
       results,
+      family: together,
+      everyone: together?.upcoming ?? upcoming,
       refreshing,
       refresh,
       refreshIfStale,
@@ -239,7 +267,7 @@ export function ClubProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       now,
     };
-  }, [sessionLoading, userId, status, me, teamId, data, selectTeam, refreshing, refresh, refreshIfStale, reply, signOut, deleteAccount, now]);
+  }, [sessionLoading, userId, status, me, teamId, data, family, selectTeam, refreshing, refresh, refreshIfStale, reply, signOut, deleteAccount, now]);
 
   return <ClubContext.Provider value={value}>{children}</ClubContext.Provider>;
 }
