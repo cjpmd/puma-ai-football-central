@@ -84,7 +84,7 @@ function Minutes({ squad, playing, season }: { squad: AcademyPlayer[]; playing: 
                   <tr key={player.id} className="border-t border-border align-top">
                     <th scope="row" className="py-3 pr-4 text-left font-semibold">{shownName(player)}</th>
                     <td className={`${cell} ${part !== null && part < 0.5 ? 'font-semibold text-amber-300' : ''}`}>{part === null ? 'None played' : `${Math.round(part * 100)}%`}</td>
-                    <td className={cell}>{row?.matches ?? 0}{row?.other_team_matches ? <span className="block text-xs text-muted-foreground">{row.other_team_matches} for another squad</span> : null}</td>
+                    <td className={cell}>{row?.matches ?? 0}{row?.other_team_matches ? <span className="block text-xs text-muted-foreground">{row.other_team_matches} for another team</span> : null}</td>
                     <td className={cell}>{row?.minutes ?? 0}</td>
                     <td className="py-3">{(row?.positions ?? []).slice(0, 3).map((entry) => `${entry.position} ${Math.round((entry.minutes / total) * 100)}%`).join(', ') || 'Not recorded'}</td>
                   </tr>

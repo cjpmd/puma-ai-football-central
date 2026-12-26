@@ -243,6 +243,8 @@ const PROBLEMS: Record<string, string> = {
   trip_over: 'This trip has finished.',
   contact_needed: 'Add someone to call and answer the question about medical treatment.',
   nobody_going: 'Nobody has said they are going yet, so there is nobody to count.',
+  birth_dates_differ: 'The two teams have different birth dates for this player. Ask the team with the wrong one to correct it, then try again.',
+  same_team: 'Those are two players in one team, so they stay separate.',
   too_long: 'One of the answers is too long. Shorten it and try again.',
   academy_growth_player_id_measured_on_key: 'This player already has a measurement for that day.',
 };

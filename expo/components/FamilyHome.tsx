@@ -7,12 +7,13 @@ import { EventCard } from "@/components/EventCard";
 import { ResultCard } from "@/components/ResultCard";
 import { Button } from "@/components/ui/Button";
 import type { GetFamilyOutput } from "@/lib/api.gen";
-import { about, split, waitingWords } from "@/lib/family";
+import { about, split, waitingWords, type Chosen } from "@/lib/family";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, useThemeColors } from "@/lib/theme";
 
-type Child = GetFamilyOutput["players"][number];
-type Item = Child["items"][number];
+type Player = GetFamilyOutput["players"][number];
+type Child = GetFamilyOutput["children"][number];
+type Item = Player["items"][number];
 
 export function HomeHeading({ children }: { children: string }) {
   return (
@@ -22,11 +23,18 @@ export function HomeHeading({ children }: { children: string }) {
   );
 }
 
+/** Said on an event when a child in two teams is wanted by both at once. */
+function clashNote(family: GetFamilyOutput, eventId: string): string | null {
+  const clash = family.clashes.find((entry) => entry.eventId === eventId);
+  if (!clash) return null;
+  return `${family.children.find((child) => child.id === clash.childId)?.name ?? "This player"} also has ${clash.other} at ${clash.at}`;
+}
+
 /** Everyone, or one child. */
-export function ChildPicker({ players, chosen, onChoose }: { players: Child[]; chosen: string | null; onChoose: (child: Child | null) => void }) {
+export function ChildPicker({ children, chosen, onChoose }: { children: Child[]; chosen: string | null; onChoose: (child: Child | null) => void }) {
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel="Whose week" className="mt-inset flex-row flex-wrap gap-stack">
-      {[null, ...players].map((child) => {
+      {[null, ...children].map((child) => {
         const on = (child?.id ?? null) === chosen;
         return (
           <Pressable
@@ -46,7 +54,7 @@ export function ChildPicker({ players, chosen, onChoose }: { players: Child[]; c
 }
 
 /** What one child has at their academy today, and the way to their plan. */
-function AcademyBlock({ child }: { child: Child }) {
+function AcademyBlock({ child }: { child: Player }) {
   const c = useThemeColors();
   const router = useRouter();
   const open = (item: Item | null) => {
@@ -83,9 +91,9 @@ function AcademyBlock({ child }: { child: Child }) {
 }
 
 /** How many replies and academy things are waiting across the family, said before anything else. */
-export function WaitingLine({ family, chosen }: { family: GetFamilyOutput; chosen: string | null }) {
+export function WaitingLine({ family, chosen }: { family: GetFamilyOutput; chosen: Chosen }) {
   const c = useThemeColors();
-  const children = family.players.filter((child) => !chosen || child.id === chosen);
+  const children = family.players.filter((child) => !chosen || chosen.includes(child.id));
   const { missing } = split(about(family.upcoming, chosen), chosen);
   const academy = children.reduce((sum, child) => sum + child.items.filter((item) => item.waiting).length, 0);
   const unread = children.filter((child) => child.academyFailed);
@@ -102,7 +110,8 @@ export function WaitingLine({ family, chosen }: { family: GetFamilyOutput; chose
 }
 
 /** Events to answer, and the rest, for everyone or one child. */
-export function useReplies(family: GetFamilyOutput | null, chosen: string | null) {
+export function useReplies(family: GetFamilyOutput | null, chosen: Chosen) {
+  const who = chosen?.join(",") ?? null;
   const events = about(family?.upcoming ?? [], chosen);
   const { owed } = split(events, chosen);
   // An event answered just now keeps its place, so a wrong tap can be put right where it was made. Coming back, or choosing another child, tidies it away.
@@ -111,17 +120,17 @@ export function useReplies(family: GetFamilyOutput | null, chosen: string | null
   const ids = owed.map((event) => event.id).join(",");
   useEffect(() => {
     waiting.current = ids ? ids.split(",") : [];
-    setAsked((before) => ({ child: chosen, ids: [...new Set([...(before.child === chosen ? before.ids : []), ...waiting.current])] }));
-  }, [ids, chosen]);
+    setAsked((before) => ({ child: who, ids: [...new Set([...(before.child === who ? before.ids : []), ...waiting.current])] }));
+  }, [ids, who]);
   useFocusEffect(useCallback(() => setAsked((before) => ({ ...before, ids: waiting.current })), []));
-  const kept = asked.child === chosen ? asked.ids : [];
+  const kept = asked.child === who ? asked.ids : [];
   const first = events.filter((event) => kept.includes(event.id) || owed.includes(event));
   return { first, rest: events.filter((event) => !first.includes(event)) };
 }
 type Events = GetFamilyOutput["upcoming"];
 
 /** Events with someone's reply missing, then each child's academy. */
-export function FamilyNeeds({ family, chosen, events: list }: { family: GetFamilyOutput; chosen: string | null; events: Events }) {
+export function FamilyNeeds({ family, chosen, events: list }: { family: GetFamilyOutput; chosen: Chosen; events: Events }) {
   const [shown, setShown] = useState(4);
   const teamOf = (id: string) => (family.teams.length > 1 ? (family.teams.find((team) => team.id === id)?.name ?? null) : null);
   return (
@@ -131,7 +140,7 @@ export function FamilyNeeds({ family, chosen, events: list }: { family: GetFamil
           <HomeHeading>REPLIES</HomeHeading>
           <View className="gap-stack">
             {list.slice(0, shown).map((event) => (
-              <EventCard key={event.id} fixture={event} team={teamOf(event.teamId)} />
+              <EventCard key={event.id} fixture={event} team={teamOf(event.teamId)} note={clashNote(family, event.id)} />
             ))}
             {list.length > shown ? (
               <Button variant="tinted" onPress={() => setShown((now) => now + 10)}>
@@ -142,7 +151,7 @@ export function FamilyNeeds({ family, chosen, events: list }: { family: GetFamil
         </>
       ) : null}
       {family.players
-        .filter((child) => child.academy && (!chosen || child.id === chosen))
+        .filter((child) => child.academy && (!chosen || chosen.includes(child.id)))
         .map((child) => (
           <AcademyBlock key={child.id} child={child} />
         ))}
@@ -151,7 +160,7 @@ export function FamilyNeeds({ family, chosen, events: list }: { family: GetFamil
 }
 
 /** Events already answered, and how recent games went, for everyone or one child. */
-export function FamilyWeek({ family, chosen, events: settled, onPast }: { family: GetFamilyOutput; chosen: string | null; events: Events; onPast: () => void }) {
+export function FamilyWeek({ family, chosen, events: settled, onPast }: { family: GetFamilyOutput; chosen: Chosen; events: Events; onPast: () => void }) {
   const [shown, setShown] = useState(3);
   const results = about(family.recent, chosen).slice(0, 5);
   const teamOf = (id: string) => (family.teams.length > 1 ? (family.teams.find((team) => team.id === id)?.name ?? null) : null);
@@ -160,7 +169,7 @@ export function FamilyWeek({ family, chosen, events: settled, onPast }: { family
       <HomeHeading>COMING UP</HomeHeading>
       <View className="gap-stack">
         {settled.slice(0, shown).map((event) => (
-          <EventCard key={event.id} fixture={event} team={teamOf(event.teamId)} />
+          <EventCard key={event.id} fixture={event} team={teamOf(event.teamId)} note={clashNote(family, event.id)} />
         ))}
         {settled.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">Matches and training appear here once you've replied.</Text> : null}
         {settled.length > shown ? (
