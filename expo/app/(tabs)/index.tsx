@@ -2,11 +2,12 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { type Href, useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EventCard } from "@/components/EventCard";
+import { ChildPicker, FamilyNeeds, FamilyWeek, HomeHeading as Heading, useReplies, WaitingLine } from "@/components/FamilyHome";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { GettingStarted } from "@/components/GettingStarted";
 import { MenuButton } from "@/components/native";
@@ -34,14 +35,6 @@ function Face({ name, photo, size }: { name: string; photo: string | null; size:
         {initials(name)}
       </Text>
     </View>
-  );
-}
-
-function Heading({ children }: { children: string }) {
-  return (
-    <Text accessibilityRole="header" className="mb-stack mt-group font-display text-[22px] leading-[28px] text-foreground">
-      {children}
-    </Text>
   );
 }
 
@@ -76,7 +69,10 @@ export default function HomeScreen() {
   const toast = useToast();
   const router = useRouter();
   const { data: trips } = useTrips(60_000);
-  const { status, me, team, selectTeam, upcoming, results, refresh, refreshing, refreshIfStale, now } = useClub();
+  const { status, me, team, selectTeam, upcoming, results, family, refresh, refreshing, refreshIfStale, now } = useClub();
+  const [child, setChild] = useState<string | null>(null);
+  const chosen = family?.players.some((player) => player.id === child) ? child : null;
+  const { first: toAnswer, rest } = useReplies(family, chosen);
   const top = (Platform.OS === "ios" ? 0 : insets.top) + space.inset;
 
   useFocusEffect(
@@ -91,9 +87,10 @@ export default function HomeScreen() {
   };
 
   let body;
-  if (status === "loading") {
+  // The family's screen stays while another team is read for the other tabs.
+  if (status === "loading" && !family) {
     body = <ListSkeleton />;
-  } else if (status !== "ready" || !me) {
+  } else if ((status !== "ready" && !family) || !me) {
     body = <LoadFailed what="your team" unavailable={status === "unavailable"} onRetry={pulled} />;
   } else if (!team) {
     body = (
@@ -108,8 +105,8 @@ export default function HomeScreen() {
     const first = me.name.includes("@") ? null : me.name.split(" ")[0]!;
     const owed = upcoming.reduce((sum, fixture) => sum + fixture.replies.filter((reply) => reply.going === null).length, 0);
     // Every player linked to this account, whichever team is chosen, with the chosen team's first.
-    const mine = [...me.players].sort((a, b) => Number(b.teamId === team.id) - Number(a.teamId === team.id));
-    const severalTeams = new Set(mine.map((player) => player.teamId)).size > 1;
+    const mine = me.players.filter((player) => !chosen || player.id === chosen).sort((a, b) => Number(b.teamId === team.id) - Number(a.teamId === team.id));
+    const severalTeams = new Set(me.players.map((player) => player.teamId)).size > 1;
     const teamOf = (teamId: string) => (severalTeams ? (me.teams.find((option) => option.id === teamId)?.name ?? null) : null);
     const today = storedDay(now);
     const trip = trips?.trips.filter((entry) => entry.endsOn >= today && entry.status === "shared").at(-1) ?? null;
@@ -126,6 +123,33 @@ export default function HomeScreen() {
           { symbol: "house", label: "Clubs", to: "/clubs" },
           { symbol: "person.circle", label: "Account", to: "/edit-profile" },
         ];
+    const teamCard = (
+        <View className="mt-inset min-h-[64px] flex-row items-center gap-item rounded-control bg-card px-item py-stack" style={{ zIndex: 1 }}>
+          <Face name={team.name} photo={team.logoUrl} size={40} />
+          <View className="flex-1">
+            <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+              {team.name}
+            </Text>
+            <Text className="text-[13px] leading-[18px] text-muted-foreground">{team.role}</Text>
+          </View>
+          {me.teams.length > 1 ? (
+            <MenuButton label="Change" actions={me.teams.filter((option) => option.id !== team.id).map((option) => ({ label: option.name, onPress: () => selectTeam(option.id) }))} />
+          ) : null}
+        </View>
+    );
+    const owedLine = (
+        <Pressable
+          accessibilityRole={owed > 0 ? "button" : undefined}
+          accessible
+          disabled={owed === 0}
+          onPress={() => router.push("/fixtures")}
+          className="mt-stack min-h-[56px] flex-row items-center gap-item rounded-control bg-card px-item active:bg-secondary"
+        >
+          <SymbolView {...symbolProps(owed > 0 ? "bell.badge" : "checkmark.circle.fill")} size={26} tintColor={owed > 0 ? c.primary : c.success} />
+          <Text className="flex-1 text-[17px] leading-[22px] text-foreground">{owed > 0 ? `${owed} ${owed === 1 ? "reply" : "replies"} needed` : me.teams.length > 1 ? `All replies in for ${team.name}` : "All replies in"}</Text>
+          {owed > 0 ? <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} /> : null}
+        </Pressable>
+    );
     body = (
       <View className="px-margin">
         <View className="flex-row items-end gap-item">
@@ -141,30 +165,26 @@ export default function HomeScreen() {
         </View>
 
         {/* Above what follows, so the team menu opens over it. */}
-        <View className="mt-inset min-h-[64px] flex-row items-center gap-item rounded-control bg-card px-item py-stack" style={{ zIndex: 1 }}>
-          <Face name={team.name} photo={team.logoUrl} size={40} />
-          <View className="flex-1">
-            <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
-              {team.name}
-            </Text>
-            <Text className="text-[13px] leading-[18px] text-muted-foreground">{team.role}</Text>
-          </View>
-          {me.teams.length > 1 ? (
-            <MenuButton label="Change" actions={me.teams.filter((option) => option.id !== team.id).map((option) => ({ label: option.name, onPress: () => selectTeam(option.id) }))} />
-          ) : null}
-        </View>
-
-        <Pressable
-          accessibilityRole={owed > 0 ? "button" : undefined}
-          accessible
-          disabled={owed === 0}
-          onPress={() => router.push("/fixtures")}
-          className="mt-stack min-h-[56px] flex-row items-center gap-item rounded-control bg-card px-item active:bg-secondary"
-        >
-          <SymbolView {...symbolProps(owed > 0 ? "bell.badge" : "checkmark.circle.fill")} size={26} tintColor={owed > 0 ? c.primary : c.success} />
-          <Text className="flex-1 text-[17px] leading-[22px] text-foreground">{owed > 0 ? `${owed} ${owed === 1 ? "reply" : "replies"} needed` : "All replies in"}</Text>
-          {owed > 0 ? <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} /> : null}
-        </Pressable>
+        {family ? null : teamCard}
+        {family ? (
+          <>
+            {family.players.length > 1 ? (
+              <ChildPicker
+                players={family.players}
+                chosen={chosen}
+                onChoose={(next) => {
+                  setChild(next?.id ?? null);
+                  // The other tabs follow the child.
+                  if (next) selectTeam(next.teamId);
+                }}
+              />
+            ) : null}
+            <WaitingLine family={family} chosen={chosen} />
+            <FamilyNeeds family={family} chosen={chosen} events={toAnswer} />
+          </>
+        ) : (
+          owedLine
+        )}
 
         {mine.length > 0 ? (
           <>
@@ -197,6 +217,7 @@ export default function HomeScreen() {
           </>
         ) : null}
 
+        {family && me.teams.length > 1 ? <View className="mt-group" style={{ zIndex: 1 }}>{teamCard}</View> : null}
         <View className="mt-group flex-row gap-stack">
           {actions.map((action) => (
             <Pressable
@@ -231,6 +252,10 @@ export default function HomeScreen() {
           </Pressable>
         ) : null}
 
+        {family ? (
+          <FamilyWeek family={family} chosen={chosen} events={rest} onPast={() => router.push("/past")} />
+        ) : (
+          <>
         <Heading>COMING UP</Heading>
         <View className="gap-stack">
           {upcoming.slice(0, 3).map((fixture) => (
@@ -257,6 +282,8 @@ export default function HomeScreen() {
             </View>
           </>
         ) : null}
+          </>
+        )}
       </View>
     );
   }

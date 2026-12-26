@@ -10,6 +10,8 @@ import { Link, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTeamContext } from '@/contexts/TeamContext';
 import { Fragment, useState, useEffect, useMemo } from 'react';
+import { FamilyToday } from '@/components/family/FamilyToday';
+import { useFamily } from '@/hooks/useFamily';
 import { useMyAcademies } from '@/hooks/useMyAcademies';
 import { useShowTrips } from '@/hooks/useTrips';
 import { supabase } from '@/integrations/supabase/client';
@@ -41,6 +43,10 @@ export default function DashboardMobile() {
   const { teams, allTeams, connectedPlayers, profile, user, clubs } = useAuth();
   const { currentTeam, viewMode, availableTeams, setCurrentTeam, setViewMode } = useTeamContext();
   const myAcademies = useMyAcademies();
+  const { data: family } = useFamily();
+  // Someone with linked players sees every child together. The one-status-per-event parts below can't tell two children apart.
+  const isFamily = (connectedPlayers?.length ?? 0) > 0;
+  const showFamily = !!family && family.players.length > 0;
   const showTrips = useShowTrips();
   const { toast } = useToast();
   const { hasStaffAccess, isRestrictedParent, isRestrictedPlayer } = useEffectiveRole();
@@ -483,7 +489,8 @@ export default function DashboardMobile() {
           </div>
 
           {/* Availability Status Banner - hide for club-only users */}
-          {!isClubOnlyUser() && stats.pendingAvailability.length > 0 && (
+          {showFamily && <FamilyToday family={family} />}
+          {!showFamily && !isClubOnlyUser() && stats.pendingAvailability.length > 0 && (
             <div className="ios-card overflow-hidden">
               <Link to="/calendar" className="flex items-center justify-between px-4 py-2.5">
                 <div className="flex items-center gap-3">
@@ -502,7 +509,7 @@ export default function DashboardMobile() {
               </Link>
             </div>
           )}
-          {!isClubOnlyUser() && stats.pendingAvailability.length === 0 && (
+          {!isFamily && !isClubOnlyUser() && stats.pendingAvailability.length === 0 && (
             <div className="ios-card px-4 py-2.5">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-emerald-400/20 flex items-center justify-center">
@@ -763,7 +770,7 @@ export default function DashboardMobile() {
           </div>
 
           {/* Upcoming Events */}
-          <div className="ios-card overflow-hidden">
+          {showFamily ? null : <div className="ios-card overflow-hidden">
             <div className="px-4 py-2 border-b border-white/10">
               <h2 className="text-xs font-medium text-white/50 uppercase tracking-wide">Upcoming Events</h2>
             </div>
@@ -837,7 +844,7 @@ export default function DashboardMobile() {
                 No upcoming events
               </div>
             )}
-          </div>
+          </div>}
 
           {/* Recent Results */}
           <div className="ios-card overflow-hidden">

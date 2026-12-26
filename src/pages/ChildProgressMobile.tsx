@@ -2,6 +2,8 @@ import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useHasAcademy } from '@/hooks/useFamily';
+import { useSearchParams } from '@/lib/router-compat';
 import { childProgressService, type ChildProgressData } from '@/services/childProgressService';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,7 +30,11 @@ const ChildProgressMobile = () => {
   const [children, setChildren] = useState<ChildProgressData[]>([]);
   const [selectedChild, setSelectedChild] = useState<ChildProgressData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [params] = useSearchParams();
+  const [tab, setActiveTab] = useState(params.get('tab') === 'academy' ? 'academy' : 'overview');
+  const hasAcademy = useHasAcademy(selectedChild?.id);
+  // A brother or sister outside the academy has no such tab, so changing child goes back to the overview.
+  const activeTab = tab === 'academy' && !hasAcademy ? 'overview' : tab;
 
   useEffect(() => {
     if (user?.id) {
@@ -42,7 +48,7 @@ const ChildProgressMobile = () => {
       const childrenData = await childProgressService.getChildrenForParent(user!.id);
       setChildren(childrenData);
       if (childrenData.length > 0) {
-        setSelectedChild(childrenData[0]!);
+        setSelectedChild((before) => childrenData.find((child) => child.id === (before?.id ?? params.get('child'))) ?? childrenData[0]!);
       }
     } catch (error) {
       logger.error('Error loading children data:', error);
@@ -83,7 +89,7 @@ const ChildProgressMobile = () => {
   return (
     <MobileLayout 
       showTabs
-      tabs={tabs}
+      tabs={hasAcademy ? tabs : tabs.filter((entry) => entry.id !== 'academy')}
       activeTab={activeTab}
       onTabChange={setActiveTab}
       stickyTabs

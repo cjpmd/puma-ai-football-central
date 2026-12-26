@@ -5,6 +5,7 @@ import { Linking, Text, View } from "react-native";
 import { FormScreen, Problem } from "@/components/FormScreen";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { useChildName } from "@/lib/child";
 import { reportAcademyConcern } from "@/lib/api.gen";
 import { serverReason } from "@/lib/problem";
 
@@ -12,6 +13,7 @@ import { serverReason } from "@/lib/problem";
 export default function ConcernScreen() {
   const { academyId, playerId } = useLocalSearchParams<{ academyId: string; playerId?: string }>();
   const router = useRouter();
+  const who = useChildName(playerId);
   const [about, setAbout] = useState("");
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,7 +47,7 @@ export default function ConcernScreen() {
     );
   }
   return (
-    <FormScreen title="RAISE A CONCERN">
+    <FormScreen title="RAISE A CONCERN" who={who ? `About ${who}` : null}>
       <View className="mt-group rounded-card bg-secondary p-inset">
         <Text className="text-[17px] font-semibold leading-[22px] text-foreground">If a child is in immediate danger, call 999 first.</Text>
         <Button variant="ghost" onPress={() => void Linking.openURL("tel:999")}>

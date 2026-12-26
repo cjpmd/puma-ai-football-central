@@ -58,6 +58,12 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
         teamId: player.team_id,
         relationship: links.data.find((link) => link.player_id === player.id)?.relationship ?? "parent",
       }));
+    // Two children who read the same, such as "Kerr" and "Kerr" where surnames are shown, get their full names here:
+    // a reply or a check-in must never go to the wrong one, and this list is only for their own family.
+    const full = new Map(found.data.map((player) => [player.id, formatPlayerName(player.name, "fullName")]));
+    const alike = (name: string) => players.filter((player) => player.name === name).length > 1;
+    const clashing = new Set(players.filter((player) => alike(player.name)).map((player) => player.id));
+    players = players.map((player) => (clashing.has(player.id) ? { ...player, name: full.get(player.id)! } : player));
   }
 
   return { userId, isAdmin: (profile.data?.roles ?? []).includes("global_admin"), teamRoles, players };

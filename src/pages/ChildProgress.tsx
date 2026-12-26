@@ -2,6 +2,8 @@ import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useHasAcademy } from '@/hooks/useFamily';
+import { useSearchParams } from '@/lib/router-compat';
 import { childProgressService, type ChildProgressData } from '@/services/childProgressService';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,7 +61,11 @@ const ChildProgress = () => {
   const [children, setChildren] = useState<ChildProgressData[]>([]);
   const [selectedChild, setSelectedChild] = useState<ChildProgressData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [params] = useSearchParams();
+  const [tab, setActiveTab] = useState(params.get('tab') === 'academy' ? 'academy' : 'overview');
+  const hasAcademy = useHasAcademy(selectedChild?.id);
+  // A brother or sister outside the academy has no such tab, so changing child goes back to the overview.
+  const activeTab = tab === 'academy' && !hasAcademy ? 'overview' : tab;
 
   useEffect(() => {
     if (user?.id) {
@@ -73,7 +79,7 @@ const ChildProgress = () => {
       const childrenData = await childProgressService.getChildrenForParent(user!.id);
       setChildren(childrenData);
       if (childrenData.length > 0) {
-        setSelectedChild(childrenData[0]!);
+        setSelectedChild((before) => childrenData.find((child) => child.id === (before?.id ?? params.get('child'))) ?? childrenData[0]!);
       }
     } catch (error) {
       logger.error('Error loading children data:', error);
@@ -152,12 +158,12 @@ const ChildProgress = () => {
 
             {/* Detailed Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-              <TabsList className="grid w-full grid-cols-5">
+              <TabsList className={`grid w-full ${hasAcademy ? 'grid-cols-5' : 'grid-cols-4'}`}>
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="matches">Match History</TabsTrigger>
                 <TabsTrigger value="training">Training</TabsTrigger>
                 <TabsTrigger value="calendar">Calendar</TabsTrigger>
-                <TabsTrigger value="academy">Academy</TabsTrigger>
+                {hasAcademy ? <TabsTrigger value="academy">Academy</TabsTrigger> : null}
               </TabsList>
 
               <TabsContent value="overview" className="space-y-6">

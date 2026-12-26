@@ -8006,6 +8006,565 @@
       }
     },
     {
+      "name": "getFamily",
+      "method": "GET",
+      "path": "/api/public/family",
+      "file": "src/routes/api/public/family.ts",
+      "summary": "Every player linked to the caller's account together, whichever clubs and teams they are in: what is coming up with each one's reply, recent results, and what a player in an academy has waiting. Includes the teams the caller helps run",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "teamId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "photoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "academy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "academyFailed": {
+                  "type": "boolean"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "change",
+                          "recovery",
+                          "review",
+                          "sign",
+                          "clips",
+                          "checkin"
+                        ]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "detail": {
+                        "type": "string"
+                      },
+                      "about": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "waiting": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "title",
+                      "detail",
+                      "about",
+                      "waiting"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "teamId",
+                "photoUrl",
+                "academy",
+                "academyFailed",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "teamId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "isMatch": {
+                  "type": "boolean"
+                },
+                "typeLabel": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "opponent": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "type": "string"
+                },
+                "startTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "meetTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "home": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "place": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "replies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "playerId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "going": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "playerId",
+                      "name",
+                      "going"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "scores": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "scored": {
+                        "type": "number"
+                      },
+                      "conceded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "scored",
+                      "conceded"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "teamId",
+                "isMatch",
+                "typeLabel",
+                "title",
+                "opponent",
+                "date",
+                "startTime",
+                "endTime",
+                "meetTime",
+                "home",
+                "place",
+                "kit",
+                "notes",
+                "replies",
+                "scores"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "teamId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "isMatch": {
+                  "type": "boolean"
+                },
+                "typeLabel": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "opponent": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "type": "string"
+                },
+                "startTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "endTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "meetTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "home": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "place": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "replies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "playerId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "going": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "playerId",
+                      "name",
+                      "going"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "scores": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "scored": {
+                        "type": "number"
+                      },
+                      "conceded": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "scored",
+                      "conceded"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "teamId",
+                "isMatch",
+                "typeLabel",
+                "title",
+                "opponent",
+                "date",
+                "startTime",
+                "endTime",
+                "meetTime",
+                "home",
+                "place",
+                "kit",
+                "notes",
+                "replies",
+                "scores"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "teams",
+          "players",
+          "upcoming",
+          "recent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getFixture",
       "method": "GET",
       "path": "/api/public/fixtures/$id",
@@ -18214,6 +18773,7 @@
     "src/lib/academy/db/growing.ts": "sha256:8d0203f3983cd9448212462af06fb981bb433fa79c147469824b5df6a488090c",
     "src/lib/academy/draft.server.ts": "sha256:0520d4632ed21328002712929475ab13a4c25196b56a537bc83afb4a2d5e7333",
     "src/lib/academy/draft.ts": "sha256:4513ca32e0fe20b89970814282e5fe7e6a2f4128fe5bf89e09c2af9853e3df0e",
+    "src/lib/academy/family.ts": "sha256:65a35d856a7eb3774ae9b8d25daf232d6f9c4f4f6093d109035b7d15bdf7c581",
     "src/lib/academy/growing.ts": "sha256:70a318636218f48d7be9601b2cca90008e655ad7f59d9324860bd237ccec16ab",
     "src/lib/academy/growth.ts": "sha256:36fcd5b5c9a42f0b388da0ab0044865f6e56019df9c5c6be6efb4610c21d5ae8",
     "src/lib/academy/phone/body.ts": "sha256:c5203fade9af31d81fd596d5a9dab01ae3d9f4749c0c11092bea92dc56680c27",
@@ -18228,12 +18788,13 @@
     "src/lib/academy/today.ts": "sha256:e21c18c3e5fede8cf0ca851b2e6ab52c424e5bd98862bc26ef84145116357f62",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/family.ts": "sha256:3f8fd60f55d3aff35c44b9d2324859eab6152410db2a0d9d202b1ec8323ef3af",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
     "src/lib/api-schemas/phone.ts": "sha256:9ea7e20d6bd56495fedfc170fe042f24713c84cfa7fb6f95ff958f2a24eb08e2",
     "src/lib/event-alerts.ts": "sha256:179e96af65bdb823b38b7340b9026be5c9fe9b4210e5701d54a7260f1e6656d5",
     "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
-    "src/lib/phone-data.server.ts": "sha256:160af6feae2841778d4ee49cfecf53a9d82e4169f6566ff316f5aa00b45764ce",
+    "src/lib/phone-data.server.ts": "sha256:f408e84bfec1f5a8e7015740768973a35347c68a4f3beec692b46d24b3556a11",
     "src/lib/phone-match.server.ts": "sha256:a52bc4ea6e421012147d9399cfd041016c0abbdccef77fcf2452485c7eb384fa",
     "src/lib/phone-rules.ts": "sha256:6de28f77cc7f0dae25bbc01040185fd59dadaa5b280550896fd2447b2c94fb20",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
@@ -18263,6 +18824,7 @@
     "src/routes/api/public/drills.ts": "sha256:792ca0178cbd6bc7cf7d3f1c1cafe1465b5a08a25099f40867675b0caf53e29f",
     "src/routes/api/public/events.ts": "sha256:854b7fd457effaa947c68d1dc26d549f013b57988630ee6c2d33054ad455643a",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
+    "src/routes/api/public/family.ts": "sha256:720a24e39442df7d4290d5efffa1dda1d6247cbb156e9838cc751f4ceb4aa12f",
     "src/routes/api/public/fixtures-past.ts": "sha256:71b5346b41097b67ec50f1fc4c39260d1dd38983c1748ee03c80179a3d9c9937",
     "src/routes/api/public/fixtures.$id.ts": "sha256:86e33146463b2b6f25a0fbde1b55ec510ec9b11cc957f5e0e03c9f5083e1532d",
     "src/routes/api/public/fixtures.ts": "sha256:c442d484958cc05482c6a868668e653eb63378eb7244e96f3b729f858f6c8f92",

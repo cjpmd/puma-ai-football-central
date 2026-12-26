@@ -10,8 +10,10 @@ import { Field } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { stepName, useCare } from "@/lib/academy-care";
 import { lastWeek, lengthWords, skillWords, useGrowing } from "@/lib/academy-growing";
+import { useChildName } from "@/lib/child";
 import { dayWords, goalWord, storedDay } from "@/lib/academy";
 import { changeAcademyPlan, getAcademyPlan, type GetAcademyPlanOutput } from "@/lib/api.gen";
+import { homeChanged } from "@/lib/freshness";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { serverReason } from "@/lib/problem";
 
@@ -22,6 +24,7 @@ export default function AcademyPlanScreen() {
   const { playerId } = useLocalSearchParams<{ playerId: string }>();
   const router = useRouter();
   const toast = useToast();
+  const who = useChildName(playerId);
   const [plan, setPlan] = useState<GetAcademyPlanOutput["plan"] | undefined>(undefined);
   const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
   // Null until something is typed, so a reload never wipes a half-written message.
@@ -50,6 +53,7 @@ export default function AcademyPlanScreen() {
     setProblem(null);
     try {
       await changeAcademyPlan({ playerId, change });
+      homeChanged();
       toast.show({ message: done });
       if (change.kind === "words") setWords(null);
       await load();
@@ -62,7 +66,7 @@ export default function AcademyPlanScreen() {
 
   if (!plan) {
     return (
-      <FormScreen title="ACADEMY PLAN">
+      <FormScreen title="ACADEMY PLAN" who={who}>
         <View className="mt-group">
           {plan === null ? (
             <Text className="text-[17px] leading-[22px] text-muted-foreground">This player isn't in an academy squad.</Text>
@@ -81,7 +85,7 @@ export default function AcademyPlanScreen() {
   const waiting = (growing?.clips ?? []).filter((clip) => !clip.answer).length;
   const typed = words ?? next?.myWords ?? "";
   return (
-    <FormScreen title="ACADEMY PLAN">
+    <FormScreen title="ACADEMY PLAN" who={who}>
       <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">
         {plan.teamName}, {plan.academyName}
       </Text>

@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 import { changeAcademyCare, getAcademyCare, type ChangeAcademyCareInput, type GetAcademyCareOutput } from "./api.gen";
+import { homeChanged } from "./freshness";
 import { BackendUnavailableError } from "./lovable-api";
 
 export type Care = NonNullable<GetAcademyCareOutput["care"]>;
@@ -46,4 +47,8 @@ export function useCare(playerId: string) {
   );
   return { care, failed, reload };
 }
-export const sendCare = (playerId: string, change: CareChange) => changeAcademyCare({ playerId, change });
+export const sendCare = async (playerId: string, change: CareChange) => {
+  const saved = await changeAcademyCare({ playerId, change });
+  homeChanged();
+  return saved;
+};

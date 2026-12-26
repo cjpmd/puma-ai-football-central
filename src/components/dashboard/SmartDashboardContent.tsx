@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/lib/router-compat';
 import { useSmartView } from '@/contexts/SmartViewContext';
+import { FamilyDashboard } from '@/components/family/FamilyToday';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSmartNavigation } from '@/hooks/useSmartNavigation';
 import { getPersonalizedGreeting } from '@/utils/nameUtils';
@@ -129,6 +130,8 @@ export function SmartDashboardContent() {
           ))}
         </div>
       </div>
+
+      <FamilyDashboard />
 
       {/* Quick Actions */}
       {quickActions.length > 0 && (
