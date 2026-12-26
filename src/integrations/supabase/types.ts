@@ -5627,42 +5627,6 @@ export type Database = {
         }
         Relationships: []
       }
-      session_care: {
-        Row: {
-          event_id: string
-          headers_each: number | null
-          updated_at: string
-          updated_by_name: string
-          warm_up: string | null
-          warm_up_done: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          event_id: string
-          headers_each?: number | null
-          updated_at?: string
-          updated_by_name?: string
-          warm_up?: string | null
-          warm_up_done?: boolean
-        }
-        Update: {
-          event_id?: string
-          headers_each?: number | null
-          updated_at?: string
-          updated_by_name?: string
-          warm_up?: string | null
-          warm_up_done?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "session_care_event_id_fkey"
-            columns: ["event_id"]
-            isOneToOne: true
-            referencedRelation: "events"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       staff_certifications: {
         Row: {
           awarded_by: string | null
@@ -8241,15 +8205,6 @@ export type Database = {
       }
     }
     Functions: {
-      heading_elsewhere: {
-        Args: { p_event: string }
-        Returns: { day: string; player_id: string }[]
-      }
-      join_child_records: { Args: { p_first: string; p_second: string }; Returns: undefined }
-      likely_same_children: { Args: never; Returns: { first_id: string; second_id: string }[] }
-      my_joined_children: { Args: never; Returns: { child_id: string; may_change: boolean; player_id: string; shares_time: boolean }[] }
-      separate_child_record: { Args: { p_player: string }; Returns: undefined }
-      share_child_time: { Args: { p_player: string; p_share: boolean }; Returns: undefined }
       academy_ages: {
         Args: { p_academy: string }
         Returns: {
