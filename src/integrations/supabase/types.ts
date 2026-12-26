@@ -5016,6 +5016,80 @@ export type Database = {
           },
         ]
       }
+      player_codes: {
+        Row: {
+          linking_code: string | null
+          parent_linking_code: string | null
+          parent_linking_code_expires_at: string | null
+          player_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          linking_code?: string | null
+          parent_linking_code?: string | null
+          parent_linking_code_expires_at?: string | null
+          player_id: string
+        }
+        Update: {
+          linking_code?: string | null
+          parent_linking_code?: string | null
+          parent_linking_code_expires_at?: string | null
+          player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_codes_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "player_profiles"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "player_codes_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_medical: {
+        Row: {
+          conditions: string | null
+          player_id: string
+          treatment: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conditions?: string | null
+          player_id: string
+          treatment?: string | null
+          updated_at?: string
+        }
+        Update: {
+          conditions?: string | null
+          player_id?: string
+          treatment?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_medical_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "player_profiles"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "player_medical_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_transfers: {
         Row: {
           accepted_by: string | null
@@ -8877,8 +8951,10 @@ export type Database = {
         Returns: string
       }
       runs_aftercare: { Args: { p_academy: string }; Returns: boolean }
+      runs_player_team: { Args: { p_player: string }; Returns: boolean }
       runs_prospect: { Args: { p_prospect: string }; Returns: boolean }
       runs_session: { Args: { p_event: string }; Returns: boolean }
+      runs_team: { Args: { p_team: string }; Returns: boolean }
       runs_team_trips: { Args: { p_team: string }; Returns: boolean }
       runs_trip: { Args: { p_trip: string }; Returns: boolean }
       runs_workshops: { Args: { p_academy: string }; Returns: boolean }
