@@ -46,9 +46,10 @@
 - [x] Academy care: apply `supabase/migrations/20261226090000_academy_care.sql` to the live database before this code is published: the academy pages read its tables. Check the daily `clear-old-care` job exists afterwards
 - [ ] Academy care: a nutritionist corrects and approves the food drafts; the physio checks the step names and concussion wording; check `LOVABLE_API_KEY` reaches the website's server before switching drafted reviews on
 - [x] Academy: time on the ball and playing time, late developers, staff meeting page, school and life, video questions, fitness tests by growth stage, first-team steps, coach development, mind skills
-- [ ] Apply `supabase/migrations/20261227090000_academy_growing.sql` to the live database before this code is published. Check the daily `clear-old-growing` job exists afterwards
+- [x] Apply `supabase/migrations/20261227090000_academy_growing.sql` to the live database before this code is published. Check the daily `clear-old-growing` job exists afterwards
 - [ ] Before practice, school or mind skills are switched on: the data protection assessment covers each, and a sport psychologist checks the seven mind-skill texts
-- [ ] Academy staff tools in the phone app (injuries, check-ins, next season, food approval, reviews, and everything added with playing time): on the website only so far
+- [x] Academy staff tools in the phone app: every academy area, from the Academy card on the Home tab
+- [ ] Try the academy staff screens on a real iPhone and Android phone (so far only in the browser version of the app)
 - [ ] Trips: the club's data protection assessment must cover the health and contact details families send, before the first real trip
 - [ ] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds
 - [ ] Inviting someone with no account to a club by email — waits on the owner: the website's own invitation for this does not save today, so it needs deciding how a new person's club role is granted once they sign up

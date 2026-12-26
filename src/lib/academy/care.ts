@@ -122,3 +122,6 @@ export const starterGuides: { moment: FoodMoment; title: string; body: string }[
     body: "Worrying a lot about food, skipping meals, or feeling guilty after eating can happen to anyone, including footballers. It isn't your fault, and you won't lose your place for saying so.\n\nTell someone you trust: a parent, the physio or the wellbeing officer. Your GP can help too.\n\nBeat is the UK's eating disorder charity: beateatingdisorders.org.uk. Young people can call Childline free on 0800 1111.",
   },
 ];
+
+export const injuryParts = ['Ankle', 'Knee', 'Hamstring', 'Quadriceps', 'Groin', 'Hip', 'Calf', 'Shin', 'Foot', 'Shoulder', 'Elbow', 'Wrist', 'Head', 'Back', 'Other'] as const;
+export const injuryTypes = ['Muscle strain', 'Ligament sprain', 'Fracture', 'Contusion', 'Tendinopathy', 'Growth-related', 'Laceration', 'Concussion', 'Other'] as const;

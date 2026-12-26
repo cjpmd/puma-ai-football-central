@@ -933,6 +933,36 @@ export function deleteEvent(input: DeleteEventInput): Promise<DeleteEventOutput>
   return api.delete<DeleteEventOutput>(`/api/public/events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface DoAcademyActionInput {
+  academyId: string;
+  today: string;
+  action: string;
+  answers: {
+    [k: string]: string | undefined;
+  };
+}
+export interface DoAcademyActionOutput {
+  message: string;
+  show: {
+    title: string;
+    lines: string[];
+    body: string;
+  } | null;
+  fill: string | null;
+  go: {
+    screen: string;
+    id: string;
+  } | null;
+  table: {
+    title: string;
+    csv: string;
+  } | null;
+}
+/** Does something an academy screen offered, with its fixed values and the form's answers. Answers with a message, and sometimes words to read, words for a field, a table to share, or where to go next */
+export function doAcademyAction(input: DoAcademyActionInput): Promise<DoAcademyActionOutput> {
+  return api.post<DoAcademyActionOutput>(`/api/public/academy-app`, input);
+}
+
 export interface DraftAcademyReviewInput {
   reviewId: string;
 }
@@ -1182,6 +1212,238 @@ export interface GetAcademyPlanOutput {
 /** A player's academy plan for the player and their family: goals, notes shared with them, changed training, and reviews. Null when the player isn't in an academy squad */
 export function getAcademyPlan(input: GetAcademyPlanInput): Promise<GetAcademyPlanOutput> {
   return api.get<GetAcademyPlanOutput>(`/api/public/academy-plan` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetAcademyScreenInput {
+  academyId: string;
+  today: string;
+  screen?: string;
+  id?: string | null;
+  squad?: string;
+}
+export interface GetAcademyScreenOutput {
+  academyName: string;
+  menu: {
+    label: string;
+    areas: {
+      area: string;
+      label: string;
+    }[];
+  }[];
+  screen: {
+    title: string;
+    detail: string | null;
+    squads: {
+      value: string;
+      label: string;
+    }[];
+    squad: string;
+    buttons: {
+      label: string;
+      tone: "main" | "plain" | "danger" | "__unknown__";
+      go: {
+        screen: string;
+        id: string | null;
+      } | null;
+      form: {
+        title: string;
+        note: string | null;
+        submit: string;
+        action: string;
+        fixed: {
+          [k: string]: string | undefined;
+        };
+        fields: {
+          key: string;
+          label: string;
+          hint: string | null;
+          kind:
+            | "text"
+            | "long"
+            | "number"
+            | "email"
+            | "phone"
+            | "link"
+            | "date"
+            | "time"
+            | "choice"
+            | "tick"
+            | "people"
+            | "__unknown__";
+          value: string;
+          needed: boolean;
+          max: number | null;
+          options: {
+            value: string;
+            label: string;
+          }[];
+          when: {
+            key: string;
+            is: string[];
+          } | null;
+        }[];
+        next: string | null;
+        helper: {
+          label: string;
+          note: string;
+          action: string;
+          into: string;
+        } | null;
+      } | null;
+      act: {
+        action: string;
+        fixed: {
+          [k: string]: string | undefined;
+        };
+        confirm: string | null;
+      } | null;
+      link: string | null;
+    }[];
+    sections: {
+      title: string | null;
+      note: string | null;
+      empty: string | null;
+      rows: {
+        key: string;
+        title: string;
+        lines: string[];
+        tags: {
+          text: string;
+          tone: "plain" | "good" | "warn" | "bad" | "__unknown__";
+        }[];
+        bar: {
+          share: number;
+          mark: number | null;
+        } | null;
+        buttons: {
+          label: string;
+          tone: "main" | "plain" | "danger" | "__unknown__";
+          go: {
+            screen: string;
+            id: string | null;
+          } | null;
+          form: {
+            title: string;
+            note: string | null;
+            submit: string;
+            action: string;
+            fixed: {
+              [k: string]: string | undefined;
+            };
+            fields: {
+              key: string;
+              label: string;
+              hint: string | null;
+              kind:
+                | "text"
+                | "long"
+                | "number"
+                | "email"
+                | "phone"
+                | "link"
+                | "date"
+                | "time"
+                | "choice"
+                | "tick"
+                | "people"
+                | "__unknown__";
+              value: string;
+              needed: boolean;
+              max: number | null;
+              options: {
+                value: string;
+                label: string;
+              }[];
+              when: {
+                key: string;
+                is: string[];
+              } | null;
+            }[];
+            next: string | null;
+            helper: {
+              label: string;
+              note: string;
+              action: string;
+              into: string;
+            } | null;
+          } | null;
+          act: {
+            action: string;
+            fixed: {
+              [k: string]: string | undefined;
+            };
+            confirm: string | null;
+          } | null;
+          link: string | null;
+        }[];
+      }[];
+      buttons: {
+        label: string;
+        tone: "main" | "plain" | "danger" | "__unknown__";
+        go: {
+          screen: string;
+          id: string | null;
+        } | null;
+        form: {
+          title: string;
+          note: string | null;
+          submit: string;
+          action: string;
+          fixed: {
+            [k: string]: string | undefined;
+          };
+          fields: {
+            key: string;
+            label: string;
+            hint: string | null;
+            kind:
+              | "text"
+              | "long"
+              | "number"
+              | "email"
+              | "phone"
+              | "link"
+              | "date"
+              | "time"
+              | "choice"
+              | "tick"
+              | "people"
+              | "__unknown__";
+            value: string;
+            needed: boolean;
+            max: number | null;
+            options: {
+              value: string;
+              label: string;
+            }[];
+            when: {
+              key: string;
+              is: string[];
+            } | null;
+          }[];
+          next: string | null;
+          helper: {
+            label: string;
+            note: string;
+            action: string;
+            into: string;
+          } | null;
+        } | null;
+        act: {
+          action: string;
+          fixed: {
+            [k: string]: string | undefined;
+          };
+          confirm: string | null;
+        } | null;
+        link: string | null;
+      }[];
+    }[];
+  };
+}
+/** One academy screen for staff, described for the phone to draw: its lists, forms and buttons. With no screen named, the academy home: what needs this person today and the areas they can open. `id` opens one player, review, injury, prospect, leaver or coach */
+export function getAcademyScreen(input: GetAcademyScreenInput): Promise<GetAcademyScreenOutput> {
+  return api.get<GetAcademyScreenOutput>(`/api/public/academy-app` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"screen":{"props":{"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}},"sections":{"items":{"props":{"rows":{"items":{"props":{"tags":{"items":{"props":{"tone":{"enum":["plain","good","warn","bad"]}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}}}}}}) as GetAcademyScreenOutput);
 }
 
 export interface GetAcademySquadInput {
@@ -2400,6 +2662,17 @@ export interface ListFixturesOutput {
 /** A team's coming events with the caller's availability replies, and its recent matches */
 export function listFixtures(input: ListFixturesInput): Promise<ListFixturesOutput> {
   return api.get<ListFixturesOutput>(`/api/public/fixtures` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListMyAcademiesOutput {
+  academies: {
+    id: string;
+    name: string;
+  }[];
+}
+/** The academies the caller works in: those they hold a role in, those whose squads they coach, and for an admin every academy */
+export function listMyAcademies(): Promise<ListMyAcademiesOutput> {
+  return api.get<ListMyAcademiesOutput>(`/api/public/academies`);
 }
 
 export interface ListPastEventsInput {

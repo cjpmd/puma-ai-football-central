@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { bandOf, growthPerYear, nextWindow, quarterStart, summarise, type Measurement } from '@/lib/academy/growth';
-import { accessFrom, addDays, areasFor, localDay, problemText, reviewState, seasonOf } from '@/lib/academy/rules';
+import { accessFrom, addDays, areaGroups, areasFor, localDay, problemText, reviewState, seasonOf } from '@/lib/academy/rules';
 import { playDownProblems } from '@/lib/academy/playDown';
 import { countGrowth, countParentReviews, toCsv, writtenState } from '@/lib/academy/standards';
 
@@ -98,7 +98,7 @@ describe('failures', () => {
 /** The first version hid 81 broken calls behind an untyped database client. This keeps the types watching. */
 describe('academy code keeps the database types', () => {
   const root = path.resolve(__dirname, '..');
-  const files = ['pages/academy', 'components/academy', 'lib/academy', 'services', 'routes/api/public'].flatMap((folder) =>
+  const files = ['pages/academy', 'components/academy', 'lib/academy', 'lib/academy/db', 'lib/academy/phone', 'services', 'routes/api/public'].flatMap((folder) =>
     readdirSync(path.join(root, folder))
       .filter((name) => /\.tsx?$/.test(name) && (folder.includes('academy') || name.startsWith('academy')))
       .map((name) => path.join(root, folder, name)),
@@ -108,4 +108,20 @@ describe('academy code keeps the database types', () => {
     expect(code).not.toMatch(/\bas any\b|: any\b|@ts-(ignore|nocheck|expect-error)/);
   });
   it('found the files', () => expect(files.length).toBeGreaterThan(20));
+});
+
+/** The phone draws what the server describes, so a button naming something the server can't do would only fail in someone's hand. */
+describe('academy screens on the phone', () => {
+  const folder = path.resolve(__dirname, '../lib/academy/phone');
+  const code = ['development', 'body', 'club'].map((name) => readFileSync(path.join(folder, `${name}.ts`), 'utf8')).join('\n');
+  const can = new Set([...code.matchAll(/^ {2}([a-z_]+): act\(/gm)].map((found) => found[1]));
+  const offered = [...code.matchAll(/\b(?:form|press)\((?:[^()'"`]|'[^']*'|"[^"]*"|`[^`]*`)*?, '([a-z_]+)'/g)].map((found) => found[1]!);
+  it('offers only what the server can do', () => {
+    expect(offered.length).toBeGreaterThan(40);
+    expect(offered.filter((name) => !can.has(name))).toEqual([]);
+  });
+  it('has a screen for every area', () => {
+    const missing = areaGroups.flatMap((group) => group.areas).filter((area) => !new RegExp(`^(export )?(async function|const|function) ${area}\\b|\\b${area}\\b[,:]`, 'm').test(code));
+    expect(missing).toEqual([]);
+  });
 });

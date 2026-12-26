@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { injuryParts, injuryTypes } from '@/lib/academy/care';
 import { localDay } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
 import { addInjury, type AcademyPlayer } from '@/services/academyService';
 import { Choice, Field, Sheet, useSave } from './parts';
 
-const PARTS = ['Ankle', 'Knee', 'Hamstring', 'Quadriceps', 'Groin', 'Hip', 'Calf', 'Shin', 'Foot', 'Shoulder', 'Elbow', 'Wrist', 'Head', 'Back', 'Other'];
-const TYPES = ['Muscle strain', 'Ligament sprain', 'Fracture', 'Contusion', 'Tendinopathy', 'Growth-related', 'Laceration', 'Concussion', 'Other'];
-const options = (list: string[]) => list.map((value) => ({ value, label: value }));
+const options = (list: readonly string[]) => list.map((value) => ({ value, label: value }));
 
 export function InjurySheet({ players, onClose }: { players: AcademyPlayer[]; onClose: () => void }) {
   const { save, saving } = useSave();
@@ -24,8 +23,8 @@ export function InjurySheet({ players, onClose }: { players: AcademyPlayer[]; on
       <Field id="i-player" label="Player"><Choice id="i-player" value={player} onChange={setPlayer} placeholder="Choose a player" options={players.map((entry) => ({ value: entry.id, label: shownName(entry) }))} /></Field>
       <Field id="i-day" label="When"><Input id="i-day" type="date" className="h-11 text-base" max={localDay()} value={day} onChange={(event) => setDay(event.target.value)} /></Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field id="i-part" label="Where"><Choice id="i-part" value={part} onChange={setPart} placeholder="Choose" options={options(PARTS)} /></Field>
-        <Field id="i-type" label="Type"><Choice id="i-type" value={type} onChange={setType} placeholder="Choose" options={options(TYPES)} /></Field>
+        <Field id="i-part" label="Where"><Choice id="i-part" value={part} onChange={setPart} placeholder="Choose" options={options(injuryParts)} /></Field>
+        <Field id="i-type" label="Type"><Choice id="i-type" value={type} onChange={setType} placeholder="Choose" options={options(injuryTypes)} /></Field>
       </div>
       <Field id="i-severity" label="Severity"><Choice id="i-severity" value={severity} onChange={setSeverity} options={[{ value: 'minor', label: 'Minor' }, { value: 'moderate', label: 'Moderate' }, { value: 'severe', label: 'Severe' }]} /></Field>
       <Field id="i-notes" label="Notes"><Textarea id="i-notes" rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} /></Field>
