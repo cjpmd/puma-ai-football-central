@@ -8255,6 +8255,69 @@ export type Database = {
           },
         ]
       }
+      player_profiles: {
+        Row: {
+          age_group: string | null
+          attributes: Json | null
+          availability: string | null
+          certificates: Json | null
+          coaching_badges: Json | null
+          comments: Json | null
+          date_of_birth: string | null
+          email: string | null
+          manager_email: string | null
+          manager_name: string | null
+          manager_phone: string | null
+          match_stats: Json | null
+          objectives: Json | null
+          phone: string | null
+          player_id: string | null
+          player_name: string | null
+          player_type: string | null
+          profile_created_at: string | null
+          profile_id: string | null
+          profile_name: string | null
+          profile_updated_at: string | null
+          pvg_checked: boolean | null
+          pvg_checked_at: string | null
+          pvg_checked_by: string | null
+          roles: string[] | null
+          season_end: string | null
+          season_start: string | null
+          squad_number: number | null
+          staff_role: string | null
+          subscription_status: string | null
+          subscription_type: string | null
+          team_id: string | null
+          team_name: string | null
+          team_staff_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "team_staff_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "linked_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_staff_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_staff_roles"
+            referencedColumns: ["team_id"]
+          },
+          {
+            foreignKeyName: "team_staff_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_player_team: {
         Row: {
           player_id: string | null
@@ -8888,16 +8951,6 @@ export type Database = {
         Returns: string
       }
       runs_aftercare: { Args: { p_academy: string }; Returns: boolean }
-      player_details: {
-        Args: { p_players: string[] }
-        Returns: {
-          comments: Json
-          date_of_birth: string
-          leave_comments: string
-          objectives: Json
-          player_id: string
-        }[]
-      }
       runs_player_team: { Args: { p_player: string }; Returns: boolean }
       runs_prospect: { Args: { p_prospect: string }; Returns: boolean }
       runs_session: { Args: { p_event: string }; Returns: boolean }
