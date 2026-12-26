@@ -170,7 +170,7 @@ export default function PlayerManagementMobile() {
       
       const { data, error } = await supabase
         .from('players')
-        .select('id,name,squad_number,team_id,availability,type,attributes,match_stats,kit_sizes,subscription_type,subscription_status,status,leave_date,performance_category_id,photo_url,card_design_id,fun_stats,play_style,parent_id,created_at,updated_at')
+        .select('id,name,squad_number,team_id,availability,type,match_stats,kit_sizes,subscription_type,subscription_status,status,leave_date,performance_category_id,photo_url,card_design_id,fun_stats,play_style,parent_id,created_at,updated_at')
         .eq('team_id', currentTeam.id)
         .order('squad_number', { ascending: true });
 

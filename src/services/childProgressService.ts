@@ -290,7 +290,7 @@ export const childProgressService = {
       // Get player attributes from the players table
       const { data: found } = await supabase
         .from('players')
-        .select('id, attributes')
+        .select('id')
         .eq('id', playerId)
         .single();
       const playerData = found && await withDetails(supabase, found);

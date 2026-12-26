@@ -116,7 +116,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
           const found = await supabase
             .from("players")
             .select(
-              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, subscription_type, kit_sizes, play_style, card_design_id, fun_stats",
+              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, subscription_type, kit_sizes, play_style, card_design_id, fun_stats",
             )
             .eq("id", input.id)
             .maybeSingle();
