@@ -4503,6 +4503,72 @@ export type Database = {
           },
         ]
       }
+      joined_child_records: {
+        Row: {
+          child_id: string
+          joined_at: string
+          player_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_id: string
+          joined_at?: string
+          player_id: string
+        }
+        Update: {
+          child_id?: string
+          joined_at?: string
+          player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "joined_child_records_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "joined_children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "joined_child_records_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "player_profiles"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "joined_child_records_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      joined_children: {
+        Row: {
+          agreed_at: string | null
+          agreed_by_name: string | null
+          created_at: string
+          id: string
+          shares_time: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          agreed_at?: string | null
+          agreed_by_name?: string | null
+          created_at?: string
+          id?: string
+          shares_time?: boolean
+        }
+        Update: {
+          agreed_at?: string | null
+          agreed_by_name?: string | null
+          created_at?: string
+          id?: string
+          shares_time?: boolean
+        }
+        Relationships: []
+      }
       kit_items: {
         Row: {
           category: string
@@ -5626,6 +5692,42 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      session_care: {
+        Row: {
+          event_id: string
+          headers_each: number | null
+          updated_at: string
+          updated_by_name: string
+          warm_up: string | null
+          warm_up_done: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          headers_each?: number | null
+          updated_at?: string
+          updated_by_name?: string
+          warm_up?: string | null
+          warm_up_done?: boolean
+        }
+        Update: {
+          event_id?: string
+          headers_each?: number | null
+          updated_at?: string
+          updated_by_name?: string
+          warm_up?: string | null
+          warm_up_done?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_care_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       staff_certifications: {
         Row: {
@@ -8562,6 +8664,13 @@ export type Database = {
         Args: { p_player: string; p_roles: string[] }
         Returns: boolean
       }
+      heading_elsewhere: {
+        Args: { p_event: string }
+        Returns: {
+          day: string
+          player_id: string
+        }[]
+      }
       heads_academy_player: { Args: { p_player: string }; Returns: boolean }
       hears_player: {
         Args: { p_player: string; p_who: string }
@@ -8615,6 +8724,10 @@ export type Database = {
         Returns: boolean
       }
       is_wellbeing_officer: { Args: { p_academy: string }; Returns: boolean }
+      join_child_records: {
+        Args: { p_first: string; p_second: string }
+        Returns: undefined
+      }
       join_team_with_code: {
         Args: { p_as: string; p_code: string; p_team_code?: string }
         Returns: {
@@ -8626,6 +8739,13 @@ export type Database = {
         }[]
       }
       leads_academy: { Args: { p_academy: string }; Returns: boolean }
+      likely_same_children: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          first_id: string
+          second_id: string
+        }[]
+      }
       list_concerns: {
         Args: { p_academy: string }
         Returns: {
@@ -8695,6 +8815,15 @@ export type Database = {
         Returns: undefined
       }
       measures_academy_player: { Args: { p_player: string }; Returns: boolean }
+      my_joined_children: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          child_id: string
+          may_change: boolean
+          player_id: string
+          shares_time: boolean
+        }[]
+      }
       my_name: { Args: Record<PropertyKey, never>; Returns: string }
       open_concern: {
         Args: { p_concern: string }
@@ -8749,6 +8878,7 @@ export type Database = {
       }
       runs_aftercare: { Args: { p_academy: string }; Returns: boolean }
       runs_prospect: { Args: { p_prospect: string }; Returns: boolean }
+      runs_session: { Args: { p_event: string }; Returns: boolean }
       runs_team_trips: { Args: { p_team: string }; Returns: boolean }
       runs_trip: { Args: { p_trip: string }; Returns: boolean }
       runs_workshops: { Args: { p_academy: string }; Returns: boolean }
@@ -8814,13 +8944,25 @@ export type Database = {
         Returns: undefined
       }
       scouted_by_me: { Args: { p_prospect: string }; Returns: boolean }
+      sees_session: { Args: { p_event: string }; Returns: boolean }
       send_availability_notifications: {
         Args: { p_event_id: string }
         Returns: undefined
       }
+      separate_child_record: { Args: { p_player: string }; Returns: undefined }
       set_team_staff_member: {
         Args: { p_role: string; p_team_id: string; p_user_id: string }
         Returns: undefined
+      }
+      share_child_time: {
+        Args: { p_player: string; p_share: boolean }
+        Returns: undefined
+      }
+      shared_records: {
+        Args: { p_player: string }
+        Returns: {
+          player_id: string
+        }[]
       }
       sign_review_as_coach: {
         Args: {
