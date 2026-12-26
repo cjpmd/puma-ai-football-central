@@ -101,14 +101,14 @@ export function FamilyToday({ family }: { family: Family }) {
         ) : null}
         {first.length > replies ? <Button variant="outline" className="mt-4 min-h-11" onClick={() => setReplies((now) => now + 10)}>Show more, {first.length - replies} left</Button> : null}
       </div>
-      {children.filter((player) => player.academy).map((player) => (
-        <div key={player.id} className={card}>
+      {children.filter((entry) => entry.academy).map(({ id, name, academy: place, items }) => (
+        <div key={id} className={card}>
           {/* The operation has already put each name in the form the team chose. */}
-          <h2 className="mb-2 text-lg font-semibold">{`${player.name}: ${player.academy}`}</h2>
+          <h2 className="mb-2 text-lg font-semibold">{name}: {place}</h2>
           <ul className="divide-y divide-border">
-            {[...player.items, null].map((item) => (
+            {[...items, null].map((item) => (
               <li key={item ? `${item.kind}${item.about ?? ''}` : 'plan'}>
-                <Link to={`/child-progress?child=${player.id}&tab=academy`} className="flex min-h-12 items-center justify-between gap-3 py-2 hover:opacity-80">
+                <Link to={`/child-progress?child=${id}&tab=academy`} className="flex min-h-12 items-center justify-between gap-3 py-2 hover:opacity-80">
                   <span>
                     <span className={cn('block', item && 'font-medium')}>{item?.title ?? 'Academy plan'}</span>
                     {item ? <span className="block text-sm text-muted-foreground">{item.detail}</span> : null}
