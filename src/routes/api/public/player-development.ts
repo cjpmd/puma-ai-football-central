@@ -39,7 +39,7 @@ export const Route = createFileRoute("/api/public/player-development")({
         input: z.object({ playerId: z.uuid(), change: Change }),
         output: z.object({ saved: z.boolean() }),
         handler: async ({ input, supabase, userId }) => {
-          const found = await supabase.from("players").select("id, team_id, attributes").eq("id", input.playerId).maybeSingle();
+          const found = await supabase.from("players").select("id, team_id").eq("id", input.playerId).maybeSingle();
           if (found.error) throw found.error;
           if (!found.data) throw apiError(404, "Player not found");
           const caller = await loadCaller(supabase, userId);
@@ -69,7 +69,7 @@ export const Route = createFileRoute("/api/public/player-development")({
             // The team's own list decides what can be rated, so a first rating adds the attribute to the player.
             const team = await supabase.from("teams").select("player_attributes").eq("id", found.data.team_id).maybeSingle();
             const known = teamAttributeGroups(team.data?.player_attributes, STANDARD_PLAYER_ATTRIBUTES).flatMap((entry) => entry.items.filter((item) => item.enabled).map((item) => ({ id: item.id, name: item.name, group: entry.group })));
-            patch = { attributes: attributesAfterRating(found.data.attributes, change.ratings, known) as Json };
+            patch = { attributes: attributesAfterRating(written.attributes, change.ratings, known) as Json };
           } else if (change.kind === "renewParentCode") {
             const code = await supabase.rpc("generate_parent_linking_code");
             if (code.error || !code.data) throw code.error ?? apiError(500, "No code could be made");

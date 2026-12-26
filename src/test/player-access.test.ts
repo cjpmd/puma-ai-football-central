@@ -25,9 +25,9 @@ describe("who can reach a player", () => {
     expect(found).toEqual([]);
   });
 
-  it("reads dates of birth and coaches' words only through player_details, and never every column", () => {
+  it("reads dates of birth and coaches' words and ratings only through player_details, and never every column", () => {
     const asked = /from\(\s*["']players["']\s*\)([\s\S]{0,400}?)\.select\(([\s\S]*?)\)\s*[.;,]/g;
-    const closed = /\*|date_of_birth|\bcomments\b|\bobjectives\b|leave_comments/;
+    const closed = /\*|date_of_birth|(?<!player_)\battributes\b|performance_summary|\bcomments\b|\bobjectives\b|leave_comments/;
     const direct = sources.flatMap(([file, text]) => [...text.matchAll(asked)].filter((match) => !match[1]!.includes("from(") && closed.test(match[2]!)).map(() => file));
     const embedded = sources.filter(([, text]) => /["'`][^"'`]*\bplayers(!\w+)?\s*\((?:[^()]|\([^)]*\))*(\*|date_of_birth|\bcomments\b|\bobjectives\b)/.test(text)).map(([file]) => file);
     expect([...direct, ...embedded]).toEqual([]);
@@ -37,8 +37,8 @@ describe("who can reach a player", () => {
   it("stops rather than showing an empty list when the details can't be read", async () => {
     const db = (answer: unknown) => ({ rpc: vi.fn().mockResolvedValue(answer) }) as never;
     await expect(withPlayerDetails(db({ data: null, error: new Error("offline") }), [{ id: "a" }])).rejects.toThrow("offline");
-    const [mine, other] = await withPlayerDetails(db({ data: [{ player_id: "a", date_of_birth: "2012-01-01", comments: [{ text: "Good" }], objectives: null, leave_comments: null }], error: null }), [{ id: "a" }, { id: "b" }]);
-    expect([mine!.date_of_birth, mine!.comments, mine!.objectives]).toEqual(["2012-01-01", [{ text: "Good" }], []]);
+    const [mine, other] = await withPlayerDetails(db({ data: [{ player_id: "a", date_of_birth: "2012-01-01", comments: [{ text: "Good" }], objectives: null, leave_comments: null, attributes: [{ name: "Pace", value: 7 }], performance_summary: null }], error: null }), [{ id: "a" }, { id: "b" }]);
+    expect([mine!.date_of_birth, mine!.comments, mine!.objectives, mine!.attributes]).toEqual(["2012-01-01", [{ text: "Good" }], [], [{ name: "Pace", value: 7 }]]);
     expect([other!.date_of_birth, other!.comments]).toEqual([null, []]);
   });
 

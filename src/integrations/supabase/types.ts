@@ -8329,10 +8329,12 @@ export type Database = {
       player_details: {
         Args: { p_players: string[] }
         Returns: {
+          attributes: Json
           comments: Json
           date_of_birth: string
           leave_comments: string
           objectives: Json
+          performance_summary: Json
           player_id: string
         }[]
       }

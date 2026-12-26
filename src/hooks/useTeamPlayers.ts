@@ -14,7 +14,6 @@ export interface TeamPlayer {
   subscription_type?: string;
   subscription_status?: string;
   performance_category_id?: string;
-  attributes?: any;
   match_stats?: any;
   kit_sizes?: any;
   card_design_id?: string;
