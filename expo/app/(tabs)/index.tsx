@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useClub } from "@/lib/club";
 import { dayWords, storedDay } from "@/lib/academy";
+import { useMyAcademies } from "@/lib/academy-app";
 import { initials, longDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
@@ -50,6 +51,23 @@ interface Action {
   to: Href;
 }
 
+/** The way in for people who work in an academy, including those with no team of their own, such as a physio. */
+function AcademyCard() {
+  const c = useThemeColors();
+  const router = useRouter();
+  const academies = useMyAcademies();
+  return academies.length === 0 ? null : (
+    <Pressable accessibilityRole="button" onPress={() => router.push("/academy/home")} className="mt-stack min-h-[56px] flex-row items-center gap-item rounded-control bg-card px-item py-stack active:bg-secondary">
+      <SymbolView {...symbolProps("person.3")} size={24} tintColor={c.primary} />
+      <View className="flex-1">
+        <Text className="text-[17px] leading-[22px] text-foreground">Academy</Text>
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">{academies.length === 1 ? academies[0]!.name : `${academies.length} academies`}</Text>
+      </View>
+      <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+    </Pressable>
+  );
+}
+
 /** The first screen: what needs an answer, the person's players, what is coming and how the last games went. */
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -78,7 +96,14 @@ export default function HomeScreen() {
   } else if (status !== "ready" || !me) {
     body = <LoadFailed what="your team" unavailable={status === "unavailable"} onRetry={pulled} />;
   } else if (!team) {
-    body = <GettingStarted onCheck={pulled} />;
+    body = (
+      <>
+        <View className="mb-group px-margin">
+          <AcademyCard />
+        </View>
+        <GettingStarted onCheck={pulled} />
+      </>
+    );
   } else {
     const first = me.name.includes("@") ? null : me.name.split(" ")[0]!;
     const owed = upcoming.reduce((sum, fixture) => sum + fixture.replies.filter((reply) => reply.going === null).length, 0);
@@ -188,6 +213,8 @@ export default function HomeScreen() {
             </Pressable>
           ))}
         </View>
+
+        <AcademyCard />
 
         {trips && (trips.trips.length > 0 || trips.teams.length > 0) ? (
           <Pressable

@@ -61,6 +61,8 @@ import { Route as AcademyIdStepsRouteImport } from './routes/academy/$id/steps'
 import { Route as AcademyIdTestsRouteImport } from './routes/academy/$id/tests'
 import { Route as AcademyIdVideoRouteImport } from './routes/academy/$id/video'
 import { Route as AcademyIdWellbeingRouteImport } from './routes/academy/$id/wellbeing'
+import { Route as ApiPublicAcademiesRouteImport } from './routes/api/public/academies'
+import { Route as ApiPublicAcademyAppRouteImport } from './routes/api/public/academy-app'
 import { Route as ApiPublicAcademyCareRouteImport } from './routes/api/public/academy-care'
 import { Route as ApiPublicAcademyConcernRouteImport } from './routes/api/public/academy-concern'
 import { Route as ApiPublicAcademyGrowingRouteImport } from './routes/api/public/academy-growing'
@@ -377,6 +379,16 @@ const AcademyIdVideoRoute = AcademyIdVideoRouteImport.update({
 const AcademyIdWellbeingRoute = AcademyIdWellbeingRouteImport.update({
   id: '/academy/$id/wellbeing',
   path: '/academy/$id/wellbeing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAcademiesRoute = ApiPublicAcademiesRouteImport.update({
+  id: '/api/public/academies',
+  path: '/api/public/academies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAcademyAppRoute = ApiPublicAcademyAppRouteImport.update({
+  id: '/api/public/academy-app',
+  path: '/api/public/academy-app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAcademyCareRoute = ApiPublicAcademyCareRouteImport.update({
@@ -718,6 +730,8 @@ export interface FileRoutesByFullPath {
   '/academy/$id/tests': typeof AcademyIdTestsRoute
   '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
+  '/api/public/academies': typeof ApiPublicAcademiesRoute
+  '/api/public/academy-app': typeof ApiPublicAcademyAppRoute
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
   '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
@@ -828,6 +842,8 @@ export interface FileRoutesByTo {
   '/academy/$id/tests': typeof AcademyIdTestsRoute
   '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
+  '/api/public/academies': typeof ApiPublicAcademiesRoute
+  '/api/public/academy-app': typeof ApiPublicAcademyAppRoute
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
   '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
@@ -939,6 +955,8 @@ export interface FileRoutesById {
   '/academy/$id/tests': typeof AcademyIdTestsRoute
   '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
+  '/api/public/academies': typeof ApiPublicAcademiesRoute
+  '/api/public/academy-app': typeof ApiPublicAcademyAppRoute
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
   '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
@@ -1051,6 +1069,8 @@ export interface FileRouteTypes {
     | '/academy/$id/tests'
     | '/academy/$id/video'
     | '/academy/$id/wellbeing'
+    | '/api/public/academies'
+    | '/api/public/academy-app'
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
     | '/api/public/academy-growing'
@@ -1161,6 +1181,8 @@ export interface FileRouteTypes {
     | '/academy/$id/tests'
     | '/academy/$id/video'
     | '/academy/$id/wellbeing'
+    | '/api/public/academies'
+    | '/api/public/academy-app'
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
     | '/api/public/academy-growing'
@@ -1271,6 +1293,8 @@ export interface FileRouteTypes {
     | '/academy/$id/tests'
     | '/academy/$id/video'
     | '/academy/$id/wellbeing'
+    | '/api/public/academies'
+    | '/api/public/academy-app'
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
     | '/api/public/academy-growing'
@@ -1382,6 +1406,8 @@ export interface RootRouteChildren {
   AcademyIdTestsRoute: typeof AcademyIdTestsRoute
   AcademyIdVideoRoute: typeof AcademyIdVideoRoute
   AcademyIdWellbeingRoute: typeof AcademyIdWellbeingRoute
+  ApiPublicAcademiesRoute: typeof ApiPublicAcademiesRoute
+  ApiPublicAcademyAppRoute: typeof ApiPublicAcademyAppRoute
   ApiPublicAcademyCareRoute: typeof ApiPublicAcademyCareRoute
   ApiPublicAcademyConcernRoute: typeof ApiPublicAcademyConcernRoute
   ApiPublicAcademyGrowingRoute: typeof ApiPublicAcademyGrowingRoute
@@ -1802,6 +1828,20 @@ declare module '@tanstack/react-router' {
       path: '/academy/$id/wellbeing'
       fullPath: '/academy/$id/wellbeing'
       preLoaderRoute: typeof AcademyIdWellbeingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/academies': {
+      id: '/api/public/academies'
+      path: '/api/public/academies'
+      fullPath: '/api/public/academies'
+      preLoaderRoute: typeof ApiPublicAcademiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/academy-app': {
+      id: '/api/public/academy-app'
+      path: '/api/public/academy-app'
+      fullPath: '/api/public/academy-app'
+      preLoaderRoute: typeof ApiPublicAcademyAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/academy-care': {
@@ -2285,6 +2325,8 @@ const rootRouteChildren: RootRouteChildren = {
   AcademyIdTestsRoute: AcademyIdTestsRoute,
   AcademyIdVideoRoute: AcademyIdVideoRoute,
   AcademyIdWellbeingRoute: AcademyIdWellbeingRoute,
+  ApiPublicAcademiesRoute: ApiPublicAcademiesRoute,
+  ApiPublicAcademyAppRoute: ApiPublicAcademyAppRoute,
   ApiPublicAcademyCareRoute: ApiPublicAcademyCareRoute,
   ApiPublicAcademyConcernRoute: ApiPublicAcademyConcernRoute,
   ApiPublicAcademyGrowingRoute: ApiPublicAcademyGrowingRoute,

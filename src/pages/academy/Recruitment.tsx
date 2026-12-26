@@ -5,17 +5,8 @@ import { Choice, Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { addDays, dayText, localDay, stageLabel, type Stage } from '@/lib/academy/rules';
+import { addDays, adviceLabel, dayText, localDay, prospectAges as AGES, stageLabel, trialChecks as CHECKS, type Advice, type Stage } from '@/lib/academy/rules';
 import { addProspect, addReport, addTrialMatch, changeProspect, loadProspects, removeProspect, type Prospect, type ScoutReport, type TrialMatch } from '@/services/academyService';
-
-const AGES = Array.from({ length: 11 }, (_, i) => `U${i + 9}`);
-const adviceLabel: Record<string, string> = { trial: 'Offer a trial', watch_again: 'Watch again', not_now: 'Not now' };
-const CHECKS = [
-  { key: 'registration_checked_on', label: 'Not registered or pre-registered with another academy' },
-  { key: 'parents_agreed_on', label: 'Parents agreed to the trial' },
-  { key: 'medical_received_on', label: 'Medical details and emergency contact received' },
-  { key: 'decision_explained_on', label: 'Parents told how the decision will be made' },
-] as const;
 
 function AddSheet({ academyId, onClose }: { academyId: string; onClose: () => void }) {
   const { save, saving } = useSave();
@@ -102,7 +93,7 @@ function ProspectSheet({ prospect, reports, matches, limit, head, onClose }: { p
           {reports.map((report) => (
             <li key={report.id} className="py-3 text-sm">
               <p className="whitespace-pre-line">{report.body}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{report.author_name}, {dayText(report.seen_on)}. {adviceLabel[report.advice]}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{report.author_name}, {dayText(report.seen_on)}. {adviceLabel[report.advice as Advice]}</p>
             </li>
           ))}
         </ul>
