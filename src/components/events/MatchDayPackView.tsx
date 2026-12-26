@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { X, Printer, Download, Cloud, Wind, Droplets } from 'lucide-react';
 import { DatabaseEvent } from '@/types/event';
 import { supabase } from '@/integrations/supabase/client';
+import { PLAYER_COLUMNS } from '@/lib/player-details';
 import { useQuery } from '@tanstack/react-query';
 import { WeatherService } from '@/services/weatherService';
 import { toast } from '@/hooks/use-toast';
@@ -125,7 +126,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
     queryFn: async () => {
       const { data, error } = await supabase
         .from('players')
-        .select('*')
+        .select(PLAYER_COLUMNS)
         .eq('team_id', event.team_id)
         .order('squad_number');
       

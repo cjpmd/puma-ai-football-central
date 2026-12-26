@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import { drillVideoUrl } from "@/lib/drill-video";
+import { PLAYER_COLUMNS, withPlayerDetails } from "@/lib/player-details";
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
@@ -22,6 +23,23 @@ describe("who can reach a player", () => {
       [...text.matchAll(asked)].filter((match) => /medical_conditions|medical_treatment|linking_code/.test((match[1] ?? "").replace(/player_codes\s*\([^)]*/g, ""))).map(() => file),
     );
     expect(found).toEqual([]);
+  });
+
+  it("reads dates of birth and coaches' words only through player_details, and never every column", () => {
+    const asked = /from\(\s*["']players["']\s*\)([\s\S]{0,400}?)\.select\(([\s\S]*?)\)\s*[.;,]/g;
+    const closed = /\*|date_of_birth|\bcomments\b|\bobjectives\b|leave_comments/;
+    const direct = sources.flatMap(([file, text]) => [...text.matchAll(asked)].filter((match) => !match[1]!.includes("from(") && closed.test(match[2]!)).map(() => file));
+    const embedded = sources.filter(([, text]) => /["'`][^"'`]*\bplayers(!\w+)?\s*\((?:[^()]|\([^)]*\))*(\*|date_of_birth|\bcomments\b|\bobjectives\b)/.test(text)).map(([file]) => file);
+    expect([...direct, ...embedded]).toEqual([]);
+    expect(closed.test(PLAYER_COLUMNS)).toBe(false);
+  });
+
+  it("stops rather than showing an empty list when the details can't be read", async () => {
+    const db = (answer: unknown) => ({ rpc: vi.fn().mockResolvedValue(answer) }) as never;
+    await expect(withPlayerDetails(db({ data: null, error: new Error("offline") }), [{ id: "a" }])).rejects.toThrow("offline");
+    const [mine, other] = await withPlayerDetails(db({ data: [{ player_id: "a", date_of_birth: "2012-01-01", comments: [{ text: "Good" }], objectives: null, leave_comments: null }], error: null }), [{ id: "a" }, { id: "b" }]);
+    expect([mine!.date_of_birth, mine!.comments, mine!.objectives]).toEqual(["2012-01-01", [{ text: "Good" }], []]);
+    expect([other!.date_of_birth, other!.comments]).toEqual([null, []]);
   });
 
   it("links people to players only through a code, except by an administrator", () => {

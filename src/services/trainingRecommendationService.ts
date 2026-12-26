@@ -1,5 +1,6 @@
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import { withPlayerDetails } from '@/lib/player-details';
 
 interface Drill {
   id: string;
@@ -137,10 +138,11 @@ export class TrainingRecommendationService {
     sessionWindow: number
   ): Promise<TeamContext> {
     // Fetch players with objectives
-    const { data: players = [] } = await supabase
+    const { data: squad } = await supabase
       .from('players')
-      .select('id, name, objectives, comments')
+      .select('id, name')
       .eq('team_id', teamId);
+    const players = await withPlayerDetails(supabase, squad ?? []);
 
     // Fetch recent event notes
     const { data: recentEvents = [] } = await supabase
@@ -177,7 +179,7 @@ export class TrainingRecommendationService {
     });
 
     return {
-      players: players!.map(p => ({
+      players: players.map(p => ({
         id: p.id,
         name: p.name,
         objectives: typeof p.objectives === 'string' ? p.objectives : '',

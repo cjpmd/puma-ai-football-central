@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { FIFA_PLAY_STYLES } from "@/data/fifaPlayStyles";
 import { dayFromToday, loadCaller, playerNames, teamView } from "@/lib/phone-data.server";
+import { withDetails } from "@/lib/player-details";
 import { teamShowsCards } from "@/lib/player-cards";
 import { ageOn, attributesToRate, cardDesignOf, cardRatings, parentAccess, playerPlayStyles, teamAttributeGroups } from "@/lib/phone-rules";
 import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
@@ -115,18 +116,19 @@ export const Route = createFileRoute("/api/public/players/$id")({
           const found = await supabase
             .from("players")
             .select(
-              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, objectives, comments, date_of_birth, subscription_type, kit_sizes, play_style, card_design_id, fun_stats",
+              "id, name, squad_number, type, photo_url, team_id, availability, match_stats, attributes, subscription_type, kit_sizes, play_style, card_design_id, fun_stats",
             )
             .eq("id", input.id)
             .maybeSingle();
           if (found.error) throw found.error;
           if (!found.data) throw apiError(404, "Player not found");
-          const player = found.data;
+          const record = found.data;
 
           const caller = await loadCaller(supabase, userId);
-          const view = await teamView(supabase, caller, player.team_id);
+          const view = await teamView(supabase, caller, record.team_id);
           // A profile is for the team's staff and for the player's own family, never for the rest of the squad.
-          if (!view.staff && !caller.players.some((linked) => linked.id === player.id)) throw apiError(403, "This player's profile is not shared with you");
+          if (!view.staff && !caller.players.some((linked) => linked.id === record.id)) throw apiError(403, "This player's profile is not shared with you");
+          const player = await withDetails(supabase, record);
 
           const [teamAttributes, shown, showsCards, notes, codes] = await Promise.all([
             supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle(),
@@ -247,7 +249,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
             manage: view.staff
               ? {
                   teamId: player.team_id,
-                  dateOfBirth: player.date_of_birth,
+                  dateOfBirth: player.date_of_birth ?? "",
                   subscriptionType: player.subscription_type,
                   nameOnShirt: str(kit["nameOnShirt"]),
                   playerCode: str(codes?.data?.linking_code),

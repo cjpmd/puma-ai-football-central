@@ -31,3 +31,6 @@ sql -f "$here/links_before.sql"
 sql -At -c "BEGIN; SELECT t.gives(9, format('INSERT INTO user_players (user_id, player_id, relationship) VALUES (auth.uid(), %L, ''parent'') RETURNING relationship', t.id(301)), 'parent', 'the gap was there'); ROLLBACK" | grep -v "^$" || true
 sql -1 -f "$migrations/20261229090000_close_player_access.sql"
 sql -At -f "$here/links.sql" | grep -v "^$"
+sql -f "$here/details_before.sql"
+sql -1 -f "$migrations/20261230090000_player_details.sql"
+sql -At -f "$here/details.sql" | grep -v "^$"

@@ -8,6 +8,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { Users, Calendar, Trophy, Target } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { PLAYER_COLUMNS } from '@/lib/player-details';
 
 interface ClubAnalyticsProps {
   clubId: string;
@@ -80,7 +81,7 @@ export const ClubAnalytics: React.FC<ClubAnalyticsProps> = ({
       // Get players data
       const { data: playersData, error: playersError } = await supabase
         .from('players')
-        .select('*')
+        .select(PLAYER_COLUMNS)
         .in('team_id', filteredTeamIds)
         .eq('status', 'active');
 

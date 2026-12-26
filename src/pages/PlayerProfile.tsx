@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { supabase as supabaseClient } from '@/integrations/supabase/client';
+import { PLAYER_COLUMNS, withDetails } from '@/lib/player-details';
 const supabase = supabaseClient as any;
 import {
   ComposedChart, Bar, Line, ReferenceLine,
@@ -21,8 +22,9 @@ export default function PlayerProfile() {
   const { data: player, isLoading } = useQuery({
     queryKey: ['player', id],
     queryFn: async () => {
-      const { data } = await supabase.from('players').select('*').eq('id', id).single();
-      return data;
+      const { data, error } = await supabaseClient.from('players').select(PLAYER_COLUMNS).eq('id', id!).maybeSingle();
+      if (error) throw error;
+      return data && (await withDetails(supabaseClient, data)) as any;
     },
     enabled: !!id,
   });

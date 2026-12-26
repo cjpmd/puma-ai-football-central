@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Users, Search, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { PLAYER_COLUMNS, withPlayerDetails } from '@/lib/player-details';
 import { PlayerParentLinkManager } from '@/components/players/PlayerParentLinkManager';
 
 interface LinkedParent {
@@ -115,13 +116,14 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
       const teamIds = clubTeams.map(ct => ct.team_id);
 
       // Get all players from linked teams
-      const { data: playersData, error: playersError } = await supabase
+      const { data: found, error: playersError } = await supabase
         .from('players')
-        .select('*')
+        .select(PLAYER_COLUMNS)
         .in('team_id', teamIds)
         .eq('status', 'active');
 
       if (playersError) throw playersError;
+      const playersData = await withPlayerDetails(supabase, found ?? []);
 
       // Get all player IDs
       const playerIds = playersData?.map(p => p.id) || [];
@@ -178,7 +180,7 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
         return {
           id: player.id,
           name: player.name,
-          dateOfBirth: player.date_of_birth,
+          dateOfBirth: player.date_of_birth ?? '',
           squadNumber: player.squad_number,
           type: player.type,
           status: player.status,
@@ -385,7 +387,7 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <span className="truncate">{player.teamName}</span>
                         <span>•</span>
-                        <span className="flex-shrink-0">{calculateAge(player.dateOfBirth)}y</span>
+                        {player.dateOfBirth && <span className="flex-shrink-0">{calculateAge(player.dateOfBirth)}y</span>}
                       </div>
                     </div>
                   </div>

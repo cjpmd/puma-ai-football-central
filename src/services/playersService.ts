@@ -8,6 +8,7 @@
 // an "injured" player's RSVP records are retained for historical accuracy.
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
+import { PLAYER_COLUMNS, withDetails, withPlayerDetails } from '@/lib/player-details';
 import type { TablesInsert } from '@/integrations/supabase/types';
 import { Player, Parent, PlayerTransfer, AttributeHistory } from '@/types';
 import { prepareImageForUpload, isHeicFormat, isSupportedImageFormat, formatFileSize } from '@/utils/imageUtils';
@@ -52,7 +53,7 @@ export const playersService = {
     
     const { data, error } = await supabase
       .from('players')
-      .select('*, photo_url') // Ensure photo_url is selected
+      .select(PLAYER_COLUMNS)
       .eq('team_id', teamId)
       .eq('status', 'active')
       .order('squad_number', { ascending: true });
@@ -62,7 +63,7 @@ export const playersService = {
       throw error;
     }
     
-    const players = (data || []).map(transformPlayer).filter((p): p is Player => p !== null);
+    const players = (await withPlayerDetails(supabase, data || [])).map(row => transformPlayer({ ...row })).filter((p): p is Player => p !== null);
     logger.log('Players fetched successfully:', players);
     return players;
   },
@@ -92,7 +93,7 @@ export const playersService = {
     const { data, error } = await supabase
       .from('players')
       .insert([dbData])
-      .select('*, photo_url') // Ensure photo_url is selected
+      .select(PLAYER_COLUMNS)
       .single();
 
     if (error) {
@@ -100,7 +101,7 @@ export const playersService = {
       throw error;
     }
 
-    const player = transformPlayer(data);
+    const player = transformPlayer({ ...(await withDetails(supabase, data)) });
     logger.log('Player created successfully:', player);
     return player as Player;
   },
@@ -135,7 +136,7 @@ export const playersService = {
       .from('players')
       .update(dbData)
       .eq('id', id)
-      .select('*, photo_url') // Ensure photo_url is selected
+      .select(PLAYER_COLUMNS)
       .single();
 
     if (error) {
@@ -143,7 +144,7 @@ export const playersService = {
       throw error;
     }
 
-    const player = transformPlayer(data);
+    const player = transformPlayer({ ...(await withDetails(supabase, data)) });
     logger.log('Player updated successfully:', player);
     return player as Player;
   },
@@ -175,7 +176,7 @@ export const playersService = {
     
     const { data, error } = await supabase
       .from('players')
-      .select('*, photo_url') // Ensure photo_url is selected
+      .select(PLAYER_COLUMNS)
       .eq('id', id)
       .maybeSingle();
 
@@ -189,7 +190,7 @@ export const playersService = {
       return null;
     }
     
-    const player = transformPlayer(data);
+    const player = transformPlayer({ ...(await withDetails(supabase, data)) });
     logger.log('Player fetched by ID:', player);
     return player;
   },
@@ -579,7 +580,7 @@ export const playersService = {
         .from('players')
         .update({ photo_url: null })
         .eq('id', player.id)
-        .select('*, photo_url')
+        .select(PLAYER_COLUMNS)
         .single();
 
     if (error) {
@@ -587,7 +588,7 @@ export const playersService = {
         throw error;
     }
     
-    const updatedPlayer = transformPlayer(data);
+    const updatedPlayer = transformPlayer({ ...(await withDetails(supabase, data)) });
     logger.log('Player photo URL cleared successfully:', updatedPlayer);
     return updatedPlayer as Player;
   },
