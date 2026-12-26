@@ -1,5 +1,6 @@
+import type { Academy, Evidence, GrowthRow, Review, Standard } from './db/core';
 import { quarterStart } from './growth';
-import { seasonOf } from './rules';
+import { addDays, seasonOf } from './rules';
 
 export type StandardState = 'current' | 'on_track' | 'action' | 'none';
 export interface Counted {
@@ -41,3 +42,25 @@ const cell = (value: string) => {
   return `"${safe.replace(/"/g, '""')}"`;
 };
 export const toCsv = (rows: string[][]): string => rows.map((row) => row.map(cell).join(',')).join('\r\n');
+
+export const stateText: Record<StandardState, { label: string; tone: 'good' | 'plain' | 'warn' | 'bad' }> = {
+  current: { label: 'Current', tone: 'good' },
+  on_track: { label: 'On track', tone: 'plain' },
+  action: { label: 'Needs action', tone: 'bad' },
+  none: { label: 'No evidence', tone: 'warn' },
+};
+
+/** Each standard with what shows it is met, counted from the records where it can be. */
+export function standardRows({ academy, standards, evidence, ids, reviews, growth, today }: { academy: Academy; standards: Standard[]; evidence: Evidence[]; ids: string[]; reviews: Review[]; growth: GrowthRow[]; today: string }) {
+  return standards.map((standard) => {
+    const written = evidence.find((entry) => entry.standard_id === standard.id);
+    const counted = standard.measure === 'parent_reviews' ? countParentReviews(ids, reviews, standard.target ?? 2, today) : standard.measure === 'growth' && academy.growth_enabled ? countGrowth(ids, growth, today) : null;
+    const state: StandardState = counted?.state ?? (written ? writtenState(written.current_until, today, addDays(today, 30)) : 'none');
+    return { standard, written, counted, state };
+  });
+}
+export const standardsCsv = (rows: ReturnType<typeof standardRows>): string =>
+  toCsv([
+    ['Code', 'Standard', 'Evidence', 'Owner', 'Good until', 'Status'],
+    ...rows.map((row) => [row.standard.code, row.standard.title, [row.counted?.text, row.written?.summary].filter(Boolean).join('. '), row.written?.owner_name ?? '', row.written?.current_until ?? '', stateText[row.state].label]),
+  ]);

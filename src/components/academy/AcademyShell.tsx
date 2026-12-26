@@ -5,33 +5,12 @@ import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { useMobileDetection } from '@/hooks/useMobileDetection';
-import { areaGroups, areasFor, levelLabel, type AcademyAccess, type Area, type Level } from '@/lib/academy/rules';
+import { areaGroups, areaLabel, areasFor, levelLabel, type AcademyAccess, type Area, type Level } from '@/lib/academy/rules';
 import { Link, useParams } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 import { loadAcademy, loadAccess, type Academy } from '@/services/academyService';
 import { Loaded, LoadProblem } from './parts';
 
-const areaLabel: Record<Area, string> = {
-  overview: 'Overview',
-  meeting: 'Staff meeting',
-  players: 'Players',
-  playing: 'Playing time',
-  video: 'Video',
-  mind: 'Mind skills',
-  school: 'School and life',
-  growth: 'Growth and load',
-  late: 'Late developers',
-  tests: 'Fitness tests',
-  injuries: 'Injuries',
-  food: 'Food',
-  season: 'Next season',
-  steps: 'First-team steps',
-  recruitment: 'Recruitment',
-  wellbeing: 'Wellbeing',
-  coaches: 'Coaches',
-  standards: 'Standards',
-  settings: 'Settings',
-};
 export const areaPath = (academyId: string, area: Area) => `/academy/${academyId}${area === 'overview' ? '' : `/${area}`}`;
 
 export interface AcademyContext {

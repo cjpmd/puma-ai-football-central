@@ -23,6 +23,29 @@ export const cornerLabel: Record<Corner, string> = {
 export const audienceLabel: Record<NoteAudience, string> = { family: 'Player and family', staff: 'Staff only', medical: 'Physio only' };
 export const stageLabel = { seen: 'Seen', watching: 'Watching', trial: 'On trial', signed: 'Signed', not_now: 'Not now' } as const;
 export type Stage = keyof typeof stageLabel;
+export const prospectAges = Array.from({ length: 11 }, (_, i) => `U${i + 9}`);
+export const adviceLabel = { trial: 'Offer a trial', watch_again: 'Watch again', not_now: 'Not now' } as const;
+export type Advice = keyof typeof adviceLabel;
+/** All four are needed before a trial starts. The database checks too. */
+export const trialChecks = [
+  { key: 'registration_checked_on', label: 'Not registered or pre-registered with another academy' },
+  { key: 'parents_agreed_on', label: 'Parents agreed to the trial' },
+  { key: 'medical_received_on', label: 'Medical details and emergency contact received' },
+  { key: 'decision_explained_on', label: 'Parents told how the decision will be made' },
+] as const;
+/** What an academy can switch on once its data protection assessment is signed. */
+export const academySwitches = [
+  { key: 'growth_enabled', label: 'Growth measurements', detail: 'Height, weight and growth bands' },
+  { key: 'concerns_enabled', label: 'Report a concern', detail: "Needs a wellbeing officer. Test it with them before you tell anyone it's there." },
+  { key: 'recovery_enabled', label: 'Family recovery plans', detail: 'The physio shares a plan and exercises, and families say how each day went' },
+  { key: 'checkins_enabled', label: 'Daily check-ins', detail: 'Sleep, energy, soreness and mood. A parent agrees first, and answers are deleted after 28 days' },
+  { key: 'ai_drafts_enabled', label: 'Drafted reviews', detail: 'Coaches can ask for a first draft of a review. Goals and notes, with squad names taken out, go to an AI service (Google Gemini, through Lovable). Physio-only notes never do' },
+  { key: 'practice_enabled', label: 'Time on the ball', detail: 'Families log practice outside the club, and coaches log training' },
+  { key: 'school_enabled', label: 'Exams and school notes', detail: 'Families add exam dates, which coaches see. School notes stay with the education officer, the head of academy and the wellbeing officers' },
+  { key: 'mind_enabled', label: 'Mind skills', detail: 'A coach or sport psychologist sets one skill at a time, and the player says how it went' },
+] as const;
+/** Roles that can be held for some squads and not others. */
+export const SQUAD_ROLES = ['academy_coach', 'physio', 'analyst', 'academy_staff', 'education_officer', 'psychologist'];
 export const levelLabel = {
   elite: 'Elite',
   performance_progressive: 'Performance (Progressive)',
@@ -76,6 +99,28 @@ export const areaGroups: { label: string; areas: Area[] }[] = [
   { label: 'Wellbeing', areas: ['wellbeing'] },
   { label: 'Club', areas: ['coaches', 'standards', 'settings'] },
 ];
+
+export const areaLabel: Record<Area, string> = {
+  overview: 'Overview',
+  meeting: 'Staff meeting',
+  players: 'Players',
+  playing: 'Playing time',
+  video: 'Video',
+  mind: 'Mind skills',
+  school: 'School and life',
+  growth: 'Growth and load',
+  late: 'Late developers',
+  tests: 'Fitness tests',
+  injuries: 'Injuries',
+  food: 'Food',
+  season: 'Next season',
+  steps: 'First-team steps',
+  recruitment: 'Recruitment',
+  wellbeing: 'Wellbeing',
+  coaches: 'Coaches',
+  standards: 'Standards',
+  settings: 'Settings',
+};
 
 /** The areas someone can open. The database decides what they then see; this only spares them empty screens. */
 export function areasFor(access: AcademyAccess): Area[] {

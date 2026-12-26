@@ -7,6 +7,7 @@ import { useNow } from "@/components/native";
 import { supabase } from "@/integrations/supabase/client";
 
 import { deleteAccount as removeAccount, getMe, listFixtures, setAvailability, type GetMeOutput, type ListFixturesOutput } from "./api.gen";
+import { forgetAcademy } from "./academy-app";
 import { fixtureEnd } from "./format";
 import { BackendUnavailableError } from "./lovable-api";
 import { forgetThisPhone } from "./push";
@@ -114,6 +115,8 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (sessionLoading) return;
     run.current++;
+    // Nothing half written about a child passes to the next person on this phone.
+    forgetAcademy();
     loadedAt.current = 0;
     setMe(null);
     setTeamId(null);
