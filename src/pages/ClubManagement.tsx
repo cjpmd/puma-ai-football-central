@@ -84,6 +84,7 @@ export const ClubManagement = () => {
         subscription_type: clubData.subscriptionType || 'free',
         user_group_tier: clubData.userGroupTier || 'grassroots_junior',
         logo_url: clubData.logoUrl,
+        nation: clubData.nation ?? null,
       }]);
       if (error) throw error;
       await refreshUserData();
@@ -102,6 +103,7 @@ export const ClubManagement = () => {
         subscription_type: clubData.subscriptionType,
         user_group_tier: clubData.userGroupTier,
         logo_url: clubData.logoUrl,
+        ...(clubData.nation ? { nation: clubData.nation } : {}),
       }).eq('id', selectedClub.id);
       if (error) throw error;
       await refreshUserData();

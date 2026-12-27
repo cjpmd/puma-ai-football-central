@@ -34,6 +34,7 @@ import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
 import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as VideoNumbersRouteImport } from './routes/video-numbers'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminPlayStylesRouteImport } from './routes/admin/play-styles'
 import { Route as ClubsIndexRouteImport } from './routes/clubs/index'
@@ -249,6 +250,11 @@ const TrainingRoute = TrainingRouteImport.update({
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VideoNumbersRoute = VideoNumbersRouteImport.update({
+  id: '/video-numbers',
+  path: '/video-numbers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -734,6 +740,7 @@ export interface FileRoutesByFullPath {
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
+  '/video-numbers': typeof VideoNumbersRoute
   '/welcome': typeof WelcomeRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
@@ -851,6 +858,7 @@ export interface FileRoutesByTo {
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
+  '/video-numbers': typeof VideoNumbersRoute
   '/welcome': typeof WelcomeRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
@@ -969,6 +977,7 @@ export interface FileRoutesById {
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
+  '/video-numbers': typeof VideoNumbersRoute
   '/welcome': typeof WelcomeRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
@@ -1088,6 +1097,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/training'
     | '/users'
+    | '/video-numbers'
     | '/welcome'
     | '/admin/play-styles'
     | '/clubs/$id'
@@ -1205,6 +1215,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/training'
     | '/users'
+    | '/video-numbers'
     | '/welcome'
     | '/admin/play-styles'
     | '/clubs/$id'
@@ -1322,6 +1333,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/training'
     | '/users'
+    | '/video-numbers'
     | '/welcome'
     | '/admin/play-styles'
     | '/clubs/$id'
@@ -1440,6 +1452,7 @@ export interface RootRouteChildren {
   TeamsRoute: typeof TeamsRoute
   TrainingRoute: typeof TrainingRoute
   UsersRoute: typeof UsersRoute
+  VideoNumbersRoute: typeof VideoNumbersRoute
   WelcomeRoute: typeof WelcomeRoute
   AdminPlayStylesRoute: typeof AdminPlayStylesRoute
   ClubsIdRoute: typeof ClubsIdRoute
@@ -1704,6 +1717,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/video-numbers': {
+      id: '/video-numbers'
+      path: '/video-numbers'
+      fullPath: '/video-numbers'
+      preLoaderRoute: typeof VideoNumbersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -2399,6 +2419,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamsRoute: TeamsRoute,
   TrainingRoute: TrainingRoute,
   UsersRoute: UsersRoute,
+  VideoNumbersRoute: VideoNumbersRoute,
   WelcomeRoute: WelcomeRoute,
   AdminPlayStylesRoute: AdminPlayStylesRoute,
   ClubsIdRoute: ClubsIdRoute,

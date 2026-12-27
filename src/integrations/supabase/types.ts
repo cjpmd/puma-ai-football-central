@@ -2830,6 +2830,7 @@ export type Database = {
           id: string
           logo_url: string | null
           name: string
+          nation: string | null
           reference_number: string | null
           serial_number: string | null
           subscription_type: string | null
@@ -2842,6 +2843,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name: string
+          nation?: string | null
           reference_number?: string | null
           serial_number?: string | null
           subscription_type?: string | null
@@ -2853,6 +2855,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name?: string
+          nation?: string | null
           reference_number?: string | null
           serial_number?: string | null
           subscription_type?: string | null
@@ -8188,6 +8191,10 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { p_code: string }; Returns: undefined }
+      answer_permission: {
+        Args: { p_agrees: boolean; p_child_asked: boolean; p_kind: string; p_player: string }
+        Returns: undefined
+      }
       events_asking_me: {
         Args: { p_events: string[] }
         Returns: {
@@ -8197,6 +8204,17 @@ export type Database = {
       }
       find_invitation: { Args: { p_code: string }; Returns: { club_name: string; email: string; name: string; name_display_option: string; player_name: string; role: string; state: string; team_name: string }[] }
       i_may_invite: { Args: { p_club: string; p_role: string; p_team: string }; Returns: boolean }
+      import_tracker: {
+        Args: {
+          p_day: string
+          p_event: string | null
+          p_label: string
+          p_rows: Json
+          p_supplier: string
+          p_team: string
+        }
+        Returns: string
+      }
       invite_person: { Args: { p_club?: string; p_email: string; p_name: string; p_player?: string; p_role: string; p_team?: string }; Returns: { code: string; id: string }[] }
       academy_scout_list: {
         Args: { p_academy: string }
@@ -8668,6 +8686,10 @@ export type Database = {
           team_name: string
         }[]
       }
+      keep_match_video: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
       leads_academy: { Args: { p_academy: string }; Returns: boolean }
       likely_same_children: {
         Args: Record<PropertyKey, never>
@@ -8745,6 +8767,18 @@ export type Database = {
         Returns: undefined
       }
       measures_academy_player: { Args: { p_player: string }; Returns: boolean }
+      media_teams: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          club_name: string
+          team_id: string
+          team_name: string
+        }[]
+      }
+      my_family_media: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       my_joined_children: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -8755,6 +8789,10 @@ export type Database = {
         }[]
       }
       my_name: { Args: Record<PropertyKey, never>; Returns: string }
+      open_club_media: {
+        Args: { p_club: string }
+        Returns: Json
+      }
       open_concern: {
         Args: { p_concern: string }
         Returns: {
@@ -8764,6 +8802,10 @@ export type Database = {
           reported_at: string
           reporter_name: string
         }[]
+      }
+      open_team_media: {
+        Args: { p_team: string }
+        Returns: Json
       }
       open_trip: { Args: { p_trip: string }; Returns: Json }
       plan_band_group: {
@@ -8801,9 +8843,17 @@ export type Database = {
         Returns: undefined
       }
       remove_exam: { Args: { p_exam: string }; Returns: undefined }
+      remove_match_video: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
       remove_practice: { Args: { p_practice: string }; Returns: undefined }
       remove_team_staff_member: {
         Args: { p_team_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      remove_tracker: {
+        Args: { p_session: string }
         Returns: undefined
       }
       remove_unavailable_player_from_event: {
@@ -8844,6 +8894,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_club_media: {
+        Args: {
+          p_club: string
+          p_full_matches: boolean
+          p_nation: string
+          p_numbers: boolean
+          p_signed_by: string | null
+          p_signed_on: string | null
+          p_video: boolean
+        }
+        Returns: undefined
+      }
       save_coach_plan: {
         Args: {
           p_academy: string
@@ -8859,6 +8921,20 @@ export type Database = {
         Args: { p_from: string; p_player: string; p_to: string; p_what: string }
         Returns: undefined
       }
+      save_match_video: {
+        Args: {
+          p_event: string | null
+          p_families: boolean
+          p_id: string | null
+          p_kind: string
+          p_starts_at: number | null
+          p_team: string
+          p_title: string
+          p_told: boolean
+          p_url: string
+        }
+        Returns: string
+      }
       save_practice: {
         Args: {
           p_day: string
@@ -8871,6 +8947,19 @@ export type Database = {
       }
       save_review_voice: {
         Args: { p_body: string; p_review: string }
+        Returns: undefined
+      }
+      save_team_sharing: {
+        Args: {
+          p_clips: boolean
+          p_distance: boolean
+          p_full_matches: boolean
+          p_speed: boolean
+          p_sprints: boolean
+          p_team: string
+          p_under_eights: boolean
+          p_who: string
+        }
         Returns: undefined
       }
       save_workshop: {
@@ -8901,6 +8990,10 @@ export type Database = {
       }
       share_child_time: {
         Args: { p_player: string; p_share: boolean }
+        Returns: undefined
+      }
+      share_tracker: {
+        Args: { p_session: string; p_share: boolean }
         Returns: undefined
       }
       shared_records: {

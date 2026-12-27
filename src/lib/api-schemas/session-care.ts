@@ -10,8 +10,10 @@ export const SessionCare = z.object({
   warmUp: z.enum(warmUps).nullable(),
   warmUpDone: z.boolean(),
   age: z.number().nullable(),
-  // The Scottish FA's limit for this age in words; null when the squad's age can't be told.
+  // The association's limit for this age in words; null when the squad's age can't be told.
   limitWords: z.string().nullable(),
+  // Whose limit it is. An installed app that doesn't know this says the Scottish FA.
+  limitFrom: z.string().default("Scottish FA"),
   noHeading: z.boolean(),
   suggested: z.number().nullable(),
   day: z.string(),

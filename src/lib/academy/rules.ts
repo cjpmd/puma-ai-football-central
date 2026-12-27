@@ -120,18 +120,18 @@ export const areaLabel: Record<Area, string> = {
 
 /** The areas someone can open. The database decides what they then see; this only spares them empty screens. */
 export function areasFor(access: AcademyAccess): Area[] {
-  const { head, coach, physio, officer, education, psychologist } = access;
+  const { head, coach, physio, officer, education, psychologist, analyst } = access;
   const open: Record<Area, boolean> = {
     overview: true,
     meeting: coach || physio || officer || education || psychologist,
     players: coach || physio || officer,
-    playing: coach || physio,
-    video: coach,
+    playing: coach || physio || analyst,
+    video: coach || analyst,
     mind: coach || psychologist,
     school: coach || officer || education,
-    growth: coach || physio,
+    growth: coach || physio || analyst,
     late: coach,
-    tests: coach || physio,
+    tests: coach || physio || analyst,
     injuries: physio,
     food: coach || physio || officer || access.nutritionist,
     season: access.leads,
@@ -151,7 +151,7 @@ export function accessFrom(roles: string[], coachesASquad: boolean, globalAdmin:
   return {
     head,
     leads: has('head_of_academy', 'academy_admin'),
-    coach: head || coachesASquad || has('academy_coach', 'academy_staff', 'analyst'),
+    coach: head || coachesASquad || has('academy_coach', 'academy_staff'),
     physio: has('physio'),
     officer: has('academy_welfare_officer', 'welfare_officer'),
     scout: has('scout'),
