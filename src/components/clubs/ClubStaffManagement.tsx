@@ -13,7 +13,8 @@ import { Users, Search, Shield, CheckCircle, Plus, Building2, MoreVertical, User
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesInsert } from '@/integrations/supabase/types';
-import { ClubStaffInviteModal } from './ClubStaffInviteModal';
+import { InvitePerson } from '@/components/invitations/InvitePerson';
+import { CLUB_INVITES } from '@/lib/invitations';
 
 interface StaffMember {
   id: string;
@@ -758,13 +759,7 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
       </Dialog>
 
       {/* Invite Modal */}
-      <ClubStaffInviteModal
-        isOpen={showInviteModal}
-        onClose={() => setShowInviteModal(false)}
-        clubId={clubId}
-        clubName={clubName}
-        onInviteSent={loadClubLevelStaff}
-      />
+      {showInviteModal ? <InvitePerson to={clubName} roles={CLUB_INVITES} clubId={clubId} onClose={() => setShowInviteModal(false)} onInvited={loadClubLevelStaff} /> : null}
     </div>
   );
 };

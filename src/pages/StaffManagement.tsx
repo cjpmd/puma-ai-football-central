@@ -2,6 +2,7 @@ import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
+import { StaffInvites } from '@/components/invitations/StaffInvites';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
 import { PlusCircle, User, UserPlus, X, Edit, Phone, Mail } from 'lucide-react';
@@ -523,6 +524,7 @@ const StaffManagement = () => {
                   )}
                 </div>
 
+                {selectedTeam ? <StaffInvites key={selectedTeam} teamId={selectedTeam} teamName={getTeamName(selectedTeam)} /> : null}
                 {selectedTeam ? (
                   teamStaff.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

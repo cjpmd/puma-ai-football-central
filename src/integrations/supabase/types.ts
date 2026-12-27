@@ -7112,6 +7112,7 @@ export type Database = {
         Row: {
           accepted_at: string | null
           accepted_by: string | null
+          club_id: string | null
           created_at: string
           email: string
           expires_at: string
@@ -7130,6 +7131,7 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
+          club_id?: string | null
           created_at?: string
           email: string
           expires_at?: string
@@ -7147,6 +7149,7 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           accepted_by?: string | null
+          club_id?: string | null
           created_at?: string
           email?: string
           expires_at?: string
@@ -7786,6 +7789,10 @@ export type Database = {
       }
     }
     Functions: {
+      accept_invitation: { Args: { p_code: string }; Returns: undefined }
+      find_invitation: { Args: { p_code: string }; Returns: { club_name: string; email: string; name: string; name_display_option: string; player_name: string; role: string; state: string; team_name: string }[] }
+      i_may_invite: { Args: { p_club: string; p_role: string; p_team: string }; Returns: boolean }
+      invite_person: { Args: { p_club?: string; p_email: string; p_name: string; p_player?: string; p_role: string; p_team?: string }; Returns: { code: string; id: string }[] }
       academy_ages: {
         Args: { p_academy: string }
         Returns: {

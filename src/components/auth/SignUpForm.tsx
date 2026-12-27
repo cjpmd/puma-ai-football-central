@@ -26,11 +26,13 @@ const siteUrl = () => `${window.location.origin}/`;
 function CheckEmail({
   email,
   password,
+  back,
   onChange,
   onSignedIn,
 }: {
   email: string;
   password: string;
+  back: string;
   onChange: () => void;
   onSignedIn: () => void;
 }) {
@@ -70,7 +72,7 @@ function CheckEmail({
     const { error } = await supabase.auth.resend({
       type: "signup",
       email,
-      options: { emailRedirectTo: siteUrl() },
+      options: { emailRedirectTo: back },
     });
     setBusy(null);
     if (error)
@@ -141,6 +143,11 @@ interface SignUpFormProps {
   onEmail: (email: string) => void;
   onSignedIn: () => void;
   onSignIn: () => void;
+  /** An invitation's: it only works for the address it was sent to. */
+  fixedEmail?: boolean;
+  name?: string;
+  /** Where the link in the confirmation email comes back to. */
+  back?: string;
   /** Other ways in, under the form; gone once the account is made. */
   children?: ReactNode;
 }
@@ -151,12 +158,15 @@ export function SignUpForm({
   onEmail,
   onSignedIn,
   onSignIn,
+  fixedEmail = false,
+  name: known = "",
+  back,
   children,
 }: SignUpFormProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(known);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<
@@ -202,7 +212,7 @@ export function SignUpForm({
         password,
         options: {
           data: { name: fullName, full_name: fullName },
-          emailRedirectTo: siteUrl(),
+          emailRedirectTo: back ?? siteUrl(),
         },
       });
       if (error) throw error;
@@ -224,6 +234,7 @@ export function SignUpForm({
       <CheckEmail
         email={confirming}
         password={password}
+        back={back ?? siteUrl()}
         onChange={() => setConfirming(null)}
         onSignedIn={onSignedIn}
       />
@@ -232,7 +243,7 @@ export function SignUpForm({
   return (
     <div>
       <FrameTitle title="Create your account">
-        Then join your team, or start a new one.
+        {fixedEmail ? "Then you're in." : "Then join your team, or start a new one."}
       </FrameTitle>
       <form
         noValidate
@@ -257,6 +268,8 @@ export function SignUpForm({
           value={email}
           onChange={(e) => edit("email", onEmail)(e.target.value)}
           problem={problems.email}
+          readOnly={fixedEmail}
+          hint={fixedEmail ? "The invitation only works with this address." : undefined}
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}

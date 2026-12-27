@@ -449,30 +449,6 @@ export const playersService = {
     logger.log('Parent deleted successfully');
   },
 
-  async regenerateParentLinkCode(id: string): Promise<string> {
-    logger.log('Regenerating link code for parent:', id);
-    
-    // Generate new link code (8 random bytes as hex)
-    const newLinkCode = Array.from(crypto.getRandomValues(new Uint8Array(8)))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-    
-    const { data, error } = await supabase
-      .from('parents')
-      .update({ link_code: newLinkCode })
-      .eq('id', id)
-      .select('link_code')
-      .single();
-
-    if (error) {
-      logger.error('Error regenerating link code:', error);
-      throw error;
-    }
-
-    logger.log('Link code regenerated successfully:', data.link_code);
-    return data.link_code;
-  },
-
   async getTransferHistory(playerId: string): Promise<PlayerTransfer[]> {
     logger.log('Fetching transfer history for player:', playerId);
     

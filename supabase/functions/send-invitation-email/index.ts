@@ -14,26 +14,72 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-interface InvitationEmailRequest {
-  email: string;
-  name: string;
-  invitationCode: string;
-  role: string;
-}
+const reply = (status: number, body: Record<string, unknown>): Response =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...corsHeaders } });
+
+// puma-ai.co.uk still serves an older site without these pages, so a setting that names it is passed over.
+const appUrl = (): string => {
+  const set = (Deno.env.get("APP_URL") ?? "").replace(/\/+$/, "");
+  return set && !/\/\/(www\.)?puma-ai\.co\.uk$/i.test(set) ? set : "https://puma-ai-football-central.lovable.app";
+};
+const plain = (text: string): string => text.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`);
+const ROLES: Record<string, string> = {
+  team_coach: "a coach", staff: "a coach", team_assistant_manager: "an assistant manager", team_manager: "a manager", parent: "a parent or guardian", player: "a player",
+  club_admin: "a club admin", club_chair: "the club's chair", club_secretary: "the club's secretary",
+};
+const FROM = "Origin Sports <noreply@puma-ai.co.uk>";
+
+const send = async (to: string, subject: string, html: string): Promise<boolean> => {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) {
+    console.error("RESEND_API_KEY is not set");
+    return false;
+  }
+  const done = await new Resend(key).emails.send({ from: FROM, to: [to], subject, html }).catch((error: unknown) => ({ error }));
+  // The reason, never the address.
+  if (done.error) console.error("The email was not accepted:", JSON.stringify(done.error).replace(/[^\s"@]+@[^\s"@]+/g, "someone").slice(0, 300));
+  return !done.error;
+};
+
+/** Emails an invitation the caller made. Every word and the address come from the saved invitation, never from the request; a child is never named. */
+const emailInvitation = async (id: unknown, userId: string): Promise<Response> => {
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return reply(400, { success: false });
+  const { data: invitation, error } = await supabaseAdmin
+    .from("user_invitations")
+    .select("email, name, role, invitation_code, expires_at, teams(name), clubs(name)")
+    .eq("id", id).eq("invited_by", userId).eq("status", "pending").gt("expires_at", new Date().toISOString())
+    .maybeSingle();
+  if (error) throw new Error("The invitation couldn't be read");
+  if (!invitation) return reply(404, { success: false });
+  const one = (found: unknown) => (Array.isArray(found) ? found[0] : found) as { name: string } | null;
+  const joins = (one(invitation.teams) ?? one(invitation.clubs))?.name ?? "a team";
+  const link = `${appUrl()}/auth?invitation=${encodeURIComponent(invitation.invitation_code)}`;
+  const until = new Date(invitation.expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Europe/London" });
+  const sent = await send(
+    invitation.email,
+    `You're invited to join ${joins.replace(/[\r\n]+/g, " ").slice(0, 100)}`,
+    `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f1f1f;max-width:560px;margin:0 auto;padding:24px">
+      <p>Hello ${plain(invitation.name)},</p>
+      <p>You've been invited to join <strong>${plain(joins)}</strong> on Origin Sports as ${ROLES[invitation.role] ?? "a member"}.</p>
+      <p style="margin:28px 0"><a href="${link}" style="background:#6d28d9;color:#ffffff;padding:14px 24px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Open the invitation</a></p>
+      <p>It works until ${until}, and only with this email address.</p>
+      <p style="color:#595959;font-size:14px">If the button doesn't work, copy this into your browser:<br><span style="word-break:break-all">${link}</span></p>
+      <p style="color:#595959;font-size:14px">Not expecting this? You can ignore it.</p>
+    </div>`,
+  );
+  return reply(200, { success: sent });
+};
 
 /** Tells the academy's wellbeing officers a concern is waiting. The email never says who or what it is about. */
 const alertOfficers = async (concernId: unknown, userId: string): Promise<Response> => {
-  const answer = (status: number, success: boolean) =>
-    new Response(JSON.stringify({ success }), { status, headers: { "Content-Type": "application/json", ...corsHeaders } });
+  const answer = (status: number, success: boolean) => reply(status, { success });
   if (typeof concernId !== "string" || !/^[0-9a-f-]{36}$/i.test(concernId)) return answer(400, false);
   // Answers only the person who reported it, and only once.
   const { data: officers, error } = await supabaseAdmin.rpc("claim_concern_alert", { p_concern: concernId, p_reporter: userId });
   if (error) throw new Error("The concern's officers couldn't be read");
   const key = Deno.env.get("RESEND_API_KEY");
   if (!officers?.length || !key) return answer(200, false);
-  // puma-ai.co.uk still serves an older site without this page, so the published app is the fallback.
-  const appUrl = (Deno.env.get("APP_URL") || "https://puma-ai-football-central.lovable.app").replace(/\/+$/, "");
-  const link = `${appUrl}/academy/${officers[0].academy_id}/wellbeing`;
+  const link = `${appUrl()}/academy/${officers[0].academy_id}/wellbeing`;
   const resend = new Resend(key);
   // One email each, so one bad address doesn't stop the others.
   const sent = await Promise.all(officers.map((officer: { email: string }) =>
@@ -89,89 +135,17 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const resendApiKey = Deno.env.get("RESEND_API_KEY");
-
-    if (!resendApiKey) {
-      console.error("RESEND_API_KEY not found in environment variables");
-      throw new Error("RESEND_API_KEY not configured. Please add your Resend API key to Supabase secrets.");
+    if (payload?.kind === "invitation") return await emailInvitation(payload.invitationId, userId);
+    if (payload?.kind === "test") {
+      // A system administrator, to their own address.
+      const { data: profile } = await supabaseAdmin.from("profiles").select("roles").eq("id", userId).maybeSingle();
+      if (!profile?.roles?.includes("global_admin") || !userData.user.email) return reply(403, { success: false });
+      return reply(200, { success: await send(userData.user.email, "Test email from Origin Sports", "<p>Emails from Origin Sports are arriving.</p>") });
     }
-
-    console.log("Resend API key found, initializing Resend client");
-    const resend = new Resend(resendApiKey);
-    
-    const { email, name, invitationCode, role }: InvitationEmailRequest = payload;
-    console.log(`Sending invitation to ${email} for role ${role}`);
-
-    // Get the app URL from environment variables
-    const appUrl = Deno.env.get("APP_URL") || "https://puma-ai.co.uk";
-    const cleanAppUrl = appUrl.replace(/\/+$/, ''); // Remove trailing slashes
-    const invitationUrl = `${cleanAppUrl}/auth?invitation=${invitationCode}`;
-    
-    console.log("Constructed invitation URL:", invitationUrl);
-
-    const emailResponse = await resend.emails.send({
-      from: "Origin Sports <noreply@puma-ai.co.uk>",
-      to: [email],
-      subject: `You've been invited to join Origin Sports as ${role}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <h1 style="color: #2563eb;">Welcome to Origin Sports!</h1>
-          <p>Hi ${name},</p>
-          <p>You've been invited to join Origin Sports as a <strong>${role}</strong>.</p>
-          
-          <div style="background-color: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
-            <h3 style="margin-top: 0;">Your invitation code:</h3>
-            <p style="font-size: 24px; font-weight: bold; color: #2563eb; margin: 10px 0; font-family: monospace;">${invitationCode}</p>
-          </div>
-          
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${invitationUrl}" 
-               style="background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">
-              Accept Invitation
-            </a>
-          </div>
-          
-          <p style="margin-top: 30px;">To accept your invitation:</p>
-          <ol>
-            <li>Click the "Accept Invitation" button above, or</li>
-            <li>Go to the Origin Sports login page and use your invitation code</li>
-            <li>Create your account or log in if you already have one</li>
-          </ol>
-          
-          <p style="color: #666; font-size: 14px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">
-            If you didn't expect this invitation, you can safely ignore this email.
-            <br>
-            This invitation will expire in 7 days.
-          </p>
-        </div>
-      `,
-    });
-
-    console.log("Invitation email sent successfully:", emailResponse);
-
-    return new Response(JSON.stringify({ 
-      success: true, 
-      messageId: emailResponse.data?.id,
-      email: email
-    }), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        ...corsHeaders,
-      },
-    });
-  } catch (error: any) {
-    console.error("Error in send-invitation-email function:", error);
-    return new Response(
-      JSON.stringify({ 
-        error: error.message,
-        success: false
-      }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return reply(400, { success: false });
+  } catch (error) {
+    console.error("send-invitation-email failed:", error instanceof Error ? error.message : "unknown");
+    return reply(500, { success: false });
   }
 };
 
