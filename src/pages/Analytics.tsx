@@ -4,6 +4,7 @@ import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useRunsTeam } from '@/hooks/useRunsTeam';
 import { useClubContext } from '@/contexts/ClubContext';
 import { useQuery } from '@tanstack/react-query';
 import { playersService } from '@/services/playersService';
@@ -35,6 +36,7 @@ const Analytics = () => {
     enabled: !!selectedTeamId,
   });
 
+  const runsTeam = useRunsTeam(selectedTeamId || undefined);
   const selectedTeam = filteredTeams.find(t => t.id === selectedTeamId);
 
   // Calculate team statistics
@@ -138,6 +140,10 @@ const Analytics = () => {
         {/* Results Summary */}
         <ResultsSummary selectedTeamId={selectedTeamId} />
 
+        {/* A family's own child is on their page; the squad's numbers are for its staff. */}
+        {runsTeam === false && <p className="text-muted-foreground">Squad numbers are for the team's staff. Your own child's are on their page.</p>}
+        {runsTeam && (
+        <>
         {/* Team Overview */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card>
@@ -648,6 +654,8 @@ const Analytics = () => {
             </Card>
           )}
         </div>
+        </>
+        )}
 
         {/* Subscription Breakdown */}
         <Card>

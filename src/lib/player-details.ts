@@ -4,7 +4,7 @@ import type { Database, Json } from "@/integrations/supabase/types";
 
 /** Every column of a player's record that the whole squad may read. Asking for "*" is refused by the database. */
 export const PLAYER_COLUMNS =
-  "id, team_id, name, squad_number, type, availability, status, match_stats, kit_sizes, fun_stats, play_style, card_design_id, photo_url, performance_category_id, subscription_type, subscription_status, leave_date, parent_id, created_at, updated_at";
+  "id, team_id, name, squad_number, type, availability, status, kit_sizes, fun_stats, play_style, card_design_id, photo_url, performance_category_id, subscription_type, subscription_status, leave_date, parent_id, created_at, updated_at";
 
 /** For the team's staff, the player and their family. Empty for anyone else. */
 export interface PlayerDetails {
@@ -14,12 +14,14 @@ export interface PlayerDetails {
   /** Coaches' ratings. */
   attributes: Json;
   performance_summary: Json;
+  /** Season totals: games, minutes, positions, goals. */
+  match_stats: Json;
   /** Staff only. */
   leave_comments: string | null;
 }
 
 /**
- * Adds date of birth, coaches' comments, objectives and ratings to players already read. Throws when they can't be read:
+ * Adds date of birth, coaches' comments, objectives, ratings and season totals to players already read. Throws when they can't be read:
  * a screen that saved an empty list back would wipe a coach's comments.
  */
 export async function withPlayerDetails<T extends { id: string }>(db: SupabaseClient<Database>, players: readonly T[]): Promise<(T & PlayerDetails)[]> {
@@ -36,6 +38,7 @@ export async function withPlayerDetails<T extends { id: string }>(db: SupabaseCl
       objectives: row?.objectives ?? [],
       attributes: row?.attributes ?? [],
       performance_summary: row?.performance_summary ?? null,
+      match_stats: row?.match_stats ?? null,
       leave_comments: row?.leave_comments ?? null,
     };
   });

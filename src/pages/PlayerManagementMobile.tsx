@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Search, Plus, Key, UserPlus, Heart, LayoutGrid, List, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { withPlayerDetails } from '@/lib/player-details';
+import { withDetails, withPlayerDetails } from '@/lib/player-details';
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClubContext } from '@/contexts/ClubContext';
@@ -170,7 +170,7 @@ export default function PlayerManagementMobile() {
       
       const { data, error } = await supabase
         .from('players')
-        .select('id,name,squad_number,team_id,availability,type,match_stats,kit_sizes,subscription_type,subscription_status,status,leave_date,performance_category_id,photo_url,card_design_id,fun_stats,play_style,parent_id,created_at,updated_at')
+        .select('id,name,squad_number,team_id,availability,type,kit_sizes,subscription_type,subscription_status,status,leave_date,performance_category_id,photo_url,card_design_id,fun_stats,play_style,parent_id,created_at,updated_at')
         .eq('team_id', currentTeam.id)
         .order('squad_number', { ascending: true });
 
@@ -559,24 +559,21 @@ export default function PlayerManagementMobile() {
       if (!data.dataTransferOptions.comments) updateData.comments = null;
       if (!data.dataTransferOptions.events) updateData.match_stats = null;
 
+      // Read before the move: afterwards these are the new team's to see.
+      let performanceHistorySnapshot: any = null;
+      if (data.dataTransferOptions.performanceHistory) {
+        performanceHistorySnapshot = {
+          snapshotDate: new Date().toISOString().split('T')[0],
+          careerStats: (await withDetails(supabase, { id: selectedPlayer.id })).match_stats,
+        };
+      }
+
       const { error: updateError } = await supabase
         .from('players')
         .update(updateData)
         .eq('id', selectedPlayer.id);
       if (updateError) throw updateError;
 
-      let performanceHistorySnapshot: any = null;
-      if (data.dataTransferOptions.performanceHistory) {
-        const { data: playerRow } = await supabase
-          .from('players')
-          .select('match_stats')
-          .eq('id', selectedPlayer.id)
-          .single();
-        performanceHistorySnapshot = {
-          snapshotDate: new Date().toISOString().split('T')[0],
-          careerStats: playerRow?.match_stats ?? null,
-        };
-      }
 
       await supabase.from('player_transfers').insert({
         player_id: selectedPlayer.id,

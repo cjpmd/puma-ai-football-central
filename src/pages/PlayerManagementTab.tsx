@@ -26,6 +26,7 @@ import { PlayerTransferForm } from '@/components/players/PlayerTransferForm';
 import { PlayerLeaveForm } from '@/components/players/PlayerLeaveForm';
 import { FifaStylePlayerCard } from '@/components/players/FifaStylePlayerCard';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { withDetails } from '@/lib/player-details';
 import { calculatePerformanceTrend, PerformanceTrend } from '@/utils/performanceUtils';
 import { DataIntegrityChecker } from '@/components/debug/DataIntegrityChecker';
 import { ComprehensiveDataIntegrityChecker } from '@/components/debug/ComprehensiveDataIntegrityChecker';
@@ -330,25 +331,21 @@ const PlayerManagementTab = () => {
       if (!data.dataTransferOptions.comments) updateData['comments'] = null;
       if (!data.dataTransferOptions.events) updateData['match_stats'] = null;
 
+      // Read before the move: afterwards these are the new team's to see.
+      let performanceHistorySnapshot: any = null;
+      if (data.dataTransferOptions.performanceHistory) {
+        performanceHistorySnapshot = {
+          snapshotDate: new Date().toISOString().split('T')[0],
+          careerStats: (await withDetails(supabase, { id: selectedPlayer.id })).match_stats,
+        };
+      }
+
       const { error: updateError } = await supabase
         .from('players')
         .update(updateData as TablesUpdate<'players'>)
         .eq('id', selectedPlayer.id);
       if (updateError) throw updateError;
 
-      // Build performance history snapshot if requested
-      let performanceHistorySnapshot: any = null;
-      if (data.dataTransferOptions.performanceHistory) {
-        const { data: playerRow } = await supabase
-          .from('players')
-          .select('match_stats')
-          .eq('id', selectedPlayer.id)
-          .single();
-        performanceHistorySnapshot = {
-          snapshotDate: new Date().toISOString().split('T')[0],
-          careerStats: playerRow?.match_stats ?? null,
-        };
-      }
 
       await supabase.from('player_transfers').insert({
         player_id: selectedPlayer.id,
