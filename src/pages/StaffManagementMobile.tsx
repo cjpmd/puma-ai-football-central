@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { StaffInvites } from '@/components/invitations/StaffInvites';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -392,6 +393,10 @@ export default function StaffManagementMobile() {
             </Popover>
           ) : null}
         </div>
+
+        {userTeams.length === 1 ? <StaffInvites teamId={userTeams[0]!.id} teamName={userTeams[0]!.name} /> : userTeams.map((team) => (
+          <details key={team.id} className="rounded-xl border border-border px-4"><summary className="flex min-h-11 cursor-pointer items-center">Invitations for {team.name}</summary><div className="pb-4"><StaffInvites teamId={team.id} teamName={team.name} /></div></details>
+        ))}
 
         {/* Staff List */}
         <div className="space-y-3">

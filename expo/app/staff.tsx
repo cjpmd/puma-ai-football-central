@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { InviteByEmail } from "@/components/InviteByEmail";
 import { MenuButton, SegmentedControl } from "@/components/native";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
@@ -161,6 +162,7 @@ export default function StaffScreen() {
               </View>
             ))}
 
+            {data.canManage && teamId ? <InviteByEmail label="Invite a coach by email" roles={ROLES} to={team?.name ?? "the team"} teamId={teamId} /> : null}
             {adding ? (
               <View className="mt-group">
                 <Text className="mb-stack text-[15px] leading-[20px] text-muted-foreground">

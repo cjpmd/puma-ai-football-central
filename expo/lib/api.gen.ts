@@ -2628,6 +2628,31 @@ export function getTrip(input: GetTripInput): Promise<GetTripOutput> {
   return api.get<GetTripOutput>(`/api/public/trip` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"trip":{"props":{"status":{"enum":["draft","shared","cancelled"]},"items":{"items":{"props":{"kind":{"enum":["travel","match","training","meal","stay","free","other"]}}}}}}}}) as GetTripOutput);
 }
 
+export interface InvitePersonInput {
+  role:
+    | "team_coach"
+    | "team_assistant_manager"
+    | "team_manager"
+    | "parent"
+    | "player"
+    | "club_admin"
+    | "club_chair"
+    | "club_secretary";
+  name: string;
+  email: string;
+  teamId?: string;
+  playerId?: string;
+  clubId?: string;
+}
+export interface InvitePersonOutput {
+  link: string;
+  sent: boolean;
+}
+/** Invites someone by email to a team's staff, a player's family or a club. Answers with the link, to pass on by hand, and whether the email went. Asking again renews the invitation that is open */
+export function invitePerson(input: InvitePersonInput): Promise<InvitePersonOutput> {
+  return api.post<InvitePersonOutput>(`/api/public/invite`, input);
+}
+
 export interface JoinTeamInput {
   teamCode?: string;
   as: "parent" | "player" | "staff";

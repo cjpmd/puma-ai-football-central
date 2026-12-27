@@ -10,8 +10,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Player } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Plus, Trash2, Mail, Phone, Users, Link, Edit, Check, X } from 'lucide-react';
+import { Plus, Trash2, Mail, Phone, Users, Edit, Check, X } from 'lucide-react';
 import { playersService } from '@/services/playersService';
+import { InvitePerson } from '@/components/invitations/InvitePerson';
+import { FAMILY_INVITES } from '@/lib/invitations';
 
 interface PlayerParentsModalProps {
   player: Player;
@@ -44,6 +46,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
   const [saving, setSaving] = useState(false);
   const [parents, setParents] = useState<Parent[]>([]);
   const [editingParent, setEditingParent] = useState<string | null>(null);
+  const [inviting, setInviting] = useState<{ name: string; email: string } | null>(null);
   const [editData, setEditData] = useState<{ name: string; email: string; phone: string }>({
     name: '',
     email: '',
@@ -246,51 +249,6 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
     }
   };
 
-  const handleSendInvite = async (parent: Parent) => {
-    try {
-      // Call the send invitation edge function
-      const { error } = await supabase.functions.invoke('send-invitation-email', {
-        body: {
-          email: parent.email,
-          name: parent.name,
-          role: 'parent',
-          teamId: player.teamId,
-          playerId: player.id,
-          invitationCode: parent.linkCode
-        }
-      });
-
-      if (error) throw error;
-
-      toast({
-        title: 'Success',
-        description: `Invitation sent to ${parent.name}`
-      });
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to send invitation',
-        variant: 'destructive'
-      });
-    }
-  };
-
-  const copyLinkCode = async (linkCode: string) => {
-    try {
-      await navigator.clipboard.writeText(linkCode);
-      toast({
-        title: 'Success',
-        description: 'Link code copied to clipboard'
-      });
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to copy link code',
-        variant: 'destructive'
-      });
-    }
-  };
-
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent side="bottom" className="h-[90vh] flex flex-col">
@@ -345,6 +303,8 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
               </Button>
             </CardContent>
           </Card>
+
+          <Button variant="outline" className="min-h-11 w-full" onClick={() => setInviting({ name: '', email: '' })}><Mail className="mr-2 h-4 w-4" />Invite a parent or the player by email</Button>
 
           {/* Existing Parents */}
           {loading ? (
@@ -464,33 +424,15 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                         <>
                           {!parent.isLinked && (
                             <>
-                              <div className="space-y-2">
-                                <div className="flex items-center gap-2">
-                                  <Link className="h-4 w-4 text-white/60" />
-                                  <span className="text-xs font-medium">Link Code:</span>
-                                  <Badge variant="outline" className="text-xs">
-                                    {parent.linkCode}
-                                  </Badge>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => copyLinkCode(parent.linkCode)}
-                                    className="h-6 px-2"
-                                  >
-                                    Copy
-                                  </Button>
-                                </div>
-                              </div>
-
                               <div className="flex gap-2">
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => handleSendInvite(parent)}
-                                  className="flex-1"
+                                  onClick={() => setInviting({ name: parent.name, email: parent.email })}
+                                  className="min-h-11 flex-1"
                                 >
                                   <Mail className="h-4 w-4 mr-2" />
-                                  Send Invite
+                                  Invite by email
                                 </Button>
                               </div>
                             </>
@@ -520,6 +462,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
           </div>
         </ScrollArea>
 
+        {inviting ? <InvitePerson to={shownName(player)} roles={FAMILY_INVITES} playerId={player.id} name={inviting.name} email={inviting.email} onClose={() => setInviting(null)} /> : null}
       </SheetContent>
     </Sheet>
   );

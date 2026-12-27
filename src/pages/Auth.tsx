@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AuthField, PasswordField } from "@/components/auth/AuthField";
 import { AuthFrame, FrameTitle } from "@/components/auth/AuthFrame";
-import { EnhancedSignupModal } from "@/components/auth/EnhancedSignupModal";
 import { SignUpForm } from "@/components/auth/SignUpForm";
+import { AcceptInvitation } from "@/components/invitations/AcceptInvitation";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,7 +35,8 @@ export default function Auth() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [inviting, setInviting] = useState(false);
+  // Someone invited who already has an account signs in here first, then comes back to the invitation.
+  const [signingIn, setSigningIn] = useState(false);
 
   // Signed in here, on arriving, or by the link in the confirmation email. The dashboard sends newcomers on to get started.
   useEffect(() => {
@@ -49,15 +50,16 @@ export default function Auth() {
     setSentTo(null);
   };
 
-  if (invitationCode) {
+  if (invitationCode && (user || !signingIn)) {
     return (
-      <AuthFrame>
-        <EnhancedSignupModal
-          isOpen
-          onClose={() => navigate("/auth", { replace: true })}
-          initialInvitationCode={invitationCode}
-        />
-      </AuthFrame>
+      <AcceptInvitation
+        code={invitationCode}
+        onSignIn={(address) => {
+          setEmail(address);
+          setSigningIn(true);
+          show("sign-in");
+        }}
+      />
     );
   }
   if (loading || user)
@@ -102,20 +104,6 @@ export default function Auth() {
           onEmail={setEmail}
           onSignedIn={() => navigate("/dashboard", { replace: true })}
           onSignIn={() => show("sign-in")}
-        >
-          <p className="mt-2 text-center text-sm text-muted-foreground">
-            <button
-              type="button"
-              onClick={() => setInviting(true)}
-              className="min-h-11 px-1 underline underline-offset-4 hover:text-foreground"
-            >
-              I have an invitation code from an email
-            </button>
-          </p>
-        </SignUpForm>
-        <EnhancedSignupModal
-          isOpen={inviting}
-          onClose={() => setInviting(false)}
         />
       </AuthFrame>
     );
@@ -214,7 +202,7 @@ export default function Auth() {
         <Button
           variant="outline"
           className="h-12 w-full text-base"
-          onClick={() => show("sign-up")}
+          onClick={() => (invitationCode ? setSigningIn(false) : show("sign-up"))}
         >
           Create an account
         </Button>

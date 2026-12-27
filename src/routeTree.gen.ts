@@ -86,6 +86,7 @@ import { Route as ApiPublicFacilityBookingsRouteImport } from './routes/api/publ
 import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
 import { Route as ApiPublicFixturesRouteImport } from './routes/api/public/fixtures'
 import { Route as ApiPublicFixturesPastRouteImport } from './routes/api/public/fixtures-past'
+import { Route as ApiPublicInviteRouteImport } from './routes/api/public/invite'
 import { Route as ApiPublicJoinRouteImport } from './routes/api/public/join'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
@@ -511,6 +512,11 @@ const ApiPublicFixturesPastRoute = ApiPublicFixturesPastRouteImport.update({
   path: '/api/public/fixtures-past',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInviteRoute = ApiPublicInviteRouteImport.update({
+  id: '/api/public/invite',
+  path: '/api/public/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJoinRoute = ApiPublicJoinRouteImport.update({
   id: '/api/public/join',
   path: '/api/public/join',
@@ -773,6 +779,7 @@ export interface FileRoutesByFullPath {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
+  '/api/public/invite': typeof ApiPublicInviteRoute
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
@@ -888,6 +895,7 @@ export interface FileRoutesByTo {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
+  '/api/public/invite': typeof ApiPublicInviteRoute
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
@@ -1004,6 +1012,7 @@ export interface FileRoutesById {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/fixtures': typeof ApiPublicFixturesRouteWithChildren
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
+  '/api/public/invite': typeof ApiPublicInviteRoute
   '/api/public/join': typeof ApiPublicJoinRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
@@ -1121,6 +1130,7 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
+    | '/api/public/invite'
     | '/api/public/join'
     | '/api/public/links'
     | '/api/public/match'
@@ -1236,6 +1246,7 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
+    | '/api/public/invite'
     | '/api/public/join'
     | '/api/public/links'
     | '/api/public/match'
@@ -1351,6 +1362,7 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/fixtures'
     | '/api/public/fixtures-past'
+    | '/api/public/invite'
     | '/api/public/join'
     | '/api/public/links'
     | '/api/public/match'
@@ -1467,6 +1479,7 @@ export interface RootRouteChildren {
   ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
   ApiPublicFixturesRoute: typeof ApiPublicFixturesRouteWithChildren
   ApiPublicFixturesPastRoute: typeof ApiPublicFixturesPastRoute
+  ApiPublicInviteRoute: typeof ApiPublicInviteRoute
   ApiPublicJoinRoute: typeof ApiPublicJoinRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMatchRoute: typeof ApiPublicMatchRoute
@@ -2044,6 +2057,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFixturesPastRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/invite': {
+      id: '/api/public/invite'
+      path: '/api/public/invite'
+      fullPath: '/api/public/invite'
+      preLoaderRoute: typeof ApiPublicInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/join': {
       id: '/api/public/join'
       path: '/api/public/join'
@@ -2410,6 +2430,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFamilyRoute: ApiPublicFamilyRoute,
   ApiPublicFixturesRoute: ApiPublicFixturesRouteWithChildren,
   ApiPublicFixturesPastRoute: ApiPublicFixturesPastRoute,
+  ApiPublicInviteRoute: ApiPublicInviteRoute,
   ApiPublicJoinRoute: ApiPublicJoinRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMatchRoute: ApiPublicMatchRoute,

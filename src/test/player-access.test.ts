@@ -44,13 +44,9 @@ describe("who can reach a player", () => {
     expect([other!.date_of_birth, other!.comments]).toEqual([null, []]);
   });
 
-  it("links people to players only through a code, except by an administrator", () => {
+  it("links people to players only through a code or an invitation", () => {
     const writes = /from\(\s*["']user_players["']\s*\)\s*\.(insert|upsert|update)\(/;
-    expect(sources.filter(([, text]) => writes.test(text)).map(([file]) => file).sort()).toEqual([
-      // A system administrator's own screen, and invitations, which the database refuses for anyone else.
-      "src/components/players/PlayerParentLinkManager.tsx",
-      "src/services/userInvitationService.ts",
-    ]);
+    expect(sources.filter(([, text]) => writes.test(text)).map(([file]) => file).sort()).toEqual([]);
   });
 });
 

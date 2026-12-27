@@ -2,6 +2,7 @@ import { logger } from '@/lib/logger';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
+import { StaffInvites } from '@/components/invitations/StaffInvites';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -700,6 +701,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
               </Button>
             </div>
 
+          {isAddingStaff || editingStaff ? null : <StaffInvites teamId={team.id} teamName={team.name} />}
           {(isAddingStaff || editingStaff) && (
             <Card>
               <CardHeader className="pb-3 px-3 sm:px-6">

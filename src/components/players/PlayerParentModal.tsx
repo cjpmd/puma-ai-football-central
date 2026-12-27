@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Player, Parent } from '@/types';
 import { useToast } from '@/hooks/use-toast';
+import { InvitePerson } from '@/components/invitations/InvitePerson';
+import { FAMILY_INVITES } from '@/lib/invitations';
 import { playersService } from '@/services/playersService';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { PlusCircle, Copy, User, X, Edit, Check } from 'lucide-react';
+import { PlusCircle, Mail, User, X, Edit, Check } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -27,6 +29,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
 }) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [inviting, setInviting] = useState<{ name: string; email: string } | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingParent, setEditingParent] = useState<string | null>(null);
   const [editData, setEditData] = useState<{ name: string; email: string; phone: string }>({
@@ -155,26 +158,6 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
     },
   });
 
-  const regenerateLinkCodeMutation = useMutation({
-    mutationFn: playersService.regenerateParentLinkCode,
-    onSuccess: (linkCode) => {
-      if (player?.id) {
-        queryClient.invalidateQueries({ queryKey: ['parents', player.id] });
-      }
-      toast({
-        title: 'Link Code Regenerated',
-        description: `New link code: ${linkCode}`,
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to regenerate link code',
-        variant: 'destructive',
-      });
-    },
-  });
-
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
@@ -248,14 +231,6 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
     });
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast({
-      title: 'Link Code Copied',
-      description: 'The link code has been copied to your clipboard.',
-    });
-  };
-
   // Reset the form when modal is closed or player changes
   useEffect(() => {
     if (!isOpen || !player) {
@@ -290,6 +265,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
             <div className="text-center py-8">Loading parents...</div>
           ) : (
             <div className="space-y-6">
+              {showAddForm ? null : <Button variant="outline" className="min-h-11 w-full" onClick={() => setInviting({ name: '', email: '' })}><Mail className="mr-2 h-4 w-4" />Invite a parent or the player by email</Button>}
               {parents.length === 0 && !showAddForm ? (
                 <div className="text-center py-8">
                   <User className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
@@ -541,35 +517,11 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                                   </div>
                                 </div>
                                 
-                                {parent.linkCode && (
-                                  <div>
-                                    <Label className="text-sm text-muted-foreground">Link Code:</Label>
-                                    <div className="flex items-center gap-2 mt-1">
-                                      <code className="bg-muted px-2 py-1 rounded text-sm font-mono">
-                                        {parent.linkCode}
-                                      </code>
-                                      <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        className="h-8 w-8 p-0"
-                                        onClick={() => copyToClipboard(parent.linkCode)}
-                                        title="Copy link code"
-                                      >
-                                        <Copy className="h-3.5 w-3.5" />
-                                      </Button>
-                                      {!isLinked && (
-                                        <Button
-                                          size="sm"
-                                          variant="outline"
-                                          className="text-xs h-7"
-                                          onClick={() => regenerateLinkCodeMutation.mutate(parent.id)}
-                                          title="Generate new link code"
-                                        >
-                                          Regenerate
-                                        </Button>
-                                      )}
-                                    </div>
-                                  </div>
+                                {!isLinked && (
+                                  <Button variant="outline" className="min-h-11 w-full" onClick={() => setInviting({ name: parent.name, email: parent.email })}>
+                                    <Mail className="mr-2 h-4 w-4" />
+                                    Invite by email
+                                  </Button>
                                 )}
                               </>
                             )}
@@ -583,6 +535,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
             </div>
           )}
         </div>
+        {inviting ? <InvitePerson to={shownName(player)} roles={FAMILY_INVITES} playerId={player.id} name={inviting.name} email={inviting.email} onClose={() => setInviting(null)} /> : null}
       </DialogContent>
     </Dialog>
   );

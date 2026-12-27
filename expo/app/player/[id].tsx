@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { InviteByEmail } from "@/components/InviteByEmail";
 import { MenuButton } from "@/components/native";
 import { PlayerCard } from "@/components/PlayerCard";
 import { PlainProfile } from "@/components/PlainProfile";
@@ -276,7 +277,7 @@ export default function PlayerScreen() {
           </Text>
         </View>
       ))}
-      {staff && player.parents.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">No parent has linked their account yet. Give them the parent code below.</Text> : null}
+      {staff && player.parents.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">No parent has linked their account yet. Give them the parent code below, or invite them by email.</Text> : null}
 
       {manage ? (
         <>
@@ -295,6 +296,7 @@ export default function PlayerScreen() {
           <Button variant="tinted" onPress={() => change({ kind: "renewParentCode" }, "New parent code made. The old one no longer works.")}>
             New parent code
           </Button>
+          <InviteByEmail label="Invite a parent or the player by email" roles={[{ label: "Parent", value: "parent" }, { label: "Player", value: "player" }]} to={me?.teams.find((entry) => entry.id === manage.teamId)?.name ?? "the team"} playerId={id} />
           <View accessible className="mt-item py-stack">
             <Text className="text-[13px] leading-[16px] text-muted-foreground">Player code</Text>
             <Text selectable className="mt-inline text-[17px] leading-[22px] text-foreground">

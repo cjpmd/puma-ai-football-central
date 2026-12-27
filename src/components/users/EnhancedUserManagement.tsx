@@ -432,14 +432,7 @@ export const EnhancedUserManagement = () => {
 
       {/* Invite Modal */}
       {showInviteModal && (
-        <UserInvitationModal
-          isOpen={showInviteModal}
-          onClose={() => setShowInviteModal(false)}
-          onInviteSent={() => {
-            setShowInviteModal(false);
-            loadUsers();
-          }}
-        />
+        <UserInvitationModal onClose={() => setShowInviteModal(false)} onInviteSent={() => void loadUsers()} />
       )}
     </div>
   );

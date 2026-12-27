@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { CLUB_ONLY, type ClubSetup, useClubSetup } from "@/components/ClubSetup";
+import { InviteByEmail } from "@/components/InviteByEmail";
 import { SegmentedControl } from "@/components/native";
 import { RemoveButton, SetupFrame, SetupLabel, SetupProblem } from "@/components/TeamSetup";
 import { Button } from "@/components/ui/Button";
@@ -56,6 +57,7 @@ export default function ClubOfficialsScreen() {
       >
         {busy ? "Saving…" : "Add official"}
       </Button>
+      <InviteByEmail label="Invite someone without an account" roles={[{ label: "Secretary", value: "club_secretary" }, { label: "Chair", value: "club_chair" }, { label: "Admin", value: "club_admin" }]} to={setup?.clubName ?? "the club"} clubId={id} />
       <SetupLabel>OFFICIALS</SetupLabel>
     </View>
   );
