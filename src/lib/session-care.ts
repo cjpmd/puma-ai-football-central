@@ -25,23 +25,25 @@ export function squadAge(ageGroup: string | null | undefined, day: string, natio
 }
 
 // The FA's youth heading chart, agreed with the Irish FA in 2020. For 12s it says once a month in one place and once a week in another: the lower is used.
-function englishLimit(age: number): HeadingLimit {
-  if (age <= 11) return limit(true, 0, 'month', 'No heading practice up to the under-11s.');
+// England has taken deliberate heading out of matches (no such rule was found for the other three), up to the under-11s from 2026/27, and only in grassroots football: the Premier League still allows it in academy matches.
+function englishLimit(age: number, nation: Nation): HeadingLimit {
+  if (age <= 11) return limit(true, 0, 'month', `No heading practice up to the under-11s.${nation === 'england' ? ' In grassroots matches a deliberate header is a free kick to the other team.' : ''}`);
   if (age === 12) return limit(false, 5, 'month', 'Low priority at under-12. If you need it: once a month, five headers each, light ball, nobody challenging.');
   if (age === 13) return limit(false, 5, 'week', 'Under-13s: once a week at most, five headers each, light ball, nobody challenging.');
   if (age <= 18) return limit(false, 10, 'week', 'Under-14s to under-18s: once a week at most, ten headers each.');
   return limit(false, 10, 'week', 'Adults: once a week at most, ten headers each.');
 }
-// The FA of Wales small-sided regulations for 2026/27. They stop at 13, so older squads are sent to its guidance.
+// The FA of Wales small-sided regulations for 2026/27, and its heading guidelines for under-14s to under-18s. Neither gives a number of headers or covers adults.
 function welshLimit(age: number): HeadingLimit {
   if (age <= 11) return limit(true, 0, 'month', 'No heading practice up to the under-11s.');
   if (age <= 13) return limit(false, null, 'week', 'Under-12s and under-13s: low priority. Ten minutes a session at most, and no more than four headers in a row.');
-  return limit(false, null, 'week', "Check the FA of Wales guidance for this age. Origin doesn't hold its number.");
+  if (age < 18) return limit(false, null, 'week', 'Under-14s to under-18s: ten minutes of heading a session at most. No number of headers is given.');
+  return limit(false, null, 'week', "Under-18s: ten minutes of heading a session at most. We haven't found a limit for adults.");
 }
 
 // Without a nation the Scottish limits stand, as they did for every club before a club could say.
 export function headingLimit(age: number, nation: Nation | null = null): HeadingLimit {
-  if (nation === 'england' || nation === 'northern_ireland') return englishLimit(age);
+  if (nation === 'england' || nation === 'northern_ireland') return englishLimit(age, nation);
   if (nation === 'wales') return welshLimit(age);
   if (age <= 11) return limit(true, 0, 'month', 'No heading practice up to the 11s.');
   if (age === 12) return limit(false, 5, 'month', 'Not recommended for 12s. If you need it: once a month, five headers each, light ball, nobody challenging.');
