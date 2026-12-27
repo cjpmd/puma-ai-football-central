@@ -24,7 +24,7 @@ export const menu = (phone: Phone) =>
   areaGroups.map((group) => ({ label: group.label, areas: group.areas.filter((area) => area !== 'overview' && phone.areas.includes(area)).map((area) => ({ area, label: areaLabel[area] })) })).filter((group) => group.areas.length);
 
 /** What went wrong, for the person to read. Only the database's known refusals are put into words; the rest are logged and answered plainly. */
-function inWords(error: unknown): unknown {
+export function inWords(error: unknown): unknown {
   // An ApiRouteError already carries its own words.
   if (error && typeof error === 'object' && 'status' in error) return error;
   const words = problemText(error);

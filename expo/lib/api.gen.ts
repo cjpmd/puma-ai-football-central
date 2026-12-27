@@ -988,6 +988,35 @@ export function doAcademyAction(input: DoAcademyActionInput): Promise<DoAcademyA
   return api.post<DoAcademyActionOutput>(`/api/public/academy-app`, input);
 }
 
+export interface DoMediaActionInput {
+  today: string;
+  action: string;
+  answers: {
+    [k: string]: string | undefined;
+  };
+}
+export interface DoMediaActionOutput {
+  message: string;
+  show: {
+    title: string;
+    lines: string[];
+    body: string;
+  } | null;
+  fill: string | null;
+  go: {
+    screen: string;
+    id: string;
+  } | null;
+  table: {
+    title: string;
+    csv: string;
+  } | null;
+}
+/** Does something a Video and numbers screen offered, with its fixed values and the form's answers */
+export function doMediaAction(input: DoMediaActionInput): Promise<DoMediaActionOutput> {
+  return api.post<DoMediaActionOutput>(`/api/public/media`, input);
+}
+
 export interface DraftAcademyReviewInput {
   reviewId: string;
 }
@@ -1991,6 +2020,237 @@ export interface GetMeOutput {
 /** The signed-in person, their teams and the players linked to their account */
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
+}
+
+export interface GetMediaScreenInput {
+  today: string;
+  screen?: string;
+  id?: string | null;
+}
+export interface GetMediaScreenOutput {
+  screen: {
+    title: string;
+    detail: string | null;
+    squads: {
+      value: string;
+      label: string;
+    }[];
+    squad: string;
+    buttons: {
+      label: string;
+      tone: "main" | "plain" | "danger" | "__unknown__";
+      go: {
+        screen: string;
+        id: string | null;
+      } | null;
+      form: {
+        title: string;
+        note: string | null;
+        submit: string;
+        action: string;
+        fixed: {
+          [k: string]: string | undefined;
+        };
+        fields: {
+          key: string;
+          label: string;
+          hint: string | null;
+          kind:
+            | "text"
+            | "long"
+            | "number"
+            | "email"
+            | "phone"
+            | "link"
+            | "date"
+            | "time"
+            | "choice"
+            | "tick"
+            | "people"
+            | "__unknown__";
+          value: string;
+          needed: boolean;
+          max: number | null;
+          options: {
+            value: string;
+            label: string;
+          }[];
+          when: {
+            key: string;
+            is: string[];
+          } | null;
+        }[];
+        next: string | null;
+        helper: {
+          label: string;
+          note: string;
+          action: string;
+          into: string;
+        } | null;
+      } | null;
+      act: {
+        action: string;
+        fixed: {
+          [k: string]: string | undefined;
+        };
+        confirm: string | null;
+      } | null;
+      link: string | null;
+    }[];
+    sections: {
+      title: string | null;
+      note: string | null;
+      empty: string | null;
+      rows: {
+        key: string;
+        title: string;
+        lines: string[];
+        tags: {
+          text: string;
+          tone: "plain" | "good" | "warn" | "bad" | "__unknown__";
+        }[];
+        bar: {
+          share: number;
+          mark: number | null;
+        } | null;
+        buttons: {
+          label: string;
+          tone: "main" | "plain" | "danger" | "__unknown__";
+          go: {
+            screen: string;
+            id: string | null;
+          } | null;
+          form: {
+            title: string;
+            note: string | null;
+            submit: string;
+            action: string;
+            fixed: {
+              [k: string]: string | undefined;
+            };
+            fields: {
+              key: string;
+              label: string;
+              hint: string | null;
+              kind:
+                | "text"
+                | "long"
+                | "number"
+                | "email"
+                | "phone"
+                | "link"
+                | "date"
+                | "time"
+                | "choice"
+                | "tick"
+                | "people"
+                | "__unknown__";
+              value: string;
+              needed: boolean;
+              max: number | null;
+              options: {
+                value: string;
+                label: string;
+              }[];
+              when: {
+                key: string;
+                is: string[];
+              } | null;
+            }[];
+            next: string | null;
+            helper: {
+              label: string;
+              note: string;
+              action: string;
+              into: string;
+            } | null;
+          } | null;
+          act: {
+            action: string;
+            fixed: {
+              [k: string]: string | undefined;
+            };
+            confirm: string | null;
+          } | null;
+          link: string | null;
+        }[];
+      }[];
+      buttons: {
+        label: string;
+        tone: "main" | "plain" | "danger" | "__unknown__";
+        go: {
+          screen: string;
+          id: string | null;
+        } | null;
+        form: {
+          title: string;
+          note: string | null;
+          submit: string;
+          action: string;
+          fixed: {
+            [k: string]: string | undefined;
+          };
+          fields: {
+            key: string;
+            label: string;
+            hint: string | null;
+            kind:
+              | "text"
+              | "long"
+              | "number"
+              | "email"
+              | "phone"
+              | "link"
+              | "date"
+              | "time"
+              | "choice"
+              | "tick"
+              | "people"
+              | "__unknown__";
+            value: string;
+            needed: boolean;
+            max: number | null;
+            options: {
+              value: string;
+              label: string;
+            }[];
+            when: {
+              key: string;
+              is: string[];
+            } | null;
+          }[];
+          next: string | null;
+          helper: {
+            label: string;
+            note: string;
+            action: string;
+            into: string;
+          } | null;
+        } | null;
+        act: {
+          action: string;
+          fixed: {
+            [k: string]: string | undefined;
+          };
+          confirm: string | null;
+        } | null;
+        link: string | null;
+      }[];
+    }[];
+  };
+}
+/** One Video and numbers screen, described for the phone to draw. `home` is the way in, or the only child or team the caller has. */
+export function getMediaScreen(input: GetMediaScreenInput): Promise<GetMediaScreenOutput> {
+  return api.get<GetMediaScreenOutput>(`/api/public/media` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"screen":{"props":{"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}},"sections":{"items":{"props":{"rows":{"items":{"props":{"tags":{"items":{"props":{"tone":{"enum":["plain","good","warn","bad"]}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}}}}}}) as GetMediaScreenOutput);
+}
+
+export interface GetMediaSummaryOutput {
+  shown: boolean;
+  waiting: number;
+}
+/** Whether to offer Video and numbers on the Home tab, and how many of the caller's players still need a permission answer */
+export function getMediaSummary(): Promise<GetMediaSummaryOutput> {
+  return api.get<GetMediaSummaryOutput>(`/api/public/media-summary`);
 }
 
 export interface GetMedicalSummaryInput {

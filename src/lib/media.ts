@@ -134,3 +134,42 @@ export function usualRange(value: number, others: readonly number[]): { from: nu
   return { from, to, words: value > to ? 'more than usual' : value < from ? 'less than usual' : 'about usual' };
 }
 export const kilometres = (metres: number): string => (metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${Math.round(metres)} m`);
+
+/** What each permission means, said the same way on the website and the phone. */
+export const permissionWords: Record<PermissionKind, { title: string; detail: string; no: string }> = {
+  filming: {
+    title: 'Being filmed for coaching',
+    detail: 'Matches and training may be filmed so coaches can help players learn. The film stays with the club and the families it chooses to share it with.',
+    no: 'Coaches will see "don\'t film" and nothing else. Team videos your child could be in are hidden from families until staff have checked them.',
+  },
+  tracker: {
+    title: 'Wearing a tracker',
+    detail: "A small tracker in a vest or on a boot measures things like distance and sprints. Origin keeps the summary, never where your child was. It doesn't pick teams or predict injuries.",
+    no: 'The numbers already held are deleted, and no more are added.',
+  },
+  outside: {
+    title: 'Clips used outside the club',
+    detail: 'On its website, on social media or sent to another club. Yes here only means the club may ask you each time.',
+    no: 'The club will not ask.',
+  },
+};
+
+/** The numbers a family is shown, in order. */
+export const familyMeasures: { measure: Measure; label: string; text: (value: number) => string }[] = [
+  { measure: 'distance', label: 'Distance', text: kilometres },
+  { measure: 'sprints', label: 'Sprints', text: String },
+  { measure: 'sprintDistance', label: 'Sprint distance', text: kilometres },
+  { measure: 'highSpeed', label: 'High-speed distance', text: kilometres },
+  { measure: 'topSpeed', label: 'Top speed', text: (value) => `${value.toFixed(1)} km/h` },
+];
+/** One of a player's numbers beside their own other sessions with the same supplier. */
+export const usualFor = (session: ChildMedia['numbers'][number], measure: Measure, all: ChildMedia['numbers']) => {
+  const value = session[measure];
+  return typeof value === 'number' ? usualRange(value, all.filter((other) => other.id !== session.id && other.supplier === session.supplier).map((other) => other[measure]).filter((other): other is number => typeof other === 'number')) : null;
+};
+export const NUMBERS_NOTE = 'These show how much was done, not how well. A quiet number can come from the position played, the match or a shorter session. Trackers can be a little out.';
+export const VIDEO_NOTE = "You may need to join the club's team on Veo or Hudl to watch. Other people's children are in these: please don't post or send them on.";
+/** The permissions worth asking about: those the club uses, and any already answered. */
+export const askedOf = (child: ChildMedia) => child.permissions.filter(({ kind, mine, state: now }) => (kind === 'tracker' ? child.numbersOn : child.videoOn) || mine !== null || now !== 'waiting');
+/** Whether this person still has an answer to give. An adult's parent has none. */
+export const owesAnswer = (child: ChildMedia): boolean => (child.self || !child.adult) && askedOf(child).some(({ mine }) => mine === null);
