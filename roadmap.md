@@ -39,7 +39,7 @@
 - [x] Apply `supabase/migrations/20261224090000_academy_rebuild.sql` to the live database — before publishing: the academy pages call the tables and functions it adds. Then redeploy `send-invitation-email`, `sync-performance-summary`, `import-gps` and `test-welfare-rls`
 - [ ] Academy pilot — waits on the club: its Club Academy Scotland level, two squads, a named wellbeing officer, and a signed data protection impact assessment before growth or concerns are switched on
 - [x] Academy scouting and recruitment (website and phone): scouts' checks, visits and notice to hosts, reports made apart, club-then-parents contact, trials with feedback, early years, squad needs, who is being missed. Scotland's and England's rules are in; Wales and Northern Ireland stay shut
-- [ ] Apply `supabase/migrations/20270105090000_academy_scouting.sql` to the live database before this code is published: the Recruitment and Overview pages read the tables it adds
+- [x] `20270105090000_academy_scouting.sql` is live (27 December 2026)
 - [ ] Scouting: add Wales (its player registration rules) and Northern Ireland (ask the Irish FA), then set `recruitment_ready`
 - [ ] Academies outside Scotland: standards, playing-down windows, and birth quarters on Late developers still follow Scotland
 - [ ] Scouting: the data protection assessment covers it before a name is added; the head of recruitment checks the five things reports ask about; check the approach and notice rules against the 2026/27 Scottish FA Handbook, and England's with a club's academy manager
