@@ -137,7 +137,7 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
               </CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  Use a team join code to connect as a player, parent, or staff member
+                  Parents and players use their own code from the coach. Coaches and staff use the team's code.
                 </p>
                 <Button 
                   onClick={() => setTeamJoinModalOpen(true)}

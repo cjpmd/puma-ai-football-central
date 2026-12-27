@@ -145,7 +145,7 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
                     Team Join Code
                   </CardTitle>
                   <CardDescription className="text-xs sm:text-sm">
-                    Share this code with players, parents, and staff to join your team
+                    For coaches and staff only. You approve each person before they join. Parents and players need their own code, under Player Codes.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -183,6 +183,9 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
             </TabsContent>
 
             <TabsContent value="players" className="space-y-4 mt-4">
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Give parents the Parent Code. The Player Code is for the player's own account.
+              </p>
               <div className="grid gap-4">
                 {players.map((player) => (
                   <Card key={player.id}>

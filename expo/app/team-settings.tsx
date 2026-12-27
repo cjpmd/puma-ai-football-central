@@ -224,7 +224,7 @@ export default function TeamSettingsScreen() {
         </Text>
         {expires ? (
           <Text className="mt-inline text-[13px] leading-[16px] text-muted-foreground">
-            {expires.getTime() < Date.now() ? "Expired" : "Works until"} {expires.getDate()} {monthShort(expires)} {expires.getFullYear()}. Parents, players and staff type it to join the team.
+            {expires.getTime() < Date.now() ? "Expired" : "Works until"} {expires.getDate()} {monthShort(expires)} {expires.getFullYear()}. For coaches and staff only. You approve each person before they join. Parents and players need their own code, on the player's page.
           </Text>
         ) : null}
         <Button variant="tinted" className="mt-stack" disabled={busy} onPress={() => void send({ newJoinCode: true }, "New join code made. The old one no longer works.", true)}>
