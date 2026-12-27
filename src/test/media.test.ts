@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { mediaProblem, readStart, startText, usualRange } from '@/lib/media';
+import { askedOf, mediaProblem, owesAnswer, readStart, startText, usualRange } from '@/lib/media';
+import type { ChildMedia } from '@/lib/media';
 import { formatFor, nationOf, nations } from '@/lib/nations';
 import { headingAdvice, headingLimit, squadAge } from '@/lib/session-care';
 import { guessLayout, headingLine, readNumber, readRows, readTable, sharesName, suggestPlayer } from '@/lib/tracker-file';
@@ -80,6 +81,21 @@ describe('a supplier file', () => {
     expect([sharesName('Hill, Alex', players), sharesName('Jamie Kerr', players)]).toEqual([true, false]);
     expect(suggestPlayer('Vest 9', players, [{ name: 'Vest 9', player: '3' }])).toEqual({ id: '3', sure: true });
     expect(suggestPlayer('Vest 9', players, [{ name: 'Vest 9', player: 'gone' }])).toBeNull();
+  });
+});
+
+const child = (part: Partial<ChildMedia> = {}): ChildMedia => ({
+  player: 'p', name: 'Jamie Kerr', team: 'U13', nation: null, self: false, adult: false, videoOn: true, numbersOn: false, videos: [], numbers: [],
+  permissions: (['filming', 'tracker', 'outside'] as const).map((kind) => ({ kind, state: 'waiting' as const, mine: null, at: null })), ...part,
+});
+describe('what a family is asked', () => {
+  it('is only what the club uses, and anything already answered', () => {
+    expect(askedOf(child()).map(({ kind }) => kind)).toEqual(['filming', 'outside']);
+    expect(askedOf(child({ videoOn: false })).map(({ kind }) => kind)).toEqual([]);
+    expect(askedOf(child({ videoOn: false, permissions: [{ kind: 'tracker', state: 'yes', mine: true, at: null }] }))).toHaveLength(1);
+  });
+  it('counts as owed until answered, and never from the parent of an adult', () => {
+    expect([owesAnswer(child()), owesAnswer(child({ videoOn: false })), owesAnswer(child({ adult: true })), owesAnswer(child({ adult: true, self: true }))]).toEqual([true, false, false, true]);
   });
 });
 

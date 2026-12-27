@@ -2028,11 +2028,8 @@ export interface GetMediaScreenInput {
   today: string;
   screen?: string;
   id?: string | null;
-  check?: boolean;
 }
 export interface GetMediaScreenOutput {
-  show: boolean;
-  waiting: number;
   screen: {
     title: string;
     detail: string | null;
@@ -2242,11 +2239,20 @@ export interface GetMediaScreenOutput {
         link: string | null;
       }[];
     }[];
-  } | null;
+  };
 }
-/** One screen of Video and numbers, described for the phone to draw: a family's permission, video and tracker numbers, a team's, or a club's settings. `waiting` counts the questions the caller hasn't answered, and `show` says whether to offer the way in. With only `home` asked for as a check, `screen` is left out by setting `check` */
+/** One Video and numbers screen, described for the phone to draw. `home` is the way in, or the only child or team the caller has. */
 export function getMediaScreen(input: GetMediaScreenInput): Promise<GetMediaScreenOutput> {
-  return api.get<GetMediaScreenOutput>(`/api/public/media` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"screen":{"anyOf":{"object":{"props":{"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}},"sections":{"items":{"props":{"rows":{"items":{"props":{"tags":{"items":{"props":{"tone":{"enum":["plain","good","warn","bad"]}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}}}}}}}}) as GetMediaScreenOutput);
+  return api.get<GetMediaScreenOutput>(`/api/public/media` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"screen":{"props":{"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}},"sections":{"items":{"props":{"rows":{"items":{"props":{"tags":{"items":{"props":{"tone":{"enum":["plain","good","warn","bad"]}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}}}}}}) as GetMediaScreenOutput);
+}
+
+export interface GetMediaSummaryOutput {
+  shown: boolean;
+  waiting: number;
+}
+/** Whether to offer Video and numbers on the Home tab, and how many of the caller's players still need a permission answer */
+export function getMediaSummary(): Promise<GetMediaSummaryOutput> {
+  return api.get<GetMediaSummaryOutput>(`/api/public/media-summary`);
 }
 
 export interface GetMedicalSummaryInput {

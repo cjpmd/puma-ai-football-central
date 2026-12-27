@@ -107,8 +107,6 @@ export const from = (labels: Record<string, string>, keys: readonly string[] = O
 
 const button = (label: string, tone: Button['tone'], part: Partial<Button>): Button => ({ label, tone, go: null, form: null, act: null, link: null, ...part });
 export const go = (label: string, screen: ScreenName, id: string | null = null, tone: Button['tone'] = 'plain') => button(label, tone, { go: { screen, id } });
-/** The same, to a screen that isn't one of the academy's, such as Video and numbers. */
-export const goTo = (label: string, screen: string, id: string | null = null, tone: Button['tone'] = 'plain') => button(label, tone, { go: { screen, id } });
 export const press = (label: string, action: string, fixed: Record<string, string>, extras: { tone?: Button['tone']; confirm?: string } = {}) => button(label, extras.tone ?? 'plain', { act: { action, fixed, confirm: extras.confirm ?? null } });
 export const visit = (label: string, link: string) => button(label, 'plain', { link });
 export const form = (label: string, action: string, title: string, fields: Field[], extras: { tone?: Button['tone']; note?: string; submit?: string; fixed?: Record<string, string>; next?: string; helper?: Form['helper'] } = {}) =>

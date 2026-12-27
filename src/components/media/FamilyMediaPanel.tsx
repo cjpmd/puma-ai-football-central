@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { dayText } from '@/lib/academy/rules';
-import { answerPermission, permissionWords, shownMeasures, startText, usualRange, type ChildMedia, type PermissionKind } from '@/lib/media';
+import { answerPermission, askedOf, familyMeasures, NUMBERS_NOTE, permissionWords, startText, usualFor, VIDEO_NOTE, type ChildMedia, type PermissionKind } from '@/lib/media';
 import { shownName } from '@/lib/playerNames';
 
 function Permission({ child, kind, state, mine }: { child: ChildMedia; kind: PermissionKind; state: 'yes' | 'no' | 'waiting'; mine: boolean | null }) {
@@ -46,10 +46,10 @@ function NumbersList({ numbers }: { numbers: ChildMedia['numbers'] }) {
             <p className="font-medium">{session.label}</p>
             <p className="text-sm text-muted-foreground">{dayText(session.day)}{session.minutes ? `, ${Math.round(session.minutes)} minutes` : ''}</p>
             <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {shownMeasures.map(({ measure, label, text }) => {
+              {familyMeasures.map(({ measure, label, text }) => {
                 const value = session[measure];
                 if (value === null || value === undefined) return null;
-                const usual = usualRange(value, numbers.filter((other) => other.id !== session.id && other.supplier === session.supplier).map((other) => other[measure]).filter((other): other is number => typeof other === 'number'));
+                const usual = usualFor(session, measure, numbers);
                 return (
                   <div key={measure}>
                     <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -63,7 +63,7 @@ function NumbersList({ numbers }: { numbers: ChildMedia['numbers'] }) {
         ))}
       </ul>
       {!all && numbers.length > 3 ? <Button variant="outline" className="mt-3 min-h-11" onClick={() => setAll(true)}>Show all {numbers.length}</Button> : null}
-      <p className="mt-4 max-w-xl text-xs text-muted-foreground">These show how much was done, not how well. A quiet number can come from the position played, the match or a shorter session. Trackers can be a little out.</p>
+      <p className="mt-4 max-w-xl text-xs text-muted-foreground">{NUMBERS_NOTE}</p>
     </>
   );
 }
@@ -74,7 +74,7 @@ function Child({ child }: { child: ChildMedia }) {
     <div className="space-y-4">
       <Panel title={`${name}, ${child.team}`}>
         <ul className="divide-y divide-border">
-          {child.permissions.filter(({ kind, mine, state }) => (kind === 'tracker' ? child.numbersOn : child.videoOn) || mine !== null || state !== 'waiting').map((permission) => <Permission key={permission.kind} child={child} {...permission} />)}
+          {askedOf(child).map((permission) => <Permission key={permission.kind} child={child} {...permission} />)}
         </ul>
         {!child.videoOn && !child.numbersOn ? <Empty>This club isn't using video or trackers in Origin.</Empty> : null}
       </Panel>
@@ -90,7 +90,7 @@ function Child({ child }: { child: ChildMedia }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 max-w-xl text-xs text-muted-foreground">You may need to join the club's team on Veo or Hudl to watch. Other people's children are in these: please don't post or send them on.</p>
+              <p className="mt-4 max-w-xl text-xs text-muted-foreground">{VIDEO_NOTE}</p>
             </>
           )}
         </Panel>

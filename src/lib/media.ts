@@ -135,7 +135,7 @@ export function usualRange(value: number, others: readonly number[]): { from: nu
 }
 export const kilometres = (metres: number): string => (metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${Math.round(metres)} m`);
 
-/** What each question asks, and what a no does. */
+/** What each permission means, said the same way on the website and the phone. */
 export const permissionWords: Record<PermissionKind, { title: string; detail: string; no: string }> = {
   filming: {
     title: 'Being filmed for coaching',
@@ -153,11 +153,23 @@ export const permissionWords: Record<PermissionKind, { title: string; detail: st
     no: 'The club will not ask.',
   },
 };
-/** The numbers a family sees, in this order. */
-export const shownMeasures: { measure: Measure; label: string; text: (value: number) => string }[] = [
+
+/** The numbers a family is shown, in order. */
+export const familyMeasures: { measure: Measure; label: string; text: (value: number) => string }[] = [
   { measure: 'distance', label: 'Distance', text: kilometres },
   { measure: 'sprints', label: 'Sprints', text: String },
   { measure: 'sprintDistance', label: 'Sprint distance', text: kilometres },
   { measure: 'highSpeed', label: 'High-speed distance', text: kilometres },
   { measure: 'topSpeed', label: 'Top speed', text: (value) => `${value.toFixed(1)} km/h` },
 ];
+/** One of a player's numbers beside their own other sessions with the same supplier. */
+export const usualFor = (session: ChildMedia['numbers'][number], measure: Measure, all: ChildMedia['numbers']) => {
+  const value = session[measure];
+  return typeof value === 'number' ? usualRange(value, all.filter((other) => other.id !== session.id && other.supplier === session.supplier).map((other) => other[measure]).filter((other): other is number => typeof other === 'number')) : null;
+};
+export const NUMBERS_NOTE = 'These show how much was done, not how well. A quiet number can come from the position played, the match or a shorter session. Trackers can be a little out.';
+export const VIDEO_NOTE = "You may need to join the club's team on Veo or Hudl to watch. Other people's children are in these: please don't post or send them on.";
+/** The permissions worth asking about: those the club uses, and any already answered. */
+export const askedOf = (child: ChildMedia) => child.permissions.filter(({ kind, mine, state: now }) => (kind === 'tracker' ? child.numbersOn : child.videoOn) || mine !== null || now !== 'waiting');
+/** Whether this person still has an answer to give. An adult's parent has none. */
+export const owesAnswer = (child: ChildMedia): boolean => (child.self || !child.adult) && askedOf(child).some(({ mine }) => mine === null);
