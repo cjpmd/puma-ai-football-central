@@ -328,7 +328,7 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Use a team join code to connect as a player, parent, or staff member
+                  Parents and players use their own code from the coach. Coaches and staff use the team's code.
                 </p>
                 <Button 
                   onClick={() => setTeamJoinModalOpen(true)}
@@ -350,7 +350,7 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Use a player linking code to connect as a parent
+                  Use a player or parent linking code to connect to a specific player
                 </p>
                 <Button 
                   onClick={() => setPlayerLinkModalOpen(true)}
