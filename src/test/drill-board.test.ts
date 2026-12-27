@@ -95,6 +95,21 @@ describe("the drill board", () => {
     expect(readBoard(board)).not.toBeNull();
   });
 
+  it("keeps a whole line on the pitch, whichever way it was drawn", () => {
+    const line = (dx: number, dy: number): DrillBoard => ({ ...two(), items: [{ id: "l", kind: "line", x: 15, y: 10, dx, dy, colour: "#ffffff", dotted: true }] });
+    for (const [dx, dy] of [[10, 0], [-10, 0], [4, -8]] as const) {
+      for (const to of [{ x: -5, y: -5 }, { x: 99, y: 99 }]) {
+        const [item] = put(line(dx, dy), "l", 0, to).items;
+        if (item?.kind !== "line") throw new Error("the line went missing");
+        for (const x of [item.x, item.x + item.dx]) expect(x >= 0 && x <= 30).toBe(true);
+        for (const y of [item.y, item.y + item.dy]) expect(y >= 0 && y <= 20).toBe(true);
+        expect([item.dx, item.dy]).toEqual([dx, dy]);
+      }
+    }
+    expect(resize(line(10, 4), 60, 40).items[0]).toMatchObject({ dx: 20, dy: 8 });
+    expect(readBoard(line(10, 0))).toEqual(line(10, 0));
+  });
+
   it("counts what to bring, with bibs for all but the biggest team", () => {
     expect(equipmentOf(STARTERS[1]!.board())).toEqual(["1 ball", "4 cones", "2 bibs"]);
   });

@@ -15,6 +15,7 @@ import {
   type DrillBoard,
   equipmentOf,
   GOALS,
+  inside,
   MAX_ITEMS,
   MAX_STEPS,
   newId,
@@ -46,11 +47,12 @@ interface EditorProps {
   canRedo: boolean;
 }
 
-type Tool = 'team0' | 'team1' | 'team2' | 'team3' | 'ball' | 'cone' | 'area' | 'goal' | 'mannequin' | 'pole' | 'ladder' | 'coach';
+type Tool = 'team0' | 'team1' | 'team2' | 'team3' | 'ball' | 'cone' | 'area' | 'line' | 'goal' | 'mannequin' | 'pole' | 'ladder' | 'coach';
 const GEAR: { tool: Tool; name: string }[] = [
   { tool: 'ball', name: 'Ball' },
   { tool: 'cone', name: 'Cone' },
   { tool: 'area', name: 'Marked area' },
+  { tool: 'line', name: 'Line' },
   { tool: 'goal', name: 'Goal' },
   { tool: 'mannequin', name: 'Mannequin' },
   { tool: 'pole', name: 'Pole' },
@@ -71,7 +73,8 @@ const nameOf = (item: BoardItem) =>
 
 const half = (n: number) => Math.round(n * 2) / 2;
 
-type Drag = { what: 'item' | 'corner' | 'bend'; id: string; from: DrillBoard; grab: Vec };
+/** `fresh` is a line still being drawn: a tap with no drag gives one down the pitch. */
+type Drag = { what: 'item' | 'corner' | 'bend' | 'start' | 'end'; id: string; from: DrillBoard; grab: Vec; fresh?: boolean };
 
 function Stepper({ label, value, step = 1, min, max, unit = '', onChange }: { label: string; value: number; step?: number; min: number; max: number; unit?: string; onChange: (value: number) => void }) {
   const set = (to: number) => onChange(Math.min(max, Math.max(min, Math.round(to * 10) / 10)));
@@ -177,6 +180,9 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
     return camera.ground(at);
   };
 
+  /** A dotted line straight through a place, from one side of the pitch to the other. */
+  const downThePitch = (spot: Vec & { id: string }): BoardItem => ({ ...spot, kind: 'line', y: 0, dx: 0, dy: saved.pitch.h, colour: '#ffffff', dotted: true });
+
   const add = (what: Tool, at: Vec) => {
     if (saved.items.length >= MAX_ITEMS) return;
     const spot = { id: newId(), x: half(at.x), y: half(at.y) };
@@ -190,6 +196,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
       made = { ...spot, kind: 'area', x: spot.x - wide / 2, y: spot.y - high / 2, w: wide, h: high, colour: COLOURS[4], cones: true };
     } else if (what === 'goal') made = { ...spot, kind: 'goal', size: saved.pitch.lines === 'none' ? 'small' : 'full', turn: at.x > saved.pitch.w / 2 ? 180 : 0 };
     else if (what === 'ladder') made = { ...spot, kind: 'ladder', turn: 0 };
+    else if (what === 'line') made = downThePitch(spot);
     else made = { ...spot, kind: what as 'mannequin' | 'pole' | 'coach' | 'ball' };
     // Putting it down where it was made keeps it inside, and gives a ball to the player under it.
     onChange(put({ ...saved, items: [...saved.items, made] }, made.id, 0, { x: Math.max(0, made.x), y: Math.max(0, made.y) }));
@@ -201,9 +208,18 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
     if (event.button !== 0) return;
     if (playing) return stop();
     const at = placeOf(event);
-    if (tool && what !== 'corner' && what !== 'bend') {
+    if (tool && (!what || what === 'item')) {
       event.stopPropagation();
       if (stage > 0) setStage(0);
+      if (tool === 'line' && saved.items.length < MAX_ITEMS) {
+        const from = inside(saved, { x: half(at.x), y: half(at.y) });
+        const made: BoardItem = { ...from, id: newId(), kind: 'line', dx: 0, dy: 0, colour: '#ffffff', dotted: true };
+        const next = { ...saved, items: [...saved.items, made] };
+        drag.current = { what: 'end', id: made.id, from: next, grab: { x: 0, y: 0 }, fresh: true };
+        svg.current?.setPointerCapture(event.pointerId);
+        setSelected(made.id);
+        return setDraft(next);
+      }
       return add(tool, at);
     }
     if (!what || !key) return setSelected(null);
@@ -226,13 +242,28 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
         ...from,
         items: from.items.map((one) => (one.id === id && one.kind === 'area' ? { ...one, w: Math.max(1, Math.min(from.pitch.w - one.x, half(at.x - one.x))), h: Math.max(1, Math.min(from.pitch.h - one.y, half(at.y - one.y))) } : one)),
       });
+    } else if (held.what === 'start' || held.what === 'end') {
+      const to = inside(from, { x: half(at.x), y: half(at.y) });
+      setDraft({
+        ...from,
+        items: from.items.map((one) => {
+          if (one.id !== id || one.kind !== 'line') return one;
+          const moved = held.what === 'end' ? { ...one, dx: to.x - one.x, dy: to.y - one.y } : { ...one, ...to, dx: one.x + one.dx - to.x, dy: one.y + one.dy - to.y };
+          return !held.fresh && Math.hypot(moved.dx, moved.dy) < 1 ? one : moved;
+        }),
+      });
     } else {
       setDraft(bendMove(from, id, stage, bendTo(spotsAfter(from, stage - 1)[id]!, spotsAfter(from, stage)[id]!, at)));
     }
   };
 
   const up = () => {
-    if (drag.current && draft) onChange(draft);
+    const held = drag.current;
+    if (held && draft) {
+      const short = held.fresh && draft.items.some((one) => one.id === held.id && one.kind === 'line' && Math.hypot(one.dx, one.dy) < 1);
+      onChange(short ? { ...draft, items: draft.items.map((one) => (one.id === held.id ? downThePitch({ id: one.id, x: one.x, y: 0 }) : one)) } : draft);
+      if (held.fresh) setTool(null);
+    }
     drag.current = null;
     setDraft(null);
   };
@@ -261,7 +292,9 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
   const hint = playing
     ? (board.steps[showing - 1]?.note ?? '')
     : tool
-      ? 'Tap the pitch to put it down.'
+      ? tool === 'line'
+        ? 'Press and drag to draw the line. A tap draws one right across.'
+        : 'Tap the pitch to put it down.'
       : board.items.length === 0
         ? 'Choose a player or some equipment, then tap the pitch.'
         : stage === 0
@@ -345,7 +378,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
                     }
                   }}
                 >
-                  {one.kind !== 'area' ? (
+                  {one.kind !== 'area' && one.kind !== 'line' ? (
                     <>
                       <circle cx={at.x} cy={at.y} r={size * (one.kind === 'ball' ? 0.36 : 0.62) * at.scale} fill="transparent" />
                       <circle className="ring" cx={at.x} cy={at.y} r={size * (one.kind === 'ball' ? 0.34 : one.kind === 'goal' ? 0.9 : 0.62) * at.scale} fill="#fff" fillOpacity={0.16} stroke="#fff" strokeWidth={size * 0.05} opacity={chosen || target ? 1 : 0} />
@@ -361,6 +394,17 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
               <title>Drag to change the size</title>
             </circle>
           ) : null}
+          {!playing && item?.kind === 'line'
+            ? ([['start', item.x, item.y], ['end', item.x + item.dx, item.y + item.dy]] as const).map(([what, endX, endY]) => {
+                const at = camera.at(endX, endY);
+                return (
+                  <g key={what} className="cursor-move" onPointerDown={(event) => down(event, what, item.id)}>
+                    <circle cx={at.x} cy={at.y} r={size * 0.5} fill="transparent" />
+                    <circle cx={at.x} cy={at.y} r={size * 0.22} fill="#fff" stroke="#111827" strokeWidth={size * 0.05} />
+                  </g>
+                );
+              })
+            : null}
           {!playing && stage > 0
             ? paths.map((one) => {
                 const at = camera.at(one.middle.x, one.middle.y);
@@ -447,7 +491,16 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
                 <Choice on={item.cones} onClick={() => change(item.id, { cones: !item.cones })}>Cones on the corners</Choice>
               </>
             ) : null}
-            {item.kind === 'area' || item.kind === 'cone' ? <Swatches label="Colour" value={item.colour} onChange={(colour) => change(item.id, { colour })} /> : null}
+            {item.kind === 'line' ? (
+              <>
+                <p className="text-sm text-white/80">About {Math.round(Math.hypot(item.dx, item.dy))} m long. Drag either end to change it.</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <Choice on={item.dotted} onClick={() => change(item.id, { dotted: true })}>Dotted</Choice>
+                  <Choice on={!item.dotted} onClick={() => change(item.id, { dotted: false })}>Solid</Choice>
+                </div>
+              </>
+            ) : null}
+            {item.kind === 'area' || item.kind === 'cone' || item.kind === 'line' ? <Swatches label="Colour" value={item.colour} onChange={(colour) => change(item.id, { colour })} /> : null}
             {step?.moves[item.id] && canMove(item) ? (
               <Button type="button" variant="outline" className="h-11 w-full" onClick={() => onChange(clearMove(saved, item.id, stage))}>Stay still in move {stage}</Button>
             ) : null}

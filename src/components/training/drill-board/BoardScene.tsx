@@ -158,6 +158,15 @@ function Shape({ item, spot, board, camera }: Drawn & { item: BoardItem; spot: V
         </>
       );
     }
+    case 'line': {
+      const ends = list([camera.at(x, y), camera.at(x + item.dx, y + item.dy)]);
+      return (
+        <>
+          <polyline points={ends} fill="none" stroke="transparent" strokeWidth={size * 0.6} strokeLinecap="round" />
+          <polyline points={ends} fill="none" stroke={item.colour} strokeWidth={size * 0.1} strokeLinecap="round" strokeDasharray={item.dotted ? `0 ${size * 0.24}` : undefined} />
+        </>
+      );
+    }
     case 'goal': {
       const goal = GOALS[item.size];
       const grow = Math.max(1, (size * 1.1) / goal.w);
@@ -241,7 +250,7 @@ function Cone({ x, y, unit, colour, camera }: { x: number; y: number; unit: numb
   );
 }
 
-const LAYER: Record<BoardItem['kind'], number> = { area: 0, ladder: 1, cone: 2, goal: 2, pole: 2, mannequin: 2, coach: 2, player: 2, ball: 3 };
+const LAYER: Record<BoardItem['kind'], number> = { area: 0, line: 1, ladder: 1, cone: 2, goal: 2, pole: 2, mannequin: 2, coach: 2, player: 2, ball: 3 };
 
 /** What is on the ground first, then whatever stands furthest away, so nearer things cover it. */
 export const drawingOrder = (board: DrillBoard, spots: Spots) =>

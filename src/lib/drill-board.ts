@@ -20,11 +20,13 @@ const Player = z.object({ ...place, kind: z.literal("player"), team: z.number().
 const Ball = z.object({ ...place, kind: z.literal("ball"), on: id.optional() });
 const Cone = z.object({ ...place, kind: z.literal("cone"), colour });
 const Area = z.object({ ...place, kind: z.literal("area"), w: z.number().min(1).max(120), h: z.number().min(1).max(120), colour, cones: z.boolean() });
+/** A line marked on the grass, from its place to `dx`, `dy` metres away: a halfway line, a channel or an offside line. */
+const Line = z.object({ ...place, kind: z.literal("line"), dx: z.number().min(-120).max(120), dy: z.number().min(-120).max(120), colour, dotted: z.boolean() });
 const Goal = z.object({ ...place, kind: z.literal("goal"), size: z.enum(["small", "youth", "full"]), turn: z.number() });
 const Ladder = z.object({ ...place, kind: z.literal("ladder"), turn: z.number() });
 const Plain = z.object({ ...place, kind: z.enum(["mannequin", "pole", "coach"]) });
 
-const BoardItem = z.discriminatedUnion("kind", [Player, Ball, Cone, Area, Goal, Ladder, Plain]);
+const BoardItem = z.discriminatedUnion("kind", [Player, Ball, Cone, Area, Line, Goal, Ladder, Plain]);
 export type BoardItem = z.infer<typeof BoardItem>;
 export type ItemKind = BoardItem["kind"];
 
@@ -238,7 +240,15 @@ export function playerNear(board: DrillBoard, spots: Spots, at: Vec): string | u
 export function put(board: DrillBoard, key: string, stage: number, wanted: Vec): DrillBoard {
   const item = board.items.find((one) => one.id === key);
   if (!item) return board;
-  const at = inside(board, item.kind === "area" ? { x: Math.min(wanted.x, board.pitch.w - item.w), y: Math.min(wanted.y, board.pitch.h - item.h) } : wanted);
+  const within = (at: number, reach: number, edge: number) => Math.max(Math.max(0, -reach), Math.min(edge - Math.max(0, reach), at));
+  const at = inside(
+    board,
+    item.kind === "area"
+      ? { x: within(wanted.x, item.w, board.pitch.w), y: within(wanted.y, item.h, board.pitch.h) }
+      : item.kind === "line"
+        ? { x: within(wanted.x, item.dx, board.pitch.w), y: within(wanted.y, item.dy, board.pitch.h) }
+        : wanted,
+  );
   const on = item.kind === "ball" ? playerNear(board, spotsAfter(board, stage), at) : undefined;
   if (stage === 0 || !canMove(item)) {
     return { ...board, items: board.items.map((one) => (one.id !== key ? one : one.kind === "ball" ? { ...one, ...at, on } : { ...one, ...at })) };
@@ -297,7 +307,7 @@ export function resize(board: DrillBoard, w: number, h: number, lines = board.pi
   const fit = <T extends Vec>(one: T): T => ({ ...one, ...inside(next, { x: one.x * kx, y: one.y * ky }) });
   return {
     ...next,
-    items: board.items.map((item) => (item.kind === "area" ? { ...fit(item), w: Math.max(1, round(item.w * kx)), h: Math.max(1, round(item.h * ky)) } : fit(item))),
+    items: board.items.map((item) => (item.kind === "area" ? { ...fit(item), w: Math.max(1, round(item.w * kx)), h: Math.max(1, round(item.h * ky)) } : item.kind === "line" ? { ...fit(item), dx: round(item.dx * kx), dy: round(item.dy * ky) } : fit(item))),
     steps: board.steps.map((step) => ({ ...step, moves: Object.fromEntries(Object.entries(step.moves).map(([key, move]) => [key, fit(move)])) })),
   };
 }
