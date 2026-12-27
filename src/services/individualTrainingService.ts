@@ -256,6 +256,7 @@ export class IndividualTrainingService {
           description,
           duration_minutes,
           difficulty_level,
+          board,
           drill_tags:drill_tag_assignments(
             tag:drill_tags(*)
           )

@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Disclosure } from "@/components/Disclosure";
+import { DrillStill } from "@/components/DrillDrawing";
 import { DrillPicker } from "@/components/DrillPicker";
 import { SegmentedControl, Stepper } from "@/components/native";
 import { SessionCare } from "@/components/SessionCare";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, getSessionPlan, type GetSessionPlanOutput, saveSessionPlan } from "@/lib/api.gen";
+import { type Drill, loadDrills } from "@/lib/drills";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
@@ -31,6 +33,7 @@ export default function SessionPlanScreen() {
   const [objectives, setObjectives] = useState("");
   const [intensity, setIntensity] = useState<Intensity>("none");
   const [rows, setRows] = useState<Row[]>([]);
+  const [library, setLibrary] = useState<Drill[]>([]);
   const [picking, setPicking] = useState(false);
   // The one drill open for changes.
   const [opened, setOpened] = useState<number | null>(null);
@@ -54,6 +57,20 @@ export default function SessionPlanScreen() {
       live = false;
     };
   }, [id]);
+
+  // The plan reads well without its pictures, so a library that can't be reached is not a problem worth telling anyone about.
+  useEffect(() => {
+    let live = true;
+    loadDrills()
+      .then((drills) => {
+        if (live) setLibrary(drills);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [picking]);
+  const boardOf = (row: Row) => (row.drillId ? library.find((drill) => drill.id === row.drillId)?.board : null) ?? null;
 
   const save = async () => {
     setBusy(true);
@@ -116,7 +133,9 @@ export default function SessionPlanScreen() {
 
             <View className="mt-group" />
             {rows.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">{edit ? "No drills yet." : "No drills have been added yet."}</Text> : null}
-            {rows.map((row, index) => (
+            {rows.map((row, index) => {
+              const board = boardOf(row);
+              return (
               <View key={`${row.drillId ?? row.name}-${index}`} className="border-t-hairline border-border">
                 <Pressable
                   accessibilityRole={edit || row.drillId ? "button" : undefined}
@@ -129,6 +148,7 @@ export default function SessionPlanScreen() {
                   className="min-h-[60px] flex-row items-center gap-item active:opacity-60"
                 >
                   <Text className="w-[24px] font-display text-[22px] leading-[28px] text-muted-foreground">{index + 1}</Text>
+                  {board ? <DrillStill board={board} /> : null}
                   <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground">{row.name}</Text>
                   <Text className="text-[15px] leading-[20px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
                     {row.minutes} min
@@ -169,7 +189,8 @@ export default function SessionPlanScreen() {
                   </View>
                 ) : null}
               </View>
-            ))}
+              );
+            })}
 
             {edit ? (
               <>

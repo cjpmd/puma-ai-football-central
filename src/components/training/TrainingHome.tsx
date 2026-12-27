@@ -117,12 +117,17 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-3xl font-bold text-white">Drill library</h1>
           {runsATeam ? (
-            <Button variant="outline" className="h-11" onClick={() => setNewDrill(true)}>
-              New drill
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button className="h-11" onClick={() => navigate('/drill-builder')}>
+                Draw a drill
+              </Button>
+              <Button variant="outline" className="h-11" onClick={() => setNewDrill(true)}>
+                Add a video or link
+              </Button>
+            </div>
           ) : null}
         </div>
-        <DrillLibraryBrowser />
+        <DrillLibraryBrowser canBuild={runsATeam} />
         {drillForm}
       </div>
     );
@@ -146,7 +151,8 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={() => setFromTemplate(true)}>Plans from a template</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setNewDrill(true)}>New drill</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/drill-builder')}>Draw a drill</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setNewDrill(true)}>Add a drill video or link</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>

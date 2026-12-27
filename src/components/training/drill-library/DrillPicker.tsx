@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { DrillStill } from '@/components/training/drill-board/DrillStill';
 import { DrillFinder } from './DrillFinder';
 import { findDrills, subjectsOf, useDrillLibrary } from './useDrillLibrary';
 
@@ -42,6 +43,7 @@ export function DrillPicker({ open, onOpenChange, picked, onPicked }: DrillPicke
                 onClick={() => onPicked(on ? picked.filter((one) => one.id !== drill.id) : [...picked, { id: drill.id, name: drill.name }])}
                 className="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-white/10"
               >
+                {drill.board ? <DrillStill board={drill.board} className="h-12 w-[4.5rem] shrink-0 rounded bg-[#2a7340]" /> : null}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-white">{drill.name}</span>
                   <span className="block truncate text-sm text-white/65">{drill.tags.map((tag) => tag.name).join(', ')}</span>

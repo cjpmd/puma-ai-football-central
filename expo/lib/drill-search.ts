@@ -1,6 +1,11 @@
 import type { ListDrillsOutput } from "./api.gen";
+import { type DrillBoard, ITEM_KINDS } from "./drill-board";
 
-export type Drill = ListDrillsOutput["drills"][number];
+type Sent = ListDrillsOutput["drills"][number];
+export type Drill = Sent & {
+  /** Its drawing, read once when the library arrives. */
+  board: DrillBoard | null;
+};
 
 /** Drills whose name, description or tags contain every word typed, and that carry the chosen tag when one is chosen. */
 export function filterDrills(drills: Drill[], search: string, tagId: string | null): Drill[] {
@@ -10,4 +15,15 @@ export function filterDrills(drills: Drill[], search: string, tagId: string | nu
     const text = [drill.name, drill.description ?? "", ...drill.tags.map((tag) => tag.name)].join(" ").toLowerCase();
     return words.every((word) => text.includes(word));
   });
+}
+
+/** The drawing the website sent with a drill, or null when there is none or it uses something this build can't draw. */
+export function drawingOf(drill: Pick<Sent, "drawing">): DrillBoard | null {
+  if (!drill.drawing) return null;
+  try {
+    const board = JSON.parse(drill.drawing) as DrillBoard;
+    return board.v === 1 && board.items.every((item) => ITEM_KINDS.includes(item.kind)) ? board : null;
+  } catch {
+    return null;
+  }
 }

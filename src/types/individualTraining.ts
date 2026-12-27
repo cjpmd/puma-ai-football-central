@@ -67,6 +67,8 @@ export interface IndividualSessionDrill {
     description?: string;
     duration_minutes?: number;
     difficulty_level?: string;
+    /** Its drawing, as saved. */
+    board?: unknown;
     drill_tags?: Array<{ id: string; name: string; color: string }>;
   };
 }

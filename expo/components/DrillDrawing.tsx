@@ -1,0 +1,172 @@
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import Svg, { Circle, G, Path, Polygon, Polyline, Text as Letter } from "react-native-svg";
+
+import { Button } from "@/components/ui/Button";
+import { type BoardItem, canMove, type DrillBoard, pathsOf, playerCount, playingTime, type Spots, spotsAfter, spotsAt } from "@/lib/drill-board";
+import { type Camera, cameraFor, drawingOrder, itemMarks, type Mark, pathMarks, pitchMarks } from "@/lib/drill-scene";
+
+const Marks = memo(function Marks({ marks }: { marks: Mark[] }) {
+  return marks.map((mark, index) => {
+    const paint = {
+      fill: mark.fill ?? "none",
+      ...(mark.fillOpacity === undefined ? {} : { fillOpacity: mark.fillOpacity }),
+      ...(mark.stroke ? { stroke: mark.stroke } : {}),
+      ...(mark.strokeOpacity === undefined ? {} : { strokeOpacity: mark.strokeOpacity }),
+      ...(mark.strokeWidth === undefined ? {} : { strokeWidth: mark.strokeWidth }),
+      ...(mark.dash ? { strokeDasharray: mark.dash } : {}),
+      ...(mark.round ? ({ strokeLinecap: "round", strokeLinejoin: "round" } as const) : {}),
+    };
+    switch (mark.mark) {
+      case "shape":
+        return <Polygon key={index} points={mark.points} {...paint} />;
+      case "stroke":
+        return <Polyline key={index} points={mark.points} {...paint} />;
+      case "circle":
+        return <Circle key={index} cx={mark.x} cy={mark.y} r={mark.r} {...paint} />;
+      case "path":
+        return <Path key={index} d={mark.d} {...(mark.transform ? { transform: mark.transform } : {})} {...paint} />;
+      case "letter":
+        // Middle baselines differ between iOS and Android, so the letter is set down by hand.
+        return (
+          <Letter key={index} x={mark.x} y={mark.y + mark.size * 0.36} fontSize={mark.size} fontWeight="700" textAnchor="middle" fill={mark.fill ?? "#ffffff"}>
+            {mark.text}
+          </Letter>
+        );
+      case "group":
+        return (
+          <G key={index} transform={mark.transform}>
+            <Marks marks={mark.marks} />
+          </G>
+        );
+    }
+  });
+});
+
+/** A player, coach or ball is drawn once, in the middle, and then only slid about: redrawing every shirt sixty times a second would stutter. */
+const Mover = memo(function Mover({ board, camera, item, x, y }: { board: DrillBoard; camera: Camera; item: BoardItem; x: number; y: number }) {
+  const { w, h } = board.pitch;
+  const marks = useMemo(() => itemMarks(board, camera, item, { x: w / 2, y: h / 2 }), [board, camera, item, w, h]);
+  return (
+    <G transform={`translate(${(x - w / 2).toFixed(2)},${(y - h / 2).toFixed(2)})`}>
+      <Marks marks={marks} />
+    </G>
+  );
+});
+
+function Things({ board, camera, spots }: { board: DrillBoard; camera: Camera; spots: Spots }) {
+  const still = useMemo(() => {
+    const start = spotsAfter(board, 0);
+    return drawingOrder(board, start)
+      .filter((item) => !canMove(item))
+      .flatMap((item) => itemMarks(board, camera, item, start[item.id]!));
+  }, [board, camera]);
+  return (
+    <>
+      <Marks marks={still} />
+      {drawingOrder(board, spots)
+        .filter(canMove)
+        .map((item) => {
+          const spot = spots[item.id];
+          return spot ? <Mover key={item.id} board={board} camera={camera} item={item} x={spot.x} y={spot.y} /> : null;
+        })}
+    </>
+  );
+}
+
+function useDrawing(board: DrillBoard) {
+  return useMemo(() => {
+    const camera = cameraFor(board, 0);
+    const { x, y, w, h } = camera.box;
+    return { camera, viewBox: `${x} ${y} ${w} ${h}`, shape: w / h, pitch: pitchMarks(board, camera), paths: board.steps.map((_, index) => pathMarks(board, camera, pathsOf(board, index))) };
+  }, [board]);
+}
+
+/** A small picture of a drill for a list. Decoration to a screen reader: the row beside it says the name. */
+export const DrillStill = memo(function DrillStill({ board, width = 76 }: { board: DrillBoard; width?: number }) {
+  const { camera, viewBox, pitch, paths } = useDrawing(board);
+  const spots = useMemo(() => spotsAfter(board, 0), [board]);
+  return (
+    <View className="overflow-hidden rounded-control" style={{ width, height: width * 0.66, backgroundColor: "#2a7340" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width="100%" height="100%" viewBox={viewBox} pointerEvents="none">
+        <Marks marks={pitch} />
+        {paths[0] ? <Marks marks={paths[0]} /> : null}
+        <Things board={board} camera={camera} spots={spots} />
+      </Svg>
+    </View>
+  );
+});
+
+/** A drill to watch: play it, go to any move, or slow it down. */
+export function DrillPlayer({ board }: { board: DrillBoard }) {
+  const { camera, viewBox, shape, pitch, paths } = useDrawing(board);
+  const length = playingTime(board);
+  const [playing, setPlaying] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [time, setTime] = useState(0);
+  const clock = useRef(0);
+
+  useEffect(() => {
+    if (!playing || length <= 0) return;
+    let frame = 0;
+    let last: number | null = null;
+    const tick = (now: number) => {
+      // The app comes back from the background with a long gap: carry on from where it was.
+      clock.current += (Math.min(100, last === null ? 0 : now - last) / 1000) * (slow ? 0.5 : 1);
+      last = now;
+      if (clock.current > length + 0.8) clock.current = 0;
+      setTime(Math.min(length, clock.current));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, length, slow]);
+
+  const { spots, step } = length > 0 ? spotsAt(board, time) : { spots: spotsAfter(board, 0), step: 0 };
+  const go = (index: number) => {
+    setPlaying(false);
+    clock.current = board.steps.slice(0, index).reduce((sum, one) => sum + one.seconds, 0);
+    setTime(clock.current);
+  };
+  return (
+    <View className="overflow-hidden rounded-card bg-card">
+      <View accessible accessibilityRole="image" accessibilityLabel={`Drill with ${playerCount(board)} players and ${board.steps.length} moves`} style={{ aspectRatio: Math.max(0.8, shape), backgroundColor: "#2a7340" }}>
+        <Svg width="100%" height="100%" viewBox={viewBox} pointerEvents="none">
+          <Marks marks={pitch} />
+          {paths[step] ? <Marks marks={paths[step]} /> : null}
+          <Things board={board} camera={camera} spots={spots} />
+        </Svg>
+      </View>
+      {length > 0 ? (
+        <View className="gap-stack p-item">
+          {/* Two lines are kept free, so the buttons stay put as the words change. */}
+          <Text className="min-h-[44px] text-[17px] leading-[22px] text-foreground" accessibilityLiveRegion={playing ? "none" : "polite"}>
+            {board.steps[step]?.note ?? ""}
+          </Text>
+          <View className="flex-row gap-stack">
+            <Button className="flex-1" onPress={() => setPlaying(!playing)}>
+              {playing ? "Pause" : "Play"}
+            </Button>
+            <Button variant="tinted" className="flex-1" accessibilityState={{ selected: slow }} onPress={() => setSlow(!slow)}>
+              {slow ? "Normal speed" : "Slow down"}
+            </Button>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {board.steps.map((one, index) => (
+              <Pressable
+                key={one.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Go to move ${index + 1}`}
+                accessibilityState={{ selected: index === step }}
+                onPress={() => go(index)}
+                className={`min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-4 ${index === step ? "bg-primary" : "bg-secondary active:bg-primary/15"}`}
+              >
+                <Text className={index === step ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>{index + 1}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+    </View>
+  );
+}

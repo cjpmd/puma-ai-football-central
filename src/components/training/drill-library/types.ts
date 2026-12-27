@@ -1,3 +1,5 @@
+import type { DrillBoard } from '@/lib/drill-board';
+
 export interface DrillTag {
   id: string;
   name: string;
@@ -21,6 +23,8 @@ export interface DrillWithRelations {
   player_tips: string[] | null;
   variations: string[] | null;
   equipment: string[] | null;
+  /** The drill drawn on the pitch, when a coach has made one. */
+  board: DrillBoard | null;
   tags: DrillTag[];
   drill_media: DrillMedia[];
 }
