@@ -68,4 +68,4 @@
 - [ ] Alerts sent by the club (new event, availability request) reaching the new phone app — waits on: the Apple push key (APNS_KEY_ID, APNS_TEAM_ID, APNS_AUTH_KEY) stored in the backend, the push capability switched on in the iPhone build (expo-notifications plugin in expo/app.json, needs a paid Apple developer team), and for Android a Firebase project (google-services.json in the app, FIREBASE_SERVICE_ACCOUNT in the backend). Also: the 15-minute job (process-scheduled-notifications) calls the backend without a key, so its reminders are refused
 - [ ] Privacy policy wording — waits on the owner: the organisation's legal name, a contact address for privacy requests, and a review of the text
 - [ ] Store listing and submission — needs paid Apple and Google developer accounts; Google Play also asks for a public page where people can request account deletion
-- [ ] Going live with `20270103100000_only_their_own.sql`, then the `enhanced-notification-scheduler` function, then publish
+- [x] `20270103110000_only_their_own.sql` and the `enhanced-notification-scheduler` function are live (27 December 2026)
