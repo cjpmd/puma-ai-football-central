@@ -368,7 +368,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Check for timeout specifically
       const isTimeout = error.message?.includes('statement timeout') || error.message?.includes('timeout');
       toast({
-        title: isTimeout ? 'Connection slow' : 'Profile fetch failed',
+        title: isTimeout ? 'Connection slow' : "Your profile didn't load",
         description: isTimeout ? 'Loading your profile is taking longer than expected...' : error.message,
         variant: isTimeout ? 'default' : 'destructive',
       });
@@ -529,7 +529,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error: any) {
       logger.error('Error in fetchTeams:', error);
       toast({
-        title: 'Teams fetch failed',
+        title: "Your teams didn't load",
         description: error.message,
         variant: 'destructive',
       });
@@ -592,7 +592,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error: any) {
       logger.error('Error fetching clubs:', error.message);
       toast({
-        title: 'Clubs fetch failed',
+        title: "Your clubs didn't load",
         description: error.message,
         variant: 'destructive',
       });
@@ -680,7 +680,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Check for timeout specifically
       const isTimeout = error.message?.includes('statement timeout') || error.message?.includes('timeout');
       toast({
-        title: isTimeout ? 'Connection slow' : 'Connected players fetch failed',
+        title: isTimeout ? 'Connection slow' : "Your players didn't load",
         description: isTimeout ? 'Loading your account is taking longer than expected. Please wait...' : error.message,
         variant: isTimeout ? 'default' : 'destructive',
       });

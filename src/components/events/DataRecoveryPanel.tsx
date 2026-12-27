@@ -195,7 +195,7 @@ export const DataRecoveryPanel: React.FC = () => {
 
         {searchResults && (
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="h-auto w-full flex-wrap justify-start">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="selections">Current Selections</TabsTrigger>
               <TabsTrigger value="recovery">Stats Recovery</TabsTrigger>

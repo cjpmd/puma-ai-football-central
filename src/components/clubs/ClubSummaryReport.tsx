@@ -68,22 +68,6 @@ export const ClubSummaryReport: React.FC<ClubSummaryReportProps> = ({ clubId, cl
         if (row.teams) teamMap.set(row.teams.id, row.teams);
       });
 
-      // Self-heal: backfill missing club_teams rows
-      const linkedIds = new Set((clubTeamsLink || []).map((r: any) => r.team_id));
-      const missingLinks = [...teamMap.keys()].filter(id => !linkedIds.has(id));
-      if (missingLinks.length > 0) {
-        try {
-          await supabase
-            .from('club_teams')
-            .upsert(
-              missingLinks.map(team_id => ({ club_id: clubId, team_id })),
-              { onConflict: 'club_id,team_id', ignoreDuplicates: true }
-            );
-        } catch (e) {
-          logger.warn('club_teams backfill skipped', e);
-        }
-      }
-
       const clubTeams = [...teamMap.values()].map(t => ({ team_id: t.id, teams: t }));
       const teamIds = clubTeams.map(ct => ct.team_id);
       const totalTeams = teamIds.length;
@@ -92,7 +76,7 @@ export const ClubSummaryReport: React.FC<ClubSummaryReportProps> = ({ clubId, cl
       const { data: players, error: playersError } = await supabase
         .from('players')
         .select('id, team_id')
-        .in('team_id', teamIds.length > 0 ? teamIds : ['no-teams']);
+        .in('team_id', teamIds.length > 0 ? teamIds : ['00000000-0000-0000-0000-000000000000']);
 
       if (playersError) throw playersError;
 

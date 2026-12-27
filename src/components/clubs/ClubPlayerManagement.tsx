@@ -89,22 +89,6 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
         if (row.teams) teamMap.set(row.teams.id, row.teams);
       });
 
-      // Self-heal: backfill missing club_teams rows so other queries stay consistent
-      const linkedIds = new Set((clubTeamsLink || []).map((r: any) => r.team_id));
-      const missingLinks = [...teamMap.keys()].filter(id => !linkedIds.has(id));
-      if (missingLinks.length > 0) {
-        try {
-          await supabase
-            .from('club_teams')
-            .upsert(
-              missingLinks.map(team_id => ({ club_id: clubId, team_id })),
-              { onConflict: 'club_id,team_id', ignoreDuplicates: true }
-            );
-        } catch (e) {
-          logger.warn('club_teams backfill skipped', e);
-        }
-      }
-
       // Shape into the prior `clubTeams` structure used downstream
       const clubTeams = [...teamMap.values()].map(t => ({ team_id: t.id, teams: t }));
 
