@@ -20811,7 +20811,7 @@
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
     "src/lib/privacy-policy.ts": "sha256:3c9395f20e3849086530535f12d2f35de45c51e3a14f0ae42007e3bd499116f1",
-    "src/lib/session-care.ts": "sha256:9e49fe4b9eb4e013a05df64e1d4a289705afd58fb5c85dfa5745565c2cb486a1",
+    "src/lib/session-care.ts": "sha256:794e02a1754ef383fb4a67056d6b06589940cb4f954581056d0df88dbf4fad8e",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/tracker-file.ts": "sha256:bb004babfc3de6dd0b7bacf50c49567c31f8d1a6364406d967384f746d6c0967",

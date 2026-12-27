@@ -19,7 +19,13 @@ describe('heading limits by nation', () => {
   it('gives no number for Wales where its rules give none per session', () => {
     expect(headingLimit(12, 'wales').headers).toBeNull();
     expect(headingLimit(12, 'wales').words).toContain('four headers in a row');
-    expect(headingLimit(15, 'wales').words).toContain('Check the FA of Wales');
+    for (const age of [14, 15, 17, 18]) expect(headingLimit(age, 'wales')).toMatchObject({ none: false, headers: null, words: expect.stringContaining('ten minutes') });
+    expect(headingLimit(18, 'wales').words).toContain("haven't found a limit for adults");
+  });
+  it("says a deliberate header is a free kick in England's grassroots matches, and nowhere else", () => {
+    expect(headingLimit(11, 'england').words).toContain('free kick');
+    expect(headingLimit(12, 'england').words).not.toContain('free kick');
+    for (const nation of ['scotland', 'wales', 'northern_ireland', null] as const) expect(headingLimit(11, nation).words).not.toContain('free kick');
   });
   it('leaves Scotland, and clubs that have not said, as they were', () => {
     for (const age of [11, 12, 13, 15, 17, 18]) expect(headingLimit(age, 'scotland')).toEqual(headingLimit(age));
