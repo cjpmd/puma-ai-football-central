@@ -20,6 +20,7 @@ import { isEventPast, formatTime } from '@/utils/eventUtils';
 import { useToast } from '@/hooks/use-toast';
 import { startingFormation } from '@/utils/formationUtils';
 import { supabase } from '@/integrations/supabase/client';
+import { useRunsTeam } from '@/components/training/useTrainingPlayers';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClubContext } from '@/contexts/ClubContext';
 import { useTeamContext } from '@/contexts/TeamContext';
@@ -273,6 +274,7 @@ export default function CalendarEventsMobile() {
   const pendingCloseActionRef = React.useRef<(() => void) | null>(null);
   const { toast } = useToast();
   const { user, profile, teams: authTeams, allTeams } = useAuth();
+  const runsTeam = useRunsTeam();
   const { filteredTeams: teams } = useClubContext();
   const { currentTeam, viewMode, availableTeams } = useTeamContext();
   const { hasPermission } = useAuthorization();
@@ -289,19 +291,10 @@ export default function CalendarEventsMobile() {
   };
 
   // Check if user can create events (admin or manager roles only)
-  const canCreateEvents = () => {
-    if (!profile?.roles) return false;
-    const allowedRoles = ['global_admin', 'club_admin', 'manager', 'team_manager'];
-    return profile.roles.some(role => allowedRoles.includes(role));
-  };
+  const canCreateEvents = () => (allTeams ?? authTeams ?? []).some((team) => runsTeam?.(team.id));
 
-  // Check if user can edit events (not parent or player)
-  const canEditEvents = () => {
-    if (!profile?.roles) return false;
-    // Allow editing if user has any management/coaching roles
-    const canEditRoles = ['global_admin', 'club_admin', 'manager', 'team_manager', 'coach', 'staff'];
-    return profile.roles.some(role => canEditRoles.includes(role));
-  };
+  // From their role in the event's own team: someone can coach one team and be a parent in another.
+  const canEditEvents = () => !!selectedEvent && !!runsTeam?.(selectedEvent.team_id);
 
   useEffect(() => {
     setEventsServerOffset(0);
@@ -1050,7 +1043,7 @@ export default function CalendarEventsMobile() {
   const getUserRelevantTimeDisplay = (event: DatabaseEvent): string => {
     const context = eventTimeContexts[event.id];
     if (!context) {
-      return event.start_time || 'TBD';
+      return event.start_time?.slice(0, 5) || 'TBD';
     }
 
     // Always show the user's specific time, never "Multiple Times"

@@ -199,7 +199,7 @@ export const ClubCalendarEvents: React.FC<ClubCalendarEventsProps> = ({
 
   const formatDate = (dateStr: string) => {
     try {
-      return format(new Date(dateStr), 'EEE, MMM d, yyyy');
+      return format(new Date(dateStr), 'EEE, d MMM yyyy');
     } catch (error) {
       return dateStr;
     }

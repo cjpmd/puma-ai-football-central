@@ -160,7 +160,7 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
   };
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString('en-GB', {
       weekday: 'short',
       month: 'short',
       day: 'numeric'

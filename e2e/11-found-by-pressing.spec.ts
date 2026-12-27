@@ -1,0 +1,72 @@
+import { expect, test } from "playwright/test";
+import { as, day, DESK, direct, kept, ok, PHONE } from "./people";
+
+// Faults found by pressing every button as every kind of person, kept from coming back.
+
+test("staff notes reach the staff and nobody else", async () => {
+  const eventId = kept.get("match"), words = "Tired legs, keep this between us";
+  await ok("coach", "POST", "match-report", { eventId, teams: [{ number: 1, scored: 2, conceded: 1, playerOfMatchId: null }], coachNotes: "A good win", staffNotes: words });
+  expect((await ok("coach", "GET", "match", { eventId })).staffNotes).toBe(words);
+  for (const who of ["parent", "player", "stranger"]) {
+    expect((await direct(who, `event_staff_notes?select=*`)).body, who).toEqual([]);
+    expect((await direct(who, `events?id=eq.${eventId}&select=*`)).text, who).not.toContain(words);
+    expect((await direct(who, "event_staff_notes", { method: "POST", body: { event_id: eventId, notes: "mine" } })).status, who).toBeGreaterThanOrEqual(400);
+  }
+});
+
+test("only whoever runs the team is offered its Edit, Delete and Add", async ({ browser }) => {
+  for (const size of [DESK, PHONE]) for (const [who, runs] of [["parent", false], ["player", false], ["coach", true]] as const) {
+    const { page, context, problems } = await as(browser, who, size);
+    await page.goto(size === DESK ? "/calendar" : `/calendar?eventId=${kept.get("match")}`);
+    await expect(page.getByText(/E2E Rovers|Rovers/i).first()).toBeVisible({ timeout: 20_000 });
+    if (size === DESK) {
+      await expect(page.getByRole("button", { name: "Add Event" })).toHaveCount(runs ? 1 : 0);
+      if (runs) await expect(page.getByTitle("Delete Event").first()).toBeVisible(); else { await page.waitForTimeout(1500); await expect(page.getByTitle(/Edit Event|Delete Event|Match Report/)).toHaveCount(0); }
+    } else await expect(page.getByRole("button", { name: "SETUP" })).toHaveCount(runs ? 1 : 0);
+    expect(problems).toEqual([]);
+    await context.close();
+  }
+});
+
+test("a new player's shirt name and sizes are saved with them", async ({ browser }) => {
+  const team_id = kept.get("team"), number = String(100 + (Date.now() % 800));
+  const items = await direct("manager", `team_kit_items?team_id=eq.${team_id}&select=name`);
+  if (!items.body.length) await direct("manager", "team_kit_items", { method: "POST", body: { team_id, name: "Home shirt", category: "shirt", kit_type: "playing", available_sizes: ["YM", "YL"] } });
+  const { page, context, problems } = await as(browser, "manager");
+  await page.goto("/players");
+  await page.getByRole("button", { name: "Add Player" }).first().click();
+  const window = page.getByRole("dialog");
+  await window.getByLabel("First Name").fill("Kit"); await window.getByLabel("Surname").fill("Tester");
+  await window.getByLabel(/Date of Birth/i).fill("2012-03-04"); await window.getByLabel(/Squad Number/i).fill(number);
+  await expect(window.getByLabel("Name on Shirt")).toHaveValue("Tester");
+  await window.getByLabel("Name on Shirt").fill("KT");
+  await window.getByRole("combobox").last().click(); await page.getByRole("option").last().click();
+  await window.getByRole("button", { name: "Add Player" }).click();
+  await expect.poll(async () => (await direct("manager", `players?squad_number=eq.${number}&team_id=eq.${team_id}&select=kit_sizes`)).body[0]?.kit_sizes?.nameOnShirt).toBe("KT");
+  const saved = (await direct("manager", `players?squad_number=eq.${number}&team_id=eq.${team_id}&select=id,kit_sizes`)).body[0];
+  expect(Object.keys(saved.kit_sizes).length).toBeGreaterThan(1);
+  expect(problems).toEqual([]);
+  await context.close();
+});
+
+test("own training opens at once, for the family and the coach", async () => {
+  const mine = kept.get("player1"), notMine = kept.get("player5");
+  const plan = (who: string, player_id: string, visibility = "coach") => direct(who, "individual_training_plans", { method: "POST", body: { player_id, title: "Rules check", start_date: day(0), end_date: day(7), visibility, plan_type: "self" } });
+  const whole = "id,individual_training_sessions(id,individual_session_drills(id),individual_session_completions(id))";
+  const own = await plan("parent", mine); expect(own.status).toBe(201);
+  const hidden = await plan("parent", mine, "private"); expect(hidden.status).toBe(201);
+  expect((await plan("parent", notMine)).status).toBe(403);
+  const id = own.body[0].id;
+  expect((await direct("parent", "individual_training_sessions", { method: "POST", body: { plan_id: id, title: "Wall" } })).status).toBe(201);
+  const began = Date.now();
+  expect((await direct("parent", `individual_training_plans?id=eq.${id}&select=${whole}`)).body[0].individual_training_sessions).toHaveLength(1);
+  expect(Date.now() - began, "the rules are nested again").toBeLessThan(1500);
+  expect((await direct("coach", `individual_training_plans?id=eq.${id}&select=${whole}`)).body[0].individual_training_sessions).toHaveLength(1);
+  expect((await direct("coach", `individual_training_plans?id=eq.${hidden.body[0].id}`)).body).toEqual([]);
+  for (const who of ["stranger", "player"]) {
+    expect((await direct(who, `individual_training_plans?id=eq.${id}`)).body, who).toEqual([]);
+    expect((await direct(who, `individual_training_sessions?plan_id=eq.${id}`)).body, who).toEqual([]);
+    expect((await direct(who, "individual_plan_assignments", { method: "POST", body: { plan_id: id, assigned_by: kept.get("coachId") } })).status, who).toBe(403);
+  }
+  for (const one of [id, hidden.body[0].id]) await direct("parent", `individual_training_plans?id=eq.${one}`, { method: "DELETE" });
+});

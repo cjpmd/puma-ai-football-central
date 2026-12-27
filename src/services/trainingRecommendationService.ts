@@ -147,7 +147,7 @@ export class TrainingRecommendationService {
     // Fetch recent event notes
     const { data: recentEvents = [] } = await supabase
       .from('events')
-      .select('coach_notes, staff_notes, training_notes')
+      .select('coach_notes, training_notes, event_staff_notes(notes)')
       .eq('team_id', teamId)
       .order('date', { ascending: false })
       .limit(eventWindow);
@@ -166,7 +166,7 @@ export class TrainingRecommendationService {
     const recentNotes: string[] = [];
     recentEvents!.forEach(event => {
       if (event.coach_notes) recentNotes.push(event.coach_notes);
-      if (event.staff_notes) recentNotes.push(event.staff_notes);
+      if (event.event_staff_notes?.notes) recentNotes.push(event.event_staff_notes.notes);
       if (event.training_notes) recentNotes.push(event.training_notes);
     });
 

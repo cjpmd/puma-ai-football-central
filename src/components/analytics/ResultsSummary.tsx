@@ -579,7 +579,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
                         <>
                           <TableCell rowSpan={selectedTeam === 'all' ? result.teams.length : 1} className="border-r">
                             <div className="font-medium">
-                              {format(new Date(result.date), 'MMM dd, yyyy')}
+                              {format(new Date(result.date), 'd MMM yyyy')}
                             </div>
                           </TableCell>
                           <TableCell rowSpan={selectedTeam === 'all' ? result.teams.length : 1} className="border-r">

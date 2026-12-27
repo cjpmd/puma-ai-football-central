@@ -115,11 +115,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex h-16 shrink-0 items-center border-b border-white/10 px-6">
         <div className="flex items-center gap-3">
           <img 
-            src="/lovable-uploads/0e7b2d9e-64e2-46da-8a4f-01a3e2cd50df.png" 
-            alt="Team Manager Logo" 
+            src="/brand/stopwatch-mark.svg" 
+            alt="" 
             className="w-8 h-8"
           />
-          <h1 className="text-xl font-bold text-white">Team Manager</h1>
+          <h1 className="text-xl font-bold text-white">Origin Sports</h1>
         </div>
       </div>
       <ScrollArea className="flex-1">

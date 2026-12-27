@@ -3,6 +3,7 @@ import { Edit, Users, Trophy, Trash2, ClipboardList, Gamepad2 } from 'lucide-rea
 import { DatabaseEvent } from '@/types/event';
 import { useTeamPrivacy } from '@/hooks/useTeamPrivacy';
 import { useEffectiveRole } from '@/hooks/useEffectiveRole';
+import { useRunsTeam } from '@/components/training/useTrainingPlayers';
 
 interface EventActionButtonsProps {
   event: DatabaseEvent;
@@ -30,7 +31,9 @@ export const EventActionButtons: React.FC<EventActionButtonsProps> = ({
   size = 'xs'
 }) => {
   const { settings } = useTeamPrivacy(event.team_id);
-  const { isRestrictedParent, isRestrictedPlayer, currentView } = useEffectiveRole();
+  const { isRestrictedParent, isRestrictedPlayer } = useEffectiveRole();
+  // Changing an event is for whoever runs that very team: a coach elsewhere is a parent here.
+  const runsIt = useRunsTeam()?.(event.team_id) ?? false;
   const isTrainingEvent = event.event_type === 'training';
   const isMatchEvent = event.event_type === 'match' || event.event_type === 'friendly' || event.event_type === 'fixture';
 
@@ -38,12 +41,6 @@ export const EventActionButtons: React.FC<EventActionButtonsProps> = ({
   const buttonClass = size === 'xs' ? "h-6 w-6 p-0" : size === 'sm' ? "h-8 w-8 p-0" : "";
   const iconClass = size === 'xs' ? "h-3 w-3" : "h-4 w-4";
   const isFullSize = size === 'md';
-
-  // Only apply restrictions if user is a restricted parent (parent without staff access)
-  const shouldShowButton = (buttonType: keyof typeof settings) => {
-    if (!isRestrictedParent) return true;
-    return !settings[buttonType];
-  };
 
   // Check visibility for Game Day button (respects both parent and player settings)
   const shouldShowGameDay = () => {
@@ -63,7 +60,7 @@ export const EventActionButtons: React.FC<EventActionButtonsProps> = ({
 
   return (
     <div className={containerClass}>
-      {shouldShowButton('hideEditButtonFromParents') && (
+      {runsIt && (
         <Button
           variant={isFullSize ? "default" : "ghost"}
           size="sm"
@@ -89,8 +86,8 @@ export const EventActionButtons: React.FC<EventActionButtonsProps> = ({
         </Button>
       )}
       
-      {/* Match Report button - always show for match types but disabled before completion */}
-      {matchType && shouldShowButton('hideMatchReportFromParents') && (
+      {/* Match Report: written by the staff, once the match is over */}
+      {matchType && runsIt && (
         <Button
           variant="ghost"
           size="sm"
@@ -130,7 +127,7 @@ export const EventActionButtons: React.FC<EventActionButtonsProps> = ({
         </Button>
       )}
       
-      {shouldShowButton('hideDeleteButtonFromParents') && (
+      {runsIt && (
         <Button
           variant="ghost"
           size="sm"

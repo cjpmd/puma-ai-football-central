@@ -129,7 +129,7 @@ export const ClubCalendar: React.FC<ClubCalendarProps> = ({
   };
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString('en-GB', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -139,7 +139,7 @@ export const ClubCalendar: React.FC<ClubCalendarProps> = ({
 
   const formatTime = (timeStr?: string) => {
     if (!timeStr) return '';
-    return new Date(`2000-01-01T${timeStr}`).toLocaleTimeString('en-US', {
+    return new Date(`2000-01-01T${timeStr}`).toLocaleTimeString('en-GB', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true

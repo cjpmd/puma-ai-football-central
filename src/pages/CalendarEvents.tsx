@@ -47,6 +47,8 @@ export default function CalendarEvents() {
   const { filteredTeams: teams } = useClubContext();
   const { currentTeam, viewMode: teamViewMode, setCurrentTeam, setViewMode: setTeamViewMode, availableTeams } = useTeamContext();
 
+  const addsEvents = (allTeams ?? authTeams ?? []).some((team) => runsTeam?.(team.id));
+
   // Derive selectedTeam from TeamContext
   const selectedTeam = teamViewMode === 'all' ? 'all' : (currentTeam?.id || 'all');
 
@@ -347,14 +349,16 @@ export default function CalendarEvents() {
                   </Badge>
                 </div>
                 <CardDescription className="text-base">
-                  Manage your team's schedule and events
+                  {addsEvents ? "Manage your team's schedule and events" : 'Training, matches and everything else coming up'}
                 </CardDescription>
               </div>
               <div className="flex gap-2">
-                <Button onClick={() => setShowEventForm(true)} size="lg">
-                  <Plus className="h-5 w-5 mr-2" />
-                  Add Event
-                </Button>
+                {addsEvents && (
+                  <Button onClick={() => setShowEventForm(true)} size="lg">
+                    <Plus className="h-5 w-5 mr-2" />
+                    Add Event
+                  </Button>
+                )}
               </div>
             </div>
           </CardHeader>
@@ -441,8 +445,8 @@ export default function CalendarEvents() {
                   <div>
                     <p className="font-medium">{nextEvent.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      {format(new Date(nextEvent.date), 'EEEE, MMM dd')} 
-                      {nextEvent.start_time && ` at ${nextEvent.start_time}`}
+                      {format(new Date(nextEvent.date), 'EEEE, d MMM')} 
+                      {nextEvent.start_time && ` at ${nextEvent.start_time.slice(0, 5)}`}
                     </p>
                     {nextEvent.location && (
                       <p className="text-sm text-muted-foreground">📍 {nextEvent.location}</p>
@@ -497,7 +501,7 @@ export default function CalendarEvents() {
                         <p className="font-medium text-sm text-slate-900 truncate">{event.title}</p>
                         <p className="text-xs text-slate-500">
                           {format(new Date(event.date), 'EEE, d MMM yyyy')}
-                          {event.start_time && ` · ${event.start_time}`}
+                          {event.start_time && ` · ${event.start_time.slice(0, 5)}`}
                           {event.location && ` · ${event.location}`}
                         </p>
                       </div>
@@ -534,14 +538,16 @@ export default function CalendarEvents() {
               <h3 className="font-semibold mb-2">No Events Found</h3>
               <p className="text-muted-foreground mb-4">
                 {events.length === 0 && individualTrainingSessions.length === 0
-                  ? "You haven't created any events yet. Get started by adding your first event!"
+                  ? addsEvents ? "You haven't created any events yet. Get started by adding your first event!" : 'The coach has not added anything yet.'
                   : "No events match your current filters. Try adjusting your search criteria."
                 }
               </p>
-              <Button onClick={() => setShowEventForm(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Your First Event
-              </Button>
+              {addsEvents && events.length === 0 && (
+                <Button onClick={() => setShowEventForm(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Your First Event
+                </Button>
+              )}
             </CardContent>
           </Card>
         ) : (

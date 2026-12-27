@@ -372,7 +372,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                     <div className="space-y-3">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <p className="text-lg font-medium text-primary">
-                          {format(new Date(event.date), 'EEEE, MMM dd, yyyy')}
+                          {format(new Date(event.date), 'EEEE, d MMM yyyy')}
                         </p>
                         
                         {eventTimeContexts[event.id] && (
@@ -508,7 +508,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
             <CardContent className="pt-0 flex-1 flex flex-col">
               <div className="flex-1 space-y-2">
                 <p className="text-sm text-muted-foreground">
-                  {format(new Date(event.date), 'MMM dd, yyyy')}
+                  {format(new Date(event.date), 'd MMM yyyy')}
                 </p>
                 
                 {/* Time Display - now shows team-specific times */}
@@ -568,49 +568,18 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                 )}
               </div>
               
-              <div className="flex flex-wrap gap-1 mt-3 pt-3 border-t">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => onEditEvent(event)}
-                  title="Edit Event"
-                >
-                  <Edit className="h-3 w-3" />
-                </Button>
-                
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => onTeamSelection(event)}
-                  title="Team Selection"
-                >
-                  <Users className="h-3 w-3" />
-                </Button>
-                
-                {completed && matchType && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0"
-                    onClick={() => onPostGameEdit(event)}
-                    title="Post-Game Editor"
-                  >
-                    <Trophy className="h-3 w-3" />
-                  </Button>
-                )}
-                
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-                  onClick={() => onDeleteEvent(event.id)}
-                  title="Delete Event"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
+              <EventActionButtons
+                event={event}
+                completed={completed}
+                matchType={matchType}
+                onEditEvent={onEditEvent}
+                onTeamSelection={onTeamSelection}
+                onPostGameEdit={onPostGameEdit}
+                onDeleteEvent={onDeleteEvent}
+                onTrainingPack={setSelectedTrainingPack}
+                onGameDay={(event) => navigate(`/game-day/${event.id}`)}
+                size="sm"
+              />
             </CardContent>
           </Card>
             );
@@ -686,7 +655,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                   <CardContent className="pt-0 flex-1 flex flex-col">
                     <div className="flex-1 space-y-2">
                       <p className="text-sm text-muted-foreground">
-                        {format(new Date(event.date), 'MMM dd, yyyy')}
+                        {format(new Date(event.date), 'd MMM yyyy')}
                       </p>
                       
                       {teamScores.length > 0 && matchType && (
@@ -739,12 +708,12 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
           <CardContent className="pt-0 flex-1 flex flex-col">
             <div className="flex-1 space-y-2">
               <p className="text-sm text-purple-700">
-                {format(new Date(session.date), 'MMM dd, yyyy')}
+                {format(new Date(session.date), 'd MMM yyyy')}
               </p>
               
               {session.start_time && (
                 <p className="text-sm text-purple-600">
-                  🕐 {session.start_time}
+                  🕐 {session.start_time.slice(0, 5)}
                 </p>
               )}
               

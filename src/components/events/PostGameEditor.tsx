@@ -33,7 +33,6 @@ interface EventData {
   scores?: any;
   player_of_match_id?: string | null;
   coach_notes?: string | null;
-  staff_notes?: string | null;
 }
 
 interface Player {
@@ -105,9 +104,13 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
       
       const { data: eventData, error: eventError } = await supabase
         .from('events')
-        .select('id, title, date, start_time, team_id, opponent, scores, player_of_match_id, coach_notes, staff_notes')
+        .select('id, title, date, start_time, team_id, opponent, scores, player_of_match_id, coach_notes')
         .eq('id', eventId)
         .single();
+      // Kept apart from the event, which families can read.
+      const staffOnly = await supabase.from('event_staff_notes').select('notes').eq('event_id', eventId).maybeSingle();
+      // Saving over notes that could not be read would lose them.
+      if (staffOnly.error) throw staffOnly.error;
 
       if (eventError) {
         logger.error('Error loading event:', eventError);
@@ -135,7 +138,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
       setPlayerOfMatchByTeam(potmByTeam);
       
       setCoachNotes(eventData?.coach_notes || '');
-      setStaffNotes(eventData?.staff_notes || '');
+      setStaffNotes(staffOnly.data?.notes ?? '');
       
       // Load performance analysis from scores
       if (scoresData?.performance_analysis) {
@@ -647,7 +650,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
           id="coachNotes"
           value={coachNotes}
           onChange={(e) => setCoachNotes(e.target.value)}
-          placeholder="Add any notes about the match performance..."
+          placeholder="How the match went. Families can read this."
           className="mt-1"
           rows={3}
         />
@@ -659,7 +662,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
           id="staffNotes"
           value={staffNotes}
           onChange={(e) => setStaffNotes(e.target.value)}
-          placeholder="Add any staff observations..."
+          placeholder="Only the team's staff can read this."
           className="mt-1"
           rows={3}
         />

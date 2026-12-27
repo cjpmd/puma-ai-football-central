@@ -99,7 +99,7 @@ export function SmartDashboardContent() {
         
       default:
         return {
-          title: 'Welcome to Team Manager',
+          title: 'Welcome to Origin Sports',
           description: 'Your sports management platform.',
           stats: []
         };

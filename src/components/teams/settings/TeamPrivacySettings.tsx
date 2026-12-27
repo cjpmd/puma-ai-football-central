@@ -312,60 +312,6 @@ export const TeamPrivacySettings: React.FC<TeamPrivacySettingsProps> = ({ team, 
             </div>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Other Button Visibility for Parents
-            </CardTitle>
-            <CardDescription>
-              Control which other action buttons are visible to parent users on calendar events
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-edit-parents" className="text-sm font-medium">
-                Show Edit button to parents
-              </Label>
-              <Switch
-                id="show-edit-parents"
-                checked={!settings.hideEditButtonFromParents}
-                onCheckedChange={(checked) => updateSetting('hideEditButtonFromParents', !checked)}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-team-selection-parents" className="text-sm font-medium">
-                Show Team Selection button to parents
-              </Label>
-              <Switch
-                id="show-team-selection-parents"
-                checked={!settings.hideTeamSelectionFromParents}
-                onCheckedChange={(checked) => updateSetting('hideTeamSelectionFromParents', !checked)}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-match-report-parents" className="text-sm font-medium">
-                Show Match Report button to parents
-              </Label>
-              <Switch
-                id="show-match-report-parents"
-                checked={!settings.hideMatchReportFromParents}
-                onCheckedChange={(checked) => updateSetting('hideMatchReportFromParents', !checked)}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-delete-parents" className="text-sm font-medium">
-                Show Delete button to parents
-              </Label>
-              <Switch
-                id="show-delete-parents"
-                checked={!settings.hideDeleteButtonFromParents}
-                onCheckedChange={(checked) => updateSetting('hideDeleteButtonFromParents', !checked)}
-              />
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       <div className="flex justify-end">

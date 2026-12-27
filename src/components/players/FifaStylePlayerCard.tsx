@@ -558,8 +558,9 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
           position: 'relative'
         }}
       >
-        {/* Front of card */}
+        {/* Front of card. The side facing away is out of reach of the keyboard and screen readers too. */}
         <div 
+          inert={flipped}
           className={
             `absolute inset-0 w-full h-full rounded-2xl ${currentDesign.border} border-4 ${currentDesign.shadow} shadow-xl overflow-hidden`
           }
@@ -736,6 +737,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
 
         {/* Back of card - management view */}
         <div 
+          inert={!flipped}
           className={
             `absolute inset-0 w-full h-full rounded-2xl bg-gray-900 border-2 border-gray-700 shadow-xl overflow-hidden flex flex-col`
           }

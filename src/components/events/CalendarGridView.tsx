@@ -562,7 +562,7 @@ export const CalendarGridView: React.FC<CalendarGridViewProps> = ({
                           {/* Time and Duration */}
                           {session.start_time && (
                             <div className="text-xs text-purple-600">
-                              {session.start_time}
+                              {session.start_time.slice(0, 5)}
                             </div>
                           )}
                           

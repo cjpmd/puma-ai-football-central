@@ -177,11 +177,11 @@ export const formatEventTimeDisplay = (context: UserTeamContext): string => {
   const { displayTime } = context;
   
   if (displayTime.meeting_time && displayTime.start_time) {
-    return `🕐 Meet: ${displayTime.meeting_time} | Start: ${displayTime.start_time}`;
+    return `🕐 Meet: ${displayTime.meeting_time.slice(0, 5)} | Start: ${displayTime.start_time.slice(0, 5)}`;
   }
   
   if (displayTime.start_time) {
-    return `🕐 ${displayTime.start_time}`;
+    return `🕐 ${displayTime.start_time.slice(0, 5)}`;
   }
   
   return 'Time TBD';

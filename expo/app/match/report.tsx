@@ -149,7 +149,7 @@ export default function MatchReportScreen() {
             ))}
 
             <Text className="mb-stack mt-group font-display-semi text-[15px] leading-[20px] text-muted-foreground">COACH NOTES</Text>
-            <Input accessibilityLabel="Coach notes" value={coachNotes} onChangeText={setCoachNotes} placeholder="How the match went" multiline className="min-h-[96px]" style={{ textAlignVertical: "top" }} />
+            <Input accessibilityLabel="Coach notes" value={coachNotes} onChangeText={setCoachNotes} placeholder="How the match went. Families can read this." multiline className="min-h-[96px]" style={{ textAlignVertical: "top" }} />
             <Text className="mb-stack mt-group font-display-semi text-[15px] leading-[20px] text-muted-foreground">STAFF NOTES</Text>
             <Input accessibilityLabel="Staff notes" value={staffNotes} onChangeText={setStaffNotes} placeholder="For the staff only" multiline className="min-h-[96px]" style={{ textAlignVertical: "top" }} />
 
