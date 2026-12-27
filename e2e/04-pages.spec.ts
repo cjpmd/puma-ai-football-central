@@ -31,3 +31,5 @@ test("someone who runs a club finds it in the menu", async ({ browser }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("link", { name: /club/i }).first()).toBeVisible();
 });
+
+test.afterEach(async ({ browser }) => { for (const context of browser.contexts()) await context.close(); });

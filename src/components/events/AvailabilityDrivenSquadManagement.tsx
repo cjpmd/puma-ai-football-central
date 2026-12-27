@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Users, UserPlus, CheckCircle, Clock, X, AlertTriangle } from 'lucide-react';
 import { useAvailabilityBasedSquad } from '@/hooks/useAvailabilityBasedSquad';
 import { toast } from 'sonner';
@@ -255,7 +255,6 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                   <div key={player.id} className={`flex items-center justify-between p-2 sm:p-3 rounded-xl border gap-2 ${getAvailabilityRowClass(player.availabilityStatus)}`}>
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <Avatar className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 bg-white/10 border border-white/15">
-                        <AvatarImage src={`/api/placeholder/40/40`} />
                         <AvatarFallback className="text-[10px] sm:text-xs bg-transparent text-white">{formatPlayerName(player.name, 'initials')}</AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
@@ -332,7 +331,6 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                 <div key={player.id} className={`flex items-center justify-between p-2 sm:p-3 rounded-xl border transition-opacity gap-2 ${getAvailabilityRowClass(player.availabilityStatus)}`}>
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     <Avatar className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 bg-white/10 border border-white/15">
-                      <AvatarImage src={`/api/placeholder/40/40`} />
                       <AvatarFallback className="text-[10px] sm:text-xs bg-transparent text-white">{formatPlayerName(player.name, 'initials')}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">

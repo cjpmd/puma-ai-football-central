@@ -130,3 +130,5 @@ test("everything a signed-in person opens first", async () => {
   for (const who of ["manager", "coach", "parent"]) for (const path of ["me", "clubs", "trips", "profile", "academies", "drills", "play-styles", "links"]) await ok(who, "GET", path);
   await ok("parent", "GET", "family", { today: day(0) });
 });
+
+test.afterEach(async ({ browser }) => { for (const context of browser.contexts()) await context.close(); });

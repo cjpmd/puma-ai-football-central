@@ -98,6 +98,9 @@ test("a family sees its own child's academy pages and can report a concern", asy
   await ok("parent", "POST", "academy-growing", { playerId: p, change: { kind: "exam", what: "Maths", from: day(30), to: day(31) } });
   await ok("parent", "POST", "academy-concern", { academyId: kept.get("academy"), playerId: p, about: "", body: "A made-up worry" });
   const officer = JSON.stringify(await ok("officer", "GET", "academy-app", { academyId: kept.get("academy"), today: day(0), screen: "wellbeing" }));
-  expect(officer).toContain("Ally Test");
-  for (const who of ["acoach", "physio", "scout"]) expect((await phone(who, "GET", "academy-app", { academyId: kept.get("academy"), today: day(0), screen: "wellbeing" })).status, `${who} must not read concerns`).toBeGreaterThanOrEqual(400);
+  expect(officer).toContain("Concern 1");
+  expect(officer, "the words stay closed until the officer opens them").not.toContain("made-up worry");
+  for (const who of ["acoach", "physio", "scout"]) expect(JSON.stringify((await phone(who, "GET", "academy-app", { academyId: kept.get("academy"), today: day(0), screen: "wellbeing" })).body), `${who} must not see that there is a concern`).not.toMatch(/Concern 1|made-up worry/);
 });
+
+test.afterEach(async ({ browser }) => { for (const context of browser.contexts()) await context.close(); });

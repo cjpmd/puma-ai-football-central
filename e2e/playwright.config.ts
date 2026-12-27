@@ -12,5 +12,6 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 15_000 },
   reporter: [["list"]],
-  use: { baseURL: site, screenshot: "only-on-failure", actionTimeout: 15_000, navigationTimeout: 45_000, locale: "en-GB", timezoneId: "Europe/London" },
+  use: {
+    launchOptions: { args: ["--disable-dev-shm-usage"] }, baseURL: site, screenshot: "only-on-failure", actionTimeout: 15_000, navigationTimeout: 45_000, locale: "en-GB", timezoneId: "Europe/London" },
 });

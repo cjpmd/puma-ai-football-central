@@ -83,7 +83,7 @@ export default function TeamManagementMobile() {
             logo_url,
             season_start,
             season_end,
-            players(count)
+            players(id, status)
           `)
           .in('id', teamIds)
           .order('name'),
@@ -107,7 +107,7 @@ export default function TeamManagementMobile() {
         name: team.name,
         age_group: team.age_group || 'Unknown',
         logo_url: team.logo_url,
-        player_count: team.players?.[0]?.count || 0,
+        player_count: (team.players ?? []).filter((player: { status: string | null }) => player.status !== 'left').length,
         upcoming_events: upcomingCountByTeam[team.id] || 0,
         season_start: team.season_start,
         season_end: team.season_end

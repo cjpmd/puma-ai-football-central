@@ -30,7 +30,9 @@ describe("who can reach a player", () => {
     const closed = /\*|date_of_birth|(?<!player_)\battributes\b|performance_summary|\bcomments\b|\bobjectives\b|leave_comments/;
     const direct = sources.flatMap(([file, text]) => [...text.matchAll(asked)].filter((match) => !match[1]!.includes("from(") && closed.test(match[2]!)).map(() => file));
     const embedded = sources.filter(([, text]) => /["'`][^"'`]*\bplayers(!\w+)?\s*\((?:[^()]|\([^)]*\))*(\*|date_of_birth|\bcomments\b|\bobjectives\b)/.test(text)).map(([file]) => file);
-    expect([...direct, ...embedded]).toEqual([]);
+    // Counting players inside another read asks for the whole row, which is refused too.
+    const counted = sources.filter(([, text]) => /\bplayers(!\w+)?\s*\(\s*count\s*\)/.test(text)).map(([file]) => file);
+    expect([...direct, ...embedded, ...counted]).toEqual([]);
     expect(closed.test(PLAYER_COLUMNS)).toBe(false);
   });
 

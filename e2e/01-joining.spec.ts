@@ -57,8 +57,10 @@ test("a coach joins with the team's code and is approved", async ({ browser }) =
 test("the wrong password and a used email are refused in words", async ({ page }) => {
   await page.goto("/auth");
   await page.getByLabel("Email", { exact: true }).fill(email("manager"));
-  await page.locator("input[type=password]").fill(PASSWORD + "x");
+  await page.locator("input[type=password]").fill(`${PASSWORD}x`);
   await page.locator("button[type=submit]").click();
   await expect(page.getByRole("alert").first()).toBeVisible();
   await expect(page).toHaveURL(/\/auth/);
 });
+
+test.afterEach(async ({ browser }) => { for (const context of browser.contexts()) await context.close(); });
