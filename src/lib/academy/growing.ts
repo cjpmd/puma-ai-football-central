@@ -146,8 +146,7 @@ export function comparisons(player: Tested, everyone: Tested[], lower: boolean):
   };
 }
 
-export const quarterLabel = ['January to March', 'April to June', 'July to September', 'October to December'] as const;
-/** How many of a squad were born in each quarter. */
+/** How many of a squad were born in each quarter of their rulebook's year. */
 export const quarterCounts = (quarters: number[]): [number, number, number, number] => [1, 2, 3, 4].map((quarter) => quarters.filter((value) => value === quarter).length) as [number, number, number, number];
 
 export const positions = ['goalkeeper', 'defender', 'midfielder', 'forward'] as const;

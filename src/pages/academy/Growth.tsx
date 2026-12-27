@@ -4,8 +4,9 @@ import { AcademyShell, areaPath, type AcademyContext } from '@/components/academ
 import { Choice, Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } from '@/components/academy/parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { bandLabel, FAST_GROWTH, nextWindow, quarterStart, summarise, type GrowthSummary } from '@/lib/academy/growth';
+import { bandLabel, FAST_GROWTH, playDownText, quarterStart, summarise, type GrowthSummary } from '@/lib/academy/growth';
 import { dayText, localDay } from '@/lib/academy/rules';
+import type { Rulebook } from '@/lib/academy/scouting';
 import { shownName } from '@/lib/playerNames';
 import { Link } from '@/lib/router-compat';
 import { addMeasurement, answerPlayDown, loadGrowth, loadLoad, loadPlayDowns, loadPlayers, submitPlayDown, type AcademyPlayer } from '@/services/academyService';
@@ -39,7 +40,7 @@ function MeasureSheet({ players, measured, onClose }: { players: AcademyPlayer[]
     setPain(false);
   };
   return (
-    <Sheet title="Record a measurement" detail="Predicted adult height comes from your Scottish FA growth screening." onClose={onClose}>
+    <Sheet title="Record a measurement" detail="Predicted adult height comes from the academy's growth screening." onClose={onClose}>
       <Field id="m-player" label="Player">
         <Choice id="m-player" value={player} onChange={setPlayer} placeholder="Choose a player" options={players.map((entry) => ({ value: entry.id, label: `${shownName(entry)}, ${entry.teamName}${measured.has(entry.id) ? ' (done this quarter)' : ''}` }))} />
       </Field>
@@ -56,18 +57,17 @@ function MeasureSheet({ players, measured, onClose }: { players: AcademyPlayer[]
   );
 }
 
-function PlayDownPanel({ players, canChange }: { players: AcademyPlayer[]; canChange: boolean }) {
+function PlayDownPanel({ players, book, canChange }: { players: AcademyPlayer[]; book: Rulebook; canChange: boolean }) {
   const { save, saving } = useSave();
   const [player, setPlayer] = useState('');
   const today = localDay();
-  const window = nextWindow(today);
   const read = useQuery({ queryKey: ['academy', 'play-down', players.map((entry) => entry.id)], queryFn: () => loadPlayDowns(players.map((entry) => entry.id)) });
   return (
     <Panel title="Playing down an age group">
       <p className="text-sm text-muted-foreground">
-        {window.open ? `The ${window.month} window is open.` : `The next window is ${window.month}.`} The Scottish FA approves each player for three months. Without an approval they can't play down.
+        {playDownText(book, today)}
       </p>
-      <Loaded read={read}>
+      {book.play_down_by ? <Loaded read={read}>
         {(rows) => {
           const latest = [...new Map([...rows].reverse().map((row) => [row.player_id, row])).values()];
           return (
@@ -102,7 +102,7 @@ function PlayDownPanel({ players, canChange }: { players: AcademyPlayer[]; canCh
             </>
           );
         }}
-      </Loaded>
+      </Loaded> : null}
     </Panel>
   );
 }
@@ -218,7 +218,7 @@ function GrowthBody({ academy, access }: AcademyContext) {
               )}
               <p className="mt-3 text-xs text-muted-foreground">The line marks the player's own average week over the last four. It doesn't predict injury.</p>
             </Panel>
-            {academy.growth_enabled ? <PlayDownPanel players={players} canChange={canMeasure} /> : null}
+            {academy.growth_enabled ? <PlayDownPanel book={academy.book} players={players} canChange={canMeasure} /> : null}
             {measuring ? <MeasureSheet players={players} measured={measured} onClose={() => setMeasuring(false)} /> : null}
           </>
         );
