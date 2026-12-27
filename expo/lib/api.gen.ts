@@ -2267,6 +2267,7 @@ export interface GetSessionCareOutput {
   warmUpDone: boolean;
   age: number | null;
   limitWords: string | null;
+  limitFrom: string;
   noHeading: boolean;
   suggested: number | null;
   day: string;
@@ -2281,7 +2282,7 @@ export interface GetSessionCareOutput {
     of: number;
   };
 }
-/** The care taken in a training session: its warm-up and any heading practice. Staff also get the Scottish FA's limit for the squad's age, what goes against it, and which players have headed with another team */
+/** The care taken in a training session: its warm-up and any heading practice. Staff also get their association's limit for the squad's age, what goes against it, and which players have headed with another team */
 export function getSessionCare(input: GetSessionCareInput): Promise<GetSessionCareOutput> {
   return api.get<GetSessionCareOutput>(`/api/public/session-care` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"warmUp":{"anyOf":{"string":{"enum":["kids","plus","own"]}}},"every":{"enum":["week","month"]}}}) as GetSessionCareOutput);
 }
@@ -3577,6 +3578,7 @@ export interface SaveSessionCareOutput {
   warmUpDone: boolean;
   age: number | null;
   limitWords: string | null;
+  limitFrom: string;
   noHeading: boolean;
   suggested: number | null;
   day: string;

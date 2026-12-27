@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Club, SubscriptionType, UserGroupTier } from '@/types/index';
 import { useAuth } from '@/contexts/AuthContext';
+import { nationLabel, nations } from '@/lib/nations';
 import { LogoUpload } from '@/components/shared/LogoUpload';
 
 interface ClubFormProps {
@@ -22,7 +23,8 @@ export const ClubForm: React.FC<ClubFormProps> = ({ club, onSubmit, onCancel }) 
     referenceNumber: club?.referenceNumber || '',
     subscriptionType: (club?.subscriptionType || 'free') as SubscriptionType,
     userGroupTier: (club?.userGroupTier || 'grassroots_junior') as UserGroupTier,
-    logoUrl: club?.logoUrl || null
+    logoUrl: club?.logoUrl || null,
+    nation: club?.nation ?? null
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -75,6 +77,19 @@ export const ClubForm: React.FC<ClubFormProps> = ({ club, onSubmit, onCancel }) 
               onChange={(e) => setFormData(prev => ({ ...prev, referenceNumber: e.target.value }))}
               placeholder="Enter reference number"
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="nation">Nation</Label>
+            <Select value={formData.nation ?? ''} onValueChange={(nation) => setFormData(prev => ({ ...prev, nation }))} required>
+              <SelectTrigger id="nation">
+                <SelectValue placeholder="Where does the club play?" />
+              </SelectTrigger>
+              <SelectContent>
+                {nations.map((nation) => <SelectItem key={nation} value={nation}>{nationLabel[nation]}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">Sets the heading limits, and the formats suggested for each age.</p>
           </div>
 
           {/* Club Level */}

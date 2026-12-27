@@ -11289,7 +11289,7 @@
       "method": "GET",
       "path": "/api/public/session-care",
       "file": "src/routes/api/public/session-care.ts",
-      "summary": "The care taken in a training session: its warm-up and any heading practice. Staff also get the Scottish FA's limit for the squad's age, what goes against it, and which players have headed with another team",
+      "summary": "The care taken in a training session: its warm-up and any heading practice. Staff also get their association's limit for the squad's age, what goes against it, and which players have headed with another team",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -11359,6 +11359,10 @@
                 "type": "null"
               }
             ]
+          },
+          "limitFrom": {
+            "default": "Scottish FA",
+            "type": "string"
           },
           "noHeading": {
             "type": "boolean"
@@ -11434,6 +11438,7 @@
           "warmUpDone",
           "age",
           "limitWords",
+          "limitFrom",
           "noHeading",
           "suggested",
           "day",
@@ -18148,6 +18153,10 @@
               }
             ]
           },
+          "limitFrom": {
+            "default": "Scottish FA",
+            "type": "string"
+          },
           "noHeading": {
             "type": "boolean"
           },
@@ -18222,6 +18231,7 @@
           "warmUpDone",
           "age",
           "limitWords",
+          "limitFrom",
           "noHeading",
           "suggested",
           "day",
@@ -19447,7 +19457,7 @@
     "src/lib/api-schemas/family.ts": "sha256:538baddca45a0b418110661f5e50da4eed14ade0957d42254cca3f0efb3bae81",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
     "src/lib/api-schemas/phone.ts": "sha256:9ea7e20d6bd56495fedfc170fe042f24713c84cfa7fb6f95ff958f2a24eb08e2",
-    "src/lib/api-schemas/session-care.ts": "sha256:6c05ccc72896810729d1fb4694b2de4f578e6c9e2efd5b1f57d6cbc6a10aa8bd",
+    "src/lib/api-schemas/session-care.ts": "sha256:6b254c4a374b34d2afb654d2256551cc00c1baa57ee05904b901d1b7040b3cad",
     "src/lib/drill-board-schema.ts": "sha256:e975b177c880006760a5276c706072da1c52547ecfebd5ed166c29246b6cbba5",
     "src/lib/drill-board.ts": "sha256:799ead3134ae45eeddb808a3c6cbaa3b5b3e8276632687ac7b4e8bc785c4e5b6",
     "src/lib/drill-video.ts": "sha256:552821d06800eb5662d413a2b8bde3f292c30b0a9b893ad19f2dc9619a366516",
@@ -19455,14 +19465,15 @@
     "src/lib/family-children.ts": "sha256:35ca81186d39010461ec6c65d3d13dff1768ce90eb1f352b695bc7e99a8d60ce",
     "src/lib/invitations.ts": "sha256:fed1f0065afe81fd0ef4a5f6a2ccbcf7f1a4357337201f791e2d526f81e36493",
     "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
+    "src/lib/nations.ts": "sha256:20b14d28e3cf58eebd6a5015dfb8145e465178c44748a37574df3609d281efc6",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
     "src/lib/phone-data.server.ts": "sha256:63264e8d0a0e9871dc83fa7559f576c325a0dc9744d6ec48c41676bea4658576",
     "src/lib/phone-match.server.ts": "sha256:a52bc4ea6e421012147d9399cfd041016c0abbdccef77fcf2452485c7eb384fa",
     "src/lib/phone-rules.ts": "sha256:6de28f77cc7f0dae25bbc01040185fd59dadaa5b280550896fd2447b2c94fb20",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
-    "src/lib/player-details.ts": "sha256:47d8416c1c19fb13d192f82a26201fb828dd3d995961e915f9e138272c547f90",
-    "src/lib/privacy-policy.ts": "sha256:fd85f9105a66596dedd5646359d31c36de283e34ec10a04fd09aea7ea8145de9",
-    "src/lib/session-care.ts": "sha256:c7180a82d074a6a8096dbcded3ae98fadb7a08785905f7f0949a8ee818d246eb",
+    "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
+    "src/lib/privacy-policy.ts": "sha256:3c9395f20e3849086530535f12d2f35de45c51e3a14f0ae42007e3bd499116f1",
+    "src/lib/session-care.ts": "sha256:9e49fe4b9eb4e013a05df64e1d4a289705afd58fb5c85dfa5745565c2cb486a1",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/trips.ts": "sha256:b59e442df41cc45f344ee0b0ea684e9137153b5881d140998650d2e35b59f3cc",
@@ -19503,12 +19514,12 @@
     "src/routes/api/public/player-card.ts": "sha256:9e24166e163725ea5f827cade7066de23c0cbd5779e918733b965c8b138f2e30",
     "src/routes/api/public/player-development.ts": "sha256:099ed30e988579347fb8c76e315699aefff4773e394555d026b55c5a1f05d3c2",
     "src/routes/api/public/player-play-styles.ts": "sha256:9f60207ee9eaa013a82169eb36c052da1eee33053512af1b5e88c2f48f7c7522",
-    "src/routes/api/public/players.$id.ts": "sha256:159e0a396c51c733187039ce571b7fe3cf89ff945686ca76e457b5c849f7547e",
+    "src/routes/api/public/players.$id.ts": "sha256:089a451486392ee27a2d7005838d471f7ff1554f034f0fcc976d61f78456b065",
     "src/routes/api/public/players.ts": "sha256:314b885453a4d28fef8c1318708d11c5aee044a96c2a2d3db1672435cca84fbe",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
     "src/routes/api/public/selection.ts": "sha256:352019994e1b0bd0318b9af532e8349cee04ae2dfbc3d27cb89428d6ed96bbf9",
-    "src/routes/api/public/session-care.ts": "sha256:350570cee05b95f3ba76a015dba5386b227045c0bbab7f3ce6ac2309a2f338d7",
+    "src/routes/api/public/session-care.ts": "sha256:3f094cf942d3038b2d68c51db29492da77b664ad2b01a2f27d06b25b332c4fc6",
     "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
     "src/routes/api/public/squad.ts": "sha256:0b4bdd36772feead335bfcf40421e3f8260053941c28aede0dea44b1c2c70f9f",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",

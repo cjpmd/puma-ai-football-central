@@ -91,6 +91,7 @@ export type Club = {
   teams?: string[]; // Array of team IDs - made optional
   subscriptionType: SubscriptionType;
   userGroupTier?: UserGroupTier;
+  nation?: string | null;
   logoUrl?: string | null;
   officials?: ClubOfficial[];
   facilities?: Facility[];

@@ -4,8 +4,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { useMyAcademies } from '@/hooks/useMyAcademies';
 import { useShowTrips } from '@/hooks/useTrips';
+import { useShowMedia } from '@/hooks/useMedia';
 import { 
-  Bus,
+  Bus, Video,
   Home, 
   Users, 
   Calendar, 
@@ -35,6 +36,7 @@ export const useSmartNavigation = () => {
   const { hasPermission } = useAuthorization();
   const userAcademies = useMyAcademies();
   const showTrips = useShowTrips();
+  const showMedia = useShowMedia();
 
   const navigation = useMemo((): NavigationItem[] => {
     const items: NavigationItem[] = [];
@@ -314,9 +316,13 @@ export const useSmartNavigation = () => {
       items.push({ name: 'Trips away', href: '/trips', icon: Bus, priority: 19, description: 'Itineraries, replies and head counts' });
     }
 
+    if (showMedia) {
+      items.push({ name: 'Video and numbers', href: '/video-numbers', icon: Video, priority: 18, description: 'Match video, trackers and permission' });
+    }
+
     // Sort by priority
     return items.sort((a, b) => a.priority - b.priority);
-  }, [currentView, connectedPlayers, teams, clubs, hasPermission, userAcademies, showTrips]);
+  }, [currentView, connectedPlayers, teams, clubs, hasPermission, userAcademies, showTrips, showMedia]);
 
   const quickActions = useMemo(() => {
     const actions: NavigationItem[] = [];

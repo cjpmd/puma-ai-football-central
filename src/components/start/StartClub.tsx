@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { AuthField } from "@/components/auth/AuthField";
 import { FrameTitle } from "@/components/auth/AuthFrame";
 import { Button } from "@/components/ui/button";
+import { nationLabel, nations, type Nation } from "@/lib/nations";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { sanitizeText } from "@/utils/inputValidation";
@@ -17,6 +18,8 @@ type Level = (typeof LEVELS)[number]["value"];
 export function StartClub({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState("");
   const [level, setLevel] = useState<Level>("grassroots_junior");
+  const [nation, setNation] = useState<Nation | null>(null);
+  const [unplaced, setUnplaced] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -25,6 +28,7 @@ export function StartClub({ onDone }: { onDone: () => void }) {
     event.preventDefault();
     const clubName = sanitizeText(name).trim();
     if (!clubName) return setProblem("Give the club a name.");
+    if (!nation) return setUnplaced(true);
     setBusy(true);
     setFailed(false);
     // Not read back: whoever creates a club may only see it once they are its admin, which happens just after.
@@ -34,6 +38,7 @@ export function StartClub({ onDone }: { onDone: () => void }) {
         name: clubName,
         user_group_tier: level,
         subscription_type: "free",
+        nation,
       });
     setBusy(false);
     if (error) {
@@ -67,6 +72,22 @@ export function StartClub({ onDone }: { onDone: () => void }) {
           value={level}
           onChange={setLevel}
         />
+        <Pills
+          label="Nation"
+          name="nation"
+          options={nations.map((value) => ({ value, label: nationLabel[value] }))}
+          value={nation}
+          onChange={(value) => {
+            setNation(value);
+            setUnplaced(false);
+          }}
+        />
+        {unplaced ? (
+          <p role="alert" className="text-sm text-red-400">
+            Choose where the club plays. It sets the heading limits for your
+            teams.
+          </p>
+        ) : null}
         {failed ? (
           <p role="alert" className="text-sm text-red-400">
             The club wasn't created. Check your connection and try again.

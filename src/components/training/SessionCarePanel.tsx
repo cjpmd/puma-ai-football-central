@@ -53,7 +53,7 @@ export function SessionCarePanel({ eventId }: { eventId: string }) {
             </span>
           </div>
         ) : null}
-        {care.limitWords ? <p className="text-xs text-white/70">Scottish FA: {care.limitWords}</p> : null}
+        {care.limitWords ? <p className="text-xs text-white/70">{care.limitFrom}: {care.limitWords}</p> : null}
         {warnings.map((line) => <p key={line} role="status" className="text-sm font-medium text-amber-300">{line}</p>)}
       </div>
     </div>
