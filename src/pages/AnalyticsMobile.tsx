@@ -1,4 +1,6 @@
 
+import { withPlayerDetails } from '@/lib/player-details';
+import { useRunsTeam } from '@/hooks/useRunsTeam';
 import { shownName } from '@/lib/playerNames';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,6 +54,7 @@ export default function AnalyticsMobile() {
     topAssisters: []
   });
   const [loading, setLoading] = useState(true);
+  const runsTeam = useRunsTeam(selectedTeamId || undefined);
 
   // Update selectedTeamId when filteredTeams change (club switch)
   useEffect(() => {
@@ -162,11 +165,12 @@ export default function AnalyticsMobile() {
         .slice(0, 3);
 
       // Load match events for stats
-      const { data: players } = await supabase
+      const { data: squad } = await supabase
         .from('players')
-        .select('id, name, match_stats')
+        .select('id, name')
         .eq('team_id', currentTeam.id)
         .eq('status', 'active');
+      const players = await withPlayerDetails(supabase, squad ?? []);
 
       // Calculate match event totals with proper type casting
       const totalGoals = players?.reduce((sum, p) => {
@@ -300,6 +304,7 @@ export default function AnalyticsMobile() {
         </div>
 
         {/* Match Events Stats */}
+        {runsTeam && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center">
@@ -339,6 +344,7 @@ export default function AnalyticsMobile() {
             )}
           </CardContent>
         </Card>
+        )}
 
         {/* Team Performance */}
         <Card>
@@ -428,7 +434,7 @@ export default function AnalyticsMobile() {
         </Card>
 
         {/* Top Scorers */}
-        {analytics.topScorers.length > 0 && (
+        {runsTeam && analytics.topScorers.length > 0 && (
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
@@ -458,7 +464,7 @@ export default function AnalyticsMobile() {
         )}
 
         {/* Top Assisters */}
-        {analytics.topAssisters.length > 0 && (
+        {runsTeam && analytics.topAssisters.length > 0 && (
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
@@ -488,6 +494,7 @@ export default function AnalyticsMobile() {
         )}
 
         {/* Top Performers */}
+        {runsTeam && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center">
@@ -515,6 +522,8 @@ export default function AnalyticsMobile() {
             )}
           </CardContent>
         </Card>
+        )}
+        {runsTeam === false && <p className="text-white/60 text-center text-sm">Squad numbers are for the team's staff. Your own child's are on their page.</p>}
       </div>
     </MobileLayout>
   );

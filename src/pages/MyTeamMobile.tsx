@@ -17,6 +17,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { format } from 'date-fns';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useRunsTeam } from '@/hooks/useRunsTeam';
 import { useTeamContext } from '@/contexts/TeamContext';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
@@ -116,6 +117,7 @@ const GAME_DAY_META: Record<string, { label: string; icon: React.JSX.Element }> 
 
 export default function MyTeamMobile() {
   const { currentTeam, isLoading: teamLoading } = useTeamContext();
+  const runsTeam = useRunsTeam(currentTeam?.id);
   const { toast } = useToast();
   const [analytics, setAnalytics] = useState<AnalyticsData>(EMPTY_ANALYTICS);
   const [loading, setLoading] = useState(false);
@@ -831,7 +833,7 @@ export default function MyTeamMobile() {
             </Card>
 
             {/* 4. Most Appearances (collapsible, with minutes & positions) */}
-            {analytics.topPerformers.length > 0 && (
+            {runsTeam && analytics.topPerformers.length > 0 && (
               <Card>
                 <Collapsible open={appearancesOpen} onOpenChange={setAppearancesOpen}>
                   <CollapsibleTrigger asChild>

@@ -25,11 +25,11 @@ describe("who can reach a player", () => {
     expect(found).toEqual([]);
   });
 
-  it("reads dates of birth and coaches' words and ratings only through player_details, and never every column", () => {
+  it("reads dates of birth and coaches' words, ratings and season totals only through player_details, and never every column", () => {
     const asked = /from\(\s*["']players["']\s*\)([\s\S]{0,400}?)\.select\(([\s\S]*?)\)\s*[.;,]/g;
-    const closed = /\*|date_of_birth|(?<!player_)\battributes\b|performance_summary|\bcomments\b|\bobjectives\b|leave_comments/;
+    const closed = /\*|date_of_birth|(?<!player_)\battributes\b|performance_summary|match_stats|\bcomments\b|\bobjectives\b|leave_comments/;
     const direct = sources.flatMap(([file, text]) => [...text.matchAll(asked)].filter((match) => !match[1]!.includes("from(") && closed.test(match[2]!)).map(() => file));
-    const embedded = sources.filter(([, text]) => /["'`][^"'`]*\bplayers(!\w+)?\s*\((?:[^()]|\([^)]*\))*(\*|date_of_birth|\bcomments\b|\bobjectives\b)/.test(text)).map(([file]) => file);
+    const embedded = sources.filter(([, text]) => /["'`][^"'`]*\bplayers(!\w+)?\s*\((?:[^()]|\([^)]*\))*(\*|date_of_birth|match_stats|\bcomments\b|\bobjectives\b)/.test(text)).map(([file]) => file);
     // Counting players inside another read asks for the whole row, which is refused too.
     const counted = sources.filter(([, text]) => /\bplayers(!\w+)?\s*\(\s*count\s*\)/.test(text)).map(([file]) => file);
     expect([...direct, ...embedded, ...counted]).toEqual([]);
@@ -39,9 +39,9 @@ describe("who can reach a player", () => {
   it("stops rather than showing an empty list when the details can't be read", async () => {
     const db = (answer: unknown) => ({ rpc: vi.fn().mockResolvedValue(answer) }) as never;
     await expect(withPlayerDetails(db({ data: null, error: new Error("offline") }), [{ id: "a" }])).rejects.toThrow("offline");
-    const [mine, other] = await withPlayerDetails(db({ data: [{ player_id: "a", date_of_birth: "2012-01-01", comments: [{ text: "Good" }], objectives: null, leave_comments: null, attributes: [{ name: "Pace", value: 7 }], performance_summary: null }], error: null }), [{ id: "a" }, { id: "b" }]);
-    expect([mine!.date_of_birth, mine!.comments, mine!.objectives, mine!.attributes]).toEqual(["2012-01-01", [{ text: "Good" }], [], [{ name: "Pace", value: 7 }]]);
-    expect([other!.date_of_birth, other!.comments]).toEqual([null, []]);
+    const [mine, other] = await withPlayerDetails(db({ data: [{ player_id: "a", date_of_birth: "2012-01-01", comments: [{ text: "Good" }], objectives: null, leave_comments: null, attributes: [{ name: "Pace", value: 7 }], performance_summary: null, match_stats: { totalMinutes: 90 } }], error: null }), [{ id: "a" }, { id: "b" }]);
+    expect([mine!.date_of_birth, mine!.comments, mine!.objectives, mine!.attributes, mine!.match_stats]).toEqual(["2012-01-01", [{ text: "Good" }], [], [{ name: "Pace", value: 7 }], { totalMinutes: 90 }]);
+    expect([other!.date_of_birth, other!.comments, other!.match_stats]).toEqual([null, [], null]);
   });
 
   it("links people to players only through a code or an invitation", () => {
