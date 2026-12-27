@@ -1,4 +1,4 @@
--- Follows media_before.sql and 20270105090000_video_numbers_and_nations.sql.
+-- Follows media_before.sql and 20270107090000_video_numbers_and_nations.sql.
 TRUNCATE t.passed;
 CREATE FUNCTION t.can(who int, q text, what text) RETURNS void LANGUAGE sql AS $$ SELECT t.gives(who, 'SELECT coalesce((' || q || ')::text, '''')', '', what) $$;
 CREATE FUNCTION t.no(who int, q text, why text, what text) RETURNS void LANGUAGE sql AS $$ SELECT t.gives(who, 'SELECT (' || q || ')::text', 'error: ' || why, what) $$;
@@ -92,6 +92,7 @@ SELECT t.gives(3, t.look(3, 200, '{opened}'), NULL, 'a coach does not');
 SELECT t.can(3, '(SELECT remove_match_video(id) FROM t.ids WHERE k = ''c'')', 'a coach removes a clip');
 SELECT t.no(7, '(SELECT remove_match_video(id) FROM t.ids WHERE k = ''m'')', 'not_allowed', 'a parent does not');
 
+DELETE FROM player_permissions WHERE player_id = t.id(9393);
 -- An adult answers alone. 972 is Big One himself; 975 is linked to him as a parent.
 INSERT INTO user_players (user_id, player_id, relationship) VALUES (t.id(975), t.id(9393), 'parent');
 SELECT t.no(975, format('answer_permission(%L, ''tracker'', %L, true)', t.id(9393), a), 'adult_answers', 'a parent cannot say ' || a || ' for an adult') FROM unnest(ARRAY[true, false]) a;

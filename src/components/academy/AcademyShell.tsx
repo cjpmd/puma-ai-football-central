@@ -48,7 +48,7 @@ export function AcademyShell({ area, children }: { area: Area; children: (contex
             <div>
               <p className="text-sm font-semibold">{context.academy.name}</p>
               <p className="text-xs text-muted-foreground">
-                {context.academy.framework === 'cas' ? 'Club Academy Scotland' : 'EPPP'}
+                {context.academy.book.name}
                 {context.academy.level ? `, ${levelLabel[context.academy.level as Level]}` : ''}
               </p>
               <nav aria-label="Academy" className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1">

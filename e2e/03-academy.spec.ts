@@ -13,6 +13,7 @@ test("the club's admin sets up the academy on the website", async ({ browser }) 
   await page.getByRole("tab", { name: "Academy" }).click();
   await page.getByRole("button", { name: "Create an academy" }).click();
   await page.locator("#ac-name").fill("E2E Academy");
+  await page.locator("#ac-framework").selectOption("cas");
   await page.locator("#ac-level").selectOption({ index: 1 });
   await page.getByRole("button", { name: "Create academy" }).click();
   await expect(page).toHaveURL(/\/academy\/.*settings/);
