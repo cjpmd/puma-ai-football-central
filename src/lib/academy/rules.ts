@@ -46,13 +46,9 @@ export const academySwitches = [
 ] as const;
 /** Roles that can be held for some squads and not others. */
 export const SQUAD_ROLES = ['academy_coach', 'physio', 'analyst', 'academy_staff', 'education_officer', 'psychologist'];
-export const levelLabel = {
-  elite: 'Elite',
-  performance_progressive: 'Performance (Progressive)',
-  performance: 'Performance',
-  advanced_youth: 'Advanced Youth',
-} as const;
-export type Level = keyof typeof levelLabel;
+/** The levels a rulebook has, best first, and the name of one of them. Empty for a nation whose levels haven't been added. */
+export const levelsOf = (book: { levels: unknown }): { value: string; label: string }[] => book.levels as { value: string; label: string }[];
+export const levelName = (book: { levels: unknown }, level: string | null): string | null => levelsOf(book).find((entry) => entry.value === level)?.label ?? null;
 export const roleLabel: Record<string, string> = {
   head_of_academy: 'Head of academy',
   academy_admin: 'Academy administrator',
@@ -199,6 +195,8 @@ export function seasonOf(day: string): { from: string; to: string; label: string
 
 const PROBLEMS: Record<string, string> = {
   not_allowed: "You don't have access to do that.",
+  level_unknown: "That level isn't one of this association's.",
+  no_play_down_rule: "No rule on playing down has been added for this association, so there is nothing to record. Ask the league first.",
   change_not_yours: 'Only the person who set this change, or the physio, can end it.',
   no_officer: 'Name a wellbeing officer first. Without one, nobody would receive a concern.',
   concerns_off: "This academy isn't taking concerns through the app yet. Speak to its wellbeing officer directly.",
@@ -236,7 +234,7 @@ const PROBLEMS: Record<string, string> = {
   academy_open_sessions_ages: 'The oldest age needs to be the same as or above the youngest.',
   squad_not_in_club: 'That team belongs to another club.',
   already_has_academy: 'This club already has an academy.',
-  reference_needed: 'Add the COMET reference first.',
+  reference_needed: 'Add the reference first.',
   no_account: 'Nobody has an account with that email. Ask them to sign up first, then add them here.',
   name_needed: 'Give the academy a name.',
   concussion_14_days: 'After a concussion, full training needs 14 days with no symptoms at rest. Record the first day without symptoms.',

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { alertOfficers } from '@/lib/academy/alert';
-import { accessFrom, localDay, type AcademyAccess, type Corner, type GoalStatus, type Level, type NoteAudience, type Stage } from '@/lib/academy/rules';
+import { accessFrom, localDay, type AcademyAccess, type Corner, type GoalStatus, type NoteAudience, type Stage } from '@/lib/academy/rules';
 import type { Measurement } from '@/lib/academy/growth';
 
 /** Every read and write for the academy. Each one throws when the database says no, so no screen can show a failure as empty or saved. */
@@ -263,7 +263,7 @@ export function coreDb(supabase: SupabaseClient<Database>) {
   }
   async function loadStandards(academy: Academy) {
     const [standards, evidence] = await Promise.all([
-      supabase.from('academy_standards').select('*').eq('framework', academy.framework).eq('level', academy.level ?? '').eq('season', academy.standards_season).order('sort'),
+      supabase.from('academy_standards').select('*').eq('framework', academy.framework).eq('level', academy.level ?? '').eq('season', academy.book.season).order('sort'),
       supabase.from('academy_evidence').select('*').eq('academy_id', academy.id),
     ]);
     return { standards: must(standards), evidence: must(evidence) };
@@ -271,7 +271,7 @@ export function coreDb(supabase: SupabaseClient<Database>) {
   async function saveEvidence(row: Pick<TablesInsert<'academy_evidence'>, 'academy_id' | 'standard_id' | 'summary' | 'owner_name' | 'current_until'>, by: string): Promise<void> {
     mustChange(await supabase.from('academy_evidence').upsert({ ...row, updated_by_name: by, updated_at: new Date().toISOString() }).select('standard_id'));
   }
-  async function createAcademy(clubId: string, name: string, framework: string, level: Level | null): Promise<string> {
+  async function createAcademy(clubId: string, name: string, framework: string, level: string | null): Promise<string> {
     return must(await supabase.rpc('create_academy', { p_club: clubId, p_name: name, p_framework: framework, p_level: level as unknown as string }));
   }
   async function loadRulebooks(): Promise<Tables<'academy_rulebooks'>[]> {

@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
-import { dayText, levelLabel, localDay, type Level } from '@/lib/academy/rules';
+import { dayText, levelName, localDay } from '@/lib/academy/rules';
+import { standardsMissing } from '@/lib/academy/scouting';
 import { standardRows, standardsCsv, stateText } from '@/lib/academy/standards';
 import { Link } from '@/lib/router-compat';
 import { loadGrowth, loadPlayers, loadReviews, loadStandards, saveEvidence, type Academy, type Evidence, type Standard } from '@/services/academyService';
@@ -33,7 +34,7 @@ function StandardsBody({ academy }: AcademyContext) {
   const [editing, setEditing] = useState<string | null>(null);
   const today = localDay();
   const read = useQuery({
-    queryKey: ['academy', academy.id, 'standards', academy.level, academy.standards_season, academy.growth_enabled],
+    queryKey: ['academy', academy.id, 'standards', academy.framework, academy.level, academy.growth_enabled],
     queryFn: async () => {
       const [found, players] = await Promise.all([loadStandards(academy), loadPlayers(academy.id)]);
       const ids = players.map((player) => player.id);
@@ -41,11 +42,11 @@ function StandardsBody({ academy }: AcademyContext) {
       return { ...found, ids, reviews, growth };
     },
   });
-  if (academy.framework !== 'cas' || !academy.level) {
+  if (!academy.level || !academy.book.standards_from) {
     return (
       <>
         <PageTitle title="Standards" />
-        <Panel><p className="text-sm">{academy.framework === 'cas' ? "Choose the academy's Club Academy Scotland level to see its standards." : `The standards for ${academy.book.name} haven't been added yet.`}</p><Button asChild variant="outline" className="mt-4 min-h-11"><Link to={areaPath(academy.id, 'settings')}>Go to Settings</Link></Button></Panel>
+        <Panel><p className="text-sm">{standardsMissing(academy.book)}</p><Button asChild variant="outline" className="mt-4 min-h-11"><Link to={areaPath(academy.id, 'settings')}>Go to Settings</Link></Button></Panel>
       </>
     );
   }
@@ -62,7 +63,7 @@ function StandardsBody({ academy }: AcademyContext) {
         };
         return (
           <>
-            <PageTitle title={needing === 0 ? 'Every standard has evidence' : `${needing} of ${rows.length} standards need attention`} detail={`${levelLabel[academy.level as Level]}, ${academy.standards_season} criteria`} action={<Button className="min-h-11" onClick={download} disabled={rows.length === 0}>Download evidence</Button>} />
+            <PageTitle title={needing === 0 ? 'Every standard has evidence' : `${needing} of ${rows.length} standards need attention`} detail={`${levelName(academy.book, academy.level)}, ${academy.book.season}`} action={<Button className="min-h-11" onClick={download} disabled={rows.length === 0}>Download evidence</Button>} />
             <Panel>
               {rows.length === 0 ? <Empty>No standards are listed for this level and season yet.</Empty> : (
                 <ul className="divide-y divide-border">
@@ -79,7 +80,7 @@ function StandardsBody({ academy }: AcademyContext) {
                   ))}
                 </ul>
               )}
-              <p className="mt-3 text-xs text-muted-foreground">Written in our own words from the Scottish FA's {academy.standards_season} minimum criteria, and not every criterion is here. Check the published document before a submission.</p>
+              <p className="mt-3 text-xs text-muted-foreground">Written in our own words from {academy.book.standards_from}, and not every one is here. Check the published document before a submission.</p>
             </Panel>
             {editing ? <EvidenceSheet key={editing} academy={academy} standard={standards.find((standard) => standard.id === editing)!} evidence={evidence.find((entry) => entry.standard_id === editing)} onClose={() => setEditing(null)} /> : null}
           </>
