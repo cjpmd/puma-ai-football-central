@@ -8,7 +8,8 @@ import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { supabase } from '@/integrations/supabase/client';
 import { levelLabel, type Level } from '@/lib/academy/rules';
 import { Link, useNavigate } from '@/lib/router-compat';
-import { createAcademy } from '@/services/academyService';
+import { bookLabel } from '@/lib/academy/scouting';
+import { createAcademy, loadRulebooks } from '@/services/academyService';
 import type { UserGroupTier } from '@/types/index';
 
 interface Props {
@@ -21,20 +22,26 @@ function CreateSheet({ clubId, clubName, onClose }: { clubId: string; clubName: 
   const navigate = useNavigate();
   const { save, saving } = useSave();
   const [name, setName] = useState(`${clubName} Academy`);
+  const [framework, setFramework] = useState('');
   const [level, setLevel] = useState<Level | ''>('');
+  const books = useQuery({ queryKey: ['academy', 'rulebooks'], queryFn: loadRulebooks });
+  const scottish = framework === 'cas';
   const create = async () => {
-    if (!level) return;
     let id = '';
-    const ok = await save(async () => { id = await createAcademy(clubId, name, level); }, 'Academy created');
+    const ok = await save(async () => { id = await createAcademy(clubId, name, framework, scottish ? level || null : null); }, 'Academy created');
     if (ok) navigate(`/academy/${id}/settings`);
   };
   return (
     <Sheet title={`Create an academy for ${clubName}`} detail="You'll choose its squads and staff next. You start as its administrator." onClose={onClose}>
       <Field id="ac-name" label="Name"><Input id="ac-name" className="h-11 text-base" value={name} onChange={(event) => setName(event.target.value)} /></Field>
-      <Field id="ac-level" label="Club Academy Scotland level" hint="The Scottish FA's letter to the club says which">
-        <Choice id="ac-level" value={level} onChange={(value) => setLevel(value as Level)} placeholder="Choose" options={(Object.keys(levelLabel) as Level[]).map((value) => ({ value, label: levelLabel[value] }))} />
+      <Field id="ac-framework" label="Rules it follows" hint="By association, not address: a Welsh club in the English leagues follows the English rules.">
+        <Choice id="ac-framework" value={framework} onChange={setFramework} placeholder="Choose" options={(books.data ?? []).map((book) => ({ value: book.framework, label: bookLabel(book) }))} />
       </Field>
-      <Button className="min-h-11 w-full" disabled={saving || !name.trim() || !level} onClick={() => void create()}>{saving ? 'Creating…' : 'Create academy'}</Button>
+      {books.error ? <LoadProblem error={books.error} retry={() => void books.refetch()} /> : null}
+      {scottish ? <Field id="ac-level" label="Club Academy Scotland level" hint="The Scottish FA's letter to the club says which">
+        <Choice id="ac-level" value={level} onChange={(value) => setLevel(value as Level)} placeholder="Choose" options={(Object.keys(levelLabel) as Level[]).map((value) => ({ value, label: levelLabel[value] }))} />
+      </Field> : null}
+      <Button className="min-h-11 w-full" disabled={saving || !name.trim() || !framework || (scottish && !level)} onClick={() => void create()}>{saving ? 'Creating…' : 'Create academy'}</Button>
     </Sheet>
   );
 }
@@ -78,7 +85,7 @@ export function ClubAcademySection({ clubId, clubName, userGroupTier }: Props) {
   }
   return (
     <Panel title="No academy yet">
-      <p className="text-sm text-muted-foreground">An academy adds player goals and reviews, growth, recruitment, wellbeing and Club Academy Scotland evidence for the squads you choose.</p>
+      <p className="text-sm text-muted-foreground">An academy adds player goals and reviews, growth, recruitment, wellbeing and standards evidence for the squads you choose.</p>
       {isClubAdmin ? <Button className="mt-4 min-h-11" onClick={() => setCreating(true)}>Create an academy</Button> : null}
       {creating ? <CreateSheet clubId={clubId} clubName={clubName} onClose={() => setCreating(false)} /> : null}
     </Panel>

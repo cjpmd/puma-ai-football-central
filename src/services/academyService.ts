@@ -45,6 +45,7 @@ export const {
   loadStandards,
   saveEvidence,
   createAcademy,
+  loadRulebooks,
   changeAcademy,
   loadSettings,
   setSquad,

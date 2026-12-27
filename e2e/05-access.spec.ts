@@ -25,7 +25,7 @@ test("a stranger with an account sees nothing of the club", async ({ browser }) 
 });
 
 test("asking the database itself gets a stranger, or nobody at all, no further", async () => {
-  const tables = ["players?select=id,name", "player_medical?select=*", "player_codes?select=*", "events?select=id", "academy_concerns?select=*", "injury_record?select=*", "academy_growth?select=*", "academy_reviews?select=*", "team_trips?select=*", "team_trip_replies?select=*", "checkins?select=*", "academy_prospects?select=*", "user_players?select=*", "player_attribute_history?select=*"];
+  const tables = ["players?select=id,name", "player_medical?select=*", "player_codes?select=*", "events?select=id", "academy_concerns?select=*", "injury_record?select=*", "academy_growth?select=*", "academy_reviews?select=*", "team_trips?select=*", "team_trip_replies?select=*", "checkins?select=*", "academy_prospects?select=*", "academy_scout_visits?select=*", "academy_visit_players?select=*", "academy_open_sessions?select=*", "academy_needs?select=*", "user_players?select=*", "player_attribute_history?select=*"];
   for (const who of ["stranger", null]) for (const table of tables) {
     const r = await direct(who, table);
     expect(r.status >= 400 || r.rows?.length === 0, `${who ?? "nobody"} read ${table}: ${JSON.stringify(r.rows)?.slice(0, 160)}`).toBe(true);
