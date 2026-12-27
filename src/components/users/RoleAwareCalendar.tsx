@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar, Filter, Clock, MapPin, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { MultiRoleAvailabilityControls } from '@/components/events/MultiRoleAvailabilityControls';
+import { QuickAvailabilityControls } from '@/components/events/QuickAvailabilityControls';
 import { format, parseISO, startOfMonth, endOfMonth, addMonths, subMonths } from 'date-fns';
 
 interface EventWithContext {
@@ -312,15 +312,10 @@ export const RoleAwareCalendar: React.FC<RoleAwareCalendarProps> = ({
                   
                   {/* Availability Controls */}
                   <div className="min-w-0">
-                    <MultiRoleAvailabilityControls
+                    <QuickAvailabilityControls
                       eventId={event.id}
                       size="sm"
-                      onStatusChange={(role, status) => {
-                        toast({
-                          title: 'Availability Updated',
-                          description: `Marked as ${status} for ${event.title}`,
-                        });
-                      }}
+                      labels
                     />
                   </div>
                 </div>

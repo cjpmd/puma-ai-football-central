@@ -16,8 +16,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { TrainingPackView } from '../training/TrainingPackView';
 import { userAvailabilityService, UserAvailabilityStatus } from '@/services/userAvailabilityService';
-import { MultiRoleAvailabilityControls } from './MultiRoleAvailabilityControls';
-import { multiRoleAvailabilityService } from '@/services/multiRoleAvailabilityService';
+import { QuickAvailabilityControls } from './QuickAvailabilityControls';
+import { loadInvitedEventIds } from '@/lib/event-replies';
 import { getUserContextsForEvents, formatEventTimeDisplay, UserTeamContext } from '@/utils/teamTimingUtils';
 import { useSmartView } from '@/contexts/SmartViewContext';
 import { EventActionButtons } from './EventActionButtons';
@@ -291,17 +291,7 @@ export const CalendarGridView: React.FC<CalendarGridViewProps> = ({
     if (!user?.id || events.length === 0) return;
 
     try {
-      const invitedIds = new Set<string>();
-      
-      // Check each event to see if user is invited
-      for (const event of events) {
-        const isInvited = await multiRoleAvailabilityService.isUserInvitedToEvent(event.id, user.id);
-        if (isInvited) {
-          invitedIds.add(event.id);
-        }
-      }
-      
-      setInvitedEventIds(invitedIds);
+      setInvitedEventIds(await loadInvitedEventIds(events.map(e => e.id)));
     } catch (error) {
       logger.error('Error loading invited events:', error);
     }
@@ -504,9 +494,10 @@ export const CalendarGridView: React.FC<CalendarGridViewProps> = ({
                           {/* Availability Controls */}
                           {showAvailabilityControls && (
                             <div className="mt-1">
-                              <MultiRoleAvailabilityControls
+                              <QuickAvailabilityControls
                                 eventId={event.id}
                                 size="sm"
+                                labels
                               />
                             </div>
                           )}

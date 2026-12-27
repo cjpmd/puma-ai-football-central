@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Team, Club, GameFormat, SubscriptionType, YearGroup } from '@/types/index';
+import { useAuth } from '@/contexts/AuthContext';
 import { LogoUpload } from '@/components/shared/LogoUpload';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -18,6 +19,7 @@ interface TeamFormProps {
 }
 
 export const TeamForm: React.FC<TeamFormProps> = ({ team, clubs, onSubmit, onCancel }) => {
+  const { profile } = useAuth();
   const [formData, setFormData] = useState({
     name: team?.name || '',
     ageGroup: team?.ageGroup || '',
@@ -250,7 +252,8 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, clubs, onSubmit, onCan
             </Select>
           </div>
 
-          {/* Subscription Type */}
+          {/* The database refuses a plan set by anyone else */}
+          {profile?.roles?.includes('global_admin') && (
           <div className="space-y-2">
             <Label htmlFor="subscriptionType">Subscription Type</Label>
             <Select 
@@ -270,6 +273,7 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, clubs, onSubmit, onCan
               </SelectContent>
             </Select>
           </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-3">

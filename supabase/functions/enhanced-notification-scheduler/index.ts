@@ -43,7 +43,8 @@ serve(async (req) => {
       case 'send_manual_reminder':
         return await sendManualReminder(supabaseClient, data, bearer);
       case 'schedule_event_reminders':
-        return await scheduleEventReminders(supabaseClient, data);
+        // Saving an event sets its reminders in the database. Kept so that older copies of the website get an answer.
+        return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       case 'schedule_weekly_nudges':
         // Each run queues alerts for every team, so it is for the backend's own schedule, never for a signed-in person.
         if (bearer !== serviceKey) {
@@ -97,12 +98,8 @@ async function callSendPushNotification(
 async function processScheduledNotifications(supabaseClient: any) {
   console.log('Processing scheduled notifications...');
 
-  const { data: notifications, error } = await supabaseClient
-    .from('scheduled_notifications')
-    .select('*, events(id, title, event_type, date, start_time, location, team_id)')
-    .eq('status', 'pending')
-    .lte('scheduled_time', new Date().toISOString())
-    .order('scheduled_time', { ascending: true });
+  // Marked as sent before sending, so runs that overlap never send one twice.
+  const { data: notifications, error } = await supabaseClient.rpc('take_due_notifications');
 
   if (error) throw new Error(`Failed to fetch scheduled notifications: ${error.message}`);
 
@@ -113,18 +110,13 @@ async function processScheduledNotifications(supabaseClient: any) {
     try {
       await sendScheduledNotification(supabaseClient, notification);
 
-      await supabaseClient
-        .from('scheduled_notifications')
-        .update({ status: 'sent', sent_at: new Date().toISOString() })
-        .eq('id', notification.id);
-
       processed++;
     } catch (error) {
       console.error(`Failed to send notification ${notification.id}:`, error);
 
       await supabaseClient
         .from('scheduled_notifications')
-        .update({ status: 'failed' })
+        .update({ status: 'failed', sent_at: null })
         .eq('id', notification.id);
 
       failed++;
@@ -139,12 +131,20 @@ async function processScheduledNotifications(supabaseClient: any) {
 
 async function sendScheduledNotification(supabaseClient: any, notification: ScheduledNotification) {
   const eventData = notification.notification_data;
+  const reminder = ['3_hour_reminder', 'morning_reminder'].includes(notification.notification_type);
+  let people = notification.target_users;
+  if (reminder) {
+    // Asked now rather than when the event was saved: people are invited, and reply, after that.
+    const { data, error } = await supabaseClient.rpc('reminder_people', { p_event: notification.event_id });
+    if (error) throw new Error(`Failed to find who to remind: ${error.message}`);
+    people = data.map((row: { user_id: string }) => row.user_id);
+  }
 
   // Fetch preferences to filter users who have opted out of this notification type
   const { data: users, error: usersError } = await supabaseClient
     .from('profiles')
     .select('id, notification_preferences')
-    .in('id', notification.target_users);
+    .in('id', people);
 
   if (usersError) throw new Error(`Failed to fetch user preferences: ${usersError.message}`);
 
@@ -161,7 +161,7 @@ async function sendScheduledNotification(supabaseClient: any, notification: Sche
 
   // Delegate delivery to send-push-notification (handles APNs + FCM + web push)
   await callSendPushNotification(filteredUserIds, eventData.title, eventData.body, notification.event_id, {
-    reminder: ['3_hour_reminder', 'morning_reminder'].includes(notification.notification_type),
+    reminder,
     askReply: notification.notification_type === 'weekly_nudge',
   });
 }
@@ -190,92 +190,6 @@ async function sendManualReminder(supabaseClient: any, data: any, bearer: string
       sent: result.sent,
       failed: result.total - result.sent,
     }),
-    { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-  );
-}
-
-// Schedule 3-hour and morning reminders when an event is created/updated
-async function scheduleEventReminders(supabaseClient: any, data: any) {
-  const { eventId } = data;
-
-  const { data: event, error: eventError } = await supabaseClient
-    .from('events')
-    .select('id, title, date, start_time, event_type')
-    .eq('id', eventId)
-    .single();
-
-  if (eventError) throw new Error(`Event not found: ${eventError.message}`);
-
-  // Get all invited users (pending or accepted)
-  const { data: availability, error: availError } = await supabaseClient
-    .from('event_availability')
-    .select('user_id')
-    .eq('event_id', eventId)
-    .not('user_id', 'is', null);
-
-  if (availError) throw new Error(`Failed to fetch availability: ${availError.message}`);
-
-  const targetUsers = [...new Set((availability ?? []).map((a: any) => a.user_id as string))];
-
-  if (targetUsers.length === 0) return new Response(
-    JSON.stringify({ success: true, scheduled: 0 }),
-    { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-  );
-
-  const eventDate = new Date(`${event.date}T${event.start_time ?? '09:00'}:00`);
-  const reminders = [];
-
-  // Morning reminder at 9 AM on event day (if event is later that day)
-  const morningReminder = new Date(eventDate);
-  morningReminder.setHours(9, 0, 0, 0);
-  if (morningReminder > new Date() && morningReminder < eventDate) {
-    reminders.push({
-      event_id: eventId,
-      notification_type: 'morning_reminder',
-      scheduled_time: morningReminder.toISOString(),
-      target_users: targetUsers,
-      status: 'pending',
-      notification_data: {
-        title: event.event_type === 'match' ? 'Match Day!' : 'Training Today',
-        body: `${event.title} is today. Don't forget to confirm your attendance!`,
-      },
-    });
-  }
-
-  // 3-hour reminder
-  const threeHourReminder = new Date(eventDate.getTime() - 3 * 60 * 60 * 1000);
-  if (threeHourReminder > new Date()) {
-    reminders.push({
-      event_id: eventId,
-      notification_type: '3_hour_reminder',
-      scheduled_time: threeHourReminder.toISOString(),
-      target_users: targetUsers,
-      status: 'pending',
-      notification_data: {
-        title: event.event_type === 'match' ? 'Match in 3 Hours' : 'Training in 3 Hours',
-        body: `${event.title} starts in 3 hours.`,
-      },
-    });
-  }
-
-  if (reminders.length > 0) {
-    // Remove any existing pending reminders for this event to avoid duplicates
-    await supabaseClient
-      .from('scheduled_notifications')
-      .delete()
-      .eq('event_id', eventId)
-      .eq('status', 'pending')
-      .in('notification_type', ['morning_reminder', '3_hour_reminder']);
-
-    const { error: insertError } = await supabaseClient
-      .from('scheduled_notifications')
-      .insert(reminders);
-
-    if (insertError) throw new Error(`Failed to schedule reminders: ${insertError.message}`);
-  }
-
-  return new Response(
-    JSON.stringify({ success: true, scheduled: reminders.length }),
     { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
   );
 }

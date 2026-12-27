@@ -20,33 +20,9 @@ export interface UserTeamContext {
 }
 
 /**
- * Get team-specific timing information for an event
- */
-export const getEventTeamTimes = async (eventId: string): Promise<TeamTimeInfo[]> => {
-  try {
-    const { data, error } = await supabase
-      .from('event_teams')
-      .select('team_number, start_time, meeting_time')
-      .eq('event_id', eventId)
-      .order('team_number');
-
-    if (error) throw error;
-
-    return data?.map(team => ({
-      teamNumber: team.team_number,
-      startTime: team.start_time,
-      meetingTime: team.meeting_time
-    })) || [];
-  } catch (error) {
-    logger.error('Error loading event team times:', error);
-    return [];
-  }
-};
-
-/**
  * Determine which teams a user is connected to through players or staff
  */
-export const getUserTeamConnections = async (userId: string, eventId: string): Promise<string[]> => {
+export const getUserTeamConnections = async (userId: string): Promise<string[]> => {
   try {
     const connections = new Set<string>();
 
@@ -151,28 +127,7 @@ const defaultEventContext = (event: DatabaseEvent): UserTeamContext => ({
   }
 });
 
-/**
- * Get the appropriate timing display for a user based on their team connections
- */
-export const getUserContextForEvent = async (
-  event: DatabaseEvent,
-  userId: string
-): Promise<UserTeamContext> => {
-  try {
-    const userTeamConnections = await getUserTeamConnections(userId, event.id);
-    const eventTeamTimes = await getEventTeamTimes(event.id);
-    return buildUserTeamContext(event, userTeamConnections, eventTeamTimes);
-  } catch (error) {
-    logger.error('Error getting user context for event:', error);
-    return defaultEventContext(event);
-  }
-};
-
-/**
- * Batched variant of getUserContextForEvent: loads the user's team connections
- * once and every event's team times in a single query, instead of four queries
- * per event.
- */
+/** The times to show someone for each event. Their teams, and every event's team times, are read once. */
 export const getUserContextsForEvents = async (
   events: DatabaseEvent[],
   userId: string
@@ -182,7 +137,7 @@ export const getUserContextsForEvents = async (
 
   try {
     const [userTeamConnections, { data: teamTimes, error }] = await Promise.all([
-      getUserTeamConnections(userId, events[0]!.id),
+      getUserTeamConnections(userId),
       supabase
         .from('event_teams')
         .select('event_id, team_number, start_time, meeting_time')

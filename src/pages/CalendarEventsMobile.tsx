@@ -44,10 +44,10 @@ import { eventsService } from '@/services/eventsService';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { EditProfileModal } from '@/components/users/EditProfileModal';
 import { StaffAssignmentHelper } from '@/components/debug/StaffAssignmentHelper';
-import { MultiRoleAvailabilityControls } from '@/components/events/MultiRoleAvailabilityControls';
-import { multiRoleAvailabilityService } from '@/services/multiRoleAvailabilityService';
+import { QuickAvailabilityControls } from '@/components/events/QuickAvailabilityControls';
+import { loadInvitedEventIds } from '@/lib/event-replies';
 import { ManageConnectionsModal } from '@/components/users/ManageConnectionsModal';
-import { getUserContextForEvent, formatEventTimeDisplay, UserTeamContext } from '@/utils/teamTimingUtils';
+import { getUserContextsForEvents, formatEventTimeDisplay, UserTeamContext } from '@/utils/teamTimingUtils';
 import { EventAvailabilitySection } from '@/components/events/EventAvailabilitySection';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useEffectiveRole } from '@/hooks/useEffectiveRole';
@@ -696,41 +696,7 @@ export default function CalendarEventsMobile() {
     if (!user?.id || events.length === 0) return;
 
     try {
-      // Batch query: get user's linked players and staff once
-      const [{ data: userPlayers }, { data: userStaff }] = await Promise.all([
-        supabase.from('user_players').select('player_id').eq('user_id', user.id),
-        supabase.from('user_staff').select('staff_id').eq('user_id', user.id)
-      ]);
-
-      const linkedPlayerIds = (userPlayers || []).map(r => r.player_id);
-      const linkedStaffIds = (userStaff || []).map(r => r.staff_id);
-
-      // No linked accounts = no invitations to check
-      if (linkedPlayerIds.length === 0 && linkedStaffIds.length === 0) {
-        setInvitedEventIds(new Set());
-        return;
-      }
-
-      // Batch query: get all invitations for these events in one query
-      const eventIds = events.map(e => e.id);
-      const { data: invitations } = await supabase
-        .from('event_invitations')
-        .select('event_id, player_id, staff_id, user_id, invitee_type')
-        .in('event_id', eventIds);
-
-      // Filter locally to find which events the user is invited to
-      const invitedIds = new Set<string>();
-      (invitations || []).forEach(inv => {
-        const isPlayerInvited = inv.player_id && linkedPlayerIds.includes(inv.player_id);
-        const isStaffInvited = inv.staff_id && linkedStaffIds.includes(inv.staff_id);
-        const isDirectUserInvited = inv.user_id === user.id && inv.invitee_type === 'staff';
-        
-        if (isPlayerInvited || isStaffInvited || isDirectUserInvited) {
-          invitedIds.add(inv.event_id);
-        }
-      });
-      
-      setInvitedEventIds(invitedIds);
+      setInvitedEventIds(await loadInvitedEventIds(events.map(e => e.id)));
     } catch (error) {
       logger.error('Error loading invited events:', error);
     }
@@ -740,21 +706,7 @@ export default function CalendarEventsMobile() {
     if (!user?.id || events.length === 0) return;
 
     try {
-      const contexts: {[eventId: string]: UserTeamContext} = {};
-      
-      // Process events in parallel batches of 10 to avoid overwhelming the DB
-      const batchSize = 10;
-      for (let i = 0; i < events.length; i += batchSize) {
-        const batch = events.slice(i, i + batchSize);
-        const batchResults = await Promise.all(
-          batch.map(event => getUserContextForEvent(event, user.id).then(ctx => ({ id: event.id, ctx })))
-        );
-        batchResults.forEach(({ id, ctx }) => {
-          contexts[id] = ctx;
-        });
-      }
-      
-      setEventTimeContexts(contexts);
+      setEventTimeContexts(await getUserContextsForEvents(events, user.id));
     } catch (error) {
       logger.error('Error loading event time contexts:', error);
     }
@@ -1572,7 +1524,8 @@ export default function CalendarEventsMobile() {
                     <UserCheck className="h-3.5 w-3.5" />
                     Your Availability
                   </h4>
-                  <MultiRoleAvailabilityControls
+                  <QuickAvailabilityControls
+                    labels
                     eventId={selectedEvent.id}
                     size="sm"
                     onStatusChange={() => loadEvents()}

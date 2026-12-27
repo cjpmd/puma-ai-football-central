@@ -54,17 +54,18 @@
 - [x] Session plans: heading practice against the Scottish FA's limits, and injury-prevention warm-ups (website and phone)
 - [x] Apply `supabase/migrations/20261228090000_child_teams_and_session_care.sql` to the live database before this code is published: the family Home calls the functions it adds
 - [x] Apply `supabase/migrations/20261229090000_close_player_access.sql` to the live database and publish straight after: the published website reads medical notes and codes from the tables it adds
-- [ ] Going live with invitations, in this order: `20270102090000_invitations.sql`, `20270102100000_drill_tags_signed_in.sql`, the `send-invitation-email` function, then publish. Then send the test email from `/email-test`
+- [x] Emailed invitations are live on the website (still to do: see a real email arrive from `/email-test`)
 - [x] Apply `supabase/migrations/20261231090000_private_ratings.sql` to the live database and publish straight after, for the same reason as the line below
 - [x] Apply `supabase/migrations/20261230090000_player_details.sql` to the live database and publish straight after: the version before it asks for every column of a player and is refused
-- [ ] Delete the `import-hudl-clip` edge function from the live backend if it is still there: it wrote to players' records without checking who was calling. Its code is gone from here
+- [x] Delete the `import-hudl-clip` edge function from the live backend if it is still there: it wrote to players' records without checking who was calling. Its code is gone from here
 - [ ] Before the pilot: check the heading limits against the Scottish FA's current page
 - [ ] Try the academy staff screens on a real iPhone and Android phone (so far only in the browser version of the app)
 - [ ] Trips: the club's data protection assessment must cover the health and contact details families send, before the first real trip
-- [ ] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds
-- [ ] Inviting someone with no account to a club by email — waits on the owner: the website's own invitation for this does not save today, so it needs deciding how a new person's club role is granted once they sign up
+- [x] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds
+- [x] Inviting someone with no account to a club by email
 - [ ] Try the phone app signed in with a real account — waits on someone with an account signing in (no test account can be made for this backend from here)
 - [ ] Publish the project so store builds reach the new operations and the website gets /privacy and the two-children fix — waits on the owner checking the upgraded web app first
 - [ ] Alerts sent by the club (new event, availability request) reaching the new phone app — waits on: the Apple push key (APNS_KEY_ID, APNS_TEAM_ID, APNS_AUTH_KEY) stored in the backend, the push capability switched on in the iPhone build (expo-notifications plugin in expo/app.json, needs a paid Apple developer team), and for Android a Firebase project (google-services.json in the app, FIREBASE_SERVICE_ACCOUNT in the backend). Also: the 15-minute job (process-scheduled-notifications) calls the backend without a key, so its reminders are refused
 - [ ] Privacy policy wording — waits on the owner: the organisation's legal name, a contact address for privacy requests, and a review of the text
 - [ ] Store listing and submission — needs paid Apple and Google developer accounts; Google Play also asks for a public page where people can request account deletion
+- [x] `20270103110000_only_their_own.sql` and the `enhanced-notification-scheduler` function are live (27 December 2026)

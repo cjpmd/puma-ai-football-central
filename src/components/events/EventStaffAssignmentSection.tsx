@@ -229,14 +229,9 @@ useEffect(() => {
       }
 
       try {
-        const statuses = await multiRoleAvailabilityService.getUserAvailabilityStatuses(
-          eventId, 
-          staffMember.linkedUserId
-        );
-        const staffStatus = statuses.find(s => s.role === 'staff');
-        updatedStaff[i] = { 
-          ...staffMember, 
-          availabilityStatus: staffStatus?.status || 'pending' 
+        updatedStaff[i] = {
+          ...staffMember,
+          availabilityStatus: await multiRoleAvailabilityService.getStaffStatus(eventId, staffMember.linkedUserId)
         };
       } catch (error) {
         logger.error('Error loading availability for staff:', staffMember.name, error);
@@ -274,8 +269,7 @@ useEffect(() => {
           if (!existingAvailability) {
             await multiRoleAvailabilityService.createStaffAvailabilityRecord(
               eventId, 
-              staffMember.linkedUserId, 
-              'staff'
+              staffMember.linkedUserId
             );
             
             // Refresh availability status
@@ -299,8 +293,7 @@ useEffect(() => {
       // Create availability record if it doesn't exist
       await multiRoleAvailabilityService.createStaffAvailabilityRecord(
         eventId,
-        staffMember.linkedUserId,
-        'staff'
+        staffMember.linkedUserId
       );
       
       // Here you could call an edge function to send email notification

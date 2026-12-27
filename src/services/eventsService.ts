@@ -443,39 +443,9 @@ export const eventsService = {
         
         logger.log(`Created ${invitationRecords.length} invitations for event ${eventId}`);
 
-        // Create event_availability records for users with linked accounts
-        const availabilityRecords = invitationRecords
-          .filter(inv => inv.user_id) // Only for users with linked accounts
-          .map(inv => ({
-            event_id: eventId,
-            user_id: inv.user_id,
-            player_id: inv.invitee_type === 'player' ? (inv.player_id ?? null) : null,
-            role: inv.invitee_type, // 'player' or 'staff'
-            status: 'pending' as const,
-            notification_sent_at: new Date().toISOString()
-          }));
-
-        if (availabilityRecords.length > 0) {
-          const { error: availabilityError } = await supabase
-            .from('event_availability')
-            .upsert(availabilityRecords, {
-              onConflict: 'event_id,user_id,role'
-            });
-          if (availabilityError) {
-            logger.error('Error creating availability records:', availabilityError);
-          } else {
-            logger.log(`Created ${availabilityRecords.length} availability records for event ${eventId}`);
-          }
-
-          // Send invite push notifications immediately
-          const userIds = availabilityRecords.map(r => r.user_id);
-          await this.sendEventNotifications(eventId, userIds);
-
-          // Schedule day-of reminders (morning + 3-hour) for this event
-          supabase.functions.invoke('enhanced-notification-scheduler', {
-            body: { action: 'schedule_event_reminders', data: { eventId } }
-          }).catch(err => logger.error('Failed to schedule event reminders:', err));
-        }
+        // The database starts a waiting reply for each. Tell everyone who has an account.
+        const userIds = [...new Set(invitationRecords.flatMap((invited) => invited.user_id ?? []))];
+        if (userIds.length > 0) await this.sendEventNotifications(eventId, userIds);
       }
     } catch (error) {
       logger.error('Error creating event invitations:', error);
@@ -659,36 +629,8 @@ export const eventsService = {
             .from('event_invitations')
             .insert(invitationRecords);
           if (insertError) throw insertError;
-
-          // Create event_availability records for users with linked accounts
-          const availabilityRecords = invitationRecords
-            .filter(inv => inv.user_id) // Only for users with linked accounts
-            .map(inv => ({
-              event_id: eventData.id,
-              user_id: inv.user_id,
-              player_id: inv.invitee_type === 'player' ? (inv.player_id ?? null) : null,
-              role: inv.invitee_type, // 'player' or 'staff'
-              status: 'pending' as const,
-              notification_sent_at: new Date().toISOString()
-            }));
-
-          if (availabilityRecords.length > 0) {
-            const { error: availabilityError } = await supabase
-              .from('event_availability')
-              .upsert(availabilityRecords, {
-                onConflict: 'event_id,user_id,role'
-              });
-            if (availabilityError) {
-              logger.error('Error creating availability records:', availabilityError);
-            }
-          }
         }
       }
-
-      // Re-schedule day-of reminders whenever event is updated (date/time may have changed)
-      supabase.functions.invoke('enhanced-notification-scheduler', {
-        body: { action: 'schedule_event_reminders', data: { eventId: eventData.id } }
-      }).catch(err => logger.error('Failed to re-schedule event reminders:', err));
 
       return data;
     } catch (error) {
