@@ -4,7 +4,7 @@ CREATE FUNCTION t.add(who int, age text, extra_cols text, extra_vals text) RETUR
   SELECT format('INSERT INTO academy_prospects (academy_id, name, age_group%s) SELECT id, ''Kid %s'', %L%s FROM t.a RETURNING ''in''', extra_cols, who, age, extra_vals) $$;
 CREATE FUNCTION t.set(sets text) RETURNS text LANGUAGE sql AS $$ SELECT 'UPDATE academy_prospects SET ' || sets || ' WHERE name = ''Kid 1'' RETURNING ''done''' $$;
 CREATE FUNCTION t.scout(who int, target int, card date) RETURNS text LANGUAGE sql AS $$
-  SELECT format('SELECT save_academy_scout((SELECT id FROM t.a), %L, ''Tayside'', ''level1'', current_date, current_date, current_date, current_date, %L, NULL)::text', t.id(target), card) $$;
+  SELECT format('SELECT save_academy_scout((SELECT id FROM t.a), %L, ''Tayside'', ''level1'', current_date, current_date, current_date, current_date, NULL, %L, NULL)::text', t.id(target), card) $$;
 CREATE FUNCTION t.visit(who int, players text) RETURNS text LANGUAGE sql AS $$
   SELECT format('SELECT (plan_scout_visit((SELECT id FROM t.a), %L, ''academy_match'', now() + interval ''5 days'', ''Host'', '''', '''', ''U13'', %s) IS NOT NULL)::text', t.id(who), players) $$;
 
@@ -94,4 +94,46 @@ SELECT t.gives(1, 'INSERT INTO academy_open_sessions (academy_id, kind, on_date,
 SELECT t.gives(1, 'INSERT INTO academy_open_sessions (academy_id, kind, on_date, place, youngest, oldest) SELECT id, ''open'', current_date, ''Park'', 5, 8 FROM t.a RETURNING ''in''', 'in', 'an open session');
 SELECT t.gives(14, 'SELECT (count(*))::text FROM academy_open_sessions', '0', 'another academy sees none of it');
 SELECT t.gives(0, 'SELECT count(*)::text FROM academy_needs', 'error: permission denied', 'nor anyone signed out');
+
+-- Rulebooks. The academy moves to England, then Wales, with nobody left on its books.
+SELECT t.gives(1, 'UPDATE academies SET framework = ''eppp'' WHERE id = (SELECT id FROM t.a) RETURNING ''moved''', 'error: rulebook_in_use', 'rules do not change under players already followed');
+DELETE FROM academy_prospects;
+SELECT t.gives(1, 'UPDATE academies SET framework = ''eppp'' WHERE id = (SELECT id FROM t.a) RETURNING framework || COALESCE(level, '' no level'')', 'eppp no level', 'England has no Scottish level');
+SELECT t.gives(1, 'UPDATE academies SET framework = ''other'' WHERE id = (SELECT id FROM t.a) RETURNING ''moved''', 'error: insert or update on table', 'a rulebook has to exist');
+SELECT t.gives(1, 'UPDATE academy_rulebooks SET trial_weeks = 52 RETURNING ''changed''', 'error: permission denied', 'nobody edits the rules from the app');
+SELECT t.rows(1, 'SELECT * FROM academy_scout_list((SELECT id FROM t.a)) WHERE cleared', 0, 'Scottish checks do not clear a scout in England');
+SELECT t.gives(1, format('SELECT save_academy_scout((SELECT id FROM t.a), %L, NULL, ''working'', current_date, current_date, current_date, current_date, current_date, current_date + 30, NULL)::text', t.id(6)), '', 'a course under way is recorded');
+SELECT t.gives(6, 'SELECT cleared_to_scout((SELECT id FROM t.a))::text', 'false', 'and is not enough in England');
+SELECT t.gives(1, format('SELECT save_academy_scout((SELECT id FROM t.a), %L, NULL, ''held'', current_date, current_date, current_date, current_date, NULL, current_date + 30, NULL)::text', t.id(6)), '', 'the qualification is held');
+SELECT t.gives(6, 'SELECT cleared_to_scout((SELECT id FROM t.a))::text', 'false', 'the league has to register them too');
+SELECT t.gives(1, format('SELECT save_academy_scout((SELECT id FROM t.a), %L, NULL, ''held'', current_date, current_date, current_date, current_date, current_date, current_date + 30, NULL)::text', t.id(6)), '', 'the league does');
+SELECT t.gives(6, 'SELECT cleared_to_scout((SELECT id FROM t.a))::text', 'true', 'now they may');
+SELECT t.gives(1, t.add(1, 'U8', '', ''), 'error: early_parent_first', 'under 8 is early in England too');
+SELECT t.gives(1, t.add(1, 'U9', '', ''), 'in', 'under 9 is not');
+SELECT t.gives(1, t.set('registered_with = ''academy'', parents_agreed_on = current_date'), 'error: academy_consent_first', 'another academy has to consent in writing');
+SELECT t.gives(1, t.set('registered_with = ''academy'', club_agreed_on = current_date, club_agreed_by = ''Jo'', parents_agreed_on = current_date'), 'done', 'and can');
+SELECT t.gives(1, t.set('registered_with = ''grassroots'', club_agreed_on = NULL, club_agreed_by = NULL'), 'done', 'a grassroots club gives no permission in England');
+SELECT t.gives(1, t.set('registration_checked_on = current_date, medical_received_on = current_date, decision_explained_on = current_date, trial_contact = ''Sam'', trial_ends_on = current_date + 55'), 'done', 'the shared checks are done');
+SELECT t.gives(1, t.set('club_asked_on = current_date - 6, stage = ''trial'''), 'error: club_notice_first', 'six days is not seven');
+SELECT t.gives(1, t.set('club_asked_on = current_date - 7, stage = ''trial'''), 'error: school_notice_first', 'the school is told as well');
+SELECT t.gives(1, t.set('club_asked_on = current_date - 7, school_told_on = current_date - 7, stage = ''trial'''), 'error: travel_first', 'the journey is checked at under 9');
+SELECT t.gives(1, t.set('club_asked_on = current_date - 7, school_told_on = current_date - 7, travel_checked_on = current_date, stage = ''trial'''), 'error: league_first', 'the league confirms');
+SELECT t.gives(1, t.set('club_asked_on = current_date - 7, school_told_on = current_date - 7, travel_checked_on = current_date, league_confirmed_on = current_date, trial_ends_on = current_date + 56, stage = ''trial'''), 'error: trial_too_long', 'eight weeks and a day is too long');
+SELECT t.gives(1, t.set('club_asked_on = current_date - 7, school_told_on = current_date - 7, travel_checked_on = current_date, league_confirmed_on = current_date, stage = ''trial'''), 'done', 'eight weeks is not');
+SELECT t.gives(1, t.set('trial_ends_on = current_date + 83'), 'error: trial_too_long', 'nor longer without the league');
+SELECT t.gives(1, t.set('trial_ends_on = current_date + 83, trial_extended_on = current_date'), 'done', 'four more weeks with it');
+SELECT t.gives(1, t.set('trial_ends_on = current_date + 84'), 'error: trial_too_long', 'and no more');
+SELECT t.gives(1, t.set('trial_started_on = current_date + 30'), 'done', 'moving the start');
+SELECT t.gives(1, 'SELECT (trial_started_on = current_date)::text FROM academy_prospects', 'true', 'changes nothing');
+SELECT t.rows(1, 'INSERT INTO academy_trial_matches (prospect_id) SELECT id FROM academy_prospects, generate_series(1, 8) RETURNING 1', 8, 'matches are not counted in England');
+SELECT t.gives(1, t.set('stage = ''not_now'', feedback = ''Well done'', feedback_given_on = current_date'), 'done', 'feedback matters everywhere');
+SELECT t.gives(1, t.set('stage = ''trial'', trial_ends_on = current_date + 10'), 'error: trial_this_season', 'one trial a season');
+UPDATE academy_prospects SET trial_started_on = trial_started_on; ALTER TABLE academy_prospects DISABLE TRIGGER academy_trial_ready; UPDATE academy_prospects SET trial_started_on = current_date - 400; ALTER TABLE academy_prospects ENABLE TRIGGER academy_trial_ready;
+SELECT t.gives(1, t.set('stage = ''trial'', trial_ends_on = current_date + 10'), 'done', 'another the next season');
+DELETE FROM academy_prospects;
+SELECT t.gives(1, 'UPDATE academies SET framework = ''faw'' WHERE id = (SELECT id FROM t.a) RETURNING ''moved''', 'moved', 'the academy moves to Wales');
+SELECT t.gives(1, t.add(1, 'U13', '', ''), 'error: rules_not_ready', 'where recruitment is shut');
+SELECT t.gives(1, t.visit(1, 'NULL'), 'error: rules_not_ready', 'visits too');
+SELECT t.gives(12, format('SELECT create_academy(%L, ''Again'', NULL)::text', t.id(100)), 'error: rulebook_needed', 'a new academy chooses its rules');
+SELECT t.gives(9, 'SELECT academy_rulebook((SELECT id FROM t.a))::text', 'error: permission denied', 'the lookup is for the rules alone');
 SELECT count(*) || ' scouting checks passed' FROM t.passed;

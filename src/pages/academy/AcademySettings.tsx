@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { academySwitches, dayText, levelLabel, localDay, roleLabel, ROLES_TO_GIVE, SQUAD_ROLES, type Level } from '@/lib/academy/rules';
-import { addPerson, changeAcademy, loadSettings, removePerson, setSquad } from '@/services/academyService';
+import { bookLabel } from '@/lib/academy/scouting';
+import { addPerson, changeAcademy, loadRulebooks, loadSettings, removePerson, setSquad } from '@/services/academyService';
 
 function SettingsBody({ academy }: AcademyContext) {
   const { save, saving } = useSave();
@@ -18,6 +19,7 @@ function SettingsBody({ academy }: AcademyContext) {
   const [teamIds, setTeamIds] = useState<string[]>([]);
   const [removing, setRemoving] = useState<string | null>(null);
   const read = useQuery({ queryKey: ['academy', academy.id, 'settings'], queryFn: () => loadSettings(academy) });
+  const books = useQuery({ queryKey: ['academy', 'rulebooks'], queryFn: loadRulebooks });
   const signed = academy.dpia_signed_on !== null && !!academy.dpia_signed_by;
   const add = async () => {
     const ok = await save(async () => {
@@ -37,9 +39,12 @@ function SettingsBody({ academy }: AcademyContext) {
           <Field id="s-name" label="Name">
             <div className="flex gap-2"><Input id="s-name" className="h-11 text-base" value={name} onChange={(event) => setName(event.target.value)} /><Button variant="outline" className="min-h-11" disabled={saving || !name.trim() || name === academy.name} onClick={() => void save(() => changeAcademy(academy.id, { name: name.trim() }), 'Name changed')}>Save</Button></div>
           </Field>
-          <Field id="s-level" label="Club Academy Scotland level" hint="Sets which standards are shown">
-            <Choice id="s-level" value={academy.level ?? ''} onChange={(value) => void save(() => changeAcademy(academy.id, { level: value || null }), 'Level changed')} placeholder="Choose" options={(Object.keys(levelLabel) as Level[]).map((value) => ({ value, label: levelLabel[value] }))} />
+          <Field id="s-framework" label="Rules it follows" hint="By association, not address: a Welsh club in the English leagues follows the English rules.">
+            <Choice id="s-framework" value={academy.framework} onChange={(value) => void save(() => changeAcademy(academy.id, { framework: value }), 'Rules changed')} options={(books.data ?? [academy.book]).map((book) => ({ value: book.framework, label: bookLabel(book) }))} />
           </Field>
+          {academy.framework === 'cas' ? <Field id="s-level" label="Club Academy Scotland level" hint="Sets which standards are shown">
+            <Choice id="s-level" value={academy.level ?? ''} onChange={(value) => void save(() => changeAcademy(academy.id, { level: value || null }), 'Level changed')} placeholder="Choose" options={(Object.keys(levelLabel) as Level[]).map((value) => ({ value, label: levelLabel[value] }))} />
+          </Field> : null}
         </div>
       </Panel>
       <Panel title="Data protection">

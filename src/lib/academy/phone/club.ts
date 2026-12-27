@@ -5,6 +5,7 @@ import type { Aftercare, AftercareCall } from '../db/care';
 import type { StaffMember } from '../db/growing';
 import { coachLogKinds, coachLogLabel, milestoneKinds, milestoneLabel, type CoachLogKind, type MilestoneKind } from '../growing';
 import { academySwitches, addDays, dayText, levelLabel, roleLabel, ROLES_TO_GIVE, seasonOf, SQUAD_ROLES, type Level } from '../rules';
+import { bookLabel } from '../scouting';
 import { standardRows, standardsCsv, stateText } from '../standards';
 import { act, count, dayAsked, id, ids, inSquad, nameIn, oneOf, people, perhaps, perhapsAmount, perhapsDay, refuse, said, ticked, type Act, type Phone } from './kit';
 import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, words, type Screen, type ScreenName, type Section } from './screen';
@@ -185,7 +186,7 @@ async function readStandards(phone: Phone) {
 async function standards(phone: Phone): Promise<Screen> {
   const { academy } = phone;
   if (academy.framework !== 'cas' || !academy.level) {
-    return screen('Standards', [section(null, [], { empty: academy.framework === 'cas' ? "Choose the academy's Club Academy Scotland level to see its standards." : 'The EPPP standards have not been added yet.', buttons: [go('Go to Settings', 'settings')] })]);
+    return screen('Standards', [section(null, [], { empty: academy.framework === 'cas' ? "Choose the academy's Club Academy Scotland level to see its standards." : `The standards for ${academy.book.name} haven't been added yet.`, buttons: [go('Go to Settings', 'settings')] })]);
   }
   const rows = await readStandards(phone);
   const needing = rows.filter((entry) => entry.state === 'action' || entry.state === 'none').length;
@@ -202,12 +203,12 @@ async function standards(phone: Phone): Promise<Screen> {
 // Settings ------------------------------------------------------------------
 async function settings(phone: Phone): Promise<Screen> {
   const { academy, db } = phone;
-  const { people: staff, squadIds, teams } = await db.loadSettings(academy);
+  const [{ people: staff, squadIds, teams }, books] = await Promise.all([db.loadSettings(academy), db.loadRulebooks()]);
   const signed = academy.dpia_signed_on !== null && !!academy.dpia_signed_by;
   const squads = teams.filter((team) => squadIds.includes(team.id));
   return screen('Settings', [
-    section('Academy', [row('academy', academy.name, { lines: [academy.level ? levelLabel[academy.level as Level] : 'No Club Academy Scotland level chosen'] })], { buttons: [form('Change', 'change_academy', 'Academy', [
-      ask('text', 'name', 'Name', { max: 120, value: academy.name }), pick('level', 'Club Academy Scotland level', [{ value: '', label: 'Not chosen' }, ...from(levelLabel)], { value: academy.level ?? '', needed: false, hint: 'Sets which standards are shown' }),
+    section('Academy', [row('academy', academy.name, { lines: [academy.book.name, academy.framework === 'cas' && (academy.level ? levelLabel[academy.level as Level] : 'No level chosen')] })], { buttons: [form('Change', 'change_academy', 'Academy', [
+      ask('text', 'name', 'Name', { max: 120, value: academy.name }), pick('framework', 'Rules it follows', books.map((book) => ({ value: book.framework, label: bookLabel(book) })), { value: academy.framework, hint: 'By association, not address: a Welsh club in the English leagues follows the English rules.' }), pick('level', 'Club Academy Scotland level', [{ value: '', label: 'Not chosen' }, ...from(levelLabel)], { value: academy.level ?? '', needed: false, hint: 'Sets which standards are shown', when: { key: 'framework', is: ['cas'] } }),
     ])] }),
     section('Data protection', [
       row('signed', signed ? 'Assessment signed' : 'No signed assessment yet', { lines: [signed && `By ${academy.dpia_signed_by}, ${dayText(academy.dpia_signed_on, true)}`], tags: [signed ? tag('Recorded', 'good') : tag('Needed first', 'warn')], buttons: [form(signed ? 'Change' : 'Record assessment', 'record_assessment', 'Data protection assessment', [
@@ -283,7 +284,7 @@ export const clubActs = {
     if (!phone.access.head) throw new Error('not_allowed');
     return { message: 'Ready to send', table: { title: `Academy standards ${phone.today}`, csv: standardsCsv(await readStandards(phone)) } };
   }),
-  change_academy: act(z.object({ name: said(120), level: z.string().default('') }), async ({ academy, db }, input) => { await db.changeAcademy(academy.id, { name: input.name, level: input.level in levelLabel ? input.level : null }); return 'Saved'; }),
+  change_academy: act(z.object({ name: said(120), framework: z.string().max(20).default(''), level: z.string().default('') }), async ({ academy, db }, input) => { await db.changeAcademy(academy.id, { name: input.name, ...(input.framework && input.framework !== academy.framework ? { framework: input.framework } : {}), level: input.level in levelLabel ? input.level : null }); return 'Saved'; }),
   record_assessment: act(z.object({ by: said(120), on: dayAsked }), async ({ academy, db }, input) => { await db.changeAcademy(academy.id, { dpia_signed_by: input.by, dpia_signed_on: input.on }); return 'Assessment recorded'; }),
   switch_feature: act(z.object({ key: oneOf(switchKeys), on: ticked }), async ({ academy, db }, input) => {
     await db.changeAcademy(academy.id, { [input.key]: input.on });

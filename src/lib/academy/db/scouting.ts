@@ -33,8 +33,8 @@ export function scoutingDb(supabase: SupabaseClient<Database>) {
   }
   async function saveScout(academyId: string, userId: string, row: Record<ScoutCheck, string | null> & { area: string | null; talent_id: string; card_ends_on: string | null; appraisal_on: string | null }): Promise<void> {
     done(await supabase.rpc('save_academy_scout', {
-      p_academy: academyId, p_user: userId, p_area: orNull(row.area), p_talent_id: row.talent_id, p_pvg: orNull(row.pvg_on), p_references: orNull(row.references_on),
-      p_wellbeing: orNull(row.wellbeing_on), p_code: orNull(row.code_on), p_card_ends: orNull(row.card_ends_on), p_appraisal: orNull(row.appraisal_on),
+      p_academy: academyId, p_user: userId, p_area: orNull(row.area), p_talent_id: row.talent_id, p_background: orNull(row.background_on), p_references: orNull(row.references_on),
+      p_wellbeing: orNull(row.wellbeing_on), p_code: orNull(row.code_on), p_league: orNull(row.league_on), p_card_ends: orNull(row.card_ends_on), p_appraisal: orNull(row.appraisal_on),
     }));
   }
 

@@ -45,7 +45,7 @@ function StandardsBody({ academy }: AcademyContext) {
     return (
       <>
         <PageTitle title="Standards" />
-        <Panel><p className="text-sm">{academy.framework === 'cas' ? "Choose the academy's Club Academy Scotland level to see its standards." : 'The EPPP standards have not been added yet.'}</p><Button asChild variant="outline" className="mt-4 min-h-11"><Link to={areaPath(academy.id, 'settings')}>Go to Settings</Link></Button></Panel>
+        <Panel><p className="text-sm">{academy.framework === 'cas' ? "Choose the academy's Club Academy Scotland level to see its standards." : `The standards for ${academy.book.name} haven't been added yet.`}</p><Button asChild variant="outline" className="mt-4 min-h-11"><Link to={areaPath(academy.id, 'settings')}>Go to Settings</Link></Button></Panel>
       </>
     );
   }

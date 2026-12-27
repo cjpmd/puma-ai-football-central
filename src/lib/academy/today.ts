@@ -2,7 +2,7 @@ import type { Academy, AcademyPlayer, ConcernRow, PlayDown, Prospect, Review, Tr
 import type { AftercareCall, CheckinRow, Pathway } from './db/care';
 import type { Action, Futures } from './db/growing';
 import type { Visit } from './db/scouting';
-import { tellFamilyBy, tellHostBy, visitState } from './scouting';
+import { matchLimit, tellFamilyBy, tellHostBy, visitState } from './scouting';
 import { addDays, reviewState, type AcademyAccess, type Area } from './rules';
 
 export interface ToDo {
@@ -48,11 +48,11 @@ export function thingsToDo({ academy, access, userId, today, players, reviews, p
     say(players.filter((player) => reviewState(due.get(player.id), today) === 'overdue').length, 'player review overdue', 'player reviews overdue', 'players', true),
     say(playDowns.filter((row) => row.expires_on && row.expires_on >= today && row.expires_on <= addDays(today, 42)).length, 'play-down approval ending', 'play-down approvals ending', 'growth', false),
     say(
-      followed.filter((row) => row.stage === 'trial' && row.age_group !== 'U11' && (prospects?.matches ?? []).filter((match) => match.prospect_id === row.id && match.kind === 'match').length >= academy.trial_match_limit - 1).length,
+      followed.filter((row) => row.stage === 'trial' && matchLimit(academy, academy.book, row.age_group) !== null && (prospects?.matches ?? []).filter((match) => match.prospect_id === row.id && match.kind === 'match').length >= academy.trial_match_limit - 1).length,
       'trialist close to the match limit', 'trialists close to the match limit', 'recruitment', false,
     ),
     // A host needs telling two days before the notice runs out at the latest.
-    say(visits.filter((row) => visitState(row, now).act && new Date(row.starts_at) > now && (row.kind !== 'academy_match' || tellHostBy(row).getTime() - now.getTime() < 2 * 86_400_000)).length, 'scouting visit the host has to be asked about', 'scouting visits the hosts have to be asked about', 'recruitment', true),
+    say(visits.filter((row) => visitState(row, now, academy.book).act && new Date(row.starts_at) > now && (row.kind !== 'academy_match' || tellHostBy(row, academy.book).getTime() - now.getTime() < 2 * 86_400_000)).length, 'scouting visit the host has to be asked about', 'scouting visits the hosts have to be asked about', 'recruitment', true),
     say(followed.filter((row) => row.stage === 'trial' && row.trial_ends_on && row.trial_ends_on <= addDays(today, 7)).length, 'trial to decide this week', 'trials to decide this week', 'recruitment', true),
     say(followed.filter((row) => (tellFamilyBy(row) ?? '9999') <= addDays(today, 7)).length, 'family to tell about the record you keep', 'families to tell about the records you keep', 'recruitment', false),
     say(followed.filter((row) => row.stage === 'not_now' && row.look_again_on && row.look_again_on <= today).length, 'player to look at again', 'players to look at again', 'recruitment', false),

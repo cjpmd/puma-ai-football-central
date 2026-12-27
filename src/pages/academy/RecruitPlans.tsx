@@ -5,8 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { dayText, localDay } from '@/lib/academy/rules';
 import {
-  agesFor, balanceOf, BALANCE_NEEDS, hostLetter, isEarly, letterLabel, momentText, scoutChecks, scoutMissing, sessionLabel, talentIdLabel, ukMoment, underText, visitLabel, visitManners, visitState,
-  type ScoutCheck, type SessionKind, type TalentId, type VisitKind,
+  agesFor, balanceOf, BALANCE_NEEDS, hostLetter, isEarly, earlyText, lateHalf, letterLabel, momentText, noticeRule, quarterLabels, scoutChecks, scoutMissing, sessionLabel, talentChoices, talentText, ukMoment, underText, visitLabel, visitManners, visitState,
+  type Rulebook, type ScoutCheck, type SessionKind, type VisitKind,
 } from '@/lib/academy/scouting';
 import type { Academy, Prospect, TrialMatch } from '@/services/academyService';
 import { addNeed, addOpenSession, changeVisit, countOpenSession, finishVisit, meetNeed, planVisit, removeNeed, removeOpenSession, removeVisit, saveScout, type Need, type OpenSession, type Scout, type Visit } from '@/services/academyScoutingService';
@@ -34,18 +34,18 @@ function PlanVisit({ academy, goers, me, prospects, onClose }: { academy: Academ
   const { save, saving } = useSave();
   const { row, set } = useRow({ scout: goers ? '' : me, kind: 'club_match', day: localDay(), time: '', host: '', opponent: '', place: '', age: '' });
   const [watch, setWatch] = useState<string[]>([]);
-  const can = prospects.filter((entry) => !isEarly(entry.age_group) && entry.stage !== 'signed' && (!row.age || entry.age_group === row.age));
+  const can = prospects.filter((entry) => !isEarly(entry.age_group, academy.book) && entry.stage !== 'signed' && (!row.age || entry.age_group === row.age));
   return (
     <Sheet title="Plan a visit" onClose={onClose}>
       {goers ? <Field id="v-scout" label="Who is going"><Choice id="v-scout" value={row.scout} onChange={set('scout')} placeholder="Choose" options={goers} /></Field> : null}
-      <Field id="v-kind" label="What is it?" hint={row.kind === 'academy_match' ? "The host needs 72 hours' notice, from a club email address." : row.kind === 'club_match' ? 'No notice needed. Introduce yourself when you arrive.' : 'The host has to agree first.'}><Choice id="v-kind" value={row.kind} onChange={set('kind')} options={optionsOf(visitLabel)} /></Field>
+      <Field id="v-kind" label="What is it?" hint={row.kind === 'academy_match' ? noticeRule(academy.book) : row.kind === 'club_match' ? 'No notice needed. Introduce yourself when you arrive.' : 'The host has to agree first.'}><Choice id="v-kind" value={row.kind} onChange={set('kind')} options={optionsOf(visitLabel)} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Typed id="v-day" label="Day" type="date" value={row.day} onChange={set('day')} />
         <Typed id="v-time" label="Kick-off or start" type="time" value={row.time} onChange={set('time')} />
         <Typed id="v-host" label="Host club or school" maxLength={160} value={row.host} onChange={set('host')} />
         <Typed id="v-opponent" label="Opponent" maxLength={160} value={row.opponent} onChange={set('opponent')} />
         <Typed id="v-place" label="Where" maxLength={200} value={row.place} onChange={set('place')} />
-        <Field id="v-age" label="Age group"><Choice id="v-age" value={row.age} onChange={set('age')} placeholder="Any" options={agesFor(false).map((value) => ({ value, label: underText(value) }))} /></Field>
+        <Field id="v-age" label="Age group"><Choice id="v-age" value={row.age} onChange={set('age')} placeholder="Any" options={agesFor(academy.book, false).map((value) => ({ value, label: underText(value) }))} /></Field>
       </div>
       {can.length > 0 ? (
         <fieldset>
@@ -79,7 +79,7 @@ export function Visits({ academy, visits, scouts, prospects, head, leads, me, my
   const list = (rows: Visit[]) => (
     <ul className="divide-y divide-border">
       {rows.map((visit) => {
-        const state = visitState(visit, now);
+        const state = visitState(visit, now, academy.book);
         const open = !visit.done_at;
         return (
           <li key={visit.id} className="py-3 text-sm">
@@ -88,7 +88,7 @@ export function Visits({ academy, visits, scouts, prospects, head, leads, me, my
             <p>{visit.scout_name}{visit.prospectIds.length ? `, watching ${visit.prospectIds.map((id) => nameOf.get(id) ?? 'a player').join(', ')}` : ''}</p>
             {visit.summary ? <p className="mt-1 whitespace-pre-line">{visit.summary}</p> : null}
             <div className="mt-2 flex flex-wrap gap-2">
-              {head && open && visit.kind !== 'club_match' ? <Button {...outline} onClick={() => setLetter(visit)}>{letterLabel.host}</Button> : null}
+              {head && open && visit.kind !== 'club_match' && (visit.kind !== 'academy_match' || academy.book.visit_notice === 'hours') ? <Button {...outline} onClick={() => setLetter(visit)}>{letterLabel.host}</Button> : null}
               {head && open && visit.kind === 'academy_match' && !visit.host_told_at ? <Button {...outline} disabled={saving} onClick={() => void save(() => changeVisit(visit.id, { host_told_at: new Date().toISOString() }), 'Saved')}>Host told now</Button> : null}
               {head && open && visit.kind !== 'club_match' && !visit.host_agreed_on ? <Button {...outline} disabled={saving} onClick={() => void save(() => changeVisit(visit.id, { host_agreed_on: localDay() }), 'Saved')}>Host agreed</Button> : null}
               {open && new Date(visit.starts_at) <= now ? <Button size="sm" className="min-h-11" onClick={() => setWriting(visit)}>Write it up</Button> : null}
@@ -107,7 +107,7 @@ export function Visits({ academy, visits, scouts, prospects, head, leads, me, my
         {goers?.length === 0 ? <p className="mb-2 text-sm text-amber-300">Nobody can be sent yet. Finish a scout's checks in Scouts first.</p> : null}
         {coming.length === 0 ? <Empty>No visits planned.</Empty> : list(coming)}
       </Panel>
-      <Panel title="On the day"><ul className="list-disc space-y-1 pl-5 text-sm">{visitManners.map((line) => <li key={line}>{line}</li>)}</ul></Panel>
+      <Panel title="On the day"><p className="mb-2 text-sm">{noticeRule(academy.book)}</p><ul className="list-disc space-y-1 pl-5 text-sm">{visitManners.map((line) => <li key={line}>{line}</li>)}</ul></Panel>
       {past.length ? <Panel title="Done">{list(past)}</Panel> : null}
       {planning ? <PlanVisit academy={academy} goers={goers} me={me} prospects={prospects} onClose={() => setPlanning(false)} /> : null}
       {letter ? <Letter title={letterLabel.host} body={hostLetter(academy.name, letter)} onClose={() => setLetter(null)} /> : null}
@@ -136,7 +136,7 @@ function AddSession({ academy, onClose }: { academy: Academy; onClose: () => voi
     </Sheet>
   );
 }
-function CountSession({ session, onClose }: { session: OpenSession; onClose: () => void }) {
+function CountSession({ academy, session, onClose }: { academy: Academy; session: OpenSession; onClose: () => void }) {
   const { save, saving } = useSave();
   const { row, set } = useRow({ came: session.came === null ? '' : String(session.came), late: session.born_late === null ? '' : String(session.born_late), note: session.note ?? '' });
   const fits = whole(row.came, 0, 2000) && (row.late === '' || whole(row.late, 0, Number(row.came)));
@@ -144,7 +144,7 @@ function CountSession({ session, onClose }: { session: OpenSession; onClose: () 
     <Sheet title="How many came?" detail="Count them. Don't name them." onClose={onClose}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Typed id="n-came" label="Children who came" type="number" min={0} value={row.came} onChange={set('came')} />
-        <Typed id="n-late" label="Born from July to December" type="number" min={0} value={row.late} onChange={set('late')} />
+        <Typed id="n-late" label={`Born ${lateHalf(academy.book)}`} type="number" min={0} value={row.late} onChange={set('late')} />
       </div>
       <Field id="n-note" label="What to do differently next time"><Textarea id="n-note" rows={3} maxLength={1000} value={row.note} onChange={(event) => set('note')(event.target.value)} /></Field>
       <Button className="min-h-11 w-full" disabled={saving || !fits} onClick={() => void save(() => countOpenSession(session.id, Number(row.came), row.late === '' ? null : Number(row.late), row.note.trim() || null), 'Saved').then((ok) => ok && onClose())}>Save</Button>
@@ -154,7 +154,7 @@ function CountSession({ session, onClose }: { session: OpenSession; onClose: () 
 export function EarlyYears({ academy, sessions, prospects, onOpen }: { academy: Academy; sessions: OpenSession[]; prospects: Prospect[]; onOpen: (id: string) => void }) {
   const [adding, setAdding] = useState(false);
   const [counting, setCounting] = useState<OpenSession | null>(null);
-  const young = prospects.filter((entry) => isEarly(entry.age_group));
+  const young = prospects.filter((entry) => isEarly(entry.age_group, academy.book));
   return (
     <>
       <Panel title="Open sessions" action={<Button className="min-h-11" onClick={() => setAdding(true)}>Add a session</Button>}>
@@ -163,7 +163,7 @@ export function EarlyYears({ academy, sessions, prospects, onOpen }: { academy: 
           <ul className="divide-y divide-border">
             {sessions.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
-                <div className="min-w-0"><p className="text-base font-medium">{sessionLabel[entry.kind as SessionKind]}, {dayText(entry.on_date, true)}</p><p className="text-muted-foreground">{[entry.at_time?.slice(0, 5), entry.place, entry.partner, `ages ${entry.youngest} to ${entry.oldest}`].filter(Boolean).join(', ')}</p>{entry.came === null ? null : <p>{entry.came} came{entry.born_late === null ? '' : `, ${entry.born_late} born from July to December`}</p>}{entry.note ? <p className="mt-1 whitespace-pre-line">{entry.note}</p> : null}</div>
+                <div className="min-w-0"><p className="text-base font-medium">{sessionLabel[entry.kind as SessionKind]}, {dayText(entry.on_date, true)}</p><p className="text-muted-foreground">{[entry.at_time?.slice(0, 5), entry.place, entry.partner, `ages ${entry.youngest} to ${entry.oldest}`].filter(Boolean).join(', ')}</p>{entry.came === null ? null : <p>{entry.came} came{entry.born_late === null ? '' : `, ${entry.born_late} born ${lateHalf(academy.book)}`}</p>}{entry.note ? <p className="mt-1 whitespace-pre-line">{entry.note}</p> : null}</div>
                 <div className="flex gap-2">{entry.on_date <= localDay() ? <Button {...outline} onClick={() => setCounting(entry)}>{entry.came === null ? 'Say who came' : 'Change the count'}</Button> : null}<Remove what={`the session on ${dayText(entry.on_date)}`} work={() => removeOpenSession(entry.id)} /></div>
               </li>
             ))}
@@ -171,11 +171,11 @@ export function EarlyYears({ academy, sessions, prospects, onOpen }: { academy: 
         )}
       </Panel>
       <Panel title="Invited back">
-        <p className="mb-2 text-sm text-muted-foreground">Under 9s and younger. A name is kept only once a parent has agreed. No trials, marks or signings.</p>
+        <p className="mb-2 text-sm text-muted-foreground">{earlyText(academy.book)}. A name is kept only once a parent has agreed. No trials, marks or signings.</p>
         {young.length === 0 ? <Empty>{academy.early_years_enabled ? 'Nobody yet.' : "Names aren't kept until this is switched on in Settings, once the signed data protection assessment covers it."}</Empty> : <ul className="divide-y divide-border">{young.map((entry) => <li key={entry.id}><button type="button" onClick={() => onOpen(entry.id)} className="min-h-14 w-full py-2.5 text-left hover:bg-accent"><span className="block font-medium">{entry.name}</span><span className="block text-xs text-muted-foreground">{[underText(entry.age_group), entry.current_club, `a parent agreed on ${dayText(entry.parents_agreed_on)}`].filter(Boolean).join(', ')}</span></button></li>)}</ul>}
       </Panel>
       {adding ? <AddSession academy={academy} onClose={() => setAdding(false)} /> : null}
-      {counting ? <CountSession session={counting} onClose={() => setCounting(null)} /> : null}
+      {counting ? <CountSession academy={academy} session={counting} onClose={() => setCounting(null)} /> : null}
     </>
   );
 }
@@ -187,7 +187,7 @@ function AddNeed({ academy, onClose }: { academy: Academy; onClose: () => void }
   return (
     <Sheet title="What is needed?" detail="Check the players you have first, including those on Futures." onClose={onClose}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field id="q-age" label="Age group"><Choice id="q-age" value={row.age} onChange={set('age')} placeholder="Choose" options={agesFor(false).map((value) => ({ value, label: underText(value) }))} /></Field>
+        <Field id="q-age" label="Age group"><Choice id="q-age" value={row.age} onChange={set('age')} placeholder="Choose" options={agesFor(academy.book, false).map((value) => ({ value, label: underText(value) }))} /></Field>
         <Typed id="q-places" label="Places" type="number" min={1} max={20} value={row.places} onChange={set('places')} />
         <Typed id="q-position" label="Position or kind of player" maxLength={80} value={row.position} onChange={set('position')} />
         <Typed id="q-by" label="By" type="date" value={row.by} onChange={set('by')} />
@@ -225,18 +225,18 @@ export function Needs({ academy, needs, prospects, head }: { academy: Academy; n
 function ScoutChecks({ academy, scout, onClose }: { academy: Academy; scout: Scout; onClose: () => void }) {
   const { save, saving } = useSave();
   const today = localDay();
-  const { row, set } = useRow({ area: scout.area ?? '', talent: scout.talent_id, pvg_on: scout.pvg_on ?? '', references_on: scout.references_on ?? '', wellbeing_on: scout.wellbeing_on ?? '', code_on: scout.code_on ?? '', card: scout.card_ends_on ?? '', appraisal: scout.appraisal_on ?? '' });
+  const { row, set } = useRow({ area: scout.area ?? '', talent: scout.talent_id, background_on: scout.background_on ?? '', references_on: scout.references_on ?? '', wellbeing_on: scout.wellbeing_on ?? '', code_on: scout.code_on ?? '', league_on: scout.league_on ?? '', card: scout.card_ends_on ?? '', appraisal: scout.appraisal_on ?? '' });
   const day = (key: ScoutCheck) => row[key] || null;
   return (
     <Sheet title={scout.person_name} detail="Put the day each check was done. Leave it empty if it hasn't been." onClose={onClose}>
       <Typed id="k-area" label="Area they cover" maxLength={200} value={row.area} onChange={set('area')} />
-      <Field id="k-talent" label="Talent ID course"><Choice id="k-talent" value={row.talent} onChange={set('talent')} options={optionsOf(talentIdLabel)} /></Field>
+      <Field id="k-talent" label="Talent ID course"><Choice id="k-talent" value={row.talent} onChange={set('talent')} options={optionsOf(talentChoices(academy.book))} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        {scoutChecks.map((check) => <Typed key={check.key} id={`k-${check.key}`} label={check.label} {...(check.key === 'pvg_on' ? { hint: 'The day you confirmed it. Never what it said.' } : {})} type="date" max={today} value={row[check.key]} onChange={set(check.key)} />)}
+        {scoutChecks(academy.book).map((check) => <Typed key={check.key} id={`k-${check.key}`} label={check.label} {...(check.key === 'background_on' ? { hint: 'The day you confirmed it. Never what it said.' } : {})} type="date" max={today} value={row[check.key]} onChange={set(check.key)} />)}
         <Typed id="k-card" label="ID card runs out" hint="A card lasts one season." type="date" value={row.card} onChange={set('card')} />
         <Typed id="k-appraisal" label="Next appraisal" type="date" value={row.appraisal} onChange={set('appraisal')} />
       </div>
-      <Button className="min-h-11 w-full" disabled={saving} onClick={() => void save(() => saveScout(academy.id, scout.user_id, { area: row.area, talent_id: row.talent, pvg_on: day('pvg_on'), references_on: day('references_on'), wellbeing_on: day('wellbeing_on'), code_on: day('code_on'), card_ends_on: row.card || null, appraisal_on: row.appraisal || null }), 'Checks saved').then((ok) => ok && onClose())}>Save</Button>
+      <Button className="min-h-11 w-full" disabled={saving} onClick={() => void save(() => saveScout(academy.id, scout.user_id, { area: row.area, talent_id: row.talent, background_on: day('background_on'), references_on: day('references_on'), wellbeing_on: day('wellbeing_on'), code_on: day('code_on'), league_on: day('league_on'), card_ends_on: row.card || null, appraisal_on: row.appraisal || null }), 'Checks saved').then((ok) => ok && onClose())}>Save</Button>
     </Sheet>
   );
 }
@@ -249,10 +249,10 @@ export function Scouts({ academy, scouts, me }: { academy: Academy; scouts: Scou
       {scouts.length === 0 ? <Empty>Nobody has the scout role yet. Add them in Settings.</Empty> : (
         <ul className="divide-y divide-border">
           {scouts.map((scout) => {
-            const missing = scoutMissing(scout, today);
+            const missing = scoutMissing(scout, today, academy.book);
             return (
               <li key={scout.user_id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
-                <div className="min-w-0"><p className="text-base font-medium">{scout.person_name} <Tag tone={scout.cleared ? 'good' : 'bad'}>{scout.cleared ? 'Can scout' : "Can't scout yet"}</Tag></p><p className="text-muted-foreground">{[scout.area, talentIdLabel[scout.talent_id as TalentId], scout.card_ends_on ? `ID card until ${dayText(scout.card_ends_on, true)}` : null, scout.appraisal_on ? `next appraisal ${dayText(scout.appraisal_on, true)}` : null].filter(Boolean).join(', ')}</p>{missing.length ? <p className="text-amber-300">Missing: {missing.join(', ')}</p> : null}</div>
+                <div className="min-w-0"><p className="text-base font-medium">{scout.person_name} <Tag tone={scout.cleared ? 'good' : 'bad'}>{scout.cleared ? 'Can scout' : "Can't scout yet"}</Tag></p><p className="text-muted-foreground">{[scout.area, talentText(scout.talent_id), scout.card_ends_on ? `ID card until ${dayText(scout.card_ends_on, true)}` : null, scout.appraisal_on ? `next appraisal ${dayText(scout.appraisal_on, true)}` : null].filter(Boolean).join(', ')}</p>{missing.length ? <p className="text-amber-300">Missing: {missing.join(', ')}</p> : null}</div>
                 {scout.user_id === me ? <p className="text-muted-foreground">Someone else records your checks.</p> : <Button {...outline} onClick={() => setOpen(scout)}>Record checks</Button>}
               </li>
             );
@@ -265,20 +265,20 @@ export function Scouts({ academy, scouts, me }: { academy: Academy; scouts: Scou
 }
 
 // Balance ----------------------------------------------------------------------------
-export function Balance({ prospects, matches }: { prospects: Prospect[]; matches: TrialMatch[] }) {
-  const { known, quarters, early, ways } = balanceOf(prospects, new Set(matches.map((match) => match.prospect_id)));
+export function Balance({ book, prospects, matches }: { book: Rulebook; prospects: Prospect[]; matches: TrialMatch[] }) {
+  const { known, quarters, early, ways } = balanceOf(prospects, new Set(matches.map((match) => match.prospect_id)), book);
   const most = Math.max(1, ...quarters.map((entry) => entry.found));
   return (
     <>
       <Panel title="Are we missing late birthdays?">
-        <p className="mb-4 text-sm text-muted-foreground">Children born early in the year are often picked because they are older, not because they are better.</p>
+        <p className="mb-4 text-sm text-muted-foreground">{quarterLabels(book)[0]!.split(' ')[0]} starts the age group's year here. Children born early in it are often picked because they are older, not because they are better.</p>
         {known < BALANCE_NEEDS ? <Empty>This needs dates of birth for at least {BALANCE_NEEDS} players. You have {known}.</Empty> : (
           <>
             <table className="w-full text-sm">
               <thead className="text-left text-muted-foreground"><tr><th className="pb-2 font-medium">Born</th><th className="pb-2 font-medium">Followed</th><th className="pb-2 text-right font-medium">Given a trial</th></tr></thead>
               <tbody>{quarters.map((entry) => <tr key={entry.label}><th scope="row" className="w-32 py-1.5 pr-3 text-left font-normal">{entry.label}</th><td className="py-1.5"><span className="flex items-center gap-2"><span aria-hidden="true" className="h-4 rounded bg-primary" style={{ width: `${(entry.found / most) * 70}%` }} /><span className="font-semibold tabular-nums">{entry.found}</span></span></td><td className="py-1.5 text-right font-semibold tabular-nums">{entry.trialled}</td></tr>)}</tbody>
             </table>
-            <p className="mt-3 text-sm">{early} of the {known} were born in the first half of the year. About half would be even.</p>
+            <p className="mt-3 text-sm">{early} of the {known} were born in the first half of that year. About half would be even.</p>
           </>
         )}
       </Panel>

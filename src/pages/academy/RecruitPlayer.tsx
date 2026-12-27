@@ -3,9 +3,9 @@ import { Choice, Empty, Field, Sheet, Tag, useSave } from '@/components/academy/
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { addDays, adviceLabel, dayText, localDay, stageLabel, trialChecks, type Advice, type Stage } from '@/lib/academy/rules';
+import { addDays, adviceLabel, dayText, localDay, stageLabel, type Advice, type Stage } from '@/lib/academy/rules';
 import {
-  agesFor, behaviours, behaviourText, clubLetter, compareReports, feedbackLetter, foundLabel, isEarly, letterLabel, nextFor, parentsLetter, registeredLabel, seenHowLabel, seenLabel, sizeLabel, tellFamilyBy, trialEnd, underText,
+  agesFor, behaviours, behaviourText, checksFor, clubLetter, compareReports, feedbackLetter, foundLabel, isEarly, letterLabel, matchLimit, mayContact, needsAgreement, needsSchool, nextFor, parentsLetter, registeredLabel, seenHowLabel, seenLabel, schoolLetter, sizeLabel, tellFamilyBy, trialBlocks, trialEnd, trialLastDay, underText,
   type Behaviour, type RegisteredWith, type SeenHow,
 } from '@/lib/academy/scouting';
 import { addProspect, addReport, addTrialMatch, changeProspect, removeProspect, type Academy, type Prospect, type ScoutReport, type TrialMatch } from '@/services/academyService';
@@ -32,14 +32,15 @@ export function AddPlayer({ academy, onClose }: { academy: Academy; onClose: () 
   const [row, setRow] = useState({ name: '', age: '', birth: '', position: '', club: '', registered: '', found: 'match', parents: '', agreedOn: '', agreedBy: '' });
   const set = (key: keyof typeof row) => (value: string) => setRow((now) => ({ ...now, [key]: value }));
   const typed = (key: keyof typeof row) => ({ id: `p-${key}`, className: input, value: row[key], onChange: (event: { target: { value: string } }) => set(key)(event.target.value) });
-  const early = !!row.age && isEarly(row.age);
-  const clubFirst = early && row.registered === 'grassroots';
-  const ready = row.name.trim() && row.age && (!early || (row.registered && row.registered !== 'academy' && row.parents && (!clubFirst || (row.agreedOn && row.agreedBy.trim()))));
+  const { book } = academy;
+  const early = !!row.age && isEarly(row.age, book);
+  const clubFirst = early && needsAgreement(row.registered, book);
+  const ready = row.name.trim() && row.age && (!early || (row.registered && mayContact(row.registered, book) && row.parents && (!clubFirst || (row.agreedOn && row.agreedBy.trim()))));
   return (
     <Sheet title="Add a player to follow" detail="Kept for 12 months, then deleted unless they sign or you keep them longer. The family must be told within a month." onClose={onClose}>
       <Field id="p-name" label="Name"><Input {...typed('name')} maxLength={120} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field id="p-age" label="Age group"><Choice id="p-age" value={row.age} onChange={set('age')} placeholder="Choose" options={agesFor(academy.early_years_enabled).map((value) => ({ value, label: underText(value) }))} /></Field>
+        <Field id="p-age" label="Age group"><Choice id="p-age" value={row.age} onChange={set('age')} placeholder="Choose" options={agesFor(book, academy.early_years_enabled).map((value) => ({ value, label: underText(value) }))} /></Field>
         <Field id="p-birth" label="Date of birth, if you already know it" hint="Never ask a child or parent for it."><Input {...typed('birth')} type="date" max={localDay()} /></Field>
         <Field id="p-position" label="Position"><Input {...typed('position')} maxLength={80} /></Field>
         <Field id="p-club" label="Current club"><Input {...typed('club')} maxLength={120} /></Field>
@@ -49,7 +50,7 @@ export function AddPlayer({ academy, onClose }: { academy: Academy; onClose: () 
       {early ? (
         <section className="space-y-3 rounded-lg bg-secondary p-4 text-sm">
           <p>At this age a parent agrees before a name is kept. There are no trials, marks or signings.</p>
-          {clubFirst ? <div className="grid gap-3 sm:grid-cols-2"><Field id="p-agreedOn" label="Day their club agreed"><Input {...typed('agreedOn')} type="date" max={localDay()} /></Field><Field id="p-agreedBy" label="Who agreed there"><Input {...typed('agreedBy')} maxLength={120} /></Field></div> : null}
+          {clubFirst ? <div className="grid gap-3 sm:grid-cols-2"><Field id="p-agreedOn" label={row.registered === 'academy' ? 'Day their academy agreed' : 'Day their club agreed'}><Input {...typed('agreedOn')} type="date" max={localDay()} /></Field><Field id="p-agreedBy" label="Who agreed there"><Input {...typed('agreedBy')} maxLength={120} /></Field></div> : null}
           <Field id="p-parents" label="Day a parent agreed"><Input {...typed('parents')} type="date" max={localDay()} /></Field>
         </section>
       ) : null}
@@ -61,10 +62,10 @@ export function AddPlayer({ academy, onClose }: { academy: Academy; onClose: () 
   );
 }
 
-function ReportForm({ prospect }: { prospect: Prospect }) {
+function ReportForm({ academy, prospect }: { academy: Academy; prospect: Prospect }) {
   const { save, saving } = useSave();
   const today = localDay();
-  const early = isEarly(prospect.age_group);
+  const early = isEarly(prospect.age_group, academy.book);
   const does = behaviourText(prospect.age_group);
   const blank = { body: '', seen: today, how: 'match', minutes: '', played: prospect.position ?? '', size: '', advice: 'watch_again' };
   const [row, setRow] = useState(blank);
@@ -112,34 +113,42 @@ function ReportForm({ prospect }: { prospect: Prospect }) {
 function ClubAndFamily({ academy, prospect }: { academy: Academy; prospect: Prospect }) {
   const { save, saving } = useSave();
   const today = localDay();
-  const saved = { registered: prospect.registered_with ?? '', asked: prospect.club_asked_on ?? '', agreedOn: prospect.club_agreed_on ?? '', agreedBy: prospect.club_agreed_by ?? '', told: prospect.family_told_on ?? '' };
+  const saved = { registered: prospect.registered_with ?? '', asked: prospect.club_asked_on ?? '', agreedOn: prospect.club_agreed_on ?? '', agreedBy: prospect.club_agreed_by ?? '', school: prospect.school_told_on ?? '', told: prospect.family_told_on ?? '' };
   const [row, setRow] = useState(saved);
-  const [letter, setLetter] = useState<'club' | 'parents' | null>(null);
+  const [letter, setLetter] = useState<'club' | 'school' | 'parents' | null>(null);
+  const { book } = academy;
+  const early = isEarly(prospect.age_group, book);
   const set = (key: keyof typeof saved) => (value: string) => setRow((now) => ({ ...now, [key]: value }));
-  const club = row.registered === 'grassroots';
+  const agrees = needsAgreement(row.registered, book);
+  const club = agrees || row.registered === 'grassroots';
+  const theirs = row.registered === 'academy' ? 'academy' : 'club';
+  const school = !early && needsSchool(prospect.age_group, book);
+  const open = mayContact(row.registered, book);
   const changed = (Object.keys(saved) as (keyof typeof saved)[]).some((key) => saved[key] !== row[key]);
   const by = tellFamilyBy(prospect);
-  const day = (key: 'asked' | 'agreedOn' | 'told', label: string) => <Field id={`c-${key}`} label={label}><Input id={`c-${key}`} type="date" max={today} className={input} value={row[key]} onChange={(event) => set(key)(event.target.value)} /></Field>;
+  const day = (key: 'asked' | 'agreedOn' | 'school' | 'told', label: string) => <Field id={`c-${key}`} label={label}><Input id={`c-${key}`} type="date" max={today} className={input} value={row[key]} onChange={(event) => set(key)(event.target.value)} /></Field>;
   return (
     <section className="space-y-3">
       <h3 className="font-semibold">Their club and family</h3>
       <Field id="c-registered" label="Registered with"><Choice id="c-registered" value={row.registered} onChange={set('registered')} placeholder="Not known yet" options={optionsOf(registeredLabel)} /></Field>
-      {row.registered === 'academy' ? <p className="text-sm text-red-300">Nobody may contact this player or their family while they are registered there.</p> : null}
+      {!open ? <p className="text-sm text-red-300">Nobody may contact this player or their family while they are registered there.</p> : null}
       {club ? (
         <>
-          <p className="text-sm text-muted-foreground">Their club agrees first, in writing. Only then the parents. Never the child.</p>
-          <div className="grid gap-3 sm:grid-cols-2">{day('asked', 'Day you asked their club')}{day('agreedOn', 'Day their club agreed')}</div>
-          <Field id="c-by" label="Who agreed there"><Input id="c-by" maxLength={120} className={input} value={row.agreedBy} onChange={(event) => set('agreedBy')(event.target.value)} /></Field>
+          <p className="text-sm text-muted-foreground">{agrees ? `Their ${theirs} agrees first, in writing. Only then the parents. Never the child.` : `Speak to the parents, never the child. Their club needs ${book.notice_days} days' written notice before a trial.`}</p>
+          <div className="grid gap-3 sm:grid-cols-2">{day('asked', agrees ? `Day you asked their ${theirs}` : 'Day you gave their club notice')}{agrees ? day('agreedOn', `Day their ${theirs} agreed`) : null}</div>
+          {agrees ? <Field id="c-by" label="Who agreed there"><Input id="c-by" maxLength={120} className={input} value={row.agreedBy} onChange={(event) => set('agreedBy')(event.target.value)} /></Field> : null}
         </>
       ) : null}
+      {school && open ? day('school', `Day you gave their school ${book.notice_days} days' notice`) : null}
       {day('told', 'Day the family was told what you keep about their child')}
       {by ? <p className={`text-sm ${by < today ? 'text-red-300' : 'text-amber-300'}`}>{by < today ? `This was due by ${dayText(by, true)}. Tell them, or delete the record.` : `Tell them by ${dayText(by, true)}.`}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button className="min-h-11" disabled={saving || !changed} onClick={() => void save(() => changeProspect(prospect.id, { registered_with: row.registered || null, club_asked_on: club ? row.asked || null : null, club_agreed_on: club ? row.agreedOn || null : null, club_agreed_by: club ? row.agreedBy.trim() || null : null, family_told_on: row.told || null }), 'Saved')}>Save</Button>
-        {row.registered === 'academy' ? null : <Button variant="outline" className="min-h-11" onClick={() => setLetter('club')}>{letterLabel.club}</Button>}
-        {row.registered === 'academy' || isEarly(prospect.age_group) ? null : <Button variant="outline" className="min-h-11" onClick={() => setLetter('parents')}>{letterLabel.parents}</Button>}
+        <Button className="min-h-11" disabled={saving || !changed} onClick={() => void save(() => changeProspect(prospect.id, { registered_with: row.registered || null, club_asked_on: club ? row.asked || null : null, club_agreed_on: agrees ? row.agreedOn || null : null, club_agreed_by: agrees ? row.agreedBy.trim() || null : null, school_told_on: row.school || null, family_told_on: row.told || null }), 'Saved')}>Save</Button>
+        {club && open ? <Button variant="outline" className="min-h-11" onClick={() => setLetter('club')}>{row.registered === 'academy' ? 'Letter to their academy' : letterLabel.club}</Button> : null}
+        {school && open ? <Button variant="outline" className="min-h-11" onClick={() => setLetter('school')}>{letterLabel.school}</Button> : null}
+        {!open || early ? null : <Button variant="outline" className="min-h-11" onClick={() => setLetter('parents')}>{letterLabel.parents}</Button>}
       </div>
-      {letter ? <Letter title={letterLabel[letter]} body={letter === 'club' ? clubLetter(academy.name, prospect) : parentsLetter(academy.name, prospect, prospect.age_group === 'U11' ? null : academy.trial_match_limit)} onClose={() => setLetter(null)} /> : null}
+      {letter ? <Letter title={letterLabel[letter]} body={letter === 'club' ? clubLetter(academy.name, { ...prospect, registered_with: row.registered || null }, book) : letter === 'school' ? schoolLetter(academy.name, prospect, book) : parentsLetter(academy.name, prospect, matchLimit(academy, book, prospect.age_group), book)} onClose={() => setLetter(null)} /> : null}
     </section>
   );
 }
@@ -147,23 +156,28 @@ function ClubAndFamily({ academy, prospect }: { academy: Academy; prospect: Pros
 function StageForm({ academy, prospect }: { academy: Academy; prospect: Prospect }) {
   const { save, saving } = useSave();
   const today = localDay();
-  const early = isEarly(prospect.age_group);
-  const ready = trialChecks.every((check) => prospect[check.key]);
-  const saved = { stage: prospect.stage, step: prospect.next_step ?? '', decision: prospect.decision_on ?? '', ends: prospect.trial_ends_on ?? trialEnd(today), contact: prospect.trial_contact ?? '', feedback: prospect.feedback ?? '', given: prospect.feedback_given_on ?? '', again: prospect.look_again_on ?? '' };
+  const { book } = academy;
+  const early = isEarly(prospect.age_group, book);
+  const blocks = trialBlocks(prospect, book, today);
+  const ready = blocks.length === 0;
+  const saved = { stage: prospect.stage, step: prospect.next_step ?? '', decision: prospect.decision_on ?? '', ends: prospect.stage === 'trial' ? (prospect.trial_ends_on ?? '') : trialEnd(today), extended: prospect.trial_extended_on ?? '', contact: prospect.trial_contact ?? '', feedback: prospect.feedback ?? '', given: prospect.feedback_given_on ?? '', again: prospect.look_again_on ?? '' };
   const [row, setRow] = useState(saved);
   const [letter, setLetter] = useState(false);
   const set = (key: keyof typeof saved) => (value: string) => setRow((now) => ({ ...now, [key]: value }));
   const ending = prospect.stage === 'trial' && row.stage !== 'trial' && row.stage !== 'signed';
-  const missing = (row.stage === 'trial' && !(row.ends && row.contact.trim())) || (ending && !(row.feedback.trim() && row.given));
+  const onTrial = prospect.stage === 'trial';
+  const lastDay = trialLastDay({ ...prospect, trial_started_on: onTrial ? prospect.trial_started_on : null }, book, today, onTrial && !!row.extended);
+  const missing = (row.stage === 'trial' && !(row.ends && row.contact.trim() && (!lastDay || row.ends <= lastDay))) || (ending && !(row.feedback.trim() && row.given));
   const changed = (Object.keys(saved) as (keyof typeof saved)[]).some((key) => saved[key] !== row[key]);
   const stages = (Object.keys(stageLabel) as Stage[]).filter((value) => value === prospect.stage || (early ? value !== 'trial' && value !== 'signed' : value !== 'trial' || ready));
   return (
     <section className="space-y-3">
-      <Field id="d-stage" label="Stage" {...(early ? { hint: 'No trials or signings at this age.' } : ready ? {} : { hint: 'A trial can start once all four checks are done.' })}><Choice id="d-stage" value={row.stage} onChange={set('stage')} options={stages.map((value) => ({ value, label: stageLabel[value] }))} /></Field>
+      <Field id="d-stage" label="Stage" {...(early ? { hint: 'No trials or signings at this age.' } : ready || onTrial ? {} : { hint: `Before a trial: ${blocks.join(' ')}` })}><Choice id="d-stage" value={row.stage} onChange={set('stage')} options={stages.map((value) => ({ value, label: stageLabel[value] }))} /></Field>
       {row.stage === 'trial' ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field id="d-ends" label="Trial's last day"><Input id="d-ends" type="date" className={input} value={row.ends} onChange={(event) => set('ends')(event.target.value)} /></Field>
+          <Field id="d-ends" label="Trial's last day" {...(lastDay ? { hint: `No later than ${dayText(lastDay, true)}.` } : {})}><Input id="d-ends" type="date" {...(lastDay ? { max: lastDay } : {})} className={input} value={row.ends} onChange={(event) => set('ends')(event.target.value)} /></Field>
           <Field id="d-contact" label="Who looks after the family"><Input id="d-contact" maxLength={120} className={input} value={row.contact} onChange={(event) => set('contact')(event.target.value)} /></Field>
+          {onTrial && book.trial_extra_weeks && Number(prospect.age_group.slice(1)) <= 16 ? <Field id="d-extended" label={`Day the league allowed ${book.trial_extra_weeks} more weeks`} hint="Ask at least a week before the trial ends."><Input id="d-extended" type="date" max={today} className={input} value={row.extended} onChange={(event) => set('extended')(event.target.value)} /></Field> : null}
         </div>
       ) : null}
       {ending ? (
@@ -180,7 +194,7 @@ function StageForm({ academy, prospect }: { academy: Academy; prospect: Prospect
       </div>
       <Button className="min-h-11" disabled={saving || missing || !changed} onClick={() => void save(() => changeProspect(prospect.id, {
         stage: row.stage as Stage, next_step: row.step.trim() || null, decision_on: row.decision || null,
-        ...(row.stage === 'trial' ? { trial_ends_on: row.ends, trial_contact: row.contact.trim() } : {}), ...(ending ? { feedback: row.feedback.trim(), feedback_given_on: row.given } : {}), ...(row.stage === 'not_now' ? { look_again_on: row.again || null } : {}),
+        ...(row.stage === 'trial' ? { trial_ends_on: row.ends, trial_contact: row.contact.trim(), ...(onTrial ? { trial_extended_on: row.extended || null } : {}) } : {}), ...(ending ? { feedback: row.feedback.trim(), feedback_given_on: row.given } : {}), ...(row.stage === 'not_now' ? { look_again_on: row.again || null } : {}),
       }), 'Saved')}>{saving ? 'Saving…' : 'Save'}</Button>
       {letter ? <Letter title={letterLabel.feedback} body={feedbackLetter(academy.name, { ...prospect, feedback: row.feedback, look_again_on: row.stage === 'not_now' ? row.again || null : null })} onClose={() => setLetter(false)} /> : null}
     </section>
@@ -191,16 +205,16 @@ function TrialDays({ academy, prospect, days }: { academy: Academy; prospect: Pr
   const { save, saving } = useSave();
   const today = localDay();
   const played = days.filter((entry) => entry.kind === 'match').length;
-  const noLimit = prospect.age_group === 'U11';
-  const left = noLimit || played < academy.trial_match_limit;
+  const limit = matchLimit(academy, academy.book, prospect.age_group);
+  const left = limit === null || played < limit;
   const blank = { kind: left ? 'match' : 'training', day: today, opponent: '', note: '' };
   const [row, setRow] = useState(blank);
   const set = (key: keyof typeof blank) => (value: string) => setRow((now) => ({ ...now, [key]: value }));
   const kind = left ? row.kind : 'training';
   return (
     <section>
-      <h3 className="font-semibold">Trial matches: {played}{noLimit ? '' : ` of ${academy.trial_match_limit}`}. Training: {days.length - played}</h3>
-      <p className={`mt-1 text-sm ${left ? 'text-muted-foreground' : 'text-amber-300'}`}>{left ? 'No more than three trialists in a match, or four in small-sided games.' : 'Every trial match is used. Decide before they play again.'}</p>
+      <h3 className="font-semibold">Trial matches: {played}{limit === null ? '' : ` of ${limit}`}. Training: {days.length - played}</h3>
+      <p className={`mt-1 text-sm ${left ? 'text-muted-foreground' : 'text-amber-300'}`}>{left ? academy.book.trialists_a_match : 'Every trial match is used. Decide before they play again.'}</p>
       <ul className="mt-2 divide-y divide-border text-sm">{days.map((entry) => <li key={entry.id} className="py-2">{entry.kind === 'match' ? 'Match' : 'Training'}, {dayText(entry.played_on)}{entry.opponent ? ` v ${entry.opponent}` : ''}{entry.note ? <span className="block text-muted-foreground">{entry.note}</span> : null}</li>)}</ul>
       <div className="mt-3 space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -223,7 +237,7 @@ function Details({ academy, prospect, onClose }: { academy: Academy; prospect: P
     <Sheet title="Change details" onClose={onClose}>
       <Field id="e-name" label="Name"><Input id="e-name" maxLength={120} className={input} value={row.name} onChange={(event) => set('name')(event.target.value)} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field id="e-age" label="Age group"><Choice id="e-age" value={row.age} onChange={set('age')} options={agesFor(academy.early_years_enabled || isEarly(prospect.age_group)).map((value) => ({ value, label: underText(value) }))} /></Field>
+        <Field id="e-age" label="Age group"><Choice id="e-age" value={row.age} onChange={set('age')} options={agesFor(academy.book, academy.early_years_enabled || isEarly(prospect.age_group, academy.book)).map((value) => ({ value, label: underText(value) }))} /></Field>
         <Field id="e-birth" label="Date of birth"><Input id="e-birth" type="date" max={localDay()} className={input} value={row.birth} onChange={(event) => set('birth')(event.target.value)} /></Field>
         <Field id="e-position" label="Position"><Input id="e-position" maxLength={80} className={input} value={row.position} onChange={(event) => set('position')(event.target.value)} /></Field>
         <Field id="e-club" label="Current club"><Input id="e-club" maxLength={120} className={input} value={row.club} onChange={(event) => set('club')(event.target.value)} /></Field>
@@ -239,21 +253,22 @@ export function PlayerSheet({ academy, prospect, reports, days, head, mayReport,
   const today = localDay();
   const [removing, setRemoving] = useState(false);
   const [editing, setEditing] = useState(false);
-  const early = isEarly(prospect.age_group);
+  const { book } = academy;
+  const early = isEarly(prospect.age_group, book);
   const does = behaviourText(prospect.age_group);
   const compared = compareReports(reports);
-  const next = nextFor(prospect, reports, today);
+  const next = nextFor(prospect, reports, today, book);
   return (
     <Sheet title={prospect.name} detail={[underText(prospect.age_group), prospect.position, prospect.current_club, prospect.registered_with ? registeredLabel[prospect.registered_with as RegisteredWith] : null].filter(Boolean).join(', ')} onClose={onClose}>
       {head ? (
         <>
           <p className={`rounded-lg p-3 text-sm font-medium ${next.tone === 'bad' ? 'bg-red-500/20 text-red-200' : next.tone === 'warn' ? 'bg-amber-500/20 text-amber-200' : 'bg-secondary'}`}>{next.text}</p>
-          <ClubAndFamily key={`club-${prospect.club_agreed_on}-${prospect.registered_with}-${prospect.family_told_on}`} academy={academy} prospect={prospect} />
+          <ClubAndFamily key={`club-${prospect.club_agreed_on}-${prospect.club_asked_on}-${prospect.school_told_on}-${prospect.registered_with}-${prospect.family_told_on}`} academy={academy} prospect={prospect} />
           {early ? null : (
             <section>
               <h3 className={heading}>Before a trial</h3>
               <ul>
-                {trialChecks.map((check) => (
+                {checksFor(prospect.age_group, book).map((check) => (
                   <li key={check.key}>
                     <label className="flex min-h-11 items-center gap-3 text-sm">
                       <input type="checkbox" className="h-5 w-5 shrink-0" checked={!!prospect[check.key]} disabled={saving || prospect.stage === 'trial'} onChange={(event) => void save(() => changeProspect(prospect.id, { [check.key]: event.target.checked ? today : null }), 'Check saved')} />
@@ -265,7 +280,7 @@ export function PlayerSheet({ academy, prospect, reports, days, head, mayReport,
               </ul>
             </section>
           )}
-          <StageForm key={`stage-${prospect.stage}`} academy={academy} prospect={prospect} />
+          <StageForm key={`stage-${prospect.stage}-${prospect.trial_extended_on}`} academy={academy} prospect={prospect} />
           {prospect.stage === 'trial' ? <TrialDays academy={academy} prospect={prospect} days={days} /> : null}
           {compared.length > 0 ? (
             <section>
@@ -290,7 +305,7 @@ export function PlayerSheet({ academy, prospect, reports, days, head, mayReport,
             </li>
           ))}
         </ul>
-        {mayReport ? <ReportForm prospect={prospect} /> : null}
+        {mayReport ? <ReportForm academy={academy} prospect={prospect} /> : null}
       </section>
       {head ? (
         <section className="border-t border-border pt-4 text-sm">
