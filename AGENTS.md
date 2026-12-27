@@ -55,3 +55,5 @@
 - Origin keeps links to video, never the film, and a tracker file's session totals only: no location, heart rate or sleep. Families see numbers against the player's own usual, never a teammate's. Why: health and location data about children needs far stronger grounds, and comparison puts children off.
 - A tracker file never matches itself to players: staff confirm who wore each vest. Why: a wrong match gives one child another's numbers.
 - An analyst sees numbers, goals and clips, never notes, reviews, school or career decisions: `studies_academy_player` in the database, not `coaches_academy_player`. Why: the job doesn't need them.
+- Video and numbers on the phone is described by `src/lib/media-phone.server.ts` and drawn by the academy screens (`academyId` is `MEDIA`); importing a tracker file stays on the website. Why: a change reaches installed apps without a release, and the files come from a computer.
+- Joining teams or `user_clubs` to clubs must name the link, such as `clubs!teams_club_id_fkey(...)`. Why: the live database has two, and an unnamed one is refused.

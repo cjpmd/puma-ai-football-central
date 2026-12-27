@@ -95,6 +95,8 @@ import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
 import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/match-report'
 import { Route as ApiPublicMatchTimerRouteImport } from './routes/api/public/match-timer'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
+import { Route as ApiPublicMediaSummaryRouteImport } from './routes/api/public/media-summary'
 import { Route as ApiPublicPlayStylesRouteImport } from './routes/api/public/play-styles'
 import { Route as ApiPublicPlayerCardRouteImport } from './routes/api/public/player-card'
 import { Route as ApiPublicPlayerDevelopmentRouteImport } from './routes/api/public/player-development'
@@ -559,6 +561,16 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   path: '/api/public/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMediaRoute = ApiPublicMediaRouteImport.update({
+  id: '/api/public/media',
+  path: '/api/public/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMediaSummaryRoute = ApiPublicMediaSummaryRouteImport.update({
+  id: '/api/public/media-summary',
+  path: '/api/public/media-summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPlayStylesRoute = ApiPublicPlayStylesRouteImport.update({
   id: '/api/public/play-styles',
   path: '/api/public/play-styles',
@@ -800,6 +812,8 @@ export interface FileRoutesByFullPath {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/media-summary': typeof ApiPublicMediaSummaryRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -918,6 +932,8 @@ export interface FileRoutesByTo {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/media-summary': typeof ApiPublicMediaSummaryRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -1037,6 +1053,8 @@ export interface FileRoutesById {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/media-summary': typeof ApiPublicMediaSummaryRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -1157,6 +1175,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
+    | '/api/public/media-summary'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1275,6 +1295,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
+    | '/api/public/media-summary'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1393,6 +1415,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
+    | '/api/public/media-summary'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1512,6 +1536,8 @@ export interface RootRouteChildren {
   ApiPublicMatchReportRoute: typeof ApiPublicMatchReportRoute
   ApiPublicMatchTimerRoute: typeof ApiPublicMatchTimerRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicMediaRoute: typeof ApiPublicMediaRoute
+  ApiPublicMediaSummaryRoute: typeof ApiPublicMediaSummaryRoute
   ApiPublicPlayStylesRoute: typeof ApiPublicPlayStylesRoute
   ApiPublicPlayerCardRoute: typeof ApiPublicPlayerCardRoute
   ApiPublicPlayerDevelopmentRoute: typeof ApiPublicPlayerDevelopmentRoute
@@ -2146,6 +2172,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/media': {
+      id: '/api/public/media'
+      path: '/api/public/media'
+      fullPath: '/api/public/media'
+      preLoaderRoute: typeof ApiPublicMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/media-summary': {
+      id: '/api/public/media-summary'
+      path: '/api/public/media-summary'
+      fullPath: '/api/public/media-summary'
+      preLoaderRoute: typeof ApiPublicMediaSummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/play-styles': {
       id: '/api/public/play-styles'
       path: '/api/public/play-styles'
@@ -2479,6 +2519,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMatchReportRoute: ApiPublicMatchReportRoute,
   ApiPublicMatchTimerRoute: ApiPublicMatchTimerRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicMediaRoute: ApiPublicMediaRoute,
+  ApiPublicMediaSummaryRoute: ApiPublicMediaSummaryRoute,
   ApiPublicPlayStylesRoute: ApiPublicPlayStylesRoute,
   ApiPublicPlayerCardRoute: ApiPublicPlayerCardRoute,
   ApiPublicPlayerDevelopmentRoute: ApiPublicPlayerDevelopmentRoute,
