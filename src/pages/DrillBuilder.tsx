@@ -18,6 +18,7 @@ import { useMobileDetection } from '@/hooks/useMobileDetection';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json, Tables } from '@/integrations/supabase/types';
 import { type DrillBoard, emptyBoard, equipmentOf, readBoard } from '@/lib/drill-board';
+import { agesOf, type StarterDrill } from '@/lib/drill-starters';
 import { logger } from '@/lib/logger';
 import { useNavigate, useSearchParams } from '@/lib/router-compat';
 
@@ -35,7 +36,7 @@ type Words = Record<(typeof FIELDS)[number]['key'], string>;
 const lines = (text: string) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 const LIBRARY = '/training?view=drills';
 
-function Builder({ drill, first, firstName }: { drill: Saved | null; first: DrillBoard; firstName: string }) {
+function Builder({ drill, first, starter = null }: { drill: Saved | null; first: DrillBoard; starter?: StarterDrill | null }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -43,14 +44,14 @@ function Builder({ drill, first, firstName }: { drill: Saved | null; first: Dril
   const mine = !!drill && drill.created_by === user?.id;
   const history = useBoardHistory(first);
   const { board } = history;
-  const [name, setName] = useState(drill ? (mine ? drill.name : `${drill.name} (copy)`) : firstName);
-  const [minutes, setMinutes] = useState(drill?.duration_minutes?.toString() ?? '');
+  const [name, setName] = useState(drill ? (mine ? drill.name : `${drill.name} (copy)`) : (starter?.name ?? ''));
+  const [minutes, setMinutes] = useState((drill?.duration_minutes ?? starter?.minutes)?.toString() ?? '');
   const [words, setWords] = useState<Words>({
-    description: drill?.description ?? '',
-    practice_design: drill?.practice_design ?? '',
-    how_to_play: drill?.how_to_play ?? '',
-    coach_tips: (drill?.coach_tips ?? []).join('\n'),
-    variations: (drill?.variations ?? []).join('\n'),
+    description: drill?.description ?? (starter ? `${starter.words.description} ${agesOf(starter)}.` : ''),
+    practice_design: drill?.practice_design ?? starter?.words.practice_design ?? '',
+    how_to_play: drill?.how_to_play ?? starter?.words.how_to_play ?? '',
+    coach_tips: (drill?.coach_tips ?? starter?.words.coach_tips ?? []).join('\n'),
+    variations: (drill?.variations ?? starter?.words.variations ?? []).join('\n'),
   });
   const [tags, setTags] = useState<string[]>(drill?.drill_tag_assignments.map((one) => one.tag_id) ?? []);
   const [touched, setTouched] = useState(false);
@@ -188,7 +189,7 @@ function Start() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const id = params.get('drill');
-  const [started, setStarted] = useState<{ board: DrillBoard; name: string } | null>(null);
+  const [started, setStarted] = useState<{ board: DrillBoard; starter: StarterDrill | null } | null>(null);
   const found = useQuery({
     queryKey: ['drill-to-draw', id],
     enabled: !!id,
@@ -213,9 +214,9 @@ function Start() {
         </div>
       );
     }
-    return <Builder key={id} drill={found.data} first={drawn ?? emptyBoard()} firstName="" />;
+    return <Builder key={id} drill={found.data} first={drawn ?? emptyBoard()} />;
   }
-  if (started) return <Builder drill={null} first={started.board} firstName={started.name} />;
+  if (started) return <Builder drill={null} first={started.board} starter={started.starter} />;
   return (
     <div className="space-y-4">
       <Button variant="ghost" className="-ml-3 h-11" onClick={() => navigate(LIBRARY)}>
@@ -223,8 +224,8 @@ function Start() {
         Drills
       </Button>
       <h1 className="text-3xl font-bold text-white">Draw a drill</h1>
-      <p className="text-white/75">Start with an empty area, or change one of these.</p>
-      <StarterPicker onPick={(board, name) => setStarted({ board, name })} />
+      <p className="text-white/75">Start with an empty area, or pick a drill and make it yours.</p>
+      <StarterPicker onPick={(board, starter) => setStarted({ board, starter })} />
     </div>
   );
 }

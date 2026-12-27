@@ -379,8 +379,8 @@ export const STARTERS: { name: string; about: string; board: () => DrillBoard }[
       steps: [
         step("s1", 1.6, "6 passes firmly into 10's feet.", { ball: { x: 17, y: 9, on: "a2" } }),
         step("s2", 2.6, "6 overlaps round the outside while 10 takes it inside the mannequin.", { a1: { x: 25, y: 18, bend: -3 }, a2: { x: 20, y: 14 } }),
-        step("s3", 1.4, "10 slides it into the run.", { ball: { x: 25, y: 18, on: "a1" } }),
-        step("s4", 1.2, "Finish first time, across the keeper.", { ball: { x: 35, y: 10.4 }, k: { x: 33, y: 13.4 } }),
+        step("s3", 1.4, "10 slides it into the run.", { ball: { x: 25, y: 18, on: "a1" }, k: { x: 33, y: 14 } }),
+        step("s4", 1.2, "Finish first time, across the keeper.", { ball: { x: 35, y: 10.4 } }),
       ],
     }),
   },
@@ -398,8 +398,8 @@ export const STARTERS: { name: string; about: string; board: () => DrillBoard }[
       ],
       steps: [
         step("s1", 2.6, "8 drives at the two defenders. 7 and 11 stay wide and level.", { a1: { x: 23, y: 32 }, a2: { x: 28, y: 13 }, a3: { x: 28, y: 51 }, b2: { x: 30, y: 34 } }),
-        step("s2", 1.4, "Pass once a defender commits, not before.", { ball: { x: 38, y: 17, on: "a2" }, a2: { x: 38, y: 17, bend: 1.5 }, b1: { x: 36, y: 23 } }),
-        step("s3", 1.4, "Low across goal to the far post.", { ball: { x: 44, y: 38, on: "a3" }, a3: { x: 44, y: 38, bend: 2 }, b2: { x: 40, y: 32 } }),
+        step("s2", 1.8, "Pass once a defender commits, not before.", { ball: { x: 38, y: 17, on: "a2" }, a2: { x: 38, y: 17, bend: 1.5 }, a3: { x: 36, y: 46 }, b1: { x: 36, y: 23 } }),
+        step("s3", 1.8, "Low across goal to the far post.", { ball: { x: 44, y: 38, on: "a3" }, a3: { x: 44, y: 38, bend: 2 }, b2: { x: 40, y: 32 } }),
         step("s4", 0.9, "One touch to finish.", { ball: { x: 50, y: 34 } }),
       ],
     }),
