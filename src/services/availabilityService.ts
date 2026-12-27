@@ -135,58 +135,6 @@ export const availabilityService = {
     return playersWithAvailability;
   },
 
-  async updateAvailabilityStatus(
-    eventId: string,
-    userId: string,
-    role: string,
-    status: 'available' | 'unavailable'
-  ): Promise<void> {
-    logger.log('Updating availability status:', { eventId, userId, role, status });
-    
-    const { error } = await supabase.rpc('update_availability_status', {
-      p_event_id: eventId,
-      p_user_id: userId,
-      p_role: role,
-      p_status: status
-    });
-
-    if (error) {
-      logger.error('Error updating availability status:', error);
-      throw error;
-    }
-    
-    logger.log('Availability status updated successfully');
-  },
-
-  async sendAvailabilityNotifications(eventId: string): Promise<void> {
-    logger.log('Sending availability notifications for event:', eventId);
-    
-    try {
-      const { error } = await supabase.rpc('send_availability_notifications', {
-        p_event_id: eventId
-      });
-
-      if (error) {
-        logger.error('Error from send_availability_notifications RPC:', error);
-        throw error;
-      }
-      
-      logger.log('Availability notifications sent successfully');
-      
-      // Let's also check what was created
-      const { data: createdRecords } = await supabase
-        .from('event_availability')
-        .select('*')
-        .eq('event_id', eventId);
-        
-      logger.log('Created availability records:', createdRecords?.length || 0, createdRecords);
-      
-    } catch (error) {
-      logger.error('Error in sendAvailabilityNotifications:', error);
-      throw error;
-    }
-  },
-
   async getUserAvailabilityForEvent(eventId: string, userId: string): Promise<EventAvailability[]> {
     const { data, error } = await supabase
       .from('event_availability')

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Club, SubscriptionType, UserGroupTier } from '@/types/index';
+import { useAuth } from '@/contexts/AuthContext';
 import { LogoUpload } from '@/components/shared/LogoUpload';
 
 interface ClubFormProps {
@@ -15,6 +16,7 @@ interface ClubFormProps {
 }
 
 export const ClubForm: React.FC<ClubFormProps> = ({ club, onSubmit, onCancel }) => {
+  const { profile } = useAuth();
   const [formData, setFormData] = useState({
     name: club?.name || '',
     referenceNumber: club?.referenceNumber || '',
@@ -97,7 +99,8 @@ export const ClubForm: React.FC<ClubFormProps> = ({ club, onSubmit, onCancel }) 
             </p>
           </div>
 
-          {/* Subscription Type */}
+          {/* The database refuses a plan set by anyone else */}
+          {profile?.roles?.includes('global_admin') && (
           <div className="space-y-2">
             <Label htmlFor="subscriptionType">Subscription Type</Label>
             <Select 
@@ -117,6 +120,7 @@ export const ClubForm: React.FC<ClubFormProps> = ({ club, onSubmit, onCancel }) 
               </SelectContent>
             </Select>
           </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-3">

@@ -402,9 +402,11 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
                 : 'No squad has been selected for this event yet.'
               }
             </p>
-            <Button onClick={onOpenFullManager} size="sm" className="w-full">
-              {event.event_type === 'training' ? 'Create Training Plan' : 'Set Up Team'}
-            </Button>
+            {canEdit && (
+              <Button onClick={onOpenFullManager} size="sm" className="w-full">
+                {event.event_type === 'training' ? 'Create Training Plan' : 'Set Up Team'}
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>

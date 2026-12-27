@@ -13,10 +13,10 @@ import { EnhancedKitAvatar } from '@/components/shared/EnhancedKitAvatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { WeatherService } from '@/services/weatherService';
 import { QuickAvailabilityControls } from './QuickAvailabilityControls';
-import { getUserContextForEvent, formatEventTimeDisplay, UserTeamContext } from '@/utils/teamTimingUtils';
+import { getUserContextsForEvents, formatEventTimeDisplay, UserTeamContext } from '@/utils/teamTimingUtils';
 import { useSmartView } from '@/contexts/SmartViewContext';
 import { EventActionButtons } from './EventActionButtons';
-import { multiRoleAvailabilityService } from '@/services/multiRoleAvailabilityService';
+import { loadInvitedEventIds } from '@/lib/event-replies';
 import { TrainingPackView } from '../training/TrainingPackView';
 
 interface EventsGridViewProps {
@@ -68,11 +68,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
     (async () => {
       if (!user?.id) return;
       try {
-        const invitedIds = await multiRoleAvailabilityService.getInvitedEventIds(
-          events.map(e => e.id),
-          user.id
-        );
-        setInvitedEventIds(invitedIds);
+        setInvitedEventIds(await loadInvitedEventIds(events.map(e => e.id)));
       } catch (err) {
         logger.error('Error determining event invitations:', err);
       }
@@ -204,14 +200,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
     if (!user?.id || events.length === 0) return;
 
     try {
-      const contexts: {[eventId: string]: UserTeamContext} = {};
-      
-      for (const event of events) {
-        const context = await getUserContextForEvent(event, user.id);
-        contexts[event.id] = context;
-      }
-      
-      setEventTimeContexts(contexts);
+      setEventTimeContexts(await getUserContextsForEvents(events, user.id));
     } catch (error) {
       logger.error('Error loading event time contexts:', error);
     }
@@ -423,7 +412,6 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                         <div className="pt-3 border-t">
                           <QuickAvailabilityControls
                             eventId={event.id}
-                            currentStatus={availabilityStatus}
                             size="md"
                             onStatusChange={(status) => handleAvailabilityChange(event.id, status)}
                           />
@@ -572,7 +560,6 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                   <div className="pt-2 border-t">
                     <QuickAvailabilityControls
                       eventId={event.id}
-                      currentStatus={availabilityStatus}
                       size="sm"
                       onStatusChange={(status) => handleAvailabilityChange(event.id, status)}
                     />
