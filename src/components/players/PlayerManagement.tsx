@@ -498,8 +498,8 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
 
       {/* Player Form Modal */}
       {showPlayerForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-background text-foreground rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="player-form-title" className="bg-background text-foreground rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
             <Button
               variant="ghost"
               size="icon"
@@ -509,7 +509,7 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
             >
               <X className="h-5 w-5" />
             </Button>
-            <h2 className="text-xl font-bold mb-4">
+            <h2 id="player-form-title" className="text-xl font-bold mb-4">
               {editingPlayer ? 'Edit Player' : 'Add New Player'}
             </h2>
             <PlayerForm
@@ -565,7 +565,7 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
           />
 
           {activeModal === 'transfer' && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
               <div className="bg-background text-foreground rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
                 <Button
                   variant="ghost"
@@ -590,7 +590,7 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
           )}
 
           {activeModal === 'leave' && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
               <div className="bg-background text-foreground rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
                  <Button
                   variant="ghost"

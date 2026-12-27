@@ -81,6 +81,11 @@ export const EventForm: React.FC<EventFormProps> = ({
     recurrence_occurrences: 10,
     recurrence_end_date: '',
   });
+  // With one team there is nothing to choose.
+  const onlyTeam = teams.length === 1 ? teams[0]!.id : null;
+  useEffect(() => {
+    if (onlyTeam && !eventData) setFormData(prev => (prev.team_id ? prev : { ...prev, team_id: onlyTeam }));
+  }, [onlyTeam, eventData]);
   const [teamTimes, setTeamTimes] = useState<{[teamNumber: number]: {start_time: string, meeting_time: string}}>({});
   const [loading, setLoading] = useState(false);
   const [performanceCategories, setPerformanceCategories] = useState<any[]>([]);
@@ -303,8 +308,8 @@ export const EventForm: React.FC<EventFormProps> = ({
       return;
     }
     
-    if (!formData.team_id || !formData.title || !formData.date) {
-      toast.error('Please fill in all required fields');
+    if (!formData.team_id || !formData.date) {
+      toast.error(formData.team_id ? 'Choose a date' : 'Choose a team');
       return;
     }
 

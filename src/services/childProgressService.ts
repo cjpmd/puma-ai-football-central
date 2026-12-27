@@ -162,7 +162,7 @@ export const childProgressService = {
           .eq('player_id', player.id)
           .order('created_at', { ascending: false })
           .limit(1)
-          .single();
+          .maybeSingle();
 
         // Get upcoming events
         const { data: upcomingEvents } = await supabase

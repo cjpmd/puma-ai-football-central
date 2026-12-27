@@ -106,7 +106,7 @@ const TeamManagement = () => {
         .select(`
           *,
           clubs!teams_club_id_fkey (name),
-          players (count)
+          players (id, status)
         `)
         .in('club_id', clubIds)
         .order('name');
@@ -138,7 +138,7 @@ const TeamManagement = () => {
         createdAt: team.created_at as string,
         updatedAt: team.updated_at as string,
         clubName: team.clubs?.name || 'Independent',
-        playerCount: team.players?.[0]?.count || 0,
+        playerCount: (team.players ?? []).filter((player) => player.status !== 'left').length,
         isReadOnly: false // Club admins can edit all teams in their clubs
       }));
 
@@ -203,7 +203,7 @@ const TeamManagement = () => {
         .select(`
           *,
           clubs!teams_club_id_fkey (name),
-          players (count)
+          players (id, status)
         `)
         .order('name');
 
@@ -232,7 +232,7 @@ const TeamManagement = () => {
         createdAt: team.created_at as string,
         updatedAt: team.updated_at as string,
         clubName: team.clubs?.name || 'Independent',
-        playerCount: team.players?.[0]?.count || 0,
+        playerCount: (team.players ?? []).filter((player) => player.status !== 'left').length,
         isReadOnly: isGlobalAdmin ? false : !isUserTeamAdmin(team.id)
       }));
 

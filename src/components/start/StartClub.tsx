@@ -27,15 +27,14 @@ export function StartClub({ onDone }: { onDone: () => void }) {
     if (!clubName) return setProblem("Give the club a name.");
     setBusy(true);
     setFailed(false);
+    // Not read back: whoever creates a club may only see it once they are its admin, which happens just after.
     const { error } = await supabase
       .from("clubs")
       .insert({
         name: clubName,
         user_group_tier: level,
         subscription_type: "free",
-      })
-      .select("id")
-      .single();
+      });
     setBusy(false);
     if (error) {
       logger.error("Club not created:", error);

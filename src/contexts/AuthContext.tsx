@@ -542,7 +542,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       logger.log('Fetching clubs for user:', userId);
       const { data: clubsData, error: clubsError } = await supabase
         .from('user_clubs')
-        .select('club_id')
+        .select('club_id, role')
         .eq('user_id', userId);
 
       if (clubsError) {
@@ -565,6 +565,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw clubFetchError;
       }
 
+      // Someone can hold more than one role in a club: the one that runs it counts.
+      const rolesHere = (clubId: string) => {
+        const roles = clubsData.filter(uc => uc.club_id === clubId).map(uc => uc.role);
+        return roles.find(role => role === 'club_admin' || role === 'club_chair') ?? roles[0];
+      };
       const validClubs: Club[] = (clubRows || []).map(clubData => ({
         id: clubData.id,
         name: clubData.name,
@@ -578,6 +583,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         facilities: [],
         createdAt: clubData.created_at as string,
         updatedAt: clubData.updated_at as string,
+        userRole: rolesHere(clubData.id) ?? "club_member",
       }));
 
       setClubs(validClubs);

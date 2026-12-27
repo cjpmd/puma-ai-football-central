@@ -1,6 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Link } from '@/lib/router-compat';
 import { useSmartView } from '@/contexts/SmartViewContext';
 import { FamilyDashboard } from '@/components/family/FamilyToday';
@@ -23,6 +25,17 @@ export function SmartDashboardContent() {
   const { currentView, getViewLabel, isMultiRoleUser } = useSmartView();
   const { teams, clubs, connectedPlayers, profile, user } = useAuth();
   const { quickActions } = useSmartNavigation();
+  const teamIds = teams.map((team) => team.id).sort();
+  const counted = useQuery({
+    queryKey: ['dashboard-player-count', teamIds],
+    queryFn: async () => {
+      const { count, error } = await supabase.from('players').select('id', { count: 'exact', head: true }).in('team_id', teamIds).neq('status', 'left');
+      if (error) throw error;
+      return count ?? 0;
+    },
+    enabled: teamIds.length > 0 && ['coach', 'team_manager', 'club_admin'].includes(currentView),
+  });
+  const squadPlayers = counted.data ?? (teamIds.length === 0 ? 0 : '–');
 
   // Get personalized greeting
   // Get personalized greeting
@@ -48,7 +61,7 @@ export function SmartDashboardContent() {
           description: `Focus on player development and training session management.`,
           stats: [
             { label: 'Your Teams', value: teams.length, icon: Trophy },
-            { label: 'Players to Develop', value: connectedPlayers.length, icon: Users }
+            { label: 'Players to Develop', value: squadPlayers, icon: Users }
           ]
         };
       
@@ -58,7 +71,7 @@ export function SmartDashboardContent() {
           description: `Comprehensive team management tools at your fingertips.`,
           stats: [
             { label: 'Teams Managed', value: teams.length, icon: Trophy },
-            { label: 'Total Players', value: connectedPlayers.length, icon: Users }
+            { label: 'Total Players', value: squadPlayers, icon: Users }
           ]
         };
       
@@ -69,7 +82,7 @@ export function SmartDashboardContent() {
           stats: [
             { label: 'Clubs', value: clubs.length, icon: Building2 },
             { label: 'Teams', value: teams.length, icon: Trophy },
-            { label: 'Total Players', value: connectedPlayers.length, icon: Users }
+            { label: 'Total Players', value: squadPlayers, icon: Users }
           ]
         };
       

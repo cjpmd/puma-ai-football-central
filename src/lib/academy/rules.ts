@@ -199,6 +199,7 @@ export function seasonOf(day: string): { from: string; to: string; label: string
 
 const PROBLEMS: Record<string, string> = {
   not_allowed: "You don't have access to do that.",
+  change_not_yours: 'Only the person who set this change, or the physio, can end it.',
   no_officer: 'Name a wellbeing officer first. Without one, nobody would receive a concern.',
   concerns_off: "This academy isn't taking concerns through the app yet. Speak to its wellbeing officer directly.",
   agreed_needed: 'Write what was agreed before signing.',

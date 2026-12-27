@@ -84,7 +84,7 @@ export const ClubManagement = () => {
         subscription_type: clubData.subscriptionType || 'free',
         user_group_tier: clubData.userGroupTier || 'grassroots_junior',
         logo_url: clubData.logoUrl,
-      }]).select().single();
+      }]);
       if (error) throw error;
       await refreshUserData();
       setIsClubDialogOpen(false);

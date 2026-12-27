@@ -309,10 +309,10 @@ async function video(phone: Phone): Promise<Screen> {
   const choices = goals.map((goal) => ({ value: goal.id, label: `${nameOf(goal.player_id)}: ${goal.title}` })).sort((a, b) => a.label.localeCompare(b.label));
   return screen('Video', [
     waiting.length > 0 && section('Waiting for an answer', waiting.map(show)),
-    section(waiting.length ? 'Other clips' : null, rest.map(show), { empty: 'No clips yet.' }),
+    section(waiting.length ? 'Other clips' : null, rest.map(show), { empty: choices.length ? 'No clips yet.' : 'A clip belongs to a goal. Add a goal to a player first.' }),
   ], {
     detail: "Clips linked to players' goals. Ask a question and the player answers in the app.", squads,
-    buttons: [form('Add a clip', 'add_clip', 'Add a clip', clipFields(choices), { note: clipNote, submit: 'Add clip', tone: 'main' })],
+    buttons: [choices.length > 0 && form('Add a clip', 'add_clip', 'Add a clip', clipFields(choices), { note: clipNote, submit: 'Add clip', tone: 'main' })],
   });
 }
 

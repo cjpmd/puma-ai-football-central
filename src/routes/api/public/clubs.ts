@@ -82,10 +82,12 @@ export const Route = createFileRoute("/api/public/clubs")({
             if (changed.data.length === 0) throw apiError(403, "Only the club's admins can change it");
             return { id: input.id };
           }
-          const created = await supabase.from("clubs").insert({ ...fields, subscription_type: "free" }).select("id").single();
+          // Not read back: whoever creates a club may only see it once they are its admin, which happens just after.
+          const id = crypto.randomUUID();
+          const created = await supabase.from("clubs").insert({ id, ...fields, subscription_type: "free" });
           if (created.error?.code === "42501") throw apiError(403, "Your account can't create a club");
           if (created.error) throw created.error;
-          return { id: created.data.id };
+          return { id };
         },
       }),
     ),

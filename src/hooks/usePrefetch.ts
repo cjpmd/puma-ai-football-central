@@ -78,7 +78,7 @@ export async function fetchUpcomingEvents(teamId: string) {
   const now = new Date().toISOString();
   const { data, error } = await supabase
     .from('events')
-    .select('id,title,event_type,date,time,location,opponent,team_id,home_away')
+    .select('id,title,event_type,date,start_time,location,opponent,team_id,is_home')
     .eq('team_id', teamId)
     .gte('date', now.slice(0, 10))
     .order('date', { ascending: true })
@@ -90,7 +90,7 @@ export async function fetchUpcomingEvents(teamId: string) {
 export async function fetchTodayMatch(teamId: string, today: string) {
   const { data, error } = await supabase
     .from('events')
-    .select('id,title,event_type,date,time,location,opponent,team_id,home_away')
+    .select('id,title,event_type,date,start_time,location,opponent,team_id,is_home')
     .eq('team_id', teamId)
     .eq('date', today)
     .in('event_type', ['match', 'game'])

@@ -186,7 +186,8 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     mustChange(await supabase.from('academy_training_changes').insert({ player_id: playerId, what: what.trim(), ends_on: until }).select('id'));
   }
   async function endTrainingChanges(playerId: string): Promise<void> {
-    mustChange(await supabase.from('academy_training_changes').update({ ended_at: new Date().toISOString() }).eq('player_id', playerId).is('ended_at', null).select('id'));
+    // The database lets the physio end any change, and everyone else only their own.
+    if (must(await supabase.from('academy_training_changes').update({ ended_at: new Date().toISOString() }).eq('player_id', playerId).is('ended_at', null).select('id')).length === 0) throw new Error('change_not_yours');
   }
   async function loadGrowth(academyId: string): Promise<GrowthRow[]> {
     return (await everyRow((from, to) => supabase.rpc('academy_growth_list', { p_academy: academyId }).range(from, to))) as unknown as GrowthRow[];
