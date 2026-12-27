@@ -4,7 +4,7 @@ import { nextSeason, planLabel, type SeasonPlan } from '../care';
 import type { Aftercare, AftercareCall } from '../db/care';
 import type { StaffMember } from '../db/growing';
 import { coachLogKinds, coachLogLabel, milestoneKinds, milestoneLabel, type CoachLogKind, type MilestoneKind } from '../growing';
-import { academySwitches, addDays, adviceLabel, dayText, levelLabel, prospectAges, roleLabel, ROLES_TO_GIVE, seasonOf, SQUAD_ROLES, stageLabel, trialChecks, type Advice, type Level, type Stage } from '../rules';
+import { academySwitches, addDays, dayText, levelLabel, roleLabel, ROLES_TO_GIVE, seasonOf, SQUAD_ROLES, type Level } from '../rules';
 import { standardRows, standardsCsv, stateText } from '../standards';
 import { act, count, dayAsked, id, ids, inSquad, nameIn, oneOf, people, perhaps, perhapsAmount, perhapsDay, refuse, said, ticked, type Act, type Phone } from './kit';
 import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, words, type Screen, type ScreenName, type Section } from './screen';
@@ -96,68 +96,6 @@ async function steps(phone: Phone): Promise<Screen> {
       pick('player', 'Player', people(squad)), pick('kind', 'What happened', from(milestoneLabel, milestoneKinds), { value: 'trained_up' }), ask('date', 'day', 'Day', { value: today }), maybe('date', 'until', 'Until', { when: { key: 'kind', is: lasting } }), maybe('text', 'detail', 'Club or details', { max: 200 }),
     ], { note: "The family sees it, and it goes in the player's passport.", submit: 'Add it', tone: 'main' })],
   });
-}
-
-// Recruitment ---------------------------------------------------------------
-const under = (age: string) => age.replace('U', 'Under ');
-async function recruitment(phone: Phone): Promise<Screen> {
-  const { academy, access, db, today } = phone;
-  const { prospects, reports, matches } = await db.loadProspects(academy.id);
-  const shown = (stages: Stage[]) => prospects.filter((entry) => stages.includes(entry.stage as Stage)).map((entry) => {
-    const played = matches.filter((match) => match.prospect_id === entry.id).length;
-    const limited = entry.age_group !== 'U11';
-    return row(entry.id, entry.name, {
-      lines: [words(under(entry.age_group), entry.position, entry.current_club), count(reports.filter((report) => report.prospect_id === entry.id).length, 'report', 'reports'), entry.decision_on && `Decide by ${dayText(entry.decision_on)}`],
-      tags: [entry.stage === 'trial' ? tag(`Trial, ${played}${limited ? ` of ${academy.trial_match_limit}` : ''} matches`, limited && played >= academy.trial_match_limit - 1 ? 'warn' : 'plain') : tag(stageLabel[entry.stage as Stage])], buttons: [go('Open', 'prospect', entry.id)],
-    });
-  });
-  const known = prospects.filter((entry) => entry.birth_date);
-  const quarters = ['January to March', 'April to June', 'July to September', 'October to December'].map((label, at) => ({ label, players: known.filter((entry) => Math.floor((Number(entry.birth_date!.slice(5, 7)) - 1) / 3) === at).length }));
-  return screen('Recruitment', [
-    section(null, shown(['trial', 'watching', 'seen', 'signed']), { empty: 'Nobody here yet.' }),
-    prospects.some((entry) => entry.stage === 'not_now') && section('Not now', shown(['not_now'])),
-    access.head && section('Are we missing late birthdays?', known.length < 8 ? [] : quarters.map((quarter) => row(quarter.label, quarter.label, { lines: [count(quarter.players, 'player', 'players')], bar: { share: quarter.players / Math.max(1, ...quarters.map((entry) => entry.players)), mark: null } })), {
-      empty: `This needs dates of birth for at least eight players. You have ${known.length}.`, note: known.length < 8 ? null : `${quarters[0]!.players + quarters[1]!.players} of the ${known.length} were born in the first half of the year.`,
-    }),
-  ], {
-    detail: access.head ? 'Clubs may not approach a player registered with another academy.' : 'You see the players you added or reported on.',
-    buttons: [form('Add a player', 'add_prospect', 'Add a player to follow', [
-      ask('text', 'name', 'Name', { max: 120 }), pick('age', 'Age group', prospectAges.map((value) => ({ value, label: under(value) }))), maybe('date', 'birth', 'Date of birth, if known'), maybe('text', 'position', 'Position', { max: 80 }), maybe('text', 'club', 'Current club', { max: 120 }),
-    ], { note: 'Kept for 12 months, then deleted unless they sign or you keep them longer.', submit: 'Add player', tone: 'main' })],
-  });
-}
-
-async function prospect(phone: Phone, prospectId: string | null): Promise<Screen> {
-  const { academy, access, db, today } = phone;
-  const all = await db.loadProspects(academy.id);
-  const found = all.prospects.find((entry) => entry.id === prospectId);
-  if (!found) throw refuse("You can't open this player, or they have been deleted.");
-  const reports = all.reports.filter((report) => report.prospect_id === found.id);
-  const matches = all.matches.filter((match) => match.prospect_id === found.id);
-  const ready = trialChecks.every((check) => found[check.key]);
-  const noLimit = found.age_group === 'U11';
-  const left = noLimit || matches.length < academy.trial_match_limit;
-  const head = access.head;
-  return screen(found.name, [
-    head && section('Next step', [row('stage', stageLabel[found.stage as Stage], { lines: [found.next_step, found.decision_on && `Decide by ${dayText(found.decision_on)}`] })], {
-      buttons: [form('Change', 'change_prospect', found.name, [
-        pick('stage', 'Stage', from(stageLabel).filter((entry) => entry.value !== 'trial' || ready || found.stage === 'trial'), { value: found.stage, hint: ready ? null : 'A trial can start once all four checks are done.' }), maybe('text', 'step', 'Next step', { max: 300, value: found.next_step ?? '' }), maybe('date', 'decision', 'Decide by', { value: found.decision_on ?? '' }),
-      ], { fixed: { id: found.id } })],
-    }),
-    head && section('Before a trial', trialChecks.map((check) => row(check.key, check.label, {
-      tags: [found[check.key] ? tag(`Done ${dayText(found[check.key])}`, 'good') : tag('To do', 'warn')],
-      buttons: [found.stage !== 'trial' && press(found[check.key] ? 'Undo' : 'Mark as done', 'prospect_check', { id: found.id, check: check.key, ...(found[check.key] ? {} : { done: 'yes' }) })],
-    }))),
-    head && found.stage === 'trial' && section(`Trial matches: ${matches.length}${noLimit ? '' : ` of ${academy.trial_match_limit}`}`, matches.map((match) => row(match.id, dayText(match.played_on), { lines: [match.opponent && `v ${match.opponent}`] })), {
-      empty: 'None yet.', note: left ? null : 'Every trial match is used. Decide before they play again.', buttons: [left && form("Add today's match", 'add_trial_match', 'Trial match', [maybe('text', 'opponent', 'Opponent', { max: 120 })], { fixed: { id: found.id } })],
-    }),
-    section('Reports', reports.map((report) => row(report.id, report.body, { lines: [`${report.author_name}, ${dayText(report.seen_on)}`], tags: [tag(adviceLabel[report.advice as Advice])] })), {
-      empty: 'None yet.', buttons: [form('Add a report', 'add_report', `Report on ${found.name}`, [ask('long', 'body', 'What did you see?', { max: 4000 }), ask('date', 'seen', 'Seen on', { value: today }), pick('advice', 'Advice', from(adviceLabel), { value: 'watch_again' })], { fixed: { id: found.id }, tone: 'main' })],
-    }),
-    head && section('Keeping this record', [], { empty: found.stage === 'signed' ? 'Signed players are kept.' : `Deleted on ${dayText(found.delete_after, true)}.`, buttons: [
-      found.stage !== 'signed' && press('Keep for a year from today', 'keep_prospect', { id: found.id }), press('Delete this player', 'remove_prospect', { id: found.id }, { confirm: `Delete ${found.name} and every report for good?`, tone: 'danger' }),
-    ] }),
-  ], { detail: words(under(found.age_group), found.position, found.current_club) });
 }
 
 // Wellbeing -----------------------------------------------------------------
@@ -293,9 +231,8 @@ async function settings(phone: Phone): Promise<Screen> {
   ]);
 }
 
-export const clubScreens: Screens = { season, leaver, steps, recruitment, prospect, wellbeing, coaches, coach, standards, settings };
+export const clubScreens: Screens = { season, leaver, steps, wellbeing, coaches, coach, standards, settings };
 
-const checkKeys = trialChecks.map((check) => check.key) as [(typeof trialChecks)[number]['key'], ...(typeof trialChecks)[number]['key'][]];
 const switchKeys = academySwitches.map((entry) => entry.key) as [(typeof academySwitches)[number]['key'], ...(typeof academySwitches)[number]['key'][]];
 const choices = <T extends string>(labels: Record<T, string>) => Object.keys(labels) as [T, ...T[]];
 export const clubActs = {
@@ -322,16 +259,6 @@ export const clubActs = {
     return 'Step added';
   }),
   remove_step: act(z.object({ id }), async ({ db }, input) => { await db.removeMilestone(input.id); return 'Removed'; }),
-  add_prospect: act(z.object({ name: said(120), age: oneOf(prospectAges as [string, ...string[]]), birth: perhapsDay, position: perhaps(80), club: perhaps(120) }), async ({ academy, db }, input) => {
-    await db.addProspect({ academy_id: academy.id, name: input.name, age_group: input.age, birth_date: input.birth, position: input.position, current_club: input.club });
-    return 'Player added';
-  }),
-  change_prospect: act(z.object({ id, stage: oneOf(choices(stageLabel)), step: perhaps(300), decision: perhapsDay }), async ({ db }, input) => { await db.changeProspect(input.id, { stage: input.stage, next_step: input.step, decision_on: input.decision }); return 'Saved'; }),
-  prospect_check: act(z.object({ id, check: oneOf(checkKeys), done: ticked }), async ({ db, today }, input) => { await db.changeProspect(input.id, { [input.check]: input.done ? today : null }); return 'Check saved'; }),
-  add_trial_match: act(z.object({ id, opponent: perhaps(120) }), async ({ db, today }, input) => { await db.addTrialMatch(input.id, today, input.opponent); return 'Match added'; }),
-  add_report: act(z.object({ id, body: said(4000), seen: dayAsked, advice: oneOf(choices(adviceLabel)) }), async ({ db }, input) => { await db.addReport({ prospect_id: input.id, seen_on: input.seen, body: input.body, advice: input.advice }); return 'Report saved'; }),
-  keep_prospect: act(z.object({ id }), async ({ db, today }, input) => { await db.changeProspect(input.id, { delete_after: addDays(today, 365) }); return 'Kept for another year'; }),
-  remove_prospect: act(z.object({ id }), async ({ db }, input) => { await db.removeProspect(input.id); return { message: 'Player deleted', go: { screen: 'recruitment' as const, id: '' } }; }),
   saw_checkin: act(z.object({ id }), async ({ db }, input) => { await db.sawCheckin(input.id); return 'They can see that you know'; }),
   open_concern: act(z.object({ id }), async (phone, input) => {
     // Opening is recorded, so this only ever runs on a press.

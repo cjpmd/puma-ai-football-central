@@ -1,190 +1,98 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AcademyShell, type AcademyContext } from '@/components/academy/AcademyShell';
-import { Choice, Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } from '@/components/academy/parts';
+import { Choice, Empty, Loaded, PageTitle, Panel, Tag } from '@/components/academy/parts';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { addDays, adviceLabel, dayText, localDay, prospectAges as AGES, stageLabel, trialChecks as CHECKS, type Advice, type Stage } from '@/lib/academy/rules';
-import { addProspect, addReport, addTrialMatch, changeProspect, loadProspects, removeProspect, type Prospect, type ScoutReport, type TrialMatch } from '@/services/academyService';
+import { useAuth } from '@/contexts/AuthContext';
+import { addDays, dayText, localDay, stageLabel, type Stage } from '@/lib/academy/rules';
+import { isEarly, nextFor, scoutMissing, tellFamilyBy, underText } from '@/lib/academy/scouting';
+import { cn } from '@/lib/utils';
+import { loadOpenSessions, loadNeeds, loadScouts, loadVisits } from '@/services/academyScoutingService';
+import { loadProspects, type Academy, type Prospect, type ScoutReport, type TrialMatch } from '@/services/academyService';
+import { AddPlayer, PlayerSheet } from './RecruitPlayer';
+import { Balance, EarlyYears, Needs, Scouts, Visits } from './RecruitPlans';
 
-function AddSheet({ academyId, onClose }: { academyId: string; onClose: () => void }) {
-  const { save, saving } = useSave();
-  const [name, setName] = useState('');
+const views = { players: 'Players', visits: 'Visits', early: 'Early years', needs: 'Squad needs', scouts: 'Scouts', balance: 'Who are we missing?' } as const;
+type View = keyof typeof views;
+
+function Players({ academy, prospects, reports, matches, head, onOpen }: { academy: Academy; prospects: Prospect[]; reports: ScoutReport[]; matches: TrialMatch[]; head: boolean; onOpen: (id: string) => void }) {
+  const [stage, setStage] = useState('');
   const [age, setAge] = useState('');
-  const [birth, setBirth] = useState('');
-  const [position, setPosition] = useState('');
-  const [club, setClub] = useState('');
-  return (
-    <Sheet title="Add a player to follow" detail="Kept for 12 months, then deleted unless they sign or you keep them longer." onClose={onClose}>
-      <Field id="p-name" label="Name"><Input id="p-name" className="h-11 text-base" maxLength={120} value={name} onChange={(event) => setName(event.target.value)} /></Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field id="p-age" label="Age group"><Choice id="p-age" value={age} onChange={setAge} placeholder="Choose" options={AGES.map((value) => ({ value, label: value.replace('U', 'Under ') }))} /></Field>
-        <Field id="p-birth" label="Date of birth, if known"><Input id="p-birth" type="date" className="h-11 text-base" max={localDay()} value={birth} onChange={(event) => setBirth(event.target.value)} /></Field>
-        <Field id="p-position" label="Position"><Input id="p-position" className="h-11 text-base" value={position} onChange={(event) => setPosition(event.target.value)} /></Field>
-        <Field id="p-club" label="Current club"><Input id="p-club" className="h-11 text-base" value={club} onChange={(event) => setClub(event.target.value)} /></Field>
-      </div>
-      <Button className="min-h-11 w-full" disabled={saving || !name.trim() || !age} onClick={() => void save(() => addProspect({ academy_id: academyId, name: name.trim(), age_group: age, birth_date: birth || null, position: position.trim() || null, current_club: club.trim() || null }), 'Player added').then((ok) => ok && onClose())}>
-        {saving ? 'Saving…' : 'Add player'}
-      </Button>
-    </Sheet>
-  );
-}
-
-function ProspectSheet({ prospect, reports, matches, limit, head, onClose }: { prospect: Prospect; reports: ScoutReport[]; matches: TrialMatch[]; limit: number; head: boolean; onClose: () => void }) {
-  const { save, saving } = useSave();
   const today = localDay();
-  const [body, setBody] = useState('');
-  const [advice, setAdvice] = useState('watch_again');
-  const [seen, setSeen] = useState(today);
-  const [step, setStep] = useState(prospect.next_step ?? '');
-  const [decision, setDecision] = useState(prospect.decision_on ?? '');
-  const [opponent, setOpponent] = useState('');
-  const [removing, setRemoving] = useState(false);
-  const ready = CHECKS.every((check) => prospect[check.key]);
-  const noLimit = prospect.age_group === 'U11';
+  const older = prospects.filter((row) => !isEarly(row.age_group));
+  const ages = [...new Set(older.map((row) => row.age_group))].sort();
+  const shown = older.filter((row) => (stage ? row.stage === stage : row.stage !== 'not_now') && (!age || row.age_group === age));
   return (
-    <Sheet title={prospect.name} detail={[prospect.age_group.replace('U', 'Under '), prospect.position, prospect.current_club].filter(Boolean).join(', ')} onClose={onClose}>
-      {head ? (
-        <>
-          <section>
-            <h3 className="mb-2 font-semibold">Before a trial</h3>
-            <ul>
-              {CHECKS.map((check) => (
-                <li key={check.key}>
-                  <label className="flex min-h-11 items-center gap-3 text-sm">
-                    <input type="checkbox" className="h-5 w-5 shrink-0" checked={!!prospect[check.key]} disabled={saving || prospect.stage === 'trial'} onChange={(event) => void save(() => changeProspect(prospect.id, { [check.key]: event.target.checked ? today : null }), 'Check saved')} />
-                    <span className="flex-1">{check.label}</span>
-                    {prospect[check.key] ? <span className="text-xs text-muted-foreground">{dayText(prospect[check.key])}</span> : null}
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <Field id="d-stage" label="Stage" {...(ready ? {} : { hint: 'A trial can start once all four checks are done.' })}>
-            <Choice id="d-stage" value={prospect.stage} onChange={(value) => void save(() => changeProspect(prospect.id, { stage: value as Stage }), 'Stage changed')} options={(Object.keys(stageLabel) as Stage[]).filter((value) => value !== 'trial' || ready || prospect.stage === 'trial').map((value) => ({ value, label: stageLabel[value] }))} />
-          </Field>
-          {prospect.stage === 'trial' ? (
-            <section>
-              <h3 className="font-semibold">Trial matches: {matches.length}{noLimit ? '' : ` of ${limit}`}</h3>
-              <ul className="mt-1 text-sm text-muted-foreground">{matches.map((match) => <li key={match.id}>{dayText(match.played_on)}{match.opponent ? ` v ${match.opponent}` : ''}</li>)}</ul>
-              {noLimit || matches.length < limit ? (
-                <div className="mt-2 flex gap-2">
-                  <label htmlFor="d-opponent" className="sr-only">Opponent</label>
-                  <Input id="d-opponent" className="h-11 text-base" placeholder="Opponent" value={opponent} onChange={(event) => setOpponent(event.target.value)} />
-                  <Button variant="outline" className="min-h-11" disabled={saving} onClick={() => void save(() => addTrialMatch(prospect.id, today, opponent.trim() || null), 'Match added').then((ok) => ok && setOpponent(''))}>Add today's match</Button>
-                </div>
-              ) : (
-                <p className="mt-2 text-sm text-amber-300">Every trial match is used. Decide before they play again.</p>
-              )}
-            </section>
-          ) : null}
-          <div className="grid grid-cols-2 gap-3">
-            <Field id="d-step" label="Next step"><Input id="d-step" className="h-11 text-base" value={step} onChange={(event) => setStep(event.target.value)} /></Field>
-            <Field id="d-decision" label="Decide by"><Input id="d-decision" type="date" className="h-11 text-base" value={decision} onChange={(event) => setDecision(event.target.value)} /></Field>
-          </div>
-          <Button variant="outline" className="min-h-11" disabled={saving || (step === (prospect.next_step ?? '') && decision === (prospect.decision_on ?? ''))} onClick={() => void save(() => changeProspect(prospect.id, { next_step: step.trim() || null, decision_on: decision || null }), 'Next step saved')}>Save next step</Button>
-        </>
-      ) : null}
-      <section>
-        <h3 className="font-semibold">Reports</h3>
-        {reports.length === 0 ? <Empty>None yet.</Empty> : null}
+    <Panel>
+      <div className="mb-4 grid max-w-xl gap-3 sm:grid-cols-2">
+        <div><label htmlFor="stage" className="sr-only">Stage</label><Choice id="stage" value={stage} onChange={setStage} placeholder="Everyone we're following" options={(Object.keys(stageLabel) as Stage[]).map((value) => ({ value, label: stageLabel[value] }))} /></div>
+        <div><label htmlFor="age" className="sr-only">Age group</label><Choice id="age" value={age} onChange={setAge} placeholder="Every age" options={ages.map((value) => ({ value, label: underText(value) }))} /></div>
+      </div>
+      {shown.length === 0 ? <Empty>Nobody here yet.</Empty> : (
         <ul className="divide-y divide-border">
-          {reports.map((report) => (
-            <li key={report.id} className="py-3 text-sm">
-              <p className="whitespace-pre-line">{report.body}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{report.author_name}, {dayText(report.seen_on)}. {adviceLabel[report.advice as Advice]}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-3 space-y-3">
-          <Field id="r-body" label="Add a report"><Textarea id="r-body" rows={3} maxLength={4000} value={body} onChange={(event) => setBody(event.target.value)} /></Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field id="r-seen" label="Seen on"><Input id="r-seen" type="date" className="h-11 text-base" max={today} value={seen} onChange={(event) => setSeen(event.target.value)} /></Field>
-            <Field id="r-advice" label="Advice"><Choice id="r-advice" value={advice} onChange={setAdvice} options={Object.entries(adviceLabel).map(([value, label]) => ({ value, label }))} /></Field>
-          </div>
-          <Button className="min-h-11" disabled={saving || !body.trim() || !seen} onClick={() => void save(() => addReport({ prospect_id: prospect.id, seen_on: seen, body: body.trim(), advice }), 'Report saved').then((ok) => ok && setBody(''))}>Save report</Button>
-        </div>
-      </section>
-      {head ? (
-        <section className="border-t border-border pt-4 text-sm">
-          <p className="text-muted-foreground">{prospect.stage === 'signed' ? 'Signed players are kept.' : `Deleted on ${dayText(prospect.delete_after, true)}.`}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {prospect.stage === 'signed' ? null : <Button variant="outline" size="sm" className="min-h-11" disabled={saving} onClick={() => void save(() => changeProspect(prospect.id, { delete_after: addDays(today, 365) }), 'Kept for another year')}>Keep for a year from today</Button>}
-            <Button variant="outline" size="sm" className="min-h-11 text-red-300" disabled={saving} onClick={() => (removing ? void save(() => removeProspect(prospect.id), 'Player deleted').then((ok) => ok && onClose()) : setRemoving(true))}>{removing ? 'Delete for good' : 'Delete this player'}</Button>
-          </div>
-        </section>
-      ) : null}
-    </Sheet>
-  );
-}
-
-function BirthMonths({ prospects }: { prospects: Prospect[] }) {
-  const known = prospects.filter((row) => row.birth_date);
-  const quarters = ['Jan to Mar', 'Apr to Jun', 'Jul to Sep', 'Oct to Dec'].map((label, i) => ({ label, count: known.filter((row) => Math.floor((Number(row.birth_date!.slice(5, 7)) - 1) / 3) === i).length }));
-  const most = Math.max(1, ...quarters.map((quarter) => quarter.count));
-  const early = quarters[0]!.count + quarters[1]!.count;
-  return (
-    <Panel title="Are we missing late birthdays?">
-      {known.length < 8 ? (
-        <Empty>This needs dates of birth for at least eight players. You have {known.length}.</Empty>
-      ) : (
-        <>
-          <ul className="space-y-2 text-sm">
-            {quarters.map((quarter) => (
-              <li key={quarter.label} className="grid grid-cols-[6rem_1fr_2rem] items-center gap-3">
-                <span>{quarter.label}</span>
-                <span aria-hidden="true" className="h-4 rounded bg-primary" style={{ width: `${(quarter.count / most) * 100}%` }} />
-                <span className="text-right font-semibold tabular-nums">{quarter.count}</span>
+          {shown.map((row) => {
+            const mine = reports.filter((report) => report.prospect_id === row.id);
+            const played = matches.filter((match) => match.prospect_id === row.id && match.kind === 'match').length;
+            const limited = row.age_group !== 'U11';
+            const tellBy = head ? tellFamilyBy(row) : null;
+            return (
+              <li key={row.id}>
+                <button type="button" onClick={() => onOpen(row.id)} className="flex min-h-14 w-full flex-wrap items-center gap-x-4 gap-y-1 py-2.5 text-left hover:bg-accent">
+                  <span className="min-w-0 flex-1 basis-60">
+                    <span className="block font-medium">{row.name}</span>
+                    <span className="block text-xs text-muted-foreground">{[underText(row.age_group), row.position, row.current_club].filter(Boolean).join(', ')}</span>
+                    {head ? <span className="mt-0.5 block text-sm">{nextFor(row, mine, today).text}</span> : null}
+                  </span>
+                  <span className="text-sm text-muted-foreground">{mine.length} {mine.length === 1 ? 'report' : 'reports'}</span>
+                  <Tag tone={row.stage === 'trial' && limited && played >= academy.trial_match_limit - 1 ? 'warn' : 'plain'}>{row.stage === 'trial' ? `Trial, ${played}${limited ? ` of ${academy.trial_match_limit}` : ''} matches` : stageLabel[row.stage as Stage]}</Tag>
+                  {tellBy && tellBy <= addDays(today, 7) ? <Tag tone={tellBy < today ? 'bad' : 'warn'}>Tell the family by {dayText(tellBy)}</Tag> : null}
+                  {row.decision_on ? <span className="text-sm">Decide by {dayText(row.decision_on)}</span> : null}
+                </button>
               </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm">{early} of the {known.length} were born in the first half of the year.</p>
-        </>
+            );
+          })}
+        </ul>
       )}
     </Panel>
   );
 }
 
 function RecruitmentBody({ academy, access }: AcademyContext) {
+  const { user, profile } = useAuth();
+  const [view, setView] = useState<View>('players');
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [stage, setStage] = useState('');
-  const read = useQuery({ queryKey: ['academy', academy.id, 'prospects'], queryFn: () => loadProspects(academy.id) });
+  const { head, leads } = access;
+  const me = user?.id ?? '';
+  const read = useQuery({
+    queryKey: ['academy', academy.id, 'recruitment', me],
+    queryFn: async () => {
+      const [followed, visits, scouts, needs, sessions] = await Promise.all([loadProspects(academy.id), loadVisits(academy.id), loadScouts(academy.id), loadNeeds(academy.id), head ? loadOpenSessions(academy.id) : []]);
+      return { ...followed, visits, scouts, needs, sessions };
+    },
+  });
+  const open = (Object.keys(views) as View[]).filter((key) => head || key === 'players' || key === 'visits' || key === 'needs');
   return (
     <Loaded read={read}>
-      {({ prospects, reports, matches }) => {
-        const shown = prospects.filter((row) => (stage ? row.stage === stage : row.stage !== 'not_now'));
-        const open = prospects.find((row) => row.id === openId);
-        const played = (id: string) => matches.filter((match) => match.prospect_id === id);
+      {({ prospects, reports, matches, visits, scouts, needs, sessions }) => {
+        const mine = scouts.find((scout) => scout.user_id === me);
+        const cleared = !!mine?.cleared;
+        const chosen = prospects.find((row) => row.id === openId);
         return (
           <>
-            <PageTitle title="Recruitment" detail={access.head ? 'Clubs may not approach a player registered with another academy.' : 'You see the players you added or reported on.'} action={<Button className="min-h-11" onClick={() => setAdding(true)}>Add a player</Button>} />
-            <Panel>
-              <div className="mb-4 max-w-xs"><label htmlFor="stage" className="sr-only">Stage</label><Choice id="stage" value={stage} onChange={setStage} placeholder="Everyone we're following" options={(Object.keys(stageLabel) as Stage[]).map((value) => ({ value, label: stageLabel[value] }))} /></div>
-              {shown.length === 0 ? (
-                <Empty>Nobody here yet.</Empty>
-              ) : (
-                <ul className="divide-y divide-border">
-                  {shown.map((row) => (
-                    <li key={row.id}>
-                      <button type="button" onClick={() => setOpenId(row.id)} className="flex min-h-14 w-full flex-wrap items-center gap-x-4 gap-y-1 py-2.5 text-left hover:bg-accent">
-                        <span className="min-w-0 flex-1 basis-40">
-                          <span className="block font-medium">{row.name}</span>
-                          <span className="block text-xs text-muted-foreground">{[row.age_group.replace('U', 'Under '), row.position, row.current_club].filter(Boolean).join(', ')}</span>
-                        </span>
-                        <span className="text-sm text-muted-foreground">{reports.filter((report) => report.prospect_id === row.id).length} reports</span>
-                        <Tag tone={row.stage === 'trial' && row.age_group !== 'U11' && played(row.id).length >= academy.trial_match_limit - 1 ? 'warn' : 'plain'}>{row.stage === 'trial' ? `Trial, ${played(row.id).length}${row.age_group === 'U11' ? '' : ` of ${academy.trial_match_limit}`} matches` : stageLabel[row.stage as Stage]}</Tag>
-                        {row.decision_on ? <span className="text-sm">Decide by {dayText(row.decision_on)}</span> : null}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-            {access.head ? <BirthMonths prospects={prospects} /> : null}
-            {adding ? <AddSheet academyId={academy.id} onClose={() => setAdding(false)} /> : null}
-            {open ? <ProspectSheet key={open.id} prospect={open} reports={reports.filter((report) => report.prospect_id === open.id)} matches={played(open.id)} limit={academy.trial_match_limit} head={access.head} onClose={() => setOpenId(null)} /> : null}
+            <PageTitle title="Recruitment" detail={head ? 'Never contact a player registered with another academy.' : "You see the players you added, reported on or were sent to watch. You don't see other scouts' reports."} action={head || cleared ? <Button className="min-h-11" onClick={() => setAdding(true)}>Add a player</Button> : undefined} />
+            {!head && !cleared ? <p role="status" className="rounded-xl bg-amber-500/20 p-4 text-sm text-amber-200">You can't scout yet. Still needed: {(mine ? scoutMissing(mine, localDay()) : ['your checks']).join(', ')}. Speak to the head of academy.</p> : null}
+            <div role="group" aria-label="Recruitment" className="-mx-1 flex gap-1 overflow-x-auto px-1">
+              {open.map((key) => <button key={key} type="button" aria-pressed={key === view} onClick={() => setView(key)} className={cn('min-h-11 shrink-0 rounded-lg px-3 text-sm', key === view ? 'bg-secondary font-semibold text-secondary-foreground' : 'text-muted-foreground hover:bg-accent')}>{views[key]}</button>)}
+            </div>
+            {view === 'players' ? <Players academy={academy} prospects={prospects} reports={reports} matches={matches} head={head} onOpen={setOpenId} /> : null}
+            {view === 'visits' ? <Visits academy={academy} visits={visits} scouts={scouts} prospects={prospects} head={head} leads={leads} me={me} myName={profile?.name || 'You'} cleared={cleared} /> : null}
+            {view === 'early' && head ? <EarlyYears academy={academy} sessions={sessions} prospects={prospects} onOpen={setOpenId} /> : null}
+            {view === 'needs' ? <Needs academy={academy} needs={needs} prospects={prospects} head={head} /> : null}
+            {view === 'scouts' && head ? <Scouts academy={academy} scouts={scouts} me={me} /> : null}
+            {view === 'balance' && head ? <Balance prospects={prospects} matches={matches} /> : null}
+            {adding ? <AddPlayer academy={academy} onClose={() => setAdding(false)} /> : null}
+            {chosen ? <PlayerSheet key={chosen.id} academy={academy} prospect={chosen} reports={reports.filter((report) => report.prospect_id === chosen.id)} days={matches.filter((match) => match.prospect_id === chosen.id)} head={head} mayReport={head || cleared} onClose={() => setOpenId(null)} /> : null}
           </>
         );
       }}

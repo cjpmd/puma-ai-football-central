@@ -38,6 +38,9 @@
 - [x] Academies rebuilt for Club Academy Scotland (website and phone): goals and notes, reviews with the family, growth and load, recruitment and trials, a "report a concern" button, standards evidence, squads and roles. The first version's pages are gone
 - [x] Apply `supabase/migrations/20261224090000_academy_rebuild.sql` to the live database — before publishing: the academy pages call the tables and functions it adds. Then redeploy `send-invitation-email`, `sync-performance-summary`, `import-gps` and `test-welfare-rls`
 - [ ] Academy pilot — waits on the club: its Club Academy Scotland level, two squads, a named wellbeing officer, and a signed data protection impact assessment before growth or concerns are switched on
+- [x] Academy scouting and recruitment (website and phone): scouts' checks, visits and notice to hosts, reports made apart, club-then-parents contact, trials with feedback, early years, squad needs, who is being missed
+- [ ] Apply `supabase/migrations/20270104090000_academy_scouting.sql` to the live database before this code is published: the Recruitment and Overview pages read the tables it adds
+- [ ] Scouting: the data protection assessment covers it before a name is added; the head of recruitment checks the five things reports ask about; check the approach and notice rules against the 2026/27 Scottish FA Handbook
 - [ ] Academy standards: swap in the 2026/27 criteria once the Scottish FA publishes them (2025/26 is the latest found)
 - [ ] Academy: EPPP levels and standards
 - [x] Trips away (website and phone): day-by-day plan, family replies with emergency contacts, health, food and passport dates, staff, rooms, head counts, alerts, a printable pack, and a copy on the phone for when there is no signal

@@ -228,7 +228,7 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     ]);
     return { prospects, reports: must(reports) as ScoutReport[], matches: must(matches) as TrialMatch[] };
   }
-  async function addProspect(row: Pick<TablesInsert<'academy_prospects'>, 'academy_id' | 'name' | 'age_group' | 'birth_date' | 'position' | 'current_club'>): Promise<void> {
+  async function addProspect(row: Pick<TablesInsert<'academy_prospects'>, 'academy_id' | 'name' | 'age_group' | 'birth_date' | 'position' | 'current_club' | 'registered_with' | 'found_through' | 'club_agreed_on' | 'club_agreed_by' | 'parents_agreed_on'>): Promise<void> {
     mustChange(await supabase.from('academy_prospects').insert(row).select('id'));
   }
   async function changeProspect(id: string, patch: Omit<TablesUpdate<'academy_prospects'>, 'stage'> & { stage?: Stage }): Promise<void> {
@@ -237,11 +237,11 @@ export function coreDb(supabase: SupabaseClient<Database>) {
   async function removeProspect(id: string): Promise<void> {
     mustChange(await supabase.from('academy_prospects').delete().eq('id', id).select('id'));
   }
-  async function addReport(row: Pick<TablesInsert<'academy_scout_reports'>, 'prospect_id' | 'seen_on' | 'body' | 'advice'>): Promise<void> {
+  async function addReport(row: Pick<TablesInsert<'academy_scout_reports'>, 'prospect_id' | 'seen_on' | 'body' | 'advice' | 'seen_how' | 'minutes_watched' | 'played_as' | 'size_beside' | 'on_ball' | 'decisions' | 'movement' | 'response' | 'with_others'>): Promise<void> {
     mustChange(await supabase.from('academy_scout_reports').insert(row).select('id'));
   }
-  async function addTrialMatch(prospectId: string, playedOn: string, opponent: string | null): Promise<void> {
-    mustChange(await supabase.from('academy_trial_matches').insert({ prospect_id: prospectId, played_on: playedOn, opponent }).select('id'));
+  async function addTrialMatch(row: Pick<TablesInsert<'academy_trial_matches'>, 'prospect_id' | 'played_on' | 'opponent' | 'kind' | 'note'>): Promise<void> {
+    mustChange(await supabase.from('academy_trial_matches').insert(row).select('id'));
   }
   /** Saves the concern, then emails the officer that one is waiting. The report is safe even if the email fails, and the reporter is told which. */
   async function reportConcern(academyId: string, playerId: string | null, about: string, body: string): Promise<ConcernAlert> {

@@ -23,7 +23,6 @@ export const cornerLabel: Record<Corner, string> = {
 export const audienceLabel: Record<NoteAudience, string> = { family: 'Player and family', staff: 'Staff only', medical: 'Physio only' };
 export const stageLabel = { seen: 'Seen', watching: 'Watching', trial: 'On trial', signed: 'Signed', not_now: 'Not now' } as const;
 export type Stage = keyof typeof stageLabel;
-export const prospectAges = Array.from({ length: 11 }, (_, i) => `U${i + 9}`);
 export const adviceLabel = { trial: 'Offer a trial', watch_again: 'Watch again', not_now: 'Not now' } as const;
 export type Advice = keyof typeof adviceLabel;
 /** All four are needed before a trial starts. The database checks too. */
@@ -43,6 +42,7 @@ export const academySwitches = [
   { key: 'practice_enabled', label: 'Time on the ball', detail: 'Families log practice outside the club, and coaches log training' },
   { key: 'school_enabled', label: 'Exams and school notes', detail: 'Families add exam dates, which coaches see. School notes stay with the education officer, the head of academy and the wellbeing officers' },
   { key: 'mind_enabled', label: 'Mind skills', detail: 'A coach or sport psychologist sets one skill at a time, and the player says how it went' },
+  { key: 'early_years_enabled', label: 'Under 9s and younger', detail: 'Keep the names of young children a parent wants to bring back to open sessions. No trials, no marks' },
 ] as const;
 /** Roles that can be held for some squads and not others. */
 export const SQUAD_ROLES = ['academy_coach', 'physio', 'analyst', 'academy_staff', 'education_officer', 'psychologist'];
@@ -208,6 +208,22 @@ const PROBLEMS: Record<string, string> = {
   trial_checks_missing: 'Finish all four checks before the trial starts.',
   trial_limit: 'They have played every trial match allowed. Decide before they play again.',
   not_on_trial: 'Start the trial before adding a match.',
+  trial_plan_missing: "Choose the trial's last day and name one person who looks after the family.",
+  registered_with_needed: 'Say where the player is registered first.',
+  registered_elsewhere: "They are registered with another academy, so nobody may contact them or their family.",
+  club_agreement_first: "Their club comes first. Record the day it agreed and who agreed.",
+  feedback_first: 'Give the family feedback first. Write it down, with the day you told them.',
+  tell_family_first: 'Tell the family what you keep about their child before keeping it for longer than a year.',
+  academy_prospects_look_again: "That's after this record is deleted. Choose an earlier day, or keep the record for longer first.",
+  early_years_off: 'Under 9s and younger are switched off. The head of academy can switch them on in Settings.',
+  early_parent_first: "A parent or carer needs to agree before a young child's name is kept.",
+  early_no_trial: 'Under 9s and younger can come to open sessions. There are no trials or signings at this age.',
+  early_no_judging: 'At this age, write what you saw in words. No marks and no trials.',
+  scout_not_cleared: 'This scout has checks missing or out of date. Finish them in Scouts first.',
+  not_a_scout: 'Give them the scout role in Settings first.',
+  check_in_future: "A check can't be dated in the future.",
+  academy_open_sessions_counts: "The numbers don't add up. Check how many came.",
+  academy_open_sessions_ages: 'The oldest age needs to be the same as or above the youngest.',
   squad_not_in_club: 'That team belongs to another club.',
   already_has_academy: 'This club already has an academy.',
   reference_needed: 'Add the COMET reference first.',

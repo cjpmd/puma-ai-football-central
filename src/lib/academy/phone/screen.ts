@@ -10,6 +10,8 @@ export const screenNames = [
   'overview', 'meeting', 'players', 'playing', 'video', 'mind', 'school', 'growth', 'late', 'tests', 'injuries', 'food', 'season', 'steps', 'recruitment', 'wellbeing', 'coaches', 'standards', 'settings',
   // One person or thing, opened from a list.
   'player', 'review', 'injury', 'prospect', 'leaver', 'coach', 'passport',
+  // Recruitment, in parts.
+  'visits', 'early', 'needs', 'scouts', 'balance',
   // The phone's own screen for telling a wellbeing officer.
   'concern',
 ] as const;
