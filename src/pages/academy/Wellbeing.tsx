@@ -9,13 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { dayText, problemText } from '@/lib/academy/rules';
+import { caseSystem } from '@/lib/academy/scouting';
 import { shownName } from '@/lib/playerNames';
 import { Link } from '@/lib/router-compat';
 import { loadConcerns, loadPlayers, markRecorded, openConcern, type ConcernRow } from '@/services/academyService';
 
 type Opened = { row: ConcernRow; words: Awaited<ReturnType<typeof openConcern>> };
 
-function ConcernSheet({ opened, teamId, onClose }: { opened: Opened; teamId: string | null; onClose: () => void }) {
+function ConcernSheet({ opened, system, teamId, onClose }: { opened: Opened; system: string; teamId: string | null; onClose: () => void }) {
   const { save, saving } = useSave();
   const [reference, setReference] = useState(opened.row.comet_reference ?? '');
   const { words, row } = opened;
@@ -27,18 +28,18 @@ function ConcernSheet({ opened, teamId, onClose }: { opened: Opened; teamId: str
       </dl>
       <p className="whitespace-pre-line rounded-lg bg-secondary p-3">{words.body}</p>
       {row.recorded_at ? (
-        <p className="text-sm">In COMET as {row.comet_reference}, noted {dayText(row.recorded_at, true)}.</p>
+        <p className="text-sm">In {system} as {row.comet_reference}, noted {dayText(row.recorded_at, true)}.</p>
       ) : (
         <>
-          <Field id="comet" label="COMET reference" hint="Keep the case notes in COMET. This only marks the concern as recorded there."><Input id="comet" className="h-11 text-base" value={reference} onChange={(event) => setReference(event.target.value)} /></Field>
-          <Button className="min-h-11" disabled={saving || !reference.trim()} onClick={() => void save(() => markRecorded(row.id, reference), 'Marked as recorded in COMET').then((ok) => ok && onClose())}>Mark as recorded</Button>
+          <Field id="comet" label={`${system} reference`} hint={`Keep the case notes in ${system}. This only marks the concern as recorded there.`}><Input id="comet" className="h-11 text-base" value={reference} onChange={(event) => setReference(event.target.value)} /></Field>
+          <Button className="min-h-11" disabled={saving || !reference.trim()} onClick={() => void save(() => markRecorded(row.id, reference), 'Marked as recorded').then((ok) => ok && onClose())}>Mark as recorded</Button>
         </>
       )}
     </Sheet>
   );
 }
 
-function OfficerPanel({ academyId }: { academyId: string }) {
+function OfficerPanel({ academyId, system }: { academyId: string; system: string }) {
   const client = useQueryClient();
   const { toast } = useToast();
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -63,7 +64,7 @@ function OfficerPanel({ academyId }: { academyId: string }) {
                   <li key={row.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
                     <span className="font-semibold">Concern {row.number}</span>
                     <span className="min-w-0 flex-1 text-muted-foreground">Reported {dayText(row.reported_at, true)}{row.received_by_name ? `, first opened by ${row.received_by_name}` : ''}</span>
-                    {row.recorded_at ? <Tag tone="good">In COMET</Tag> : row.received_at ? <Tag tone="warn">Not in COMET yet</Tag> : <Tag tone="bad">New</Tag>}
+                    {row.recorded_at ? <Tag tone="good">Case notes kept</Tag> : row.received_at ? <Tag tone="warn">No case notes yet</Tag> : <Tag tone="bad">New</Tag>}
                     <Button variant="outline" className="min-h-11" onClick={() => void open(row)}>Open</Button>
                   </li>
                 ))}
@@ -77,7 +78,7 @@ function OfficerPanel({ academyId }: { academyId: string }) {
               </ul>
             )}
           </Panel>
-          {opened ? <ConcernSheet opened={opened} teamId={null} onClose={() => setOpened(null)} /> : null}
+          {opened ? <ConcernSheet opened={opened} system={system} teamId={null} onClose={() => setOpened(null)} /> : null}
         </>
       )}
     </Loaded>
@@ -93,7 +94,7 @@ function WellbeingBody({ academy, access }: AcademyContext) {
       {academy.checkins_enabled && (access.coach || access.physio || access.officer) ? <CheckinsPanel academyId={academy.id} physio={access.physio} /> : null}
       {academy.concerns_enabled ? (
         <>
-          {access.officer ? <OfficerPanel academyId={academy.id} /> : null}
+          {access.officer ? <OfficerPanel academyId={academy.id} system={caseSystem(academy.book)} /> : null}
           <Panel title="Report a concern">
             {players.error ? <p className="mb-3 text-sm text-amber-300">The player list couldn't be loaded. You can still send a concern: say who it's about.</p> : null}
             <ReportConcern academyId={academy.id} players={players.data ?? []} />

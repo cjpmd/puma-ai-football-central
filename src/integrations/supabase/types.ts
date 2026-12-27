@@ -1754,18 +1754,24 @@ export type Database = {
         Row: {
           academy_consent: boolean
           background_check: string
+          case_system: string | null
           club_first: string
           early_last: number
           framework: string
           league_confirms_trial: boolean
+          level_label: string | null
+          levels: Json
           name: string
           nation: string
           notice_days: number
+          play_down_by: string | null
+          play_down_opens: number[] | null
           recruitment_ready: boolean
           school_notice: boolean
           scout_with_league: boolean
           season: string
           source: string | null
+          standards_from: string | null
           talent_ok: string[]
           travel_older_minutes: number | null
           travel_young_minutes: number | null
@@ -1782,18 +1788,24 @@ export type Database = {
         Insert: {
           academy_consent?: boolean
           background_check: string
+          case_system?: string | null
           club_first?: string
           early_last?: number
           framework: string
           league_confirms_trial?: boolean
+          level_label?: string | null
+          levels?: Json
           name: string
           nation: string
           notice_days?: number
+          play_down_by?: string | null
+          play_down_opens?: number[] | null
           recruitment_ready?: boolean
           school_notice?: boolean
           scout_with_league?: boolean
           season: string
           source?: string | null
+          standards_from?: string | null
           talent_ok?: string[]
           travel_older_minutes?: number | null
           travel_young_minutes?: number | null
@@ -1809,18 +1821,24 @@ export type Database = {
         Update: {
           academy_consent?: boolean
           background_check?: string
+          case_system?: string | null
           club_first?: string
           early_last?: number
           framework?: string
           league_confirms_trial?: boolean
+          level_label?: string | null
+          levels?: Json
           name?: string
           nation?: string
           notice_days?: number
+          play_down_by?: string | null
+          play_down_opens?: number[] | null
           recruitment_ready?: boolean
           school_notice?: boolean
           scout_with_league?: boolean
           season?: string
           source?: string | null
+          standards_from?: string | null
           talent_ok?: string[]
           travel_older_minutes?: number | null
           travel_young_minutes?: number | null

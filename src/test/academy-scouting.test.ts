@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { agesFor, balanceOf, bankHolidays, checksFor, clubLetter, compareReports, isEarly, lateHalf, matchLimit, nextFor, noticeOver, parentsLetter, quarterLabels, schoolLetter, scoutMissing, tellFamilyBy, tellHostBy, trialBlocks, trialLastDay, ukMoment, visitState, type Rulebook, type ProspectRow, type ReportRow, type VisitRow } from '@/lib/academy/scouting';
+import { agesFor, balanceOf, bankHolidays, caseSystem, checksFor, clubLetter, compareReports, isEarly, lateHalf, matchLimit, nextFor, noticeOver, parentsLetter, quarterLabels, schoolLetter, standardsMissing, scoutMissing, tellFamilyBy, tellHostBy, trialBlocks, trialLastDay, ukMoment, visitState, type Rulebook, type ProspectRow, type ReportRow, type VisitRow } from '@/lib/academy/scouting';
+import { playDownText } from '@/lib/academy/growth';
+import { levelName } from '@/lib/academy/rules';
 
 const today = '2026-12-27';
 /** As the migration writes them; supabase/tests/academy/scouting.sql checks the database's own use of them. */
@@ -8,11 +10,13 @@ const scotland: Rulebook = {
   framework: 'cas', name: 'Club Academy Scotland', nation: 'Scotland', season: '2025/26', recruitment_ready: true, early_last: 9, year_starts: 1, club_first: 'permission', notice_days: 0, school_notice: false, academy_consent: false,
   league_confirms_trial: false, travel_young_minutes: null, travel_older_minutes: null, trial_matches_counted: true, trial_match_free_age: 'U11', trial_weeks: null, trial_extra_weeks: null, trialists_a_match: 'Three', visit_notice: 'hours',
   visit_notice_hours: 72, background_check: 'PVG membership', talent_ok: ['working', 'level1', 'level2', 'level3'], scout_with_league: false, source: null,
+  level_label: 'Club Academy Scotland level', levels: [{ value: 'elite', label: 'Elite' }], standards_from: "the Scottish FA's 2025/26 minimum criteria", play_down_by: 'The Scottish FA', play_down_opens: [1, 4, 7, 10], case_system: 'COMET',
 };
 const england: Rulebook = {
   ...scotland, framework: 'eppp', name: 'Premier League and EFL academies', nation: 'England', early_last: 8, year_starts: 9, club_first: 'notice', notice_days: 7, school_notice: true, academy_consent: true, league_confirms_trial: true,
   travel_young_minutes: 60, travel_older_minutes: 90, trial_matches_counted: false, trial_match_free_age: null, trial_weeks: 8, trial_extra_weeks: 4, trialists_a_match: null, visit_notice: 'noon_working_day', visit_notice_hours: null,
   background_check: 'enhanced DBS check', talent_ok: ['held'], scout_with_league: true,
+  level_label: 'Academy category', levels: [{ value: 'category1', label: 'Category 1' }], standards_from: "the Premier League's rules", play_down_by: null, play_down_opens: null, case_system: null,
 };
 const kid = (part: Partial<ProspectRow> = {}): ProspectRow => ({
   id: 'k', name: 'Callum Reid', age_group: 'U13', birth_date: null, current_club: 'Local Boys Club', stage: 'watching', created_at: '2026-12-01T10:00:00Z', delete_after: '2027-12-01', registered_with: 'grassroots', found_through: 'match',
@@ -185,5 +189,25 @@ describe('England', () => {
     expect(clubLetter('Academy', kid({ registered_with: 'academy' }), england)).toMatch(/written permission/);
     expect(schoolLetter('Academy', kid(), england)).not.toMatch(/Local Boys Club/);
     expect(parentsLetter('Academy', { ...kid(), trial_contact: null }, null, england)).toMatch(/up to 8 weeks/);
+  });
+});
+
+describe('the rest of the academy, by rulebook', () => {
+  it('says who approves playing down, or that no rule was found', () => {
+    expect(playDownText(scotland, '2026-12-23')).toMatch(/next window is January.*Scottish FA approves/);
+    expect(playDownText(scotland, '2027-01-02')).toMatch(/January window is open/);
+    expect(playDownText(scotland, '2026-08-02')).toMatch(/next window is October/);
+    expect(playDownText(england, '2026-12-23')).toMatch(/haven't found a rule for England/);
+    expect(playDownText(england, '2026-12-23')).not.toMatch(/Scottish|window/);
+  });
+  it("names a level only in its own nation's words", () => {
+    expect(levelName(england, 'category1')).toBe('Category 1');
+    expect(levelName(england, 'elite')).toBeNull();
+    expect(levelName(scotland, null)).toBeNull();
+  });
+  it("keeps case notes in the association's system or the club's own", () => {
+    expect([caseSystem(scotland), caseSystem(england)]).toEqual(['COMET', 'your case system']);
+    expect(standardsMissing(england)).toMatch(/level in Settings/);
+    expect(standardsMissing({ ...england, standards_from: null })).toMatch(/haven't been added/);
   });
 });

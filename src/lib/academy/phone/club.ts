@@ -4,8 +4,8 @@ import { nextSeason, planLabel, type SeasonPlan } from '../care';
 import type { Aftercare, AftercareCall } from '../db/care';
 import type { StaffMember } from '../db/growing';
 import { coachLogKinds, coachLogLabel, milestoneKinds, milestoneLabel, type CoachLogKind, type MilestoneKind } from '../growing';
-import { academySwitches, addDays, dayText, levelLabel, roleLabel, ROLES_TO_GIVE, seasonOf, SQUAD_ROLES, type Level } from '../rules';
-import { bookLabel } from '../scouting';
+import { academySwitches, addDays, dayText, levelName, levelsOf, roleLabel, ROLES_TO_GIVE, seasonOf, SQUAD_ROLES } from '../rules';
+import { bookLabel, caseSystem, standardsMissing } from '../scouting';
 import { standardRows, standardsCsv, stateText } from '../standards';
 import { act, count, dayAsked, id, ids, inSquad, nameIn, oneOf, people, perhaps, perhapsAmount, perhapsDay, refuse, said, ticked, type Act, type Phone } from './kit';
 import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, words, type Screen, type ScreenName, type Section } from './screen';
@@ -106,6 +106,7 @@ async function wellbeing(phone: Phone): Promise<Screen> {
   const [checkins, players, concerns, left] = await Promise.all([sees ? db.loadCheckins(academy.id) : [], sees ? phone.players() : [], academy.concerns_enabled && access.officer ? db.loadConcerns(academy.id) : null, access.officer ? db.loadAftercare(academy.id) : null]);
   const nameOf = nameIn(players);
   const recent = [...new Map(checkins.filter((entry) => entry.sleep !== null && entry.day >= addDays(today, -1)).reverse().map((entry) => [entry.player_id, entry])).values()];
+  const system = caseSystem(academy.book);
   const lowest = (entry: (typeof recent)[number]) => Math.min(entry.sleep ?? 5, entry.energy ?? 5, entry.body ?? 5, entry.mood ?? 5);
   return screen('Wellbeing', [
     sees && section('Would like a word with you', checkins.filter((entry) => entry.talk_to && !entry.seen_at).map((entry) => row(entry.id, nameOf(entry.player_id), { lines: [`Asked on ${dayText(entry.day)}`], buttons: [press("I'll speak to them", 'saw_checkin', { id: entry.id }, { tone: 'main' })] })), { empty: 'Nobody has asked.' }),
@@ -113,9 +114,9 @@ async function wellbeing(phone: Phone): Promise<Screen> {
       lines: [`Sleep ${entry.sleep}, energy ${entry.energy}, body ${entry.body}, mood ${entry.mood}, each out of 5`], tags: [lowest(entry) <= 2 && tag('Low today', 'warn')],
     })), { empty: 'No check-ins since yesterday.', note: "Answers run from 1, the hardest, to 5. They start a conversation. They don't predict injury and shouldn't decide who is picked." }),
     concerns && section('Concerns', concerns.concerns.map((entry) => row(entry.id, `Concern ${entry.number}`, {
-      lines: [`Reported ${dayText(entry.reported_at, true)}`, entry.received_by_name && `First opened by ${entry.received_by_name}`, entry.comet_reference && `COMET reference ${entry.comet_reference}`],
-      tags: [entry.recorded_at ? tag('In COMET', 'good') : entry.received_at ? tag('Not in COMET yet', 'warn') : tag('New', 'bad')],
-      buttons: [press('Read it', 'open_concern', { id: entry.id }, { confirm: 'Opening a concern is recorded with your name and the time.' }), !entry.recorded_at && !!entry.received_at && form('Mark as recorded in COMET', 'concern_recorded', `Concern ${entry.number}`, [ask('text', 'reference', 'COMET reference', { max: 80 })], { fixed: { id: entry.id }, note: 'Keep the case notes in COMET. This only marks the concern as recorded there.', submit: 'Mark as recorded' })],
+      lines: [`Reported ${dayText(entry.reported_at, true)}`, entry.received_by_name && `First opened by ${entry.received_by_name}`, entry.comet_reference && `${system} reference ${entry.comet_reference}`],
+      tags: [entry.recorded_at ? tag('Case notes kept', 'good') : entry.received_at ? tag('No case notes yet', 'warn') : tag('New', 'bad')],
+      buttons: [press('Read it', 'open_concern', { id: entry.id }, { confirm: 'Opening a concern is recorded with your name and the time.' }), !entry.recorded_at && !!entry.received_at && form(`Mark as recorded in ${system}`, 'concern_recorded', `Concern ${entry.number}`, [ask('text', 'reference', `${system} reference`, { max: 80 })], { fixed: { id: entry.id }, note: `Keep the case notes in ${system}. This only marks the concern as recorded there.`, submit: 'Mark as recorded' })],
     })), { empty: 'None have been reported.' }),
     concerns && section('Who has opened them', concerns.openings.map((entry, at) => row(`o${at}`, `Concern ${entry.number}`, { lines: [entry.opened_by_name, `${dayText(entry.opened_at, true)}, ${new Date(entry.opened_at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })}`] })), { empty: 'Nobody yet.' }),
     academy.concerns_enabled
@@ -185,8 +186,8 @@ async function readStandards(phone: Phone) {
 }
 async function standards(phone: Phone): Promise<Screen> {
   const { academy } = phone;
-  if (academy.framework !== 'cas' || !academy.level) {
-    return screen('Standards', [section(null, [], { empty: academy.framework === 'cas' ? "Choose the academy's Club Academy Scotland level to see its standards." : `The standards for ${academy.book.name} haven't been added yet.`, buttons: [go('Go to Settings', 'settings')] })]);
+  if (!academy.level || !academy.book.standards_from) {
+    return screen('Standards', [section(null, [], { empty: standardsMissing(academy.book), buttons: [go('Go to Settings', 'settings')] })]);
   }
   const rows = await readStandards(phone);
   const needing = rows.filter((entry) => entry.state === 'action' || entry.state === 'none').length;
@@ -196,8 +197,8 @@ async function standards(phone: Phone): Promise<Screen> {
       buttons: [form(written ? 'Change' : 'Add evidence', 'save_evidence', standard.title, [
         ask('long', 'summary', 'Evidence', { max: 1000, value: written?.summary ?? '', hint: 'What shows this is met, and where the document is kept' }), maybe('text', 'owner', 'Who looks after it', { max: 120, value: written?.owner_name ?? '' }), maybe('date', 'until', 'Good until', { value: written?.current_until ?? '' }),
       ], { fixed: { id: standard.id } })],
-    })), { empty: 'No standards are listed for this level and season yet.', note: `Written in our own words from the Scottish FA's ${academy.standards_season} minimum criteria, and not every criterion is here. Check the published document before a submission.` }),
-  ], { detail: `${levelLabel[academy.level as Level]}, ${academy.standards_season} criteria`, buttons: [rows.length > 0 && press('Send the evidence as a table', 'share_standards', {})] });
+    })), { empty: 'No standards are listed for this level and season yet.', note: `Written in our own words from ${academy.book.standards_from}, and not every one is here. Check the published document before a submission.` }),
+  ], { detail: `${levelName(academy.book, academy.level)}, ${academy.book.season}`, buttons: [rows.length > 0 && press('Send the evidence as a table', 'share_standards', {})] });
 }
 
 // Settings ------------------------------------------------------------------
@@ -207,8 +208,8 @@ async function settings(phone: Phone): Promise<Screen> {
   const signed = academy.dpia_signed_on !== null && !!academy.dpia_signed_by;
   const squads = teams.filter((team) => squadIds.includes(team.id));
   return screen('Settings', [
-    section('Academy', [row('academy', academy.name, { lines: [academy.book.name, academy.framework === 'cas' && (academy.level ? levelLabel[academy.level as Level] : 'No level chosen')] })], { buttons: [form('Change', 'change_academy', 'Academy', [
-      ask('text', 'name', 'Name', { max: 120, value: academy.name }), pick('framework', 'Rules it follows', books.map((book) => ({ value: book.framework, label: bookLabel(book) })), { value: academy.framework, hint: 'By association, not address: a Welsh club in the English leagues follows the English rules.' }), pick('level', 'Club Academy Scotland level', [{ value: '', label: 'Not chosen' }, ...from(levelLabel)], { value: academy.level ?? '', needed: false, hint: 'Sets which standards are shown', when: { key: 'framework', is: ['cas'] } }),
+    section('Academy', [row('academy', academy.name, { lines: [academy.book.name, levelsOf(academy.book).length > 0 && (levelName(academy.book, academy.level) ?? 'No level chosen')] })], { buttons: [form('Change', 'change_academy', 'Academy', [
+      ask('text', 'name', 'Name', { max: 120, value: academy.name }), pick('framework', 'Rules it follows', books.map((book) => ({ value: book.framework, label: bookLabel(book) })), { value: academy.framework, hint: 'By association, not address: a Welsh club in the English leagues follows the English rules.' }), ...books.filter((book) => levelsOf(book).length > 0).map((book) => pick(`level_${book.framework}`, book.level_label!, [{ value: '', label: 'Not chosen' }, ...levelsOf(book)], { value: book.framework === academy.framework ? academy.level ?? '' : '', needed: false, hint: 'Sets which standards are shown', when: { key: 'framework', is: [book.framework] } })),
     ])] }),
     section('Data protection', [
       row('signed', signed ? 'Assessment signed' : 'No signed assessment yet', { lines: [signed && `By ${academy.dpia_signed_by}, ${dayText(academy.dpia_signed_on, true)}`], tags: [signed ? tag('Recorded', 'good') : tag('Needed first', 'warn')], buttons: [form(signed ? 'Change' : 'Record assessment', 'record_assessment', 'Data protection assessment', [
@@ -266,7 +267,7 @@ export const clubActs = {
     const found = await phone.db.openConcern(input.id);
     return { message: 'Your opening of this has been recorded', show: { title: 'Concern', lines: [`About ${found.player_name ? formatPlayerName(found.player_name) : found.about ?? 'somebody not named'}`, `Reported by ${found.reporter_name}, ${dayText(found.reported_at, true)}`], body: found.body } };
   }),
-  concern_recorded: act(z.object({ id, reference: said(80) }), async ({ db }, input) => { await db.markRecorded(input.id, input.reference); return 'Marked as recorded in COMET'; }),
+  concern_recorded: act(z.object({ id, reference: said(80) }), async ({ db }, input) => { await db.markRecorded(input.id, input.reference); return 'Marked as recorded'; }),
   save_coach_plan: act(z.object({ person: id, working: said(2000), support: perhaps(1000), review: perhapsDay }), async ({ academy, db, today }, input) => {
     await db.saveCoachPlan(academy.id, input.person, seasonOf(today).label, { workingOn: input.working, support: input.support ?? '', reviewOn: input.review ?? '' });
     return 'Plan saved';
@@ -284,7 +285,11 @@ export const clubActs = {
     if (!phone.access.head) throw new Error('not_allowed');
     return { message: 'Ready to send', table: { title: `Academy standards ${phone.today}`, csv: standardsCsv(await readStandards(phone)) } };
   }),
-  change_academy: act(z.object({ name: said(120), framework: z.string().max(20).default(''), level: z.string().default('') }), async ({ academy, db }, input) => { await db.changeAcademy(academy.id, { name: input.name, ...(input.framework && input.framework !== academy.framework ? { framework: input.framework } : {}), level: input.level in levelLabel ? input.level : null }); return 'Saved'; }),
+  change_academy: act(z.object({ name: said(120), framework: z.string().max(20).default('') }).catchall(z.string()), async ({ academy, db }, input) => {
+    const framework = input.framework || academy.framework;
+    await db.changeAcademy(academy.id, { name: input.name, ...(framework !== academy.framework ? { framework } : {}), level: input[`level_${framework}`] || null });
+    return 'Saved';
+  }),
   record_assessment: act(z.object({ by: said(120), on: dayAsked }), async ({ academy, db }, input) => { await db.changeAcademy(academy.id, { dpia_signed_by: input.by, dpia_signed_on: input.on }); return 'Assessment recorded'; }),
   switch_feature: act(z.object({ key: oneOf(switchKeys), on: ticked }), async ({ academy, db }, input) => {
     await db.changeAcademy(academy.id, { [input.key]: input.on });

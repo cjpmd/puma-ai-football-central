@@ -5,7 +5,7 @@ import { Choice, Empty, Field, Loaded, PageTitle, Panel, useSave } from '@/compo
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { academySwitches, dayText, levelLabel, localDay, roleLabel, ROLES_TO_GIVE, SQUAD_ROLES, type Level } from '@/lib/academy/rules';
+import { academySwitches, dayText, levelsOf, localDay, roleLabel, ROLES_TO_GIVE, SQUAD_ROLES } from '@/lib/academy/rules';
 import { bookLabel } from '@/lib/academy/scouting';
 import { addPerson, changeAcademy, loadRulebooks, loadSettings, removePerson, setSquad } from '@/services/academyService';
 
@@ -42,8 +42,8 @@ function SettingsBody({ academy }: AcademyContext) {
           <Field id="s-framework" label="Rules it follows" hint="By association, not address: a Welsh club in the English leagues follows the English rules.">
             <Choice id="s-framework" value={academy.framework} onChange={(value) => void save(() => changeAcademy(academy.id, { framework: value }), 'Rules changed')} options={(books.data ?? [academy.book]).map((book) => ({ value: book.framework, label: bookLabel(book) }))} />
           </Field>
-          {academy.framework === 'cas' ? <Field id="s-level" label="Club Academy Scotland level" hint="Sets which standards are shown">
-            <Choice id="s-level" value={academy.level ?? ''} onChange={(value) => void save(() => changeAcademy(academy.id, { level: value || null }), 'Level changed')} placeholder="Choose" options={(Object.keys(levelLabel) as Level[]).map((value) => ({ value, label: levelLabel[value] }))} />
+          {levelsOf(academy.book).length > 0 ? <Field id="s-level" label={academy.book.level_label!} hint="Sets which standards are shown">
+            <Choice id="s-level" value={academy.level ?? ''} onChange={(value) => void save(() => changeAcademy(academy.id, { level: value || null }), 'Level changed')} placeholder="Choose" options={levelsOf(academy.book)} />
           </Field> : null}
         </div>
       </Panel>

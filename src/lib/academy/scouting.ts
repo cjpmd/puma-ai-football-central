@@ -338,6 +338,10 @@ export function ukMoment(day: string, time: string): string {
   return new Date(asUtc.getTime() - (clock === time ? 0 : HOUR)).toISOString();
 }
 
+/** Where a concern's case notes are kept. */
+export const caseSystem = (book: Rulebook): string => book.case_system ?? 'your case system';
+/** Said on the standards page before there is anything to list. */
+export const standardsMissing = (book: Rulebook): string => (book.standards_from ? "Choose the academy's level in Settings to see its standards." : `The standards for ${book.name} haven't been added yet.`);
 export const bookLabel = (book: Pick<Rulebook, 'nation' | 'name' | 'recruitment_ready'>): string => `${book.nation}: ${book.name}${book.recruitment_ready ? '' : ', recruitment not open yet'}`;
 /** Said in place of the whole area when a nation's rules aren't in. */
 export const notReadyText = (book: Rulebook): string => `Recruitment isn't open for ${book.nation} yet. Its rules on trials, notice and contacting players haven't been added, and another nation's would be wrong.`;

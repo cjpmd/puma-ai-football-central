@@ -76,7 +76,7 @@ export default function ConcernScreen() {
         {busy ? "Sending…" : "Send to the wellbeing officer"}
       </Button>
       <Text className="mt-item text-[13px] leading-[18px] text-muted-foreground">
-        Only the academy's wellbeing officers can read this, and you can't read it back afterwards. If it concerns the officer, don't use this form: contact the Scottish FA's wellbeing and protection team, or the police on 101.
+        Only the academy's wellbeing officers can read this, and you can't read it back afterwards. If it concerns the officer, don't use this form: contact the safeguarding team at your national football association, the NSPCC on 0808 800 5000, or the police on 101. Sending this doesn't report it to the police or the council.
       </Text>
     </FormScreen>
   );

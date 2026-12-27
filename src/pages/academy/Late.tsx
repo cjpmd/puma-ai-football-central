@@ -6,7 +6,8 @@ import { playerOptions, PlayerTicks, useSquad } from '@/components/academy/squad
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { quarterCounts, quarterLabel } from '@/lib/academy/growing';
+import { quarterCounts } from '@/lib/academy/growing';
+import { quarterLabels, type Rulebook } from '@/lib/academy/scouting';
 import { summarise } from '@/lib/academy/growth';
 import { addDays, dayText, localDay } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
@@ -66,7 +67,8 @@ function GroupSheet({ academyId, players, percent, onClose }: { academyId: strin
   );
 }
 
-function Quarters({ squad, ages }: { squad: AcademyPlayer[]; ages: AgeRow[] }) {
+function Quarters({ squad, ages, book }: { squad: AcademyPlayer[]; ages: AgeRow[]; book: Rulebook }) {
+  const labels = quarterLabels(book);
   const quarter = new Map(ages.map((row) => [row.player_id, row.quarter]));
   const counts = quarterCounts(squad.flatMap((player) => quarter.get(player.id) ?? []));
   const total = counts.reduce((sum, count) => sum + count, 0);
@@ -75,11 +77,11 @@ function Quarters({ squad, ages }: { squad: AcademyPlayer[]; ages: AgeRow[] }) {
     <Panel title="When they were born">
       {total === 0 ? <Empty>No birth dates are recorded.</Empty> : (
         <>
-          <p className="mb-4 max-w-2xl">{firstHalf} of {total} were born in the first half of the year. If selection were blind to birth month you'd expect about {Math.round(total / 2)}.</p>
+          <p className="mb-4 max-w-2xl">{firstHalf} of {total} were born in the first half of the age group's year. If selection were blind to birth month you'd expect about {Math.round(total / 2)}.</p>
           <dl className="space-y-3">
             {counts.map((count, index) => (
-              <div key={quarterLabel[index]} className="grid grid-cols-[9.5rem_1fr_2rem] items-center gap-3 text-sm">
-                <dt>{quarterLabel[index]}</dt>
+              <div key={labels[index]} className="grid grid-cols-[11.5rem_1fr_2rem] items-center gap-3 text-sm">
+                <dt>{labels[index]}</dt>
                 <dd aria-hidden="true" className="h-4 rounded-sm bg-secondary"><span className="block h-full rounded-sm bg-primary" style={{ width: `${(count / Math.max(...counts)) * 100}%` }} /></dd>
                 <dd className="text-right font-semibold tabular-nums">{count}</dd>
               </div>
@@ -132,13 +134,13 @@ function LateView({ data, academy }: { data: Data } & AcademyContext) {
           </ul>
         )}
       </Panel>
-      <Quarters squad={squad} ages={data.ages} />
+      <Quarters squad={squad} ages={data.ages} book={academy.book} />
       <Panel title="Furthest from their adult height first" action={measured.length ? <Button variant="outline" className="min-h-11" onClick={() => setOpen('group')}>Plan a mixed-age group</Button> : null}>
         {measured.length === 0 ? <Empty>{academy.growth_enabled ? <>Nobody has a predicted adult height yet. <Link className="underline underline-offset-4" to={areaPath(academy.id, 'growth')}>Record measurements</Link>.</> : 'This needs growth measurements, which are switched off.'}</Empty> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-muted-foreground"><tr><th scope="col" className="py-2 pr-4 font-medium">Player</th><th scope="col" className="py-2 pr-4 font-medium">Of adult height</th><th scope="col" className="py-2 pr-4 font-medium">Age</th><th scope="col" className="py-2 font-medium">Born</th></tr></thead>
-              <tbody>{measured.map((player) => <tr key={player.id} className="border-t border-border"><th scope="row" className="py-3 pr-4 text-left font-semibold">{shownName(player)}<span className="block text-xs font-normal text-muted-foreground">{player.teamName}</span></th><td className="py-3 pr-4 tabular-nums">{percent.get(player.id)}%</td><td className="py-3 pr-4 tabular-nums">{age.get(player.id)?.age ?? ''}</td><td className="py-3">{age.has(player.id) ? quarterLabel[age.get(player.id)!.quarter - 1] : ''}</td></tr>)}</tbody>
+              <tbody>{measured.map((player) => <tr key={player.id} className="border-t border-border"><th scope="row" className="py-3 pr-4 text-left font-semibold">{shownName(player)}<span className="block text-xs font-normal text-muted-foreground">{player.teamName}</span></th><td className="py-3 pr-4 tabular-nums">{percent.get(player.id)}%</td><td className="py-3 pr-4 tabular-nums">{age.get(player.id)?.age ?? ''}</td><td className="py-3">{age.has(player.id) ? quarterLabels(academy.book)[age.get(player.id)!.quarter - 1] : ''}</td></tr>)}</tbody>
             </table>
           </div>
         )}
