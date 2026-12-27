@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { distance, readBoard, spotsAfter, tokenSize } from "@/lib/drill-board";
+import { distance, spotsAfter, tokenSize } from "@/lib/drill-board";
+import { readBoard } from "@/lib/drill-board-schema";
 import { AGE_BANDS, FORMATS, STARTER_DRILLS, TOPICS } from "@/lib/drill-starters";
 
 describe("the ready-made drills", () => {

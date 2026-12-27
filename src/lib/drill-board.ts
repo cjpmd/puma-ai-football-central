@@ -1,6 +1,7 @@
 // A drill drawn on the pitch and set moving. Pure data and geometry: no React and no platform code, so the phone can use
 // the same file. Every place is in metres from the top left corner of the area, so a 10 metre pass is drawn as one.
-import { z } from "zod/v4";
+// What may be saved is checked by drill-board-schema.ts, on the website only: src/lib/drill-board.ts and
+// expo/lib/drill-board.ts are the same file, and a test fails when they differ.
 
 export const MAX_ITEMS = 80;
 export const MAX_STEPS = 20;
@@ -10,42 +11,47 @@ export interface Vec {
   y: number;
 }
 
-const metres = z.number().min(-20).max(140);
-const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/);
-const id = z.string().min(1).max(12);
-const place = { id, x: metres, y: metres };
+interface Placed extends Vec {
+  id: string;
+}
 
-const Player = z.object({ ...place, kind: z.literal("player"), team: z.number().int().min(0).max(3), number: z.number().int().min(1).max(99) });
-/** `on` is the player who has it at their feet; x and y are then only where it goes if that player is taken away. */
-const Ball = z.object({ ...place, kind: z.literal("ball"), on: id.optional() });
-const Cone = z.object({ ...place, kind: z.literal("cone"), colour });
-const Area = z.object({ ...place, kind: z.literal("area"), w: z.number().min(1).max(120), h: z.number().min(1).max(120), colour, cones: z.boolean() });
-/** A line marked on the grass, from its place to `dx`, `dy` metres away: a halfway line, a channel or an offside line. */
-const Line = z.object({ ...place, kind: z.literal("line"), dx: z.number().min(-120).max(120), dy: z.number().min(-120).max(120), colour, dotted: z.boolean() });
-const Goal = z.object({ ...place, kind: z.literal("goal"), size: z.enum(["small", "youth", "full"]), turn: z.number() });
-const Ladder = z.object({ ...place, kind: z.literal("ladder"), turn: z.number() });
-const Plain = z.object({ ...place, kind: z.enum(["mannequin", "pole", "coach"]) });
-
-const BoardItem = z.discriminatedUnion("kind", [Player, Ball, Cone, Area, Line, Goal, Ladder, Plain]);
-export type BoardItem = z.infer<typeof BoardItem>;
+export type BoardItem = Placed &
+  (
+    | { kind: "player"; team: number; number: number }
+    /** `on` is the player who has it at their feet; x and y are then only where it goes if that player is taken away. */
+    | { kind: "ball"; on?: string | undefined }
+    | { kind: "cone"; colour: string }
+    | { kind: "area"; w: number; h: number; colour: string; cones: boolean }
+    /** A line marked on the grass, from its place to `dx`, `dy` metres away: a halfway line, a channel or an offside line. */
+    | { kind: "line"; dx: number; dy: number; colour: string; dotted: boolean }
+    | { kind: "goal"; size: "small" | "youth" | "full"; turn: number }
+    | { kind: "ladder"; turn: number }
+    | { kind: "mannequin" | "pole" | "coach" }
+  );
 export type ItemKind = BoardItem["kind"];
+export const ITEM_KINDS: readonly string[] = ["player", "ball", "cone", "area", "line", "goal", "ladder", "mannequin", "pole", "coach"] satisfies ItemKind[];
 
 /** Where something ends up. `bend` curves the way there, in metres to its left. A ball with `on` goes to that player, wherever they run. */
-const Move = z.object({ x: metres, y: metres, bend: z.number().min(-60).max(60).optional(), on: id.optional() });
-export type Move = z.infer<typeof Move>;
+export interface Move extends Vec {
+  bend?: number | undefined;
+  on?: string | undefined;
+}
 
-const Step = z.object({ id, seconds: z.number().min(0.5).max(20), note: z.string().max(300), moves: z.record(z.string(), Move) });
-export type Step = z.infer<typeof Step>;
+export interface Step {
+  id: string;
+  seconds: number;
+  note: string;
+  moves: Record<string, Move>;
+}
 
-export const DrillBoard = z.object({
-  v: z.literal(1),
-  pitch: z.object({ w: z.number().min(5).max(120), h: z.number().min(5).max(90), lines: z.enum(["none", "half", "full"]), grid: z.boolean() }),
+export interface DrillBoard {
+  v: 1;
+  pitch: { w: number; h: number; lines: "none" | "half" | "full"; grid: boolean };
   /** Shirt colours, by the player's team number. */
-  teams: z.array(colour).length(4),
-  items: z.array(BoardItem).max(MAX_ITEMS),
-  steps: z.array(Step).max(MAX_STEPS),
-});
-export type DrillBoard = z.infer<typeof DrillBoard>;
+  teams: string[];
+  items: BoardItem[];
+  steps: Step[];
+}
 
 export const TEAM_NAMES = ["Team A", "Team B", "Neutrals", "Keepers"] as const;
 export const COLOURS = ["#2563eb", "#dc2626", "#facc15", "#16a34a", "#f97316", "#9333ea", "#111827", "#ffffff"] as const;
@@ -54,12 +60,6 @@ export const GOALS = {
   youth: { name: "Youth", w: 4.88, h: 1.83, d: 1.4 },
   full: { name: "Full size", w: 7.32, h: 2.44, d: 2 },
 } as const;
-
-/** A saved drawing, or null when there is none or this build can't read it. */
-export function readBoard(value: unknown): DrillBoard | null {
-  const read = DrillBoard.safeParse(value);
-  return read.success ? read.data : null;
-}
 
 export const newId = () => Math.random().toString(36).slice(2, 9);
 
@@ -314,26 +314,38 @@ export function resize(board: DrillBoard, w: number, h: number, lines = board.pi
 
 /* ---------- what to bring ---------- */
 
-const many = (count: number, one: string, more = `${one}s`) => (count > 0 ? [`${count} ${count === 1 ? one : more}`] : []);
+export interface Kit {
+  one: string;
+  more: string;
+  count: number;
+}
 
 /** The kit list, counted from the drawing. One team can wear its own shirts, so bibs are for the others. */
-export function equipmentOf(board: DrillBoard): string[] {
+export function kitOf(board: DrillBoard): Kit[] {
   const count = (kind: ItemKind) => board.items.filter((item) => item.kind === kind).length;
   const goals = (size: keyof typeof GOALS) => board.items.filter((item) => item.kind === "goal" && item.size === size).length;
-  const cones = count("cone") + board.items.filter((item) => item.kind === "area" && item.cones).length * 4;
   const sides = [0, 1, 2].map((team) => board.items.filter((item) => item.kind === "player" && item.team === team).length);
-  const bibs = sides.reduce((sum, players) => sum + players, 0) - Math.max(...sides);
+  const kit = (one: string, amount: number, more = `${one}s`): Kit => ({ one, more, count: amount });
   return [
-    ...many(count("ball"), "ball"),
-    ...many(cones, "cone"),
-    ...many(bibs, "bib"),
-    ...many(goals("small"), "small goal"),
-    ...many(goals("youth"), "youth goal"),
-    ...many(goals("full"), "full-size goal"),
-    ...many(count("mannequin"), "mannequin"),
-    ...many(count("pole"), "pole"),
-    ...many(count("ladder"), "speed ladder"),
-  ];
+    kit("ball", count("ball")),
+    kit("cone", count("cone") + board.items.filter((item) => item.kind === "area" && item.cones).length * 4),
+    kit("bib", sides.reduce((sum, players) => sum + players, 0) - Math.max(...sides)),
+    kit("small goal", goals("small")),
+    kit("youth goal", goals("youth")),
+    kit("full-size goal", goals("full")),
+    kit("mannequin", count("mannequin")),
+    kit("pole", count("pole")),
+    kit("speed ladder", count("ladder")),
+  ].filter((one) => one.count > 0);
+}
+
+export const equipmentOf = (board: DrillBoard) => kitOf(board).map(({ one, more, count }) => `${count} ${count === 1 ? one : more}`);
+
+/** What a whole session needs. Drills follow one another, so the same cones do for all of them: the most any one drill uses. */
+export function kitFor(boards: DrillBoard[]): Kit[] {
+  const needed = new Map<string, Kit>();
+  for (const kit of boards.flatMap(kitOf)) if (kit.count > (needed.get(kit.one)?.count ?? 0)) needed.set(kit.one, kit);
+  return [...needed.values()];
 }
 
 export const playerCount = (board: DrillBoard) => board.items.filter((item) => item.kind === "player").length;

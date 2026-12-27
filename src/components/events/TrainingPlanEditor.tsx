@@ -16,6 +16,12 @@ import { SessionCarePanel } from '@/components/training/SessionCarePanel';
 import { RecommendedDrillsPanel } from '@/components/training/RecommendedDrillsPanel';
 import { AITrainingBuilderDialog } from '@/components/training/AITrainingBuilderDialog';
 import { DrillLibraryManager } from '@/components/training/DrillLibraryManager';
+import type { BuiltDrill } from '@/components/training/drill-board/DrillBuilder';
+import { DrillBuilderDialog } from '@/components/training/drill-board/DrillBuilderDialog';
+import { DrillPlayer } from '@/components/training/drill-board/DrillPlayer';
+import { DrillStill } from '@/components/training/drill-board/DrillStill';
+import { useDrillLibrary } from '@/components/training/drill-library/useDrillLibrary';
+import { kitFor } from '@/lib/drill-board';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
@@ -108,6 +114,11 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
   const [showAIBuilder, setShowAIBuilder] = useState(false);
   const [sessionInstructions, setSessionInstructions] = useState('');
   const [showRecommendedDrills, setShowRecommendedDrills] = useState(false);
+  // The drill being drawn: a new one, or one already in the plan (`row` is its place in it).
+  const [drawing, setDrawing] = useState<{ row: string | null; drillId: string | null } | null>(null);
+  const [watching, setWatching] = useState<string | null>(null);
+  const library = useDrillLibrary();
+  const boardOf = (drill: TrainingSessionDrill) => library.data?.find((one) => one.id === drill.drill_id)?.board ?? null;
   const [liveSquadPlayers, setLiveSquadPlayers] = useState<SquadPlayer[]>([]);
 
   // Load drill tags
@@ -296,6 +307,22 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
     toast.success(`Added "${drill.name}" to training plan`);
   };
 
+  /** A drill saved in the builder goes into the plan, or takes the place of the one that was opened. */
+  const takeDrawnDrill = (saved: BuiltDrill) => {
+    const row = drawing?.row;
+    const drill: Drill = {
+      id: saved.id,
+      name: saved.name,
+      ...(saved.description ? { description: saved.description } : {}),
+      ...(saved.duration_minutes ? { duration_minutes: saved.duration_minutes } : {}),
+    };
+    if (row) {
+      updateDrill(row, { drill_id: saved.id, drill });
+      setWatching(null);
+    } else addDrillFromLibrary(drill);
+    setDrawing(null);
+  };
+
   const addCustomDrill = () => {
     logger.log('➕ Adding custom drill...');
     const newDrill: TrainingSessionDrill = {
@@ -383,6 +410,21 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
         eq.id === equipmentId ? { ...eq, ...updates } : eq
       )
     );
+  };
+
+  const drawnKit = kitFor(sessionDrills.flatMap((drill) => boardOf(drill) ?? []));
+  /** Adds what the drawings need. Anything already listed keeps its notes and is only ever raised. */
+  const addDrawnKit = () => {
+    setEquipment((listed) => {
+      const same = (name: string, kit: (typeof drawnKit)[number]) => [kit.one, kit.more].includes(name.trim().toLowerCase());
+      const raised = listed.map((item) => {
+        const kit = drawnKit.find((one) => same(item.name, one));
+        return kit ? { ...item, quantity_needed: Math.max(item.quantity_needed, kit.count) } : item;
+      });
+      const missing = drawnKit.filter((kit) => !listed.some((item) => same(item.name, kit)));
+      return [...raised, ...missing.map((kit) => ({ id: crypto.randomUUID(), name: (kit.count === 1 ? kit.one : kit.more).replace(/^./, (first) => first.toUpperCase()), quantity_needed: kit.count, notes: '' }))];
+    });
+    toast.success('Equipment filled in from the drawings');
   };
 
   const removeEquipment = (equipmentId: string) => {
@@ -499,6 +541,9 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
             {effectiveSquadPlayers.length} players • {sessionDrills.length} drills • {getTotalDuration()} mins total
           </p>
         </div>
+        <Button className="h-11 w-full sm:w-auto" onClick={() => setDrawing({ row: null, drillId: null })}>
+          Draw a drill
+        </Button>
         {/* Action buttons — single row, equal width */}
         <div className="flex gap-2">
           <Button
@@ -573,6 +618,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
           const isExpanded = expandedDrills.has(drill.id);
           const primaryColor = getPrimaryTagColor(drill);
           const tags = drill.drill?.tags || drill.selected_tags || [];
+          const board = boardOf(drill);
           
           return (
             <Card 
@@ -584,6 +630,16 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                 boxShadow: `0 4px 6px -1px ${primaryColor}20, 0 2px 4px -1px ${primaryColor}10`
               }}
             >
+              {board && watching === drill.id ? (
+                <DrillPlayer board={board} />
+              ) : board ? (
+                <button type="button" className="relative block w-full" aria-label={`Watch ${drill.drill?.name ?? 'the drill'}`} onClick={() => setWatching(drill.id)}>
+                  <DrillStill board={board} className="block aspect-[8/5] w-full bg-[#2a7340]" />
+                  <span className="absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-full bg-black/70 text-white">
+                    <Play className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                </button>
+              ) : null}
               {/* Compact Header */}
               <CardHeader className="pb-2 space-y-2">
                 <div className="flex items-center justify-between">
@@ -663,6 +719,11 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                   <Edit className="w-3 h-3 mr-1" />
                   {isExpanded ? 'Collapse' : 'Edit'}
                 </Button>
+                {drill.drill_id ? (
+                  <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setDrawing({ row: drill.id, drillId: drill.drill_id ?? null })}>
+                    {board ? 'Change drawing' : 'Draw it'}
+                  </Button>
+                ) : null}
                 <Button 
                   variant="ghost" 
                   size="sm" 
@@ -881,10 +942,17 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">Equipment</CardTitle>
-            <Button variant="outline" size="sm" onClick={addEquipment}>
-              <Plus className="w-4 h-4 mr-1" />
-              Add Equipment
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              {drawnKit.length > 0 ? (
+                <Button variant="outline" size="sm" onClick={addDrawnKit}>
+                  Fill in from the drawings
+                </Button>
+              ) : null}
+              <Button variant="outline" size="sm" onClick={addEquipment}>
+                <Plus className="w-4 h-4 mr-1" />
+                Add Equipment
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent>
@@ -927,6 +995,8 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
           )}
         </CardContent>
       </Card>
+
+      {drawing ? <DrillBuilderDialog drillId={drawing.drillId} onSaved={takeDrawnDrill} onClose={() => setDrawing(null)} /> : null}
 
       <AITrainingBuilderDialog
         open={showAIBuilder}

@@ -32,9 +32,9 @@ import {
   tokenSize,
   type Vec,
 } from '@/lib/drill-board';
+import { cameraFor } from '@/lib/drill-scene';
 import { readableOn } from '@/lib/shirt';
-import { Items, Paths, Pitch } from './BoardScene';
-import { cameraFor } from './camera';
+import { Items, LineHandle, Paths, Pitch } from './BoardScene';
 import { usePlayback, useTilt } from './usePlayback';
 
 interface EditorProps {
@@ -159,7 +159,11 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [role="dialog"]')) return;
+      const at = event.target instanceof Element ? event.target : null;
+      if (at?.closest('input, textarea, select')) return;
+      // A question or menu on top of the builder has the keys to itself.
+      const open = at?.closest('[role="dialog"], [role="alertdialog"]');
+      if (open && !open.contains(svg.current)) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
         event.preventDefault();
         if (event.shiftKey) redo();
@@ -384,6 +388,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
                       <circle className="ring" cx={at.x} cy={at.y} r={size * (one.kind === 'ball' ? 0.34 : one.kind === 'goal' ? 0.9 : 0.62) * at.scale} fill="#fff" fillOpacity={0.16} stroke="#fff" strokeWidth={size * 0.05} opacity={chosen || target ? 1 : 0} />
                     </>
                   ) : null}
+                  {one.kind === 'line' ? <LineHandle board={board} camera={camera} item={one} /> : null}
                   {shape}
                 </g>
               );

@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
-import { useClubContext } from '@/contexts/ClubContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { DrillCreator } from './DrillCreator';
 import { DrillEditModal } from './DrillEditModal';
 import { DrillMediaManager } from './DrillMediaManager';
+import { DrillPlayer } from './drill-board/DrillPlayer';
+import { DrillStill } from './drill-board/DrillStill';
+import { readBoard } from '@/lib/drill-board-schema';
+import type { DrillBoard } from '@/lib/drill-board';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import {
@@ -74,6 +78,7 @@ interface Drill {
   external_url: string | null;
   is_public: boolean | null;
   created_by: string | null;
+  board: DrillBoard | null;
   created_at: string | null;
   drill_tags?: Array<{ id: string; name: string; color: string }>;
   drill_media?: Array<{ id: string; file_name: string; file_type: string; file_size: number | null; file_url: string }>;
@@ -93,7 +98,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
   const [detailDrill, setDetailDrill] = useState<Drill | null>(null);
 
   const queryClient = useQueryClient();
-  const { currentClub } = useClubContext();
+  const { user } = useAuth();
 
   const { data: availableTags = [] } = useQuery({
     queryKey: ['drill-tags'],
@@ -105,17 +110,12 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
   });
 
   const { data: drills = [], isLoading } = useQuery({
-    queryKey: ['drills', searchTerm, selectedDifficulty, selectedAgeGroup, selectedTags, currentClub?.id],
+    queryKey: ['drills', searchTerm, selectedDifficulty, selectedAgeGroup, selectedTags],
     queryFn: async () => {
       let query = supabase
         .from('drills')
         .select(`*, drill_tags:drill_tag_assignments(tag:drill_tags(*)), drill_media(*)`)
         .order('created_at', { ascending: false });
-
-      // Scope to club's drills and globally-public drills (club_id IS NULL + is_public)
-      if (currentClub?.id) {
-        query = query.or(`club_id.eq.${currentClub.id},and(is_public.eq.true,club_id.is.null)`);
-      }
 
       if (searchTerm) query = query.ilike('name', `%${searchTerm}%`);
       if (selectedDifficulty && selectedDifficulty !== 'all') query = query.eq('difficulty_level', selectedDifficulty);
@@ -135,6 +135,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
 
       return filteredData.map(drill => ({
         ...drill,
+        board: readBoard(drill.board),
         drill_tags: drill.drill_tags?.map((dt: any) => dt.tag).filter(Boolean) || [],
         drill_media: drill.drill_media || [],
       }));
@@ -302,6 +303,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
             >
               <CardContent className="p-4">
                 <div className="flex justify-between items-start gap-3">
+                  {drill.board ? <DrillStill board={drill.board} className="hidden h-20 w-32 shrink-0 rounded bg-[#2a7340] sm:block" /> : null}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-semibold truncate">{drill.name}</h3>
@@ -355,6 +357,8 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                         Add
                       </Button>
                     )}
+                    {/* The database lets only the person who made a drill change or delete it. */}
+                    {drill.created_by === user?.id && <>
                     <Button variant="outline" size="sm" onClick={() => setEditingDrill(drill)}>
                       <Edit className="w-4 h-4" />
                     </Button>
@@ -382,6 +386,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
+                    </>}
                   </div>
                 </div>
               </CardContent>
@@ -400,6 +405,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
               </SheetHeader>
 
               <div className="space-y-5">
+                {detailDrill.board ? <DrillPlayer key={detailDrill.id} board={detailDrill.board} /> : null}
                 {/* Meta badges */}
                 <div className="flex flex-wrap gap-2">
                   {detailDrill.duration_minutes && (
@@ -487,6 +493,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                       Add to Plan
                     </Button>
                   )}
+                  {detailDrill.created_by === user?.id && <>
                   <Button
                     variant="outline"
                     onClick={() => {
@@ -521,6 +528,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
+                  </>}
                 </div>
               </div>
             </>

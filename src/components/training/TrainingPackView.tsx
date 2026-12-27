@@ -10,7 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
 import { DrillStill } from './drill-board/DrillStill';
-import { readBoard } from '@/lib/drill-board';
+import { readBoard } from '@/lib/drill-board-schema';
 import '../../styles/training-pack.css';
 
 interface TrainingPackViewProps {
@@ -45,6 +45,10 @@ interface TrainingSessionDrill {
     description?: string;
     difficulty_level?: string;
     board?: unknown;
+    practice_design?: string | null;
+    how_to_play?: string | null;
+    coach_tips?: string[] | null;
+    variations?: string[] | null;
   };
   drill_subgroups?: Array<{
     id: string;
@@ -541,10 +545,10 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                   </div>
 
                   {drillBoard ? (
-                    <div className="mb-4 grid grid-cols-2 gap-3">
+                    <div className={`mb-4 grid gap-3 ${drillBoard.steps.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
                       {(drillBoard.steps.length ? drillBoard.steps : [null]).map((step, move) => (
                         <figure key={step?.id ?? 'still'} className="break-inside-avoid">
-                          <DrillStill board={drillBoard} {...(step ? { step: move } : {})} className="w-full rounded [print-color-adjust:exact] [-webkit-print-color-adjust:exact]" />
+                          <DrillStill board={drillBoard} {...(step ? { step: move } : {})} className="mx-auto max-h-[48mm] w-full rounded [print-color-adjust:exact] [-webkit-print-color-adjust:exact]" />
                           {step ? <figcaption className="mt-1 text-xs"><strong>{move + 1}.</strong> {step.note}</figcaption> : null}
                         </figure>
                       ))}
@@ -554,10 +558,20 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                   {/* Drill Description */}
                   {drillDescription && (
                     <div className="mb-4 p-3 bg-gray-50 rounded">
-                      <h3 className="font-bold mb-2">Description & Coaching Points</h3>
+                      <h3 className="font-bold mb-2">Description</h3>
                       <p className="text-sm whitespace-pre-wrap">{drillDescription}</p>
                     </div>
                   )}
+
+                  {drill.drill && (drill.drill.practice_design || drill.drill.how_to_play || drill.drill.coach_tips?.length || drill.drill.variations?.length) ? (
+                    <div className="mb-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                      {drill.drill.practice_design ? <div><h3 className="font-bold">Set-up</h3><p className="whitespace-pre-wrap">{drill.drill.practice_design}</p></div> : null}
+                      {drill.drill.how_to_play ? <div><h3 className="font-bold">How to play</h3><p className="whitespace-pre-wrap">{drill.drill.how_to_play}</p></div> : null}
+                      {([['Coaching points', drill.drill.coach_tips], ['Easier and harder', drill.drill.variations]] as const).map(([title, lines]) =>
+                        lines?.length ? <div key={title}><h3 className="font-bold">{title}</h3><ul className="ml-4 list-disc">{lines.map((line) => <li key={line}>{line}</li>)}</ul></div> : null,
+                      )}
+                    </div>
+                  ) : null}
 
                   {/* Session Notes */}
                   {drill.notes && (

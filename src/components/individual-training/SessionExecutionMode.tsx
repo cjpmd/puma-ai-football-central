@@ -1,5 +1,5 @@
 import { logger } from '@/lib/logger';
-import { useState, useEffect } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,8 @@ import {
   Zap
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { DrillPlayer } from '@/components/training/drill-board/DrillPlayer';
+import { readBoard } from '@/lib/drill-board-schema';
 
 interface SessionExecutionModeProps {
   sessionId: string;
@@ -187,6 +189,7 @@ export function SessionExecutionMode({
   };
 
   const currentDrill = drills[currentDrillIndex];
+  const drawing = useMemo(() => readBoard(currentDrill?.drill?.board), [currentDrill?.drill?.board]);
   const progress = drills.length > 0 ? ((currentDrillIndex + 1) / drills.length) * 100 : 0;
 
   // Handle loading and error states
@@ -334,6 +337,7 @@ export function SessionExecutionMode({
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {drawing ? <DrillPlayer key={currentDrill.id} board={drawing} /> : null}
                   {(currentDrill.drill?.description || currentDrill.custom_drill_description) && (
                     <p className="text-muted-foreground">
                       {currentDrill.drill?.description || currentDrill.custom_drill_description}

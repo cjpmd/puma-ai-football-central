@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { DrillStill } from "@/components/DrillDrawing";
 import { DrillFinder, drillLine } from "@/components/DrillFinder";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { type Drill, filterDrills, loadDrills } from "@/lib/drills";
@@ -72,6 +73,7 @@ export default function DrillsScreen() {
             onPress={() => router.push({ pathname: "/drill/[id]", params: { id: item.id } })}
             className="min-h-[60px] flex-row items-center gap-item px-margin py-stack active:bg-secondary"
           >
+            {item.board ? <DrillStill board={item.board} /> : null}
             <View className="flex-1">
               <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
                 {item.name}

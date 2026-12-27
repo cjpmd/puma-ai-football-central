@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { readBoard } from '@/lib/drill-board';
+import { readBoard } from '@/lib/drill-board-schema';
 import { supabase } from '@/integrations/supabase/client';
 import type { DrillTag, DrillWithRelations } from './types';
 

@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { addStep, bendMove, bendTo, type BoardItem, clearMove, distance, type DrillBoard, emptyBoard, equipmentOf, pathsOf, playingTime, put, readBoard, removeItem, resize, spotsAfter, spotsAt, spotsDuring, STARTERS, along } from "@/lib/drill-board";
-import { cameraFor } from "@/components/training/drill-board/camera";
+import { addStep, bendMove, bendTo, type BoardItem, clearMove, distance, type DrillBoard, emptyBoard, equipmentOf, pathsOf, kitFor, playingTime, put, removeItem, resize, spotsAfter, spotsAt, spotsDuring, STARTERS, along } from "@/lib/drill-board";
+import { readBoard } from "@/lib/drill-board-schema";
+import { cameraFor } from "@/lib/drill-scene";
 
 const two = (): DrillBoard => ({
   ...emptyBoard(),
@@ -13,6 +16,16 @@ const two = (): DrillBoard => ({
 });
 
 describe("the drill board", () => {
+  it("is the same file on the website and the phone", () => {
+    const read = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
+    for (const file of ["drill-board.ts", "drill-scene.ts"]) expect(read(`expo/lib/${file}`), file).toBe(read(`src/lib/${file}`));
+  });
+
+  it("brings enough of everything for the drill that needs most, not for all of them at once", () => {
+    const boards = [STARTERS[1]!.board(), STARTERS[2]!.board(), STARTERS[1]!.board()];
+    expect(kitFor(boards).map((kit) => [kit.one, kit.count])).toEqual([["ball", 1], ["cone", 4], ["bib", 2], ["youth goal", 1], ["mannequin", 1]]);
+  });
+
   it("reads back every starter it offers, and refuses anything else", () => {
     for (const starter of STARTERS) expect(readBoard(JSON.parse(JSON.stringify(starter.board()))), starter.name).toEqual(starter.board());
     expect(readBoard(null)).toBeNull();

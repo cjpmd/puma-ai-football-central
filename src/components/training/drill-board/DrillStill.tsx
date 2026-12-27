@@ -1,6 +1,6 @@
 import { type DrillBoard, pathsOf, playerCount, spotsAfter } from '@/lib/drill-board';
+import { cameraFor } from '@/lib/drill-scene';
 import { Items, Paths, Pitch } from './BoardScene';
-import { cameraFor } from './camera';
 
 /** One picture of a drill: the set-up with every line on it, or a single move for a printed plan. */
 export function DrillStill({ board, step, className = '' }: { board: DrillBoard; step?: number; className?: string }) {

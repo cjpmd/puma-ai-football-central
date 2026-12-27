@@ -3,8 +3,8 @@ import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { type DrillBoard, pathsOf, playerCount, playingTime, spotsAfter, spotsAt } from '@/lib/drill-board';
+import { cameraFor } from '@/lib/drill-scene';
 import { Items, Paths, Pitch } from './BoardScene';
-import { cameraFor } from './camera';
 import { usePlayback, useTilt } from './usePlayback';
 
 /** A drill to watch: play it, go to any move, slow it down, and look from above or from the touchline. */

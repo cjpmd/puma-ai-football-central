@@ -13899,6 +13899,16 @@
                 },
                 "hasVideo": {
                   "type": "boolean"
+                },
+                "drawing": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -13915,7 +13925,8 @@
                 "variations",
                 "equipment",
                 "tags",
-                "hasVideo"
+                "hasVideo",
+                "drawing"
               ],
               "additionalProperties": false
             }
@@ -19437,6 +19448,8 @@
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
     "src/lib/api-schemas/phone.ts": "sha256:9ea7e20d6bd56495fedfc170fe042f24713c84cfa7fb6f95ff958f2a24eb08e2",
     "src/lib/api-schemas/session-care.ts": "sha256:6c05ccc72896810729d1fb4694b2de4f578e6c9e2efd5b1f57d6cbc6a10aa8bd",
+    "src/lib/drill-board-schema.ts": "sha256:e975b177c880006760a5276c706072da1c52547ecfebd5ed166c29246b6cbba5",
+    "src/lib/drill-board.ts": "sha256:799ead3134ae45eeddb808a3c6cbaa3b5b3e8276632687ac7b4e8bc785c4e5b6",
     "src/lib/drill-video.ts": "sha256:552821d06800eb5662d413a2b8bde3f292c30b0a9b893ad19f2dc9619a366516",
     "src/lib/event-alerts.ts": "sha256:179e96af65bdb823b38b7340b9026be5c9fe9b4210e5701d54a7260f1e6656d5",
     "src/lib/family-children.ts": "sha256:35ca81186d39010461ec6c65d3d13dff1768ce90eb1f352b695bc7e99a8d60ce",
@@ -19472,7 +19485,7 @@
     "src/routes/api/public/code.ts": "sha256:e2eed13ba37faf5527ba12090944810b0e4c9407e45e57335745396e49485120",
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:6da6b69c05e303782a437b920f52251e073d87af05f94912adac70579dba9a95",
-    "src/routes/api/public/drills.ts": "sha256:792ca0178cbd6bc7cf7d3f1c1cafe1465b5a08a25099f40867675b0caf53e29f",
+    "src/routes/api/public/drills.ts": "sha256:058175deae64a3c9e0b4e28ae8bc5399c957747a3a068bb2e4d7c3087de3388c",
     "src/routes/api/public/events.ts": "sha256:854b7fd457effaa947c68d1dc26d549f013b57988630ee6c2d33054ad455643a",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/family.ts": "sha256:329578574771134850320e5093e12243f8f8b677d76b8ffcf19891cd964593c1",

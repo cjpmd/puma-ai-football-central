@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ListSkeleton } from "@/components/ScreenStates";
+import { DrillPlayer } from "@/components/DrillDrawing";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { getDrillVideo } from "@/lib/api.gen";
@@ -84,6 +85,11 @@ export default function DrillScreen() {
       <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">
         {[drill.minutes ? `${drill.minutes} min` : null, drill.difficulty, drill.ageGroup, ...drill.tags.map((tag) => tag.name)].filter(Boolean).join("  ·  ")}
       </Text>
+      {drill.board ? (
+        <View className="mt-inset">
+          <DrillPlayer key={drill.id} board={drill.board} />
+        </View>
+      ) : null}
       {drill.hasVideo ? (
         <Button className="mt-inset min-h-[52px]" disabled={opening} accessibilityState={{ disabled: opening }} onPress={() => void play()}>
           {opening ? "Opening…" : "Watch the video"}
