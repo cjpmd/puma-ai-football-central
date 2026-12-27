@@ -7,7 +7,7 @@ import { DrillFinder } from './DrillFinder';
 import { findDrills, subjectsOf, useDrillLibrary } from './useDrillLibrary';
 import type { DrillWithRelations } from './types';
 
-export function DrillLibraryBrowser() {
+export function DrillLibraryBrowser({ canBuild = false }: { canBuild?: boolean }) {
   const [search, setSearch] = useState('');
   const [subject, setSubject] = useState<string | null>(null);
   const [selectedDrill, setSelectedDrill] = useState<DrillWithRelations | null>(null);
@@ -42,6 +42,7 @@ export function DrillLibraryBrowser() {
 
       <DrillDetailModal
         drill={selectedDrill}
+        canBuild={canBuild}
         open={!!selectedDrill}
         onOpenChange={(o) => !o && setSelectedDrill(null)}
       />

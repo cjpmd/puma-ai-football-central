@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Package, Video } from 'lucide-react';
+import { DrillStill } from '@/components/training/drill-board/DrillStill';
 import { DrillTagPill } from './DrillTagPill';
 import type { DrillWithRelations } from './types';
 
@@ -15,8 +16,9 @@ export function DrillCard({ drill, onClick }: DrillCardProps) {
   return (
     <Card
       onClick={onClick}
-      className="cursor-pointer hover:bg-white/[0.09] transition-colors"
+      className="cursor-pointer overflow-hidden hover:bg-white/[0.09] transition-colors"
     >
+      {drill.board ? <DrillStill board={drill.board} className="block aspect-[8/5] w-full bg-[#2a7340]" /> : null}
       <CardHeader className="pb-2">
         <CardTitle className="text-base">{drill.name}</CardTitle>
         {drill.description && (

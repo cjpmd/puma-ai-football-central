@@ -3,6 +3,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { supabase } from '@/integrations/supabase/client';
 import { drillVideoUrl } from '@/lib/drill-video';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { Button } from '@/components/ui/button';
+import { DrillPlayer } from '@/components/training/drill-board/DrillPlayer';
+import { useNavigate } from '@/lib/router-compat';
 import { DrillTagPill } from './DrillTagPill';
 import type { DrillWithRelations } from './types';
 
@@ -10,6 +13,8 @@ interface DrillDetailModalProps {
   drill: DrillWithRelations | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Offers the drill builder, to people who run a team. */
+  canBuild?: boolean;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -31,7 +36,8 @@ function BulletList({ items }: { items: string[] }) {
   );
 }
 
-export function DrillDetailModal({ drill, open, onOpenChange }: DrillDetailModalProps) {
+export function DrillDetailModal({ drill, open, onOpenChange, canBuild = false }: DrillDetailModalProps) {
+  const navigate = useNavigate();
   const media = drill?.drill_media?.[0];
 
   const { data: videoUrl, isLoading: videoLoading, isError: videoError } = useQuery({
@@ -60,6 +66,12 @@ export function DrillDetailModal({ drill, open, onOpenChange }: DrillDetailModal
         </DialogHeader>
 
         <div className="space-y-5 pt-2">
+          {drill.board ? <DrillPlayer key={drill.id} board={drill.board} /> : null}
+          {canBuild ? (
+            <Button variant="outline" className="h-11" onClick={() => navigate(`/drill-builder?drill=${drill.id}`)}>
+              {drill.board ? 'Open in the drill builder' : 'Draw this drill'}
+            </Button>
+          ) : null}
           {media && !videoError && (
             <div className="rounded-lg overflow-hidden bg-black/40 aspect-video flex items-center justify-center">
               {videoLoading || !videoUrl ? (

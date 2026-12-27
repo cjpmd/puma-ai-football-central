@@ -18,6 +18,7 @@ import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChildProgressRouteImport } from './routes/child-progress'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DataRecoveryRouteImport } from './routes/data-recovery'
+import { Route as DrillBuilderRouteImport } from './routes/drill-builder'
 import { Route as EmailTestRouteImport } from './routes/email-test'
 import { Route as FamilyTeamsRouteImport } from './routes/family-teams'
 import { Route as FitnessTestingRouteImport } from './routes/fitness-testing'
@@ -168,6 +169,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const DataRecoveryRoute = DataRecoveryRouteImport.update({
   id: '/data-recovery',
   path: '/data-recovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DrillBuilderRoute = DrillBuilderRouteImport.update({
+  id: '/drill-builder',
+  path: '/drill-builder',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmailTestRoute = EmailTestRouteImport.update({
@@ -712,6 +718,7 @@ export interface FileRoutesByFullPath {
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
+  '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
@@ -828,6 +835,7 @@ export interface FileRoutesByTo {
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
+  '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
@@ -945,6 +953,7 @@ export interface FileRoutesById {
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
   '/data-recovery': typeof DataRecoveryRoute
+  '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
@@ -1063,6 +1072,7 @@ export interface FileRouteTypes {
     | '/child-progress'
     | '/dashboard'
     | '/data-recovery'
+    | '/drill-builder'
     | '/email-test'
     | '/family-teams'
     | '/fitness-testing'
@@ -1179,6 +1189,7 @@ export interface FileRouteTypes {
     | '/child-progress'
     | '/dashboard'
     | '/data-recovery'
+    | '/drill-builder'
     | '/email-test'
     | '/family-teams'
     | '/fitness-testing'
@@ -1295,6 +1306,7 @@ export interface FileRouteTypes {
     | '/child-progress'
     | '/dashboard'
     | '/data-recovery'
+    | '/drill-builder'
     | '/email-test'
     | '/family-teams'
     | '/fitness-testing'
@@ -1412,6 +1424,7 @@ export interface RootRouteChildren {
   ChildProgressRoute: typeof ChildProgressRoute
   DashboardRoute: typeof DashboardRoute
   DataRecoveryRoute: typeof DataRecoveryRoute
+  DrillBuilderRoute: typeof DrillBuilderRoute
   EmailTestRoute: typeof EmailTestRoute
   FamilyTeamsRoute: typeof FamilyTeamsRoute
   FitnessTestingRoute: typeof FitnessTestingRoute
@@ -1579,6 +1592,13 @@ declare module '@tanstack/react-router' {
       path: '/data-recovery'
       fullPath: '/data-recovery'
       preLoaderRoute: typeof DataRecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/drill-builder': {
+      id: '/drill-builder'
+      path: '/drill-builder'
+      fullPath: '/drill-builder'
+      preLoaderRoute: typeof DrillBuilderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/email-test': {
@@ -2363,6 +2383,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChildProgressRoute: ChildProgressRoute,
   DashboardRoute: DashboardRoute,
   DataRecoveryRoute: DataRecoveryRoute,
+  DrillBuilderRoute: DrillBuilderRoute,
   EmailTestRoute: EmailTestRoute,
   FamilyTeamsRoute: FamilyTeamsRoute,
   FitnessTestingRoute: FitnessTestingRoute,

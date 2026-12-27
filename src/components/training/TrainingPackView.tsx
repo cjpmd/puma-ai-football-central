@@ -9,6 +9,8 @@ import { DatabaseEvent } from '@/types/event';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
+import { DrillStill } from './drill-board/DrillStill';
+import { readBoard } from '@/lib/drill-board';
 import '../../styles/training-pack.css';
 
 interface TrainingPackViewProps {
@@ -42,6 +44,7 @@ interface TrainingSessionDrill {
     name: string;
     description?: string;
     difficulty_level?: string;
+    board?: unknown;
   };
   drill_subgroups?: Array<{
     id: string;
@@ -512,6 +515,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
             const startTime = calculateDrillStartTime(index);
             const endTime = startTime + drill.duration_minutes;
             const drillName = drill.custom_drill_name || drill.drill?.name || 'Unnamed Drill';
+            const drillBoard = readBoard(drill.drill?.board);
             const drillDescription = drill.custom_drill_description || drill.drill?.description || '';
 
             return (
@@ -535,6 +539,17 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                       <div className="text-gray-600">{drill.duration_minutes} minutes</div>
                     </div>
                   </div>
+
+                  {drillBoard ? (
+                    <div className="mb-4 grid grid-cols-2 gap-3">
+                      {(drillBoard.steps.length ? drillBoard.steps : [null]).map((step, move) => (
+                        <figure key={step?.id ?? 'still'} className="break-inside-avoid">
+                          <DrillStill board={drillBoard} {...(step ? { step: move } : {})} className="w-full rounded [print-color-adjust:exact] [-webkit-print-color-adjust:exact]" />
+                          {step ? <figcaption className="mt-1 text-xs"><strong>{move + 1}.</strong> {step.note}</figcaption> : null}
+                        </figure>
+                      ))}
+                    </div>
+                  ) : null}
 
                   {/* Drill Description */}
                   {drillDescription && (
