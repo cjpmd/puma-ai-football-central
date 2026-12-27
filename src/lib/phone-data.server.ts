@@ -8,6 +8,7 @@ import { formatPlayerName, nameDisplayOf, squadNames } from "@/utils/nameUtils";
 import { apiError } from "./api-route";
 import { withPlayerDetails } from "./player-details";
 import { canSeeLineup, canSeePlayerStats, canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
+import { everyAnswer } from "@/lib/every-row";
 
 type Db = SupabaseClient<Database>;
 
@@ -81,7 +82,7 @@ export async function playerNames(supabase: Db, teamIds: string[]): Promise<(pla
   if (teamIds.length === 0) return (player) => formatPlayerName(player.name);
   const [teams, players] = await Promise.all([
     supabase.from("teams").select("id, name_display_option").in("id", teamIds),
-    supabase.from("players").select("id, name, team_id, status").in("team_id", teamIds).limit(10000),
+    everyAnswer((from, to) => supabase.from("players").select("id, name, team_id, status").in("team_id", teamIds).order("id").range(from, to)),
   ]);
   if (teams.error) throw teams.error;
   if (players.error) throw players.error;

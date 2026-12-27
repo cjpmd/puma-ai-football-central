@@ -1,3 +1,4 @@
+import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -27,14 +28,14 @@ export const getPlayerAvailabilityForEvents = async (
   if (!playerIds.length || !eventIds.length) return [];
   
   try {
-    const { data } = await supabase
+    return (await everyRowFor(eventIds, (some, from, to) => supabase
       .from('event_availability')
       .select('event_id, status, player_id')
       .in('player_id', playerIds)
-      .in('event_id', eventIds)
-      .eq('role', 'player');
-    
-    return (data || []) as Array<{ event_id: string; status: string; player_id: string }>;
+      .in('event_id', some)
+      .eq('role', 'player')
+      .order('id')
+      .range(from, to))) as Array<{ event_id: string; status: string; player_id: string }>;
   } catch (error) {
     logger.error('Error getting player availability:', error);
     return [];

@@ -1,4 +1,6 @@
 
+import { useQueryClient } from '@tanstack/react-query';
+import { teamPrivacyKey } from '@/hooks/useTeamPrivacy';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,6 +52,7 @@ export const TeamPrivacySettings: React.FC<TeamPrivacySettingsProps> = ({ team, 
     hideFormationFromPlayers: true
   });
   const [loading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     loadPrivacySettings();
@@ -117,6 +120,7 @@ export const TeamPrivacySettings: React.FC<TeamPrivacySettingsProps> = ({ team, 
 
       if (error) throw error;
 
+      await queryClient.invalidateQueries({ queryKey: teamPrivacyKey(team.id) });
       toast.success('Privacy settings updated successfully');
     } catch (error: any) {
       logger.error('Error saving privacy settings:', error);

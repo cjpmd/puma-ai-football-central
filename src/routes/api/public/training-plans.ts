@@ -88,8 +88,8 @@ async function readPlans(supabase: Db, userId: string, playerId: string): Promis
             .select("session_id, drill_id, custom_drill_name, target_duration_minutes, sequence_order, drills(name)")
             .in("session_id", sessionIds)
             .order("sequence_order")
-            .limit(5000),
-          supabase.from("individual_session_completions").select("session_id, completed, completed_date").in("session_id", sessionIds).eq("player_id", playerId).limit(5000),
+            .limit(1000),
+          supabase.from("individual_session_completions").select("session_id, completed, completed_date").in("session_id", sessionIds).eq("player_id", playerId).limit(1000),
         ])
       : [{ data: [], error: null }, { data: [], error: null }];
   if (drills.error) throw drills.error;

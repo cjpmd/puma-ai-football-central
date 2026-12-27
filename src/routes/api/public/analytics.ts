@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { everyRow } from "@/lib/every-row";
 import { dayFromToday, loadCaller, playerNames, requireTeamStaff } from "@/lib/phone-data.server";
 import { parseScores, seasonRecord, teamAnalytics } from "@/lib/phone-rules";
 
@@ -64,17 +65,14 @@ export const Route = createFileRoute("/api/public/analytics")({
           const recorded = [];
           for (const slice of slices) {
             const [stats, replies, match] = await Promise.all([
-              supabase.from("event_player_stats").select("event_id, player_id, minutes_played, position, is_captain").in("event_id", slice).gt("minutes_played", 0).limit(5000),
-              supabase.from("event_availability").select("event_id, player_id").in("event_id", slice).eq("role", "player").eq("status", "available").limit(5000),
-              supabase.from("match_events").select("player_id, event_type").in("event_id", slice).limit(5000),
+              everyRow((from, to) => supabase.from("event_player_stats").select("event_id, player_id, minutes_played, position, is_captain").in("event_id", slice).gt("minutes_played", 0).order("id").range(from, to)),
+              everyRow((from, to) => supabase.from("event_availability").select("event_id, player_id").in("event_id", slice).eq("role", "player").eq("status", "available").order("id").range(from, to)),
+              everyRow((from, to) => supabase.from("match_events").select("player_id, event_type").in("event_id", slice).order("id").range(from, to)),
             ]);
-            if (stats.error) throw stats.error;
-            if (replies.error) throw replies.error;
-            if (match.error) throw match.error;
-            for (const row of stats.data)
+            for (const row of stats)
               if (names.has(row.player_id)) played.push({ eventId: row.event_id, playerId: row.player_id, minutes: row.minutes_played ?? 0, position: row.position, captain: row.is_captain === true });
-            for (const row of replies.data) if (row.player_id && names.has(row.player_id)) confirmed.push({ eventId: row.event_id, playerId: row.player_id });
-            for (const row of match.data) if (names.has(row.player_id)) recorded.push({ playerId: row.player_id, type: row.event_type });
+            for (const row of replies) if (row.player_id && names.has(row.player_id)) confirmed.push({ eventId: row.event_id, playerId: row.player_id });
+            for (const row of match) if (names.has(row.player_id)) recorded.push({ playerId: row.player_id, type: row.event_type });
           }
 
           const numbers = teamAnalytics({ events: events.data.map((event) => ({ id: event.id, type: event.event_type })), played, confirmed, recorded });

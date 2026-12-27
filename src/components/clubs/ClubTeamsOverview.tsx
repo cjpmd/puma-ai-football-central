@@ -1,4 +1,5 @@
 
+import { everyRow } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -70,42 +71,12 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
 
       const teamIds = teamsData.map(t => t.id);
 
-      // Get player counts for each team
-      const { data: playersData, error: playersError } = await supabase
-        .from('players')
-        .select('team_id')
-        .in('team_id', teamIds)
-        .eq('status', 'active');
-
-      if (playersError) {
-        logger.error('Error fetching players:', playersError);
-        throw playersError;
-      }
-
-      // Get staff counts for each team
-      const { data: staffData, error: staffError } = await supabase
-        .from('team_staff')
-        .select('team_id')
-        .in('team_id', teamIds);
-
-      if (staffError) {
-        logger.error('Error fetching staff:', staffError);
-        throw staffError;
-      }
-
-      // Get upcoming events for each team
-      const today = new Date().toISOString().split('T')[0];
-      const { data: eventsData, error: eventsError } = await supabase
-        .from('events')
-        .select('team_id, title, date')
-        .in('team_id', teamIds)
-        .gte('date', today)
-        .order('date');
-
-      if (eventsError) {
-        logger.error('Error fetching events:', eventsError);
-        throw eventsError;
-      }
+      // How many players and staff each team has, and what is coming up
+      const [playersData, staffData, eventsData] = await Promise.all([
+        everyRow((from, to) => supabase.from('players').select('team_id').in('team_id', teamIds).eq('status', 'active').order('id').range(from, to)),
+        everyRow((from, to) => supabase.from('team_staff').select('team_id').in('team_id', teamIds).order('id').range(from, to)),
+        everyRow((from, to) => supabase.from('events').select('team_id, title, date').in('team_id', teamIds).gte('date', new Date().toISOString().slice(0, 10)).order('date').order('id').range(from, to)),
+      ]);
 
       // Calculate stats for each team
       const teamSummaries: TeamSummary[] = teamsData.map(team => {

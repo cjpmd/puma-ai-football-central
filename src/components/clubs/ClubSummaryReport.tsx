@@ -1,3 +1,4 @@
+import { everyRow } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,12 +74,7 @@ export const ClubSummaryReport: React.FC<ClubSummaryReportProps> = ({ clubId, cl
       const totalTeams = teamIds.length;
 
       // Get player counts per team
-      const { data: players, error: playersError } = await supabase
-        .from('players')
-        .select('id, team_id')
-        .in('team_id', teamIds.length > 0 ? teamIds : ['00000000-0000-0000-0000-000000000000']);
-
-      if (playersError) throw playersError;
+      const players = teamIds.length === 0 ? [] : await everyRow((from, to) => supabase.from('players').select('id, team_id').in('team_id', teamIds).order('id').range(from, to));
 
       const totalPlayers = players?.length || 0;
 

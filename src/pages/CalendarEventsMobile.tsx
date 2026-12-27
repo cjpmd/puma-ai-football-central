@@ -3,6 +3,7 @@
 // Cache key: offline_events_<sorted-teamIds>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { everyAnswer } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect, useRef } from 'react';
 import { readCache, writeCache, staleLabel, staleMins } from '@/lib/offlineCache';
@@ -535,12 +536,14 @@ export default function CalendarEventsMobile() {
           .lte('events.date', endDateStr),
 
         // Lightweight markers for the mini-calendar dots — unaffected by list paging
-        supabase
+        everyAnswer((from, to) => supabase
           .from('events')
           .select('date, event_type')
           .in('team_id', teamIds)
           .gte('date', startDateStr)
-          .lte('date', endDateStr),
+          .lte('date', endDateStr)
+          .order('id')
+          .range(from, to)),
       ]);
 
       console.timeEnd('[perf] CalendarEventsMobile.loadEvents');

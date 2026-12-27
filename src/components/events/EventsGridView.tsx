@@ -1,3 +1,4 @@
+import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { useNavigate } from '@/lib/router-compat';
@@ -18,6 +19,9 @@ import { useSmartView } from '@/contexts/SmartViewContext';
 import { EventActionButtons } from './EventActionButtons';
 import { loadInvitedEventIds } from '@/lib/event-replies';
 import { TrainingPackView } from '../training/TrainingPackView';
+
+/** Cards drawn before "Show more": a club's season runs to well over a thousand events. */
+const AT_ONCE = 24;
 
 interface EventsGridViewProps {
   events: DatabaseEvent[];
@@ -50,6 +54,8 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
   onScoreEdit
 }) => {
   const navigate = useNavigate();
+  const [shownUpcoming, setShownUpcoming] = useState(AT_ONCE);
+  const [shownPast, setShownPast] = useState(AT_ONCE);
   const [performanceCategoryNames, setPerformanceCategoryNames] = useState<{ [eventId: string]: { [teamNumber: string]: string } }>({});
   const [eventWeather, setEventWeather] = useState<{ [eventId: string]: WeatherData }>({});
   const [userAvailability, setUserAvailability] = useState<UserAvailability[]>([]);
@@ -80,7 +86,9 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
       const { data: availabilityData, error } = await supabase
         .from('event_availability')
         .select('event_id, status, role')
-        .eq('user_id', (await supabase.auth.getUser()).data.user?.id as string);
+        .eq('user_id', (await supabase.auth.getUser()).data.user?.id as string)
+        // Newest first: past a thousand replies, it is the old ones that drop off.
+        .order('created_at', { ascending: false });
 
       if (error) {
         logger.error('Error loading user availability:', error);
@@ -135,7 +143,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
       const eventIds = events.map(event => event.id);
       if (eventIds.length === 0) return;
 
-      const { data: selections, error } = await supabase
+      const selections = await everyRowFor(eventIds, (some, from, to) => supabase
         .from('event_selections')
         .select(`
           event_id,
@@ -143,16 +151,13 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
           performance_category_id,
           performance_categories!inner(name)
         `)
-        .in('event_id', eventIds);
-
-      if (error) {
-        logger.error('Error loading performance categories:', error);
-        return;
-      }
+        .in('event_id', some)
+        .order('id')
+        .range(from, to));
 
       const categoryMap: { [eventId: string]: { [teamNumber: string]: string } } = {};
       
-      selections?.forEach(selection => {
+      selections.forEach(selection => {
         if (!categoryMap[selection.event_id]) {
           categoryMap[selection.event_id] = {};
         }
@@ -299,10 +304,10 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
   };
 
   // Organize events by time
-  const now = new Date();
-  const upcomingEvents = events.filter(event => new Date(event.date) >= now)
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const upcomingEvents = events.filter(event => event.date.slice(0, 10) >= today)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  const pastEvents = events.filter(event => new Date(event.date) < now)
+  const pastEvents = events.filter(event => event.date.slice(0, 10) < today)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   
   const nextEvent = upcomingEvents[0];
@@ -447,7 +452,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
             Other Upcoming Events
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {upcomingEvents.slice(1).map((event) => {
+            {upcomingEvents.slice(1, 1 + shownUpcoming).map((event) => {
         const completed = isEventCompleted(event);
         const matchType = isMatchType(event.event_type);
         const teamScores = getTeamScores(event);
@@ -585,6 +590,11 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
             );
           })}
           </div>
+          {upcomingEvents.length - 1 > shownUpcoming && (
+            <Button variant="outline" className="mt-4 min-h-11" onClick={() => setShownUpcoming((shown) => shown + AT_ONCE)}>
+              Show more ({upcomingEvents.length - 1 - shownUpcoming} left)
+            </Button>
+          )}
         </div>
       )}
 
@@ -595,7 +605,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
             Past Events
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {pastEvents.map((event) => {
+            {pastEvents.slice(0, shownPast).map((event) => {
               const completed = isEventCompleted(event);
               const matchType = isMatchType(event.event_type);
               const teamScores = getTeamScores(event);
@@ -687,6 +697,11 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
               );
             })}
           </div>
+          {pastEvents.length > shownPast && (
+            <Button variant="outline" className="mt-4 min-h-11" onClick={() => setShownPast((shown) => shown + AT_ONCE)}>
+              Show more ({pastEvents.length - shownPast} left)
+            </Button>
+          )}
         </div>
       )}
 

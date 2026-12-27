@@ -3,6 +3,7 @@
 // Screens: Team Manager (teams list). Cache key: offline_teams_<userId>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { everyAnswer } from '@/lib/every-row';
 import { useState, useEffect, useRef } from 'react';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { readCache, writeCache, staleLabel, staleMins } from '@/lib/offlineCache';
@@ -87,11 +88,13 @@ export default function TeamManagementMobile() {
           `)
           .in('id', teamIds)
           .order('name'),
-        supabase
+        everyAnswer((from, to) => supabase
           .from('events')
           .select('team_id')
           .in('team_id', teamIds)
           .gte('date', today)
+          .order('id')
+          .range(from, to))
       ]);
 
       if (error) throw error;

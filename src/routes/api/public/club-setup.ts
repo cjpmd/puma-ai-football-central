@@ -5,6 +5,7 @@ import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { clubAccess, clubPeople, clubTeams } from "@/lib/phone-club.server";
 import { dayFromToday } from "@/lib/phone-data.server";
 import { BOOKABLE_UNITS, CLUB_ROLE_CHOICES, OFFICIAL_ROLES, officialRoleWord, PLAYING_FORMATS } from "@/lib/phone-rules";
+import { everyAnswer } from "@/lib/every-row";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
 
@@ -67,8 +68,8 @@ async function readSetup(supabase: Db, userId: string, clubId: string): Promise<
   const teamIds = teams.map((team) => team.id);
   const facilityIds = facilities.data.map((facility) => facility.id);
   const [players, bookings] = await Promise.all([
-    teamIds.length > 0 ? supabase.from("players").select("team_id, status").in("team_id", teamIds).limit(10000) : Promise.resolve({ data: [] }),
-    facilityIds.length > 0 ? supabase.from("facility_availability").select("facility_id").in("facility_id", facilityIds).gte("date", dayFromToday(0)).limit(2000) : Promise.resolve({ data: [] }),
+    teamIds.length > 0 ? everyAnswer((from, to) => supabase.from("players").select("team_id, status").in("team_id", teamIds).order("id").range(from, to)) : Promise.resolve({ data: [] }),
+    facilityIds.length > 0 ? everyAnswer((from, to) => supabase.from("facility_availability").select("facility_id").in("facility_id", facilityIds).gte("date", dayFromToday(0)).order("id").range(from, to)) : Promise.resolve({ data: [] }),
   ]);
   const active = (players.data ?? []).filter((player) => player.status !== "left");
   const groupIds = new Set(groups.data.map((group) => group.id));

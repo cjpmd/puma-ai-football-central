@@ -1,4 +1,5 @@
 
+import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -117,7 +118,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
 
       // Get performance category names for these events
       const eventIds = events.map(event => event.id);
-      const { data: selections, error: selectionsError } = await supabase
+      const selections = await everyRowFor(eventIds, (some, from, to) => supabase
         .from('event_selections')
         .select(`
           event_id,
@@ -125,15 +126,17 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
           performance_category_id,
           performance_categories!inner(name)
         `)
-        .in('event_id', eventIds);
-
-      if (selectionsError) {
-        logger.error('Error loading performance categories:', selectionsError);
-      }
+        .in('event_id', some)
+        .order('id')
+        .range(from, to))
+        .catch((selectionsError) => {
+          logger.error('Error loading performance categories:', selectionsError);
+          return [];
+        });
 
       // Create category map
       const categoryMap: { [eventId: string]: { [teamNumber: string]: string } } = {};
-      selections?.forEach(selection => {
+      selections.forEach(selection => {
         let eventCategoryMap = categoryMap[selection.event_id];
         if (!eventCategoryMap) {
           eventCategoryMap = {};

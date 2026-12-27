@@ -1,4 +1,5 @@
 
+import { everyRow, everyRowFor } from '@/lib/every-row';
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
@@ -100,41 +101,19 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
       const teamIds = clubTeams.map(ct => ct.team_id);
 
       // Get all players from linked teams
-      const { data: found, error: playersError } = await supabase
-        .from('players')
-        .select(PLAYER_COLUMNS)
-        .in('team_id', teamIds)
-        .eq('status', 'active');
+      const found = await everyRow((from, to) => supabase.from('players').select(PLAYER_COLUMNS).in('team_id', teamIds).eq('status', 'active').order('id').range(from, to));
+      const playersData = await withPlayerDetails(supabase, found);
+      const playerIds = playersData.map(p => p.id);
 
-      if (playersError) throw playersError;
-      const playersData = await withPlayerDetails(supabase, found ?? []);
-
-      // Get all player IDs
-      const playerIds = playersData?.map(p => p.id) || [];
-
-      // Step 1: Fetch user_players links (no embedded join to avoid FK issues)
-      const { data: userPlayersData, error: userPlayersError } = await supabase
-        .from('user_players')
-        .select('player_id, user_id')
-        .in('player_id', playerIds);
-
-      if (userPlayersError) {
-        logger.error('Error fetching user_players:', userPlayersError.code, userPlayersError.message);
-      }
-
-      // Step 2: Fetch profiles for linked user IDs
-      const userIds = [...new Set((userPlayersData || []).map(up => up.user_id))];
+      // The list stands without its parents if they can't be read
+      const userPlayersData = await everyRowFor(playerIds, (some, from, to) => supabase.from('user_players').select('player_id, user_id').in('player_id', some).order('id').range(from, to))
+        .catch((error) => { logger.error('Error fetching user_players:', error); return []; });
+      const userIds = [...new Set(userPlayersData.map(up => up.user_id))];
       let profileMap: Record<string, { id: string; name: string | null; email: string | null }> = {};
       
       if (userIds.length > 0) {
-        const { data: profilesData, error: profilesError } = await supabase
-          .from('profiles')
-          .select('id, name, email')
-          .in('id', userIds);
-
-        if (profilesError) {
-          logger.error('Error fetching profiles:', profilesError.code, profilesError.message);
-        }
+        const profilesData = await everyRowFor(userIds, (some, from, to) => supabase.from('profiles').select('id, name, email').in('id', some).order('id').range(from, to))
+          .catch((error) => { logger.error('Error fetching profiles:', error); return []; });
 
         profileMap = (profilesData || []).reduce((acc, profile) => {
           acc[profile.id] = profile;
