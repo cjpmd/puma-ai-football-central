@@ -80,13 +80,13 @@ export default function ClubManagementMobile() {
 
   const handleCreateClub = async (clubData: Partial<Club>) => {
     try {
-      const { data, error } = await supabase.from('clubs').insert([{
+      const { error } = await supabase.from('clubs').insert([{
         name: clubData.name as string,
         reference_number: clubData.referenceNumber as string | null,
         subscription_type: clubData.subscriptionType || 'free',
         user_group_tier: clubData.userGroupTier || 'grassroots_junior',
         logo_url: clubData.logoUrl as string | null
-      }]).select().single();
+      }]);
 
       if (error) throw error;
 

@@ -185,6 +185,8 @@ export const AuthorizationProvider: React.FC<{ children: React.ReactNode }> = ({
   const isClubAdmin = (clubId?: string): boolean => {
     if (isGlobalAdmin) return true;
     // Check for both club_admin AND club_chair (leadership role with full access)
+    // or whoever runs one of their clubs: starting a club doesn't change the profile.
+    if (clubs.some(club => (!clubId || club.id === clubId) && (club.userRole === 'club_admin' || club.userRole === 'club_chair'))) return true;
     const hasClubLeadershipRole = profile?.roles?.includes('club_admin') || profile?.roles?.includes('club_chair');
     if (!hasClubLeadershipRole) return false;
     if (!clubId) return true; // General club admin check
