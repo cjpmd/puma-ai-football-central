@@ -52,16 +52,31 @@ export async function as(browser: Browser, who: string, size: object = DESK): Pr
 }
 
 const tokens = new Map<string, string>();
-/** The phone app's own requests, as one of the people. */
-export async function phone(who: string | null, method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, input?: unknown) {
-  if (who && !tokens.has(who)) {
+async function tokenFor(who: string) {
+  if (!tokens.has(who)) {
     const r = await fetch("http://localhost:54321/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: email(who), password: PASSWORD }) });
     if (!r.ok) throw new Error(`${who} can't sign in`);
     tokens.set(who, (await r.json()).access_token);
   }
+  return tokens.get(who)!;
+}
+/** The database, or a server function, asked straight: what someone could do without the app. */
+export async function direct(who: string, path: string, init: { method?: string; body?: unknown; accept?: string; prefer?: string; base?: string } = {}) {
+  const r = await fetch((init.base ?? "http://localhost:54321/rest/v1/") + path, {
+    method: init.method ?? "GET",
+    headers: { "content-type": "application/json", prefer: `return=representation${init.prefer ? `,${init.prefer}` : ""}`, authorization: `Bearer ${await tokenFor(who)}`, ...(init.accept ? { accept: init.accept } : {}) },
+    ...(init.body ? { body: JSON.stringify(init.body) } : {}),
+  });
+  const text = await r.text();
+  let body: any = text; try { body = JSON.parse(text); } catch { /* shown as it came */ }
+  return { status: r.status, body, text };
+}
+/** The phone app's own requests, as one of the people. */
+export async function phone(who: string | null, method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, input?: unknown) {
+  const token = who ? await tokenFor(who) : null;
   const query = input !== undefined && (method === "GET" || method === "DELETE") ? `?input=${encodeURIComponent(JSON.stringify(input))}` : "";
   const r = await fetch(`${process.env.E2E_SITE ?? "http://127.0.0.1:8090"}/api/public/${path}${query}`, {
-    method, headers: { "content-type": "application/json", "api-version": "999", ...(who ? { authorization: `Bearer ${tokens.get(who)}` } : {}) },
+    method, headers: { "content-type": "application/json", "api-version": "999", ...(token ? { authorization: `Bearer ${token}` } : {}) },
     ...(query || input === undefined ? {} : { body: JSON.stringify(input) }),
   });
   const text = await r.text();

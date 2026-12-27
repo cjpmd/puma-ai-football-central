@@ -28,6 +28,14 @@ serve(async (req) => {
     const timeDiff = eventTime - now
     const daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24))
 
+    // Today's weather is not a forecast for another day.
+    if (eventDate && (daysDiff > 5 || timeDiff < -24 * 60 * 60 * 1000)) {
+      return new Response(JSON.stringify({ error: 'No forecast for that day' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 200,
+      })
+    }
+
     let response
     
     if (daysDiff > 0 && daysDiff <= 5) {

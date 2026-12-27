@@ -388,7 +388,7 @@ export default function CalendarEventsMobile() {
 
   // Handle eventId from URL (e.g., from Dashboard click)
   useEffect(() => {
-    const eventIdFromUrl = searchParams.get('eventId');
+    const eventIdFromUrl = searchParams.get('eventId') ?? searchParams.get('event');
     if (eventIdFromUrl && events.length > 0 && !showEventDetails) {
       const event = events.find(e => e.id === eventIdFromUrl);
       if (event) {
@@ -1489,6 +1489,7 @@ export default function CalendarEventsMobile() {
                       {...(selectedEvent.latitude !== undefined ? { lat: selectedEvent.latitude } : {})}
                       {...(selectedEvent.longitude !== undefined ? { lng: selectedEvent.longitude } : {})}
                       eventDate={selectedEvent.date}
+                      startTime={selectedEvent.start_time}
                     />
                   </div>
                 )}

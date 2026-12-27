@@ -185,7 +185,7 @@ export default function CalendarEvents() {
   };
 
   // A link to one event, such as Training's next session, opens it for the people who run its team.
-  const linkedEventId = searchParams.get('eventId');
+  const linkedEventId = searchParams.get('eventId') ?? searchParams.get('event');
   useEffect(() => {
     if (!linkedEventId || !runsTeam) return;
     const event = events.find((one) => one.id === linkedEventId);

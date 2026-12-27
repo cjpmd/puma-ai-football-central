@@ -296,8 +296,12 @@ useEffect(() => {
         staffMember.linkedUserId
       );
       
-      // Here you could call an edge function to send email notification
-      toast.success(`Availability notification sent to ${staffMember.name}`);
+      const { data, error } = await supabase.functions.invoke('send-push-notification', {
+        body: { eventId, title: 'Can you make it?', body: 'Your reply is needed. Open the event to answer.', userIds: [staffMember.linkedUserId], askReply: true }
+      });
+      if (error) throw error;
+      if (data?.sent > 0) toast.success(`Alert sent to ${staffMember.name}`);
+      else toast.info(`${staffMember.name} will see the question in Origin. They haven't turned on alerts.`);
       await loadStaffAvailability();
     } catch (error) {
       logger.error('Error sending notification:', error);

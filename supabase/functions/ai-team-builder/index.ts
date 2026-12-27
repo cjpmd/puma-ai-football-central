@@ -30,10 +30,11 @@ function sanitizeUserPrompt(raw: string | undefined | null): string {
   return sanitized.trim();
 }
 
-/** Stable hash of an array of player IDs so the cache key is order-independent. */
-function hashSquad(playerIds: string[]): string {
-  return [...playerIds].sort().join(",");
-}
+/** A first name and an initial: children's surnames are not sent to the AI service. */
+const shortName = (name: string) => {
+  const [first = '', ...rest] = name.trim().split(/\s+/);
+  return rest.length ? `${first} ${rest[rest.length - 1]![0]}` : first;
+};
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -44,7 +45,6 @@ serve(async (req) => {
     const {
       prompt,
       teamId,
-      eventId,
       gameFormat,
       gameDuration,
       teamNumber,
@@ -63,30 +63,8 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // ----------------------------------------------------------
-    // Cache lookup: avoid duplicate Gemini calls for the same
-    // event + squad + prompt within the last hour.
-    // ----------------------------------------------------------
-    const squadHash = hashSquad(squadPlayerIds ?? []);
-    const cacheKey = `${eventId ?? teamId}|${squadHash}|${prompt}`;
-
-    const { data: cached } = await supabase
-      .from("ai_result_cache")
-      .select("result")
-      .eq("cache_key", cacheKey)
-      .gt("expires_at", new Date().toISOString())
-      .maybeSingle();
-
-    if (cached?.result) {
-      console.log("ai-team-builder: cache hit for key", cacheKey);
-      return new Response(JSON.stringify(cached.result), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // ----------------------------------------------------------
-    // Per-user rate limit on uncached generations — cache hits above are
-    // free, but each miss costs a paid Gemini call. verify_jwt guarantees
-    // a bearer token is present.
+    // Per-user rate limit — each call costs a paid Gemini request.
+    // verify_jwt guarantees a bearer token is present.
     // ----------------------------------------------------------
     const callerToken = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
     const { data: callerData, error: callerError } = await supabase.auth.getUser(callerToken);
@@ -95,6 +73,18 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Asked as the caller: the players read below belong to one team's staff.
+    const asCaller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: `Bearer ${callerToken}` } },
+    });
+    const runs = teamId ? await asCaller.rpc('runs_team', { p_team: teamId }) : { data: false, error: null };
+    if (runs.error || runs.data !== true) {
+      return new Response(JSON.stringify({ error: "Only the team's staff can do this" }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
@@ -156,7 +146,7 @@ serve(async (req) => {
 
       return {
         id: player.id,
-        name: player.name,
+        name: shortName(player.name),
         totalGames: (stats?.totalGames as number) || 0,
         totalMinutes: (stats?.totalMinutes as number) || 0,
         captainGames: (stats?.captainGames as number) || 0,
@@ -274,16 +264,13 @@ Guidelines:
     }
 
     const selectionData = JSON.parse(toolCall.function.arguments);
-
-    // ----------------------------------------------------------
-    // Store result in cache (1-hour TTL)
-    // ----------------------------------------------------------
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-    await supabase
-      .from("ai_result_cache")
-      .upsert({ cache_key: cacheKey, result: selectionData, expires_at: expiresAt });
-
-    console.log("ai-team-builder: generated and cached selection for key", cacheKey);
+    // Only this squad's players, each once in a line-up.
+    for (const period of selectionData.periods ?? []) {
+      const used = new Set<string>();
+      period.positions = (period.positions ?? []).filter((spot: any) => playerIds.includes(spot.playerId) && !used.has(spot.playerId) && !!used.add(spot.playerId));
+      period.substitutes = (period.substitutes ?? []).filter((id: string) => playerIds.includes(id) && !used.has(id));
+      if (!playerIds.includes(period.captainId)) delete period.captainId;
+    }
 
     return new Response(JSON.stringify(selectionData), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

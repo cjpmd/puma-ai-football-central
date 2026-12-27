@@ -72,6 +72,18 @@ serve(async (req) => {
       });
     }
 
+    // Asked as the caller: the library and match notes read below belong to one team's staff.
+    const asCaller = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: `Bearer ${callerToken}` } },
+    });
+    const runs = teamId ? await asCaller.rpc('runs_team', { p_team: teamId }) : { data: false, error: null };
+    if (runs.error || runs.data !== true) {
+      return new Response(JSON.stringify({ error: "Only the team's staff can do this" }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { data: rateLimit, error: rateLimitError } = await supabase.rpc('check_rate_limit_enhanced', {
       p_action_type: 'ai_generation',
       p_user_id: callerId,
@@ -90,33 +102,35 @@ serve(async (req) => {
     }
 
     // Fetch available drills from library
-    const { data: drills } = await supabase
+    const { data: drills, error: drillsError } = await supabase
       .from('drills')
       .select(`
         id,
         name,
         description,
-        difficulty,
+        difficulty_level,
         duration_minutes,
-        drill_tags (
-          tags (
+        drill_tag_assignments (
+          drill_tags (
             name,
             color
           )
         )
       `)
-      .eq('team_id', teamId)
+      .or(`team_id.eq.${teamId},created_by.eq.${callerId},is_public.eq.true`)
+      .order('updated_at', { ascending: false })
       .limit(50);
+    if (drillsError) throw new Error('The drill library could not be read');
 
     const drillsContext: DrillData[] = (drills || []).map((drill: any) => ({
       id: drill.id,
       name: drill.name,
       description: drill.description || '',
-      difficulty: drill.difficulty || 'medium',
+      difficulty: drill.difficulty_level || 'intermediate',
       duration_minutes: drill.duration_minutes || 15,
-      tags: (drill.drill_tags || []).map((dt: any) => ({
-        name: dt.tags?.name || '',
-        color: dt.tags?.color || ''
+      tags: (drill.drill_tag_assignments || []).map((dt: any) => ({
+        name: dt.drill_tags?.name || '',
+        color: dt.drill_tags?.color || ''
       }))
     }));
 
@@ -127,6 +141,7 @@ serve(async (req) => {
         .from('events')
         .select('scores')
         .eq('id', eventId)
+        .eq('team_id', teamId)
         .single();
       
       if (event?.scores?.performanceAnalysis) {
@@ -163,7 +178,7 @@ Challenges (Off-Ball): ${analysis.offBall?.challenging?.join(', ') || 'None'}`;
     const systemPrompt = `You are an expert football/soccer training coach creating data-driven training sessions.
 
 ${performanceContext ? performanceContext + '\n\n' : ''}Available Drills Library:
-${drillsContext.map(d => `- ${d.name} (${d.difficulty}, ${d.duration_minutes}min): ${d.description}. Tags: ${d.tags.map(t => t.name).join(', ')}`).join('\n')}
+${drillsContext.map(d => `- [${d.id}] ${d.name} (${d.difficulty}, ${d.duration_minutes}min): ${d.description}. Tags: ${d.tags.map(t => t.name).join(', ')}`).join('\n')}
 
 Your task is to create a comprehensive training session that:
 1. Addresses identified performance challenges
@@ -204,7 +219,7 @@ Total session should be ${preferences?.duration || '60-90'} minutes.`;
                   items: {
                     type: 'object',
                     properties: {
-                      drillId: { type: 'string', description: 'ID from library or "custom" for new drill' },
+                      drillId: { type: 'string', description: 'The ID in square brackets from the library, or "custom" for a new drill' },
                       name: { type: 'string', description: 'Drill name' },
                       description: { type: 'string', description: 'What the drill involves' },
                       duration: { type: 'number', description: 'Duration in minutes' },
@@ -274,8 +289,11 @@ Total session should be ${preferences?.duration || '60-90'} minutes.`;
     }
 
     const session = JSON.parse(toolCall.function.arguments);
-    
-    console.log('Generated training session:', session);
+    // Only a drill that is really in the library may be named as one; anything else is written out in the plan.
+    session.drills = (session.drills ?? []).map((drill: any) => ({
+      ...drill,
+      drillId: drillsContext.some((known) => known.id === drill.drillId) ? drill.drillId : 'custom',
+    }));
 
     return new Response(
       JSON.stringify(session),

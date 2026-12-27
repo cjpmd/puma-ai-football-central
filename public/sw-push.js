@@ -89,7 +89,7 @@ self.addEventListener('notificationclick', (event) => {
   let urlToOpen = event.notification.data?.url || '/dashboard';
   
   if (event.notification.data?.eventId) {
-    urlToOpen = `/calendar?event=${event.notification.data.eventId}`;
+    urlToOpen = `/calendar?eventId=${event.notification.data.eventId}`;
   }
 
   event.waitUntil(

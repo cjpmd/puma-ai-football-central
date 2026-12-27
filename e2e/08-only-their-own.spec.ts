@@ -1,15 +1,5 @@
 import { expect, test } from "playwright/test";
-import { as, day, DESK, email, kept, ok, PASSWORD, PHONE } from "./people";
-
-const REST = "http://localhost:54321/rest/v1/";
-const tokens = new Map<string, string>();
-async function direct(who: string, path: string, init: { method?: string; body?: unknown; accept?: string } = {}) {
-  if (!tokens.has(who)) tokens.set(who, (await (await fetch("http://localhost:54321/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: email(who), password: PASSWORD }) })).json()).access_token);
-  const r = await fetch(REST + path, { method: init.method ?? "GET", headers: { "content-type": "application/json", prefer: "return=representation", authorization: `Bearer ${tokens.get(who)}`, ...(init.accept ? { accept: init.accept } : {}) }, ...(init.body ? { body: JSON.stringify(init.body) } : {}) });
-  const text = await r.text();
-  let body: any = text; try { body = JSON.parse(text); } catch { /* shown as it came */ }
-  return { status: r.status, body, text };
-}
+import { as, day, DESK, direct, email, kept, ok, PHONE } from "./people";
 
 test("no database function tells a stranger, or does for them, anything about a team", async () => {
   test.setTimeout(240_000);

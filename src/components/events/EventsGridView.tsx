@@ -177,7 +177,8 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
           const weather = await WeatherService.getWeatherForecast(
             event.latitude,
             event.longitude,
-            event.date
+            event.date,
+            event.start_time
           );
           
           if (weather) {

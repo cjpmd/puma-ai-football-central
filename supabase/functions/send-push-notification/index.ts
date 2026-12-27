@@ -985,23 +985,17 @@ serve(async (req) => {
       }
 
       // Log notification attempt
-      try {
-        await supabaseClient
-          .from('notification_logs')
-          .insert({
-            user_id: userId,
-            event_id: eventId || null,
-            title: title,
-            body: body,
-            notification_type: 'push',
-            method: method,
-            status: success ? 'sent' : 'failed',
-            error_message: errorMessage || null,
-            status_code: statusCode || null
-          })
-      } catch (logError) {
-        console.error('[Push] Failed to log notification:', logError);
-      }
+      const logged = await supabaseClient
+        .from('notification_logs')
+        .insert({
+          user_id: userId,
+          event_id: eventId || null,
+          notification_type: reminder ? 'event_reminder' : askReply ? 'availability_request' : 'event_update',
+          method: 'push',
+          status: success ? 'sent' : 'failed',
+          metadata: { through: method, ...(errorMessage ? { error: errorMessage.slice(0, 300) } : {}), ...(statusCode ? { status_code: statusCode } : {}) }
+        });
+      if (logged.error) console.error('[Push] Failed to log notification:', logged.error.message);
 
       return { userId, success, method, error: errorMessage, statusCode };
     })

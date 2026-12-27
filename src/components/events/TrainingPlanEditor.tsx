@@ -484,12 +484,13 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
   useImperativeHandle(ref, () => ({ save: handleSave }), [handleSave]);
 
   const handleAISessionApply = (aiSession: any) => {
+    const isCustom = (drill: any) => !drill.drillId || drill.drillId === 'custom';
     // Convert AI-generated drills to training session drills
     const newDrills: TrainingSessionDrill[] = aiSession.drills.map((drill: any, index: number) => ({
       id: crypto.randomUUID(),
-      drill_id: drill.drillId === 'custom' ? undefined : drill.drillId,
-      custom_drill_name: drill.drillId === 'custom' ? drill.name : undefined,
-      custom_drill_description: drill.drillId === 'custom' ? drill.description : undefined,
+      drill_id: isCustom(drill) ? undefined : drill.drillId,
+      custom_drill_name: isCustom(drill) ? drill.name : undefined,
+      custom_drill_description: isCustom(drill) ? drill.description : undefined,
       sequence_order: sessionDrills.length + index + 1,
       duration_minutes: drill.duration,
       notes: drill.notes || '',

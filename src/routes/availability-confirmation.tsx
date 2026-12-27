@@ -1,11 +1,9 @@
-import { lazy } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Page } from "@/components/routing/Page";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-const AvailabilityConfirmation = lazy(() => import("@/pages/AvailabilityConfirmation"));
-
+// Links in old messages. Replies are given on the event itself, where each child has their own buttons.
 export const Route = createFileRoute("/availability-confirmation")({
-  component: () => (
-    <Page><AvailabilityConfirmation /></Page>
-  ),
+  beforeLoad: ({ search }) => {
+    const eventId = (search as { eventId?: string }).eventId;
+    throw redirect({ href: eventId ? `/calendar?eventId=${encodeURIComponent(eventId)}` : "/calendar", replace: true });
+  },
 });
