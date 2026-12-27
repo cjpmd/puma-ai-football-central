@@ -17,7 +17,7 @@ import { Route as AvailabilityConfirmationRouteImport } from './routes/availabil
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChildProgressRouteImport } from './routes/child-progress'
 import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as DataRecoveryRouteImport } from './routes/data-recovery'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DrillBuilderRouteImport } from './routes/drill-builder'
 import { Route as EmailTestRouteImport } from './routes/email-test'
 import { Route as FamilyTeamsRouteImport } from './routes/family-teams'
@@ -95,6 +95,7 @@ import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
 import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/match-report'
 import { Route as ApiPublicMatchTimerRouteImport } from './routes/api/public/match-timer'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
 import { Route as ApiPublicPlayStylesRouteImport } from './routes/api/public/play-styles'
 import { Route as ApiPublicPlayerCardRouteImport } from './routes/api/public/player-card'
 import { Route as ApiPublicPlayerDevelopmentRouteImport } from './routes/api/public/player-development'
@@ -167,9 +168,9 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DataRecoveryRoute = DataRecoveryRouteImport.update({
-  id: '/data-recovery',
-  path: '/data-recovery',
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DrillBuilderRoute = DrillBuilderRouteImport.update({
@@ -559,6 +560,11 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   path: '/api/public/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMediaRoute = ApiPublicMediaRouteImport.update({
+  id: '/api/public/media',
+  path: '/api/public/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPlayStylesRoute = ApiPublicPlayStylesRouteImport.update({
   id: '/api/public/play-styles',
   path: '/api/public/play-styles',
@@ -723,7 +729,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
-  '/data-recovery': typeof DataRecoveryRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
@@ -800,6 +806,7 @@ export interface FileRoutesByFullPath {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -841,7 +848,7 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
-  '/data-recovery': typeof DataRecoveryRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
@@ -918,6 +925,7 @@ export interface FileRoutesByTo {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -960,7 +968,7 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
-  '/data-recovery': typeof DataRecoveryRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
@@ -1037,6 +1045,7 @@ export interface FileRoutesById {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -1080,7 +1089,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/child-progress'
     | '/dashboard'
-    | '/data-recovery'
+    | '/delete-account'
     | '/drill-builder'
     | '/email-test'
     | '/family-teams'
@@ -1157,6 +1166,7 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1198,7 +1208,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/child-progress'
     | '/dashboard'
-    | '/data-recovery'
+    | '/delete-account'
     | '/drill-builder'
     | '/email-test'
     | '/family-teams'
@@ -1275,6 +1285,7 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1316,7 +1327,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/child-progress'
     | '/dashboard'
-    | '/data-recovery'
+    | '/delete-account'
     | '/drill-builder'
     | '/email-test'
     | '/family-teams'
@@ -1393,6 +1404,7 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1435,7 +1447,7 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   ChildProgressRoute: typeof ChildProgressRoute
   DashboardRoute: typeof DashboardRoute
-  DataRecoveryRoute: typeof DataRecoveryRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   DrillBuilderRoute: typeof DrillBuilderRoute
   EmailTestRoute: typeof EmailTestRoute
   FamilyTeamsRoute: typeof FamilyTeamsRoute
@@ -1512,6 +1524,7 @@ export interface RootRouteChildren {
   ApiPublicMatchReportRoute: typeof ApiPublicMatchReportRoute
   ApiPublicMatchTimerRoute: typeof ApiPublicMatchTimerRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicMediaRoute: typeof ApiPublicMediaRoute
   ApiPublicPlayStylesRoute: typeof ApiPublicPlayStylesRoute
   ApiPublicPlayerCardRoute: typeof ApiPublicPlayerCardRoute
   ApiPublicPlayerDevelopmentRoute: typeof ApiPublicPlayerDevelopmentRoute
@@ -1600,11 +1613,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/data-recovery': {
-      id: '/data-recovery'
-      path: '/data-recovery'
-      fullPath: '/data-recovery'
-      preLoaderRoute: typeof DataRecoveryRouteImport
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/drill-builder': {
@@ -2146,6 +2159,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/media': {
+      id: '/api/public/media'
+      path: '/api/public/media'
+      fullPath: '/api/public/media'
+      preLoaderRoute: typeof ApiPublicMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/play-styles': {
       id: '/api/public/play-styles'
       path: '/api/public/play-styles'
@@ -2402,7 +2422,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   ChildProgressRoute: ChildProgressRoute,
   DashboardRoute: DashboardRoute,
-  DataRecoveryRoute: DataRecoveryRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   DrillBuilderRoute: DrillBuilderRoute,
   EmailTestRoute: EmailTestRoute,
   FamilyTeamsRoute: FamilyTeamsRoute,
@@ -2479,6 +2499,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMatchReportRoute: ApiPublicMatchReportRoute,
   ApiPublicMatchTimerRoute: ApiPublicMatchTimerRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicMediaRoute: ApiPublicMediaRoute,
   ApiPublicPlayStylesRoute: ApiPublicPlayStylesRoute,
   ApiPublicPlayerCardRoute: ApiPublicPlayerCardRoute,
   ApiPublicPlayerDevelopmentRoute: ApiPublicPlayerDevelopmentRoute,

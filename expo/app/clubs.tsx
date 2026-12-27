@@ -5,6 +5,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SegmentedControl } from "@/components/native";
+import { NationChoice, type ClubNation } from "@/components/NationChoice";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -30,6 +31,7 @@ export default function ClubsScreen() {
   const [creating, setCreating] = useState(start === "1");
   const [name, setName] = useState("");
   const [level, setLevel] = useState<Level>("grassroots_junior");
+  const [nation, setNation] = useState<ClubNation | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -49,10 +51,11 @@ export default function ClubsScreen() {
 
   const create = async () => {
     if (!name.trim()) return setProblem("Give the club a name.");
+    if (!nation) return setProblem("Choose the nation the club plays in.");
     setBusy(true);
     setProblem(null);
     try {
-      const { id } = await saveClub({ name, level });
+      const { id } = await saveClub({ name, level, nation });
       toast.show({ message: `${name.trim()} created. You are its admin.` });
       setName("");
       setCreating(false);
@@ -115,6 +118,7 @@ export default function ClubsScreen() {
                     onChange={setLevel}
                   />
                   <Text className="text-[13px] leading-[16px] text-muted-foreground">Amateur and professional clubs can run an academy.</Text>
+                  <NationChoice value={nation} onChange={setNation} />
                   {problem ? (
                     <Text accessibilityLiveRegion="polite" className="text-[15px] leading-[20px] text-destructive">
                       {problem}

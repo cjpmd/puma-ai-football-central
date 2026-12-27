@@ -4,27 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { dayText } from '@/lib/academy/rules';
-import { answerPermission, kilometres, startText, usualRange, type ChildMedia, type PermissionKind } from '@/lib/media';
+import { answerPermission, permissionWords, shownMeasures, startText, usualRange, type ChildMedia, type PermissionKind } from '@/lib/media';
 import { shownName } from '@/lib/playerNames';
-import type { Measure } from '@/lib/tracker-file';
-
-const words: Record<PermissionKind, { title: string; detail: string; no: string }> = {
-  filming: {
-    title: 'Being filmed for coaching',
-    detail: 'Matches and training may be filmed so coaches can help players learn. The film stays with the club and the families it chooses to share it with.',
-    no: 'Coaches will see "don\'t film" and nothing else. Team videos your child could be in are hidden from families until staff have checked them.',
-  },
-  tracker: {
-    title: 'Wearing a tracker',
-    detail: "A small tracker in a vest or on a boot measures things like distance and sprints. Origin keeps the summary, never where your child was. It doesn't pick teams or predict injuries.",
-    no: 'The numbers already held are deleted, and no more are added.',
-  },
-  outside: {
-    title: 'Clips used outside the club',
-    detail: 'On its website, on social media or sent to another club. Yes here only means the club may ask you each time.',
-    no: 'The club will not ask.',
-  },
-};
 
 function Permission({ child, kind, state, mine }: { child: ChildMedia; kind: PermissionKind; state: 'yes' | 'no' | 'waiting'; mine: boolean | null }) {
   const { save, saving } = useSave();
@@ -33,7 +14,7 @@ function Permission({ child, kind, state, mine }: { child: ChildMedia; kind: Per
   const name = shownName({ id: child.player, name: child.name });
   const theirs = child.adult && !own;
   const answer = (agrees: boolean) => save(() => answerPermission(supabase, child.player, kind, agrees, asked), agrees ? 'Saved: yes' : 'Saved: no', ['media']).then((saved) => { if (saved) setAsked(false); });
-  const { title, detail, no } = words[kind];
+  const { title, detail, no } = permissionWords[kind];
   const id = `${kind}-${child.player}`;
   return (
     <li className="space-y-3 py-4">
@@ -55,14 +36,6 @@ function Permission({ child, kind, state, mine }: { child: ChildMedia; kind: Per
   );
 }
 
-const shown: { measure: Measure; label: string; text: (value: number) => string }[] = [
-  { measure: 'distance', label: 'Distance', text: kilometres },
-  { measure: 'sprints', label: 'Sprints', text: String },
-  { measure: 'sprintDistance', label: 'Sprint distance', text: kilometres },
-  { measure: 'highSpeed', label: 'High-speed distance', text: kilometres },
-  { measure: 'topSpeed', label: 'Top speed', text: (value) => `${value.toFixed(1)} km/h` },
-];
-
 function NumbersList({ numbers }: { numbers: ChildMedia['numbers'] }) {
   const [all, setAll] = useState(false);
   return (
@@ -73,7 +46,7 @@ function NumbersList({ numbers }: { numbers: ChildMedia['numbers'] }) {
             <p className="font-medium">{session.label}</p>
             <p className="text-sm text-muted-foreground">{dayText(session.day)}{session.minutes ? `, ${Math.round(session.minutes)} minutes` : ''}</p>
             <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {shown.map(({ measure, label, text }) => {
+              {shownMeasures.map(({ measure, label, text }) => {
                 const value = session[measure];
                 if (value === null || value === undefined) return null;
                 const usual = usualRange(value, numbers.filter((other) => other.id !== session.id && other.supplier === session.supplier).map((other) => other[measure]).filter((other): other is number => typeof other === 'number'));

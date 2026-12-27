@@ -5,7 +5,7 @@ import { Alert, Platform } from "react-native";
 import { storedDay } from "./academy";
 import { settled, type Answers, type Fixed } from "./academy-form";
 import { ApiError, BackendUnavailableError } from "./lovable-api";
-import { doAcademyAction, getAcademyScreen, listMyAcademies, type ListMyAcademiesOutput, type DoAcademyActionOutput, type GetAcademyScreenOutput } from "./api.gen";
+import { doAcademyAction, doMediaAction, getAcademyScreen, getMediaScreen, listMyAcademies, type ListMyAcademiesOutput, type DoAcademyActionOutput, type GetAcademyScreenOutput } from "./api.gen";
 import { serverReason } from "./problem";
 import { useSession } from "./supabase-auth";
 
@@ -20,6 +20,15 @@ export type Failed = { kind: "error" | "unavailable" } | { kind: "refused"; reas
 
 const today = () => storedDay(new Date());
 
+/** Video and numbers is drawn by the same screens: it goes in the place of an academy's id and is answered by its own operations. */
+export const MEDIA = "media";
+async function readScreen(place: string, screen: string, id: string | null, squad: string): Promise<GetAcademyScreenOutput> {
+  if (place !== MEDIA) return getAcademyScreen({ academyId: place, today: today(), screen, id, squad });
+  const answer = await getMediaScreen({ today: today(), screen, id });
+  if (!answer.screen) throw new ApiError(404, "Not found");
+  return { academyName: "", menu: [], screen: answer.screen };
+}
+
 /** One academy screen, read again each time it is looked at. Nothing is kept on the phone: this is children's information. */
 export function useAcademyScreen(academyId: string, screen: string, id: string | null, squad = "") {
   const [found, setFound] = useState<GetAcademyScreenOutput | null>(null);
@@ -30,7 +39,7 @@ export function useAcademyScreen(academyId: string, screen: string, id: string |
     const mine = ++asked.current;
     setReading(true);
     try {
-      const answer = await getAcademyScreen({ academyId, today: today(), screen, id, squad });
+      const answer = await readScreen(academyId, screen, id, squad);
       if (mine !== asked.current) return;
       setFound(answer);
       setFailed(null);
@@ -74,7 +83,29 @@ export function useMyAcademies(): Academies {
   return mine && mine.userId === userId ? mine.academies : [];
 }
 
-export const act = (academyId: string, action: string, answers: Fixed): Promise<Outcome> => doAcademyAction({ academyId, today: today(), action, answers: settled(answers) });
+let media: { userId: string; at: number; show: boolean; waiting: number } | null = null;
+/** Whether to offer Video and numbers on the Home tab, and how many questions wait for an answer. Read again at most once a minute. */
+export function useMediaWaiting(): { show: boolean; waiting: number } {
+  const { session } = useSession();
+  const userId = session?.user.id;
+  const [, redraw] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId || (media?.userId === userId && Date.now() - media.at < 60_000)) return;
+      getMediaScreen({ today: today(), check: true })
+        .then(({ show, waiting }) => {
+          media = { userId, at: Date.now(), show, waiting };
+          redraw((count) => count + 1);
+        })
+        // Without an answer the way in simply isn't offered yet.
+        .catch(() => undefined);
+    }, [userId]),
+  );
+  return media && media.userId === userId ? media : { show: false, waiting: 0 };
+}
+
+export const act = (academyId: string, action: string, answers: Fixed): Promise<Outcome> =>
+  academyId === MEDIA ? doMediaAction({ today: today(), action, answers: settled(answers) }).finally(() => { media = null; }) : doAcademyAction({ academyId, today: today(), action, answers: settled(answers) });
 
 // The form or words the next screen shows, and what was typed into forms left half done. In memory only.
 let handed: { form: Form | null; words: Words | null } = { form: null, words: null };
@@ -100,6 +131,7 @@ export const keepDraft = (form: Form, answers: Answers | null): void => {
 /** On signing out: the next person to use this phone finds nothing half written. */
 export function forgetAcademy(): void {
   mine = null;
+  media = null;
   drafts.clear();
   handed = { form: null, words: null };
 }

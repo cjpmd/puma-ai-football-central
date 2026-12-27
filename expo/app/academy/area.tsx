@@ -8,7 +8,7 @@ import { FormScreen, Problem } from "@/components/FormScreen";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { useAcademyScreen } from "@/lib/academy-app";
 
-/** Any part of the academy, for the staff who work in it. The server says what is on it. */
+/** Any part of the academy, or of Video and numbers. The server says what is on it. */
 export default function AcademyAreaScreen() {
   const { academyId, screen, id } = useLocalSearchParams<{ academyId: string; screen: string; id?: string }>();
   const [squad, setSquad] = useState("");
@@ -16,7 +16,7 @@ export default function AcademyAreaScreen() {
   const { press, busy, problem } = useDo(academyId, load);
   const shown = found?.screen;
   return (
-    <FormScreen title={shown?.title.toUpperCase() ?? "ACADEMY"}>
+    <FormScreen title={shown?.title.toUpperCase() ?? ""}>
       {shown?.detail ? <Text className="mt-stack text-[17px] leading-[24px] text-muted-foreground">{shown.detail}</Text> : null}
       {failed && shown ? <Text className="mt-item text-[15px] leading-[20px] text-destructive">This may be out of date. The latest couldn't be loaded.</Text> : null}
       {shown && shown.squads.length > 0 ? (

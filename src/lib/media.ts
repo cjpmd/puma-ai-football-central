@@ -134,3 +134,30 @@ export function usualRange(value: number, others: readonly number[]): { from: nu
   return { from, to, words: value > to ? 'more than usual' : value < from ? 'less than usual' : 'about usual' };
 }
 export const kilometres = (metres: number): string => (metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${Math.round(metres)} m`);
+
+/** What each question asks, and what a no does. */
+export const permissionWords: Record<PermissionKind, { title: string; detail: string; no: string }> = {
+  filming: {
+    title: 'Being filmed for coaching',
+    detail: 'Matches and training may be filmed so coaches can help players learn. The film stays with the club and the families it chooses to share it with.',
+    no: 'Coaches will see "don\'t film" and nothing else. Team videos your child could be in are hidden from families until staff have checked them.',
+  },
+  tracker: {
+    title: 'Wearing a tracker',
+    detail: "A small tracker in a vest or on a boot measures things like distance and sprints. Origin keeps the summary, never where your child was. It doesn't pick teams or predict injuries.",
+    no: 'The numbers already held are deleted, and no more are added.',
+  },
+  outside: {
+    title: 'Clips used outside the club',
+    detail: 'On its website, on social media or sent to another club. Yes here only means the club may ask you each time.',
+    no: 'The club will not ask.',
+  },
+};
+/** The numbers a family sees, in this order. */
+export const shownMeasures: { measure: Measure; label: string; text: (value: number) => string }[] = [
+  { measure: 'distance', label: 'Distance', text: kilometres },
+  { measure: 'sprints', label: 'Sprints', text: String },
+  { measure: 'sprintDistance', label: 'Sprint distance', text: kilometres },
+  { measure: 'highSpeed', label: 'High-speed distance', text: kilometres },
+  { measure: 'topSpeed', label: 'Top speed', text: (value) => `${value.toFixed(1)} km/h` },
+];

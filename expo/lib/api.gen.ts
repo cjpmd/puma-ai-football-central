@@ -207,6 +207,7 @@ export interface ChangeClubMemberOutput {
   referenceNumber: string | null;
   plan: string;
   canManage: boolean;
+  nation: ("scotland" | "england" | "wales" | "northern_ireland" | "__unknown__") | null;
   totals: {
     teams: number;
     players: number;
@@ -241,7 +242,7 @@ export interface ChangeClubMemberOutput {
 /** Changes a club member's role or removes them from the club; the club's admins and chair, or a global admin */
 export function changeClubMember(input: ChangeClubMemberInput): Promise<ChangeClubMemberOutput> {
   const { id, ...rest } = input;
-  return api.post<ChangeClubMemberOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}`, rest);
+  return api.post<ChangeClubMemberOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"nation":{"anyOf":{"string":{"enum":["scotland","england","wales","northern_ireland"]}}}}}) as ChangeClubMemberOutput);
 }
 
 export interface ChangeClubSetupInput {
@@ -988,6 +989,35 @@ export function doAcademyAction(input: DoAcademyActionInput): Promise<DoAcademyA
   return api.post<DoAcademyActionOutput>(`/api/public/academy-app`, input);
 }
 
+export interface DoMediaActionInput {
+  today: string;
+  action: string;
+  answers: {
+    [k: string]: string | undefined;
+  };
+}
+export interface DoMediaActionOutput {
+  message: string;
+  show: {
+    title: string;
+    lines: string[];
+    body: string;
+  } | null;
+  fill: string | null;
+  go: {
+    screen: string;
+    id: string;
+  } | null;
+  table: {
+    title: string;
+    csv: string;
+  } | null;
+}
+/** Does something a Video and numbers screen offered, with its fixed values and the form's answers */
+export function doMediaAction(input: DoMediaActionInput): Promise<DoMediaActionOutput> {
+  return api.post<DoMediaActionOutput>(`/api/public/media`, input);
+}
+
 export interface DraftAcademyReviewInput {
   reviewId: string;
 }
@@ -1517,6 +1547,7 @@ export interface GetClubOutput {
   referenceNumber: string | null;
   plan: string;
   canManage: boolean;
+  nation: ("scotland" | "england" | "wales" | "northern_ireland" | "__unknown__") | null;
   totals: {
     teams: number;
     players: number;
@@ -1551,7 +1582,7 @@ export interface GetClubOutput {
 /** A club for its members: its teams with player and staff counts, the people who run it, its academies and year groups */
 export function getClub(input: GetClubInput): Promise<GetClubOutput> {
   const { id, ...rest } = input;
-  return api.get<GetClubOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+  return api.get<GetClubOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"nation":{"anyOf":{"string":{"enum":["scotland","england","wales","northern_ireland"]}}}}}) as GetClubOutput);
 }
 
 export interface GetClubReportInput {
@@ -1991,6 +2022,231 @@ export interface GetMeOutput {
 /** The signed-in person, their teams and the players linked to their account */
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
+}
+
+export interface GetMediaScreenInput {
+  today: string;
+  screen?: string;
+  id?: string | null;
+  check?: boolean;
+}
+export interface GetMediaScreenOutput {
+  show: boolean;
+  waiting: number;
+  screen: {
+    title: string;
+    detail: string | null;
+    squads: {
+      value: string;
+      label: string;
+    }[];
+    squad: string;
+    buttons: {
+      label: string;
+      tone: "main" | "plain" | "danger" | "__unknown__";
+      go: {
+        screen: string;
+        id: string | null;
+      } | null;
+      form: {
+        title: string;
+        note: string | null;
+        submit: string;
+        action: string;
+        fixed: {
+          [k: string]: string | undefined;
+        };
+        fields: {
+          key: string;
+          label: string;
+          hint: string | null;
+          kind:
+            | "text"
+            | "long"
+            | "number"
+            | "email"
+            | "phone"
+            | "link"
+            | "date"
+            | "time"
+            | "choice"
+            | "tick"
+            | "people"
+            | "__unknown__";
+          value: string;
+          needed: boolean;
+          max: number | null;
+          options: {
+            value: string;
+            label: string;
+          }[];
+          when: {
+            key: string;
+            is: string[];
+          } | null;
+        }[];
+        next: string | null;
+        helper: {
+          label: string;
+          note: string;
+          action: string;
+          into: string;
+        } | null;
+      } | null;
+      act: {
+        action: string;
+        fixed: {
+          [k: string]: string | undefined;
+        };
+        confirm: string | null;
+      } | null;
+      link: string | null;
+    }[];
+    sections: {
+      title: string | null;
+      note: string | null;
+      empty: string | null;
+      rows: {
+        key: string;
+        title: string;
+        lines: string[];
+        tags: {
+          text: string;
+          tone: "plain" | "good" | "warn" | "bad" | "__unknown__";
+        }[];
+        bar: {
+          share: number;
+          mark: number | null;
+        } | null;
+        buttons: {
+          label: string;
+          tone: "main" | "plain" | "danger" | "__unknown__";
+          go: {
+            screen: string;
+            id: string | null;
+          } | null;
+          form: {
+            title: string;
+            note: string | null;
+            submit: string;
+            action: string;
+            fixed: {
+              [k: string]: string | undefined;
+            };
+            fields: {
+              key: string;
+              label: string;
+              hint: string | null;
+              kind:
+                | "text"
+                | "long"
+                | "number"
+                | "email"
+                | "phone"
+                | "link"
+                | "date"
+                | "time"
+                | "choice"
+                | "tick"
+                | "people"
+                | "__unknown__";
+              value: string;
+              needed: boolean;
+              max: number | null;
+              options: {
+                value: string;
+                label: string;
+              }[];
+              when: {
+                key: string;
+                is: string[];
+              } | null;
+            }[];
+            next: string | null;
+            helper: {
+              label: string;
+              note: string;
+              action: string;
+              into: string;
+            } | null;
+          } | null;
+          act: {
+            action: string;
+            fixed: {
+              [k: string]: string | undefined;
+            };
+            confirm: string | null;
+          } | null;
+          link: string | null;
+        }[];
+      }[];
+      buttons: {
+        label: string;
+        tone: "main" | "plain" | "danger" | "__unknown__";
+        go: {
+          screen: string;
+          id: string | null;
+        } | null;
+        form: {
+          title: string;
+          note: string | null;
+          submit: string;
+          action: string;
+          fixed: {
+            [k: string]: string | undefined;
+          };
+          fields: {
+            key: string;
+            label: string;
+            hint: string | null;
+            kind:
+              | "text"
+              | "long"
+              | "number"
+              | "email"
+              | "phone"
+              | "link"
+              | "date"
+              | "time"
+              | "choice"
+              | "tick"
+              | "people"
+              | "__unknown__";
+            value: string;
+            needed: boolean;
+            max: number | null;
+            options: {
+              value: string;
+              label: string;
+            }[];
+            when: {
+              key: string;
+              is: string[];
+            } | null;
+          }[];
+          next: string | null;
+          helper: {
+            label: string;
+            note: string;
+            action: string;
+            into: string;
+          } | null;
+        } | null;
+        act: {
+          action: string;
+          fixed: {
+            [k: string]: string | undefined;
+          };
+          confirm: string | null;
+        } | null;
+        link: string | null;
+      }[];
+    }[];
+  } | null;
+}
+/** One screen of Video and numbers, described for the phone to draw: a family's permission, video and tracker numbers, a team's, or a club's settings. `waiting` counts the questions the caller hasn't answered, and `show` says whether to offer the way in. With only `home` asked for as a check, `screen` is left out by setting `check` */
+export function getMediaScreen(input: GetMediaScreenInput): Promise<GetMediaScreenOutput> {
+  return api.get<GetMediaScreenOutput>(`/api/public/media` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"screen":{"anyOf":{"object":{"props":{"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}},"sections":{"items":{"props":{"rows":{"items":{"props":{"tags":{"items":{"props":{"tone":{"enum":["plain","good","warn","bad"]}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}}}}}}}}) as GetMediaScreenOutput);
 }
 
 export interface GetMedicalSummaryInput {
@@ -3213,11 +3469,12 @@ export interface SaveClubInput {
   name: string;
   level: "grassroots_junior" | "amateur_professional";
   referenceNumber?: string;
+  nation?: "scotland" | "england" | "wales" | "northern_ireland";
 }
 export interface SaveClubOutput {
   id: string;
 }
-/** Creates a club, whose creator becomes its admin, or changes a club's name, level or reference number */
+/** Creates a club, whose creator becomes its admin, or changes a club's name, level, nation or reference number */
 export function saveClub(input: SaveClubInput): Promise<SaveClubOutput> {
   return api.post<SaveClubOutput>(`/api/public/clubs`, input);
 }

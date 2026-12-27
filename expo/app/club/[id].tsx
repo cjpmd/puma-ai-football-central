@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { clubProblem } from "@/components/ClubSetup";
 import { MenuButton, SegmentedControl } from "@/components/native";
+import { NationChoice, type ClubNation } from "@/components/NationChoice";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -52,6 +53,7 @@ export default function ClubScreen() {
   const [failed, setFailed] = useState<"error" | "unavailable" | "member" | null>(null);
   const [name, setName] = useState("");
   const [level, setLevel] = useState<Level>("grassroots_junior");
+  const [nation, setNation] = useState<ClubNation | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -62,6 +64,7 @@ export default function ClubScreen() {
   const take = useCallback((next: GetClubOutput) => {
     setClub(next);
     setName(next.name);
+    setNation((next.nation ?? null) as ClubNation | null);
     setLevel(next.level === "amateur_professional" ? "amateur_professional" : "grassroots_junior");
   }, []);
   const load = useCallback(async () => {
@@ -105,7 +108,7 @@ export default function ClubScreen() {
   const saveDetails = async () => {
     setBusy(true);
     try {
-      await saveClub({ id, name, level, ...(club?.referenceNumber ? { referenceNumber: club.referenceNumber } : {}) });
+      await saveClub({ id, name, level, ...(nation ? { nation } : {}), ...(club?.referenceNumber ? { referenceNumber: club.referenceNumber } : {}) });
       await load();
       toast.show({ message: "Club details saved" });
     } catch (error) {
@@ -129,7 +132,7 @@ export default function ClubScreen() {
     );
   }
 
-  const changed = name.trim() !== club.name || level !== club.level;
+  const changed = name.trim() !== club.name || level !== club.level || nation !== (club.nation ?? null);
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
@@ -276,6 +279,7 @@ export default function ClubScreen() {
                 onChange={setLevel}
               />
             </View>
+            <View className="mt-item"><NationChoice value={nation} onChange={setNation} /></View>
             <Button className="mt-item min-h-[52px]" disabled={busy || !changed || !name.trim()} accessibilityState={{ disabled: busy || !changed || !name.trim() }} onPress={() => void saveDetails()}>
               {busy ? "Saving…" : "Save club details"}
             </Button>

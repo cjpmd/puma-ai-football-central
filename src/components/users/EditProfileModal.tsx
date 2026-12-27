@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Link } from '@/lib/router-compat';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -82,7 +83,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
           
         const { data: clubRoles } = await supabase
           .from('user_clubs')
-          .select('role, clubs(name)')
+          .select('role, clubs!user_clubs_club_id_fkey(name)')
           .eq('user_id', profile.id);
           
         setUserRoles({ 
@@ -457,6 +458,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
                     }}
                   >
                     Sign Out
+                  </Button>
+                  <Button asChild variant="ghost" className="mt-2 w-full text-muted-foreground">
+                    <Link to="/delete-account" onClick={onClose}>Delete account</Link>
                   </Button>
                 </div>
               </div>

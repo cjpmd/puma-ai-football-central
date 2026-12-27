@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { nations } from "@/lib/nations";
 import { loadCaller } from "@/lib/phone-data.server";
 import { canManageClub, clubRoleWord } from "@/lib/phone-rules";
 
@@ -63,17 +64,19 @@ export const Route = createFileRoute("/api/public/clubs")({
       }),
       apiPost({
         name: "saveClub",
-        summary: "Creates a club, whose creator becomes its admin, or changes a club's name, level or reference number",
+        summary: "Creates a club, whose creator becomes its admin, or changes a club's name, level, nation or reference number",
         input: z.object({
           // Present to change a club, absent to create one.
           id: z.uuid().optional(),
           name: z.string().trim().min(1).max(120),
           level: z.enum(LEVELS),
           referenceNumber: z.string().trim().max(60).optional(),
+          // Decides the heading limits and playing formats. An app built before clubs had one doesn't send it.
+          nation: z.enum(nations).optional(),
         }),
         output: z.object({ id: z.uuid() }),
         handler: async ({ input, supabase }) => {
-          const fields = { name: input.name, user_group_tier: input.level, reference_number: input.referenceNumber || null };
+          const fields = { name: input.name, user_group_tier: input.level, reference_number: input.referenceNumber || null, ...(input.nation ? { nation: input.nation } : {}) };
           if (input.id) {
             const changed = await supabase.from("clubs").update(fields).eq("id", input.id).select("id");
             // A club with an academy keeps its level: the database refuses a step down and says so.

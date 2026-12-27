@@ -1,12 +1,8 @@
-import { lazy } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { Page } from "@/components/routing/Page";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-const FitnessTesting = lazy(() => import("@/pages/FitnessTesting"));
-
+/** Fitness tests are part of the academy now, under Body. */
 export const Route = createFileRoute("/fitness-testing")({
-  component: () => (
-    <ProtectedRoute><Page name="Fitness Testing"><FitnessTesting /></Page></ProtectedRoute>
-  ),
+  beforeLoad: () => {
+    throw redirect({ to: "/dashboard", replace: true });
+  },
 });

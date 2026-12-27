@@ -19,7 +19,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useClub } from "@/lib/club";
 import { dayWords, storedDay } from "@/lib/academy";
 import { SameChild } from "@/components/SameChild";
-import { useMyAcademies } from "@/lib/academy-app";
+import { MEDIA, useMediaWaiting, useMyAcademies } from "@/lib/academy-app";
 import { initials, longDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
@@ -62,6 +62,23 @@ function AcademyCard() {
   );
 }
 
+/** The way in to permission, match video and tracker numbers, for anyone whose club uses them or who runs a club or team. */
+function MediaCard() {
+  const c = useThemeColors();
+  const router = useRouter();
+  const { show, waiting } = useMediaWaiting();
+  return show ? (
+    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/academy/area", params: { academyId: MEDIA, screen: "home" } })} className="mt-stack min-h-[56px] flex-row items-center gap-item rounded-control bg-card px-item py-stack active:bg-secondary">
+      <SymbolView {...symbolProps("video")} size={24} tintColor={c.primary} />
+      <View className="flex-1">
+        <Text className="text-[17px] leading-[22px] text-foreground">Video and numbers</Text>
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">{waiting ? `${waiting} ${waiting === 1 ? "question" : "questions"} for you to answer` : "Match video, trackers and permission"}</Text>
+      </View>
+      <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+    </Pressable>
+  ) : null;
+}
+
 /** The first screen: what needs an answer, the person's players, what is coming and how the last games went. */
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -99,6 +116,7 @@ export default function HomeScreen() {
       <>
         <View className="mb-group px-margin">
           <AcademyCard />
+          <MediaCard />
         </View>
         <GettingStarted onCheck={pulled} />
       </>
@@ -245,6 +263,7 @@ export default function HomeScreen() {
         </View>
 
         <AcademyCard />
+        <MediaCard />
 
         {trips && (trips.trips.length > 0 || trips.teams.length > 0) ? (
           <Pressable

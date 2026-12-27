@@ -15,9 +15,9 @@ function Team({ team }: { team: string }) {
   const { data } = useQuery({
     queryKey: ['media', 'nation', team],
     queryFn: async () => {
-      const { data: row, error } = await supabase.from('teams').select('clubs(nation)').eq('id', team).maybeSingle();
+      const { data: row, error } = await supabase.from('teams').select('clubs!teams_club_id_fkey(nation)').eq('id', team).maybeSingle();
       if (error) throw error;
-      return nationOf((row?.clubs as { nation?: unknown } | null)?.nation);
+      return nationOf(row?.clubs?.nation);
     },
   });
   return <TeamMediaPanel key={team} team={team} nation={data ?? null} />;
