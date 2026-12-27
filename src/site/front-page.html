@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Origin Sports | Run your football team, club or academy</title>
+<meta name="description" content="Fixtures, availability, line-ups, training and player development for football teams, clubs and academies.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* The front page is for visitors. Three kinds of arrival belong in the app instead, and go to /auth, which sends anyone
+   signed in to their dashboard: links from sign-in emails, the app on a phone's home screen, and people already signed in.
+   A link to a section (/#drills) always shows this page. */
+(() => {
+  const go = () => location.replace("/auth" + location.search + location.hash);
+  const fromEmail = /(^#|&)(access_token|error|error_code)=/.test(location.hash) || /[?&](code|token_hash|error|error_code)=/.test(location.search);
+  if (fromEmail) return go();
+  if (location.hash) return;
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) return go();
+  const isSession = key => /^sb-.+-auth-token$/.test(String(key));
+  try { if (Object.keys(localStorage).some(isSession)) return go(); } catch {}
+  /* The app keeps its session in IndexedDB (src/lib/idbStorage.ts). Never create that database here: the app would find it empty. */
+  const root = document.documentElement, show = () => { root.style.visibility = ""; };
+  try {
+    const open = indexedDB.open("origin-sports");
+    root.style.visibility = "hidden";
+    setTimeout(show, 400);
+    open.onupgradeneeded = () => open.transaction.abort();
+    open.onerror = event => { event.preventDefault(); show(); };
+    open.onsuccess = () => {
+      const db = open.result;
+      try {
+        const keys = db.transaction("kv").objectStore("kv").getAllKeys();
+        keys.onsuccess = () => { db.close(); keys.result.some(isSession) ? go() : show(); };
+        keys.onerror = () => { db.close(); show(); };
+      } catch { db.close(); show(); }
+    };
+  } catch { show(); }
+})();
+</script>
+<link rel="canonical" href="https://puma-ai-football-central.lovable.app/">
+<meta name="theme-color" content="#120823">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Origin Sports">
+<meta property="og:url" content="https://puma-ai-football-central.lovable.app/">
+<meta property="og:title" content="Origin Sports | Run your football team, club or academy">
+<meta property="og:description" content="Fixtures, availability, line-ups, training and player development for football teams, clubs and academies.">
+<meta property="og:image" content="https://puma-ai-football-central.lovable.app/site/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/pwa-icons/apple-icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Origin Sports">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Colours and type come from the app: expo/lib/theme.ts. The app is night purple in both appearances, so this is too. */
+:root{color-scheme:dark;--bg:#120823;--card:#1e1136;--raise:#241936;--line:#3a2c52;--board:#2c1a4d;--ink:#f4eefb;--mute:#b9a9d4;--lilac:#bc96f2;--go:#6fe3a0;--grass:#14703b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.d{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+h1,h2{text-transform:uppercase;line-height:1;font-size:clamp(38px,5.2vw,60px)}h2{font-size:clamp(34px,4.4vw,52px)}
+h3{font-size:25px;line-height:1.15}p{margin:0;max-width:62ch}a{color:inherit}svg{display:block}
+.band{padding:clamp(56px,7vw,104px) max(5vw,16px)}.in{max-width:1200px;margin:auto}
+.lead{margin-top:18px;font-size:19px;color:var(--mute)}.small{font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;border:1px solid transparent;font:700 21px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.pri{background:var(--lilac);color:#120823}.pri:hover{background:#cdaef7}.sec{background:var(--raise);border-color:#54427a;color:var(--ink)}.sec:hover{background:#33244c}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.scroll{overflow-x:auto;scrollbar-width:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Motion. Everything is in place without it: .anim is added by script only when motion is welcome, .go when a section comes into view. */
+@keyframes drop{from{transform:translateY(-90px) scale(1.7);opacity:0}60%{opacity:1}}
+@keyframes rise{from{transform:translateY(90px);opacity:0}}
+@keyframes pop{from{transform:scale(0)}65%{transform:scale(1.15)}}
+@keyframes slide{from{transform:translateX(60px);opacity:0}}
+@keyframes stamp{from{transform:scale(1.7);opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes sweep{from{transform:rotate(-400deg)}}
+@keyframes flick{0%,18%,30%{opacity:.12}12%,24%{opacity:.8}45%{opacity:1}}
+@keyframes sway{50%{transform:rotate(-5deg)}}
+@keyframes line{from{transform:translateY(26px)}}
+@keyframes flip{from{transform:rotateY(90deg)}}
+@keyframes draw{from{stroke-dashoffset:943}to{stroke-dashoffset:0}}
+.sp,.dot{transform-box:fill-box;transform-origin:50% 50%}.hand{transform-origin:80px 92px}
+.beam{transform-box:view-box;transform-origin:1330px 120px}
+.anim .hand{animation:sweep 1.1s cubic-bezier(.2,.8,.2,1)}.anim .logo:hover .hand{animation:sweep .9s cubic-bezier(.2,.8,.2,1) 1 both alternate}
+.anim .lamp{animation:flick 1.1s linear}.anim .beam{animation:flick 1.1s linear,sway 9s ease-in-out 1.1s 3}
+.anim .ph.a{animation:rise .8s cubic-bezier(.2,.8,.2,1) backwards}.anim .ph.b{animation:rise .8s cubic-bezier(.2,.8,.2,1) .15s backwards}
+.anim .sp{animation:drop .5s cubic-bezier(.2,.9,.3,1) calc(var(--i)*70ms + var(--w,0ms)) backwards}.anim #heroPitch{--w:.7s}
+.anim .watch:not(.go) :is(.sp,.bk,.kid,.goal,.gz i,.b i,.steps li,.how li){animation-play-state:paused}
+.anim h2.watch:not(.go),.anim .watch:not(.go) .pc{animation-play-state:paused}
+.anim h2.watch{animation:line .6s cubic-bezier(.2,.8,.2,1) backwards}
+.anim .bk{animation:slide .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*140ms) backwards}
+.anim .kid{animation:slide .45s cubic-bezier(.2,.8,.2,1) calc(var(--i)*90ms) backwards}
+.anim .stamp{animation:stamp .4s cubic-bezier(.2,1.4,.4,1);transform-origin:100% 50%}.anim .ask .stamp{transform-origin:0 50%}
+.anim .gz i{animation:pop .45s ease-out calc(var(--i)*110ms + .2s) backwards;translate:-50% 0;transform:none}.gz i{will-change:auto}
+.anim .wk .b i{animation:grow .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*110ms) backwards;transform-origin:0 50%}
+.anim .steps li{animation:line .5s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*110ms) backwards}
+.anim .how li{animation:line .4s cubic-bezier(.2,.8,.2,1) calc(var(--i)*50ms) backwards}
+#card{perspective:1100px}.pc{transition:transform .25s ease-out;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}.anim .pc{animation:flip .4s ease-out backwards}
+.anim .still .sp{animation:none}.anim #front svg.new{animation:pop .35s ease-out}
+.anim .app.go circle.ring{stroke-dasharray:943;animation:draw 1.6s ease-in-out}
+.btn,.store,.ways a,.seg button,.pats button,.looks button{transition:transform .15s,background .15s,border-color .15s}
+.anim :is(.btn,.store,.seg button,.pats button,.looks button,.ask button):active{transform:scale(.95)}.anim .ways a:hover{transform:translateY(-5px)}
+#reel video{transition:transform .25s}.anim #reel figure:hover video{transform:translateY(-6px)}
+</style>
+<script>
+{ const calm = matchMedia("(prefers-reduced-motion: reduce)"), set = () => document.documentElement.classList.toggle("anim", !calm.matches && "IntersectionObserver" in window); set(); calm.addEventListener("change", set); }
+</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:#120823f2;border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font:700 25px/1 "Barlow Condensed",sans-serif;margin-right:auto;white-space:nowrap}
+.logo svg{width:34px;height:34px;flex:none}
+.links{display:flex;gap:4px}.links a{flex:none;padding:10px 12px;text-decoration:none;font-size:15px;font-weight:500;color:var(--mute)}.links a:hover{color:#fff}
+.bar .btn{min-height:44px;padding:0 17px;font-size:19px}
+.links.low{display:none}
+@media(max-width:1120px){.links.up{display:none}.links.low{display:flex;padding:0 6px;border-top:1px solid var(--line)}html{scroll-padding-top:122px}}
+@media(max-width:380px){.logo{font-size:21px}.logo svg{width:28px;height:28px}.bar .btn{padding:0 12px}}
+</style>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="#top"><svg viewBox="18 0 124 154" fill="none" aria-hidden="true"><defs><linearGradient id="markG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#D9C2F6"/><stop offset="1" stop-color="#8B5BD1"/></linearGradient></defs><rect x="70" y="14" width="20" height="10" rx="3" fill="url(#markG)"/><rect x="74" y="6" width="12" height="10" rx="2" fill="url(#markG)"/><circle cx="80" cy="92" r="56" stroke="url(#markG)" stroke-width="10"/><rect x="78" y="40" width="4" height="10" rx="1.5" fill="#bc96f2"/><path class="hand" d="M80 92L116 62" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="92" r="6" fill="#fff"/></svg>Origin Sports</a>
+    <nav class="links up" aria-label="Sections"><a href="#match-day">Match day</a><a href="#players">Players</a><a href="#training">Training</a><a href="#drills">Drills</a><a href="#families">Families</a><a href="#clubs">Clubs</a><a href="#academies">Academies</a><a href="#how-to">How to</a></nav>
+    <a class="btn sec" data-go="signIn" href="#">Sign in</a>
+    <a class="btn pri" data-go="signUp" href="#">Sign up</a>
+  </div>
+  <nav class="links low scroll" aria-label="Sections"><a href="#match-day">Match day</a><a href="#players">Players</a><a href="#training">Training</a><a href="#drills">Drills</a><a href="#families">Families</a><a href="#clubs">Clubs</a><a href="#academies">Academies</a><a href="#how-to">How to</a></nav>
+</header>
+
+<style>
+.hero{position:relative;overflow:hidden;padding:clamp(40px,5vw,72px) max(5vw,16px) 0;isolation:isolate}
+.sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(24px,4vw,56px);align-items:center}
+.say{padding-bottom:max(118px,10vw)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.store{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:8px 20px 8px 15px;border-radius:14px;background:#07030f;border:1px solid #7a68a0;color:#fff;text-align:left;text-decoration:none;cursor:pointer;font:500 13px/1.2 Inter,sans-serif}
+.store:hover{background:#241936}.store b{display:block;font:700 23px/1.05 "Barlow Condensed",sans-serif}.store svg{width:24px;height:30px;flex:none}
+.phones{position:relative;height:clamp(500px,52vw,610px);max-width:560px;width:100%;margin:auto}
+.ph{position:absolute;width:min(292px,62%);aspect-ratio:292/620;border-radius:42px;background:var(--bg);border:7px solid #05020b;box-shadow:0 0 0 1.5px #6d5a92,0 30px 60px #0009;overflow:hidden}
+.ph.a{left:0;top:8px;z-index:2}.ph.b{right:0;top:74px}
+.ph.b .cap{padding:26px 16px 12px;font:700 25px/1 "Barlow Condensed",sans-serif}.ph.b .cap span{display:block;margin-top:5px;font:400 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.scr{padding:26px 16px 0;font-size:13px;line-height:1.35}.scr .who{color:var(--mute)}
+.scr .vs{font:700 53px/1 "Barlow Condensed",sans-serif;letter-spacing:-1px;margin:3px 0}
+.scr .at{display:flex;align-items:baseline;gap:9px}.scr .at b{font:700 32px/1 "Barlow Condensed",sans-serif;color:var(--lilac)}
+.ask{margin:20px 0;min-height:86px}.ask p{font-weight:600;font-size:15px;margin-bottom:9px}
+.ask div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ask button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:700 17px/1 "Barlow Condensed",sans-serif;cursor:pointer}.ask button.y{background:var(--lilac);color:#120823}
+.ask .done{display:flex;align-items:center;gap:8px;font:700 21px/1.1 "Barlow Condensed",sans-serif;color:var(--go);min-height:86px}.ask .done.no{color:var(--mute)}.ask .done button{margin-left:auto;border:0;background:none;color:var(--lilac);font:500 14px Inter,sans-serif}
+.cu{font:600 14px "Barlow Condensed",sans-serif;color:var(--mute)}
+.fx{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.fx .day{text-align:center;font:600 12px/1 "Barlow Condensed",sans-serif;color:var(--mute)}.fx .day b{display:block;font-size:24px;color:var(--ink)}.fx strong{display:block;font-size:14px}.fx em{font:700 15px "Barlow Condensed",sans-serif;color:var(--lilac)}.fx .ok{color:var(--go)}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}.say{padding-bottom:8px}.phones{height:min(150vw,560px)}}
+@media(max-width:440px){.ph{width:232px;border-radius:34px}.ph.b{right:-34px}.phones{height:480px}.scr{padding:20px 12px 0}.scr .vs{font-size:42px}.ask button{font-size:15px;padding:0 4px}.store{flex:1 1 150px;padding-right:10px}}
+</style>
+<main id="top">
+<section class="hero">
+  <svg class="sky" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="nt" x2="0" y2="1"><stop stop-color="#120823"/><stop offset="1" stop-color="#3b2168"/></linearGradient><linearGradient id="gr" x2="0" y2="1"><stop stop-color="#1c8a4b"/><stop offset="1" stop-color="#0f5a2f"/></linearGradient><linearGradient id="bm" x2="0" y2="1"><stop stop-color="#e6d6ff" stop-opacity=".34"/><stop offset="1" stop-color="#bc96f2" stop-opacity="0"/></linearGradient></defs>
+    <path fill="url(#nt)" d="M0 0h1440v800H0z"/>
+    <path d="M0 560Q360 500 720 520T1440 545V680H0Z" fill="#24123f"/><path d="M0 604Q400 566 760 580T1440 592V690H0Z" fill="#190b2f"/>
+    <path class="beam" d="M1330 120L1560 690H820Z" fill="url(#bm)"/>
+    <g fill="#0b0416"><path d="M1325 150h10v520h-10z"/><path d="M1276 88h108v66h-108z"/></g>
+    <g class="lamp" fill="#f8f1ff"><g transform="translate(1213 -31)"><circle cx="84" cy="139" r="8"/><circle cx="106" cy="139" r="8"/><circle cx="128" cy="139" r="8"/><circle cx="150" cy="139" r="8"/><circle cx="84" cy="166" r="8"/><circle cx="106" cy="166" r="8"/><circle cx="128" cy="166" r="8"/><circle cx="150" cy="166" r="8"/></g></g>
+    <path fill="#2c1a4d" d="M0 638h1440v34H0z"/><path fill="url(#gr)" d="M0 672h1440v128H0z"/>
+    <path d="M0 688h1440M620 688L560 800" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+  </svg>
+  <div class="in">
+    <div class="say">
+      <h1>Your football team, all in one place</h1>
+      <p class="lead" style="color:#d9cdec">Fixtures, availability, line-ups, training and player development. For coaches, parents, players and the people who run the club.</p>
+      <div class="row"><a class="btn pri" data-go="signUp" href="#">Create an account</a><a class="btn sec" data-go="signIn" href="#">Sign in</a></div>
+      <div class="row stores" style="margin-top:14px"></div>
+      <p class="small" style="margin-top:14px;color:#d9cdec">The phone app is on its way. You can use Origin Sports in your browser today.</p>
+    </div>
+    <div class="phones">
+      <div class="ph a"><div class="scr">
+        <div class="who">Saturday 9 January</div><div class="vs">V RIVERSIDE</div><div class="at"><b>10:30</b><span>Home at Mill Park</span></div>
+        <div class="ask" id="ask" aria-live="polite"></div>
+        <div class="cu">COMING UP</div><div id="fix"></div>
+      </div></div>
+      <div class="ph b"><div class="cap">LINE-UP<span>First half, 9-a-side</span></div><div id="heroPitch"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#videos{padding-right:0}#videos .in{max-width:none;margin-left:max(0px,calc((100vw - 1200px)/2 - 5vw))}
+.reel{display:flex;gap:18px;margin-top:34px;padding:4px max(5vw,16px) 14px 0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#54427a transparent}
+.reel figure{flex:0 0 min(262px,72vw);margin:0;scroll-snap-align:start}.reel video{display:block;width:100%;aspect-ratio:9/16;border-radius:22px;background:#1e1136;object-fit:cover}.reel figcaption{margin-top:12px;font-weight:600;line-height:1.35}.reel figcaption span{display:block;font-weight:400;font-size:15px;color:var(--mute)}
+</style>
+<section class="band" id="videos"><div class="in">
+  <h2>See it in 12 seconds</h2>
+  <div class="reel" id="reel" tabindex="0" aria-label="Short videos"></div>
+</div></section>
+
+<style>
+#match-day{background:var(--board)}
+.kit{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:44px}
+.board{background:var(--bg);border-radius:26px;overflow:hidden;padding-top:16px}
+.seg{display:flex;gap:6px;padding:0 16px 14px}.seg button{flex:1;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--raise);color:var(--ink);font:600 17px "Barlow Condensed",sans-serif;cursor:pointer}[aria-pressed=true].on,.seg [aria-pressed=true]{background:var(--lilac);color:#120823}
+.try{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:22px;align-items:center;margin:20px 0}
+.pats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pats button{padding:8px 4px 6px;border:2px solid transparent;border-radius:12px;background:#1e1136;color:var(--ink);cursor:pointer;font:500 13px/1.2 Inter,sans-serif}.pats svg{width:min(40px,80%);height:auto;margin:0 auto 5px}.pats [aria-pressed=true]{border-color:var(--lilac)}
+.sw{display:grid;gap:10px}.sw p{font-size:14px;font-weight:600}.sw div{display:flex;flex-wrap:wrap;gap:2px}.sw button{width:44px;height:44px;border-radius:50%;border:8px solid var(--board);cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 1px #fff6}.sw [aria-pressed=true]{border-width:4px;outline:2px solid #fff;outline-offset:-3px}
+.facts{display:grid;gap:0;margin:0;padding:0;list-style:none}.facts li{padding:15px 0;border-top:1px solid #ffffff2e}.facts b{display:block;font-size:18px}.facts span{color:var(--mute)}
+@media(max-width:860px){.kit{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.pats button{font-size:0}.pats svg{margin-bottom:0}.try{grid-template-columns:96px minmax(0,1fr);gap:14px}}
+</style>
+<section class="band" id="match-day"><div class="in">
+  <h2>Pick the team in your own colours</h2>
+  <p class="lead">Drag shirts into place, choose a captain and plan each period. Line-ups show the backs of your real kit, squad numbers and all. Design one here.</p>
+  <div class="kit">
+    <div class="board"><div class="seg" id="fmt" role="group" aria-label="Game format"></div><div id="kitPitch"></div></div>
+    <div>
+      <h3>Kit designer</h3>
+      <div class="try"><div id="front"></div><div class="sw" id="sw"></div></div>
+      <div class="pats" id="pats" role="group" aria-label="Shirt pattern"></div>
+      <ul class="facts" style="margin-top:32px">
+        <li><b>More than one team on the day</b><span>Give each its own line-up and its own score, for festivals and split squads.</span></li>
+        <li><b>Record it as it happens</b><span>Tap in goals, assists, saves and cards from the touchline, then finish the match report.</span></li>
+        <li><b>See the season add up</b><span>Results, attendance, appearances, captaincy and match stats, drawn from what you recorded.</span></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.pc{position:relative;width:min(330px,100%);aspect-ratio:320/480;margin:auto;color:#fff}.pc>svg{position:absolute;inset:0;width:100%;height:100%}
+.pc .t{position:absolute;left:9%;top:6%;font:700 54px/1 "Barlow Condensed",sans-serif}.pc .t span{display:block;font-size:20px;line-height:1.1;color:var(--l)}
+.pc .f{position:absolute;left:24%;top:9%;width:52%;aspect-ratio:1;border-radius:50%;border:3px solid var(--l);background:#0006;display:grid;place-items:end center;overflow:hidden}.pc .f svg{width:88%;height:auto;margin-bottom:-22%}
+.pc .n{position:absolute;inset:auto 8% 7%;text-align:center}.pc .n b{font:700 42px/1.1 "Barlow Condensed",sans-serif}.pc dl{display:flex;margin:8px 0 12px;padding-top:9px;border-top:1px solid var(--l)}.pc dl div{flex:1}.pc dt{font-size:13px;font-weight:600;color:var(--l);line-height:1.2}.pc dd{margin:0;font:700 29px/1.05 "Barlow Condensed",sans-serif}.pc .s{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.pc .s span{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:#000a}
+.looks{display:grid;grid-template-columns:repeat(6,44px);justify-content:center;gap:7px;margin-top:20px}.looks button{height:64px;padding:2px;border:2px solid transparent;border-radius:9px;background:none;cursor:pointer}.looks svg{width:100%;height:100%}.looks [aria-pressed=true]{border-color:#fff}
+@media(max-width:780px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="players"><div class="in two">
+  <div>
+    <h2>Every player gets their own card</h2>
+    <p class="lead">Photo, number, positions and up to three play styles, in a look they choose.</p>
+    <ul class="facts" style="margin-top:30px">
+      <li><b>Development you can follow</b><span>Coaches set attributes, objectives and comments. Families see their own child's progress.</span></li>
+      <li><b>Rate what matters to your team</b><span>Switch off attributes you don't use and add your own.</span></li>
+      <li><b>Cards are optional</b><span>Turn them off and everyone has a plain profile instead.</span></li>
+      <li><b>Names kept private</b><span>Each team decides whether first names or full names are shown.</span></li>
+    </ul>
+  </div>
+  <div><div id="card"></div><div class="looks" id="looks" role="group" aria-label="Card design"></div><p class="small" style="text-align:center;margin:12px auto 0">Players, teams and fixtures on this page are examples.</p></div>
+</div></section>
+
+<style>
+#training{background:var(--grass)}#training .lead,#training .facts span{color:#dcf5e6}
+.plan{background:var(--bg);border-radius:26px;padding:26px clamp(18px,3vw,32px)}.plan .hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.bk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;margin-top:12px}.bk>b{font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--lilac);padding-top:12px;text-align:right}.bk div{background:var(--raise);border-radius:12px;padding:11px 15px;min-height:var(--h);line-height:1.35}.bk span{display:block;font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="training"><div class="in two">
+  <div class="plan"><div class="hd"><h3>Tuesday session, under 13s</h3><span class="small">Minutes</span></div><div id="plan"></div></div>
+  <div>
+    <h2>Turn up with the session ready</h2>
+    <p class="lead">Build a plan from the drill library, with an aim, timings and intensity.</p>
+    <ul class="facts" style="margin-top:30px">
+      <li><b>Search and watch drills</b><span>Find them by name or subject, watch them move, then add them to the plan.</span></li>
+      <li><b>Plans for one player</b><span>Two to eight weeks of sessions for home or the pitch, shared with their family.</span></li>
+      <li><b>Heading practice by age</b><span>A warning shows when a session goes past Scottish FA guidance for the age group.</span></li>
+      <li><b>Warm-ups counted</b><span>Tick off FIFA's 11+, the 11+ Kids or your own, and see how often it's done.</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<style>
+#drills{background:var(--bg)}
+.dr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center;margin-top:40px}
+.screen{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden}
+.screen .seg{padding:14px 14px 12px;flex-wrap:wrap}.screen .seg button{flex:1 1 130px;line-height:1.1;padding:6px 8px}
+.turf{background:#1c4a2a}.turf svg{width:100%;height:100%}#bigDrill{aspect-ratio:8/5.4}
+.under{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:center;padding:16px 18px 18px}.under p{min-height:52px;font-weight:600;line-height:1.35}.under p span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.under div{display:flex;gap:8px}.under .btn{min-height:46px;padding:0 18px;font-size:19px}
+.make{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px;padding:0;list-style:none;counter-reset:m}.make .turf{border-radius:20px;overflow:hidden;aspect-ratio:3/2}.make h4{margin:16px 0 0;font-size:19px}.make p{margin-top:3px;color:var(--mute);font-size:16px}
+.many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}.many figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}.many .turf{aspect-ratio:8/5.6}.many figcaption{padding:12px 16px 15px;font-weight:600;line-height:1.3}.many figcaption span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+#drills .sub h3{font-size:clamp(28px,3vw,36px)}#drills .sub>p{color:var(--mute)}
+@media(max-width:900px){.dr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.make{grid-template-columns:minmax(0,1fr);gap:26px}.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.many figcaption{padding:10px 12px 12px;font-size:15px}.under{grid-template-columns:minmax(0,1fr)}.under .btn{flex:1}}
+</style>
+<section class="band" id="drills"><div class="in">
+  <h2>Draw a drill, then press play</h2>
+  <p class="lead">The Drill Builder turns your idea into a moving picture, so players see what you mean before they try it.</p>
+  <div class="dr">
+    <div class="screen">
+      <div class="seg" id="pickDrill" role="group" aria-label="Choose a drill to watch"></div>
+      <div class="turf" id="bigDrill"></div>
+      <div class="under"><p id="says"></p><div><button class="btn pri" id="drillPlay">Pause</button><button class="btn sec" id="drillView">From the touchline</button></div></div>
+    </div>
+    <ul class="facts">
+      <li><b>Set it up, then add moves</b><span>In each move, drag players to where they finish. Origin works out the rest.</span></li>
+      <li><b>Drop the ball on a player to pass</b><span>Change their run later and the pass still finds them.</span></li>
+      <li><b>Drawn to size</b><span>Every area, run and pass is in metres, so you know how far apart to put the cones.</span></li>
+      <li><b>Straight into your session</b><span>Draw a drill without leaving the plan. Origin counts the balls, bibs and cones you'll need.</span></li>
+      <li><b>On paper, too</b><span>Print the plan with a diagram for every move and your coaching points.</span></li>
+    </ul>
+  </div>
+
+  <div class="sub"><h3>Three steps to a moving drill</h3>
+    <ol class="make">
+      <li><div class="turf" data-step="0"></div><h4>1. Set it up</h4><p>Tap to put down players, balls, cones, goals and marked areas.</p></li>
+      <li><div class="turf" data-step="1"></div><h4>2. Show the movement</h4><p>Drag a player to make a run. Drag the ball to make a pass.</p></li>
+      <li><div class="turf" data-step="2"></div><h4>3. Press play</h4><p>Watch it from above or from the touchline, and slow it down when you need to.</p></li>
+    </ol>
+  </div>
+
+  <div class="sub"><h3>30 drills ready to use</h3><p>From first dribbles at five to adult football, and from 4-a-side to 11-a-side. Each comes with a set-up, coaching points, and easier and harder versions. Use one as it is or change it.</p>
+    <div class="many" id="many"></div>
+    <p class="small" style="margin-top:16px">Drills you save can be found by other coaches on Origin. They show shirt numbers, never names.</p>
+  </div>
+</div></section>
+
+<style>
+#families{background:var(--lilac);color:#120823}#families .lead,#families .facts span{color:#35204f}#families .facts li{border-color:#12082355}
+.fam{background:var(--bg);color:var(--ink);border-radius:26px;padding:20px clamp(16px,3vw,28px)}.fam .seg{padding:0 0 10px}.kid{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.kid strong{display:block;line-height:1.3}.kid span{font-size:14px;color:var(--mute)}.kid em{font:700 18px "Barlow Condensed",sans-serif;color:var(--lilac)}.rep{min-width:78px;min-height:44px;border-radius:11px;border:0;background:var(--lilac);color:#120823;font:700 18px "Barlow Condensed",sans-serif;cursor:pointer}.rep.ok{background:none;color:var(--go)}
+#kids{min-height:330px}
+</style>
+<section class="band" id="families"><div class="in two">
+  <div>
+    <h2>One home for the whole family</h2>
+    <p class="lead">See what every child has on this week, even when they play for different teams or clubs.</p>
+    <ul class="facts" style="margin-top:30px">
+      <li><b>Reply in one tap</b><span>Going or can't make it, for each child by name.</span></li>
+      <li><b>One child, several teams</b><span>Link their records and Origin warns you when two teams want them at the same time.</span></li>
+      <li><b>You decide what's shared</b><span>Each team keeps its own records. Match minutes and heading practice are shared between teams only if you agree.</span></li>
+    </ul>
+  </div>
+  <div class="fam"><div class="seg" id="who" role="group" aria-label="Show"></div><div id="kids"></div></div>
+</div></section>
+
+<style>
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin-top:44px}.trio p{margin-top:8px;color:var(--mute);font-size:16px}.trio>div{border-top:3px solid var(--lilac);padding-top:16px}
+@media(max-width:860px){.trio{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.trio{grid-template-columns:minmax(0,1fr);gap:26px}}
+</style>
+<section class="band" id="clubs"><div class="in">
+  <h2>Everything off the pitch, too</h2>
+  <p class="lead">Teams join a club with its serial number. The people who run it get one view across all of them.</p>
+  <div class="trio">
+    <div><h3>Teams and year groups</h3><p>Set playing formats and player limits, split a squad in two and see the club in numbers.</p></div>
+    <div><h3>Pitches and halls</h3><p>Add your facilities, book them for matches and training, and see what's taken.</p></div>
+    <div><h3>Kit and equipment</h3><p>Collect sizes ready for an order, record who has been given what and keep track of balls, bibs and cones.</p></div>
+    <div><h3>One calendar</h3><p>Fixtures, friendlies, tournaments, festivals and training. Repeat them weekly, fortnightly or monthly.</p></div>
+    <div><h3>Trips away</h3><p>Day plans, rooms, adults going, head counts and a printed trip pack. Families give contacts, health and food details in one reply.</p></div>
+    <div><h3>Staff and roles</h3><p>Approve coaches who ask to join, and name the club's admin, chair and secretary.</p></div>
+  </div>
+</div></section>
+
+<style>
+#academies{background:var(--board)}#academies h3{font-size:clamp(28px,3vw,36px)}#academies h4{margin:0;font-size:18px;line-height:1.3}
+.sub{margin-top:clamp(64px,7vw,100px)}.sub>p,.side>p{margin-top:12px;color:#cbbce4}
+.rec{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:center;margin-top:44px}
+.sheet{background:var(--bg);border-radius:26px;padding:clamp(18px,2.6vw,30px)}.sheet .hd{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:center;padding-bottom:16px}.sheet .hd b{font:700 32px/1 "Barlow Condensed",sans-serif;display:block}
+.chg{background:var(--lilac);color:#120823;border-radius:12px;padding:11px 15px;margin-bottom:6px;font-size:15px;line-height:1.4}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4}.goal span{font-size:14px;color:var(--mute)}.goal em{font:700 18px "Barlow Condensed",sans-serif;color:var(--lilac)}.goal em.ok{color:var(--go)}
+.note{margin-top:16px;font-size:15px;line-height:1.45}.note span{display:block;font-size:14px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;margin:34px 0 0;padding:0}.steps li{background:var(--bg);border-radius:18px;padding:20px}.steps p{margin-top:6px;font-size:16px;color:var(--mute)}
+.steps li:last-child{background:var(--lilac);color:#120823}.steps li:last-child p{color:#35204f}
+.areas{margin-top:34px}.areas>div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px 36px;padding:28px 0;border-top:1px solid #ffffff2e}.areas h3{color:var(--lilac)}
+.areas ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px;list-style:none;margin:0;padding:0}.areas li p{margin-top:3px;color:#cbbce4;font-size:16px}
+.vis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:34px}.vis h4{font-size:20px}.vis .sheet>p{margin-top:6px;font-size:15px;color:var(--mute)}
+.gz{position:relative;height:262px;margin-top:22px;display:grid;grid-template-columns:25fr 55fr 20fr;border-radius:14px;overflow:hidden;font-size:13px;line-height:1.3;font-weight:600}.gz>div{padding:10px 9px}.gz>div:nth-child(1){background:#33244c}.gz>div:nth-child(2){background:#5b2ea6}.gz>div:nth-child(3){background:#33244c}
+.gz i{position:absolute;font-style:normal;transform:translateX(-50%);text-align:center;font-size:13px}.gz i::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#fff;margin:0 auto 2px}
+.wk{margin-top:16px}.wk .r{display:grid;grid-template-columns:58px minmax(0,1fr) 50px;gap:10px;align-items:center;margin-top:12px;font-size:15px;font-weight:600}.wk .b{display:flex;gap:2px;height:34px;border-radius:8px;overflow:hidden}.wk .b i{display:block}.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:20px;font-size:14px;color:var(--mute)}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.see{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px)}.see dl{margin:0;border-bottom:1px solid #ffffff2e}.see dl div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:4px 24px;padding:15px 0;border-top:1px solid #ffffff2e}.see dt{font-weight:600}.see dd{margin:0;color:#cbbce4}
+.prom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,56px);margin-top:34px}.prom p{color:#cbbce4;font-size:16px;margin-top:4px}
+@media(max-width:900px){.rec,.see{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.areas>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.vis,.prom,.steps,.areas ul,.see dl div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="academies"><div class="in">
+  <h2>For academies, the whole player</h2>
+  <p class="lead">Football, growth, school and wellbeing in one development record. Built around Club Academy Scotland, for every member of academy staff and every family.</p>
+
+  <div class="rec">
+    <div class="sheet" id="record"></div>
+    <div class="side">
+      <h3>One record per player</h3>
+      <p>Goals cover the technical, tactical, physical, psychological and social sides of the game. Notes and clips attach to the goal they're about.</p>
+      <ul class="facts" style="margin-top:24px">
+        <li><b>Choose who reads each note</b><span>Player and family, staff only, or physio only.</span></li>
+        <li><b>Change a player's training</b><span>Coaches and the family see what to do differently and until when, not the injury behind it.</span></li>
+        <li><b>A list before every session</b><span>Coaches see whose training has changed before they start.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sub"><h3>Reviews everyone has a say in</h3>
+    <ol class="steps">
+      <li><h4>Plan it</h4><p>Set the date and place, and invite a parent. Overdue reviews are flagged.</p></li>
+      <li><h4>Gather views</h4><p>The player, a parent, the coach and the physio can each add theirs before the meeting.</p></li>
+      <li><h4>Agree it</h4><p>Go through the goals together and write down what happens next.</p></li>
+      <li><h4>Sign it</h4><p>The coach signs, which fixes the words and shares them. Then the parent signs.</p></li>
+    </ol>
+  </div>
+
+  <div class="sub"><h3>Compare like with like</h3><p>Two players born in the same month can be years apart in growth. Origin shows that, so nobody is judged on size alone.</p>
+    <div class="vis">
+      <div class="sheet"><h4>Same squad, different stages</h4><p>Share of predicted adult height, under 13s</p><div class="gz" id="gz"><div>Before growth spurt</div><div>In growth spurt</div><div>After</div></div></div>
+      <div class="sheet"><h4>Time on the ball</h4><p>Hours of football in the last seven days</p><div class="wk" id="wk"></div></div>
+    </div>
+    <p class="small" style="margin-top:14px">Example players and figures. Predicted heights come from the academy's own measurements.</p>
+  </div>
+
+  <div class="sub"><h3>What each area does</h3><div class="areas" id="areas"></div></div>
+
+  <div class="sub"><h3>What players and families get</h3><p>Everything is on the same Home they use for fixtures, and only for the child who's in the academy.</p>
+    <div class="prom">
+      <div><h4>Their plan</h4><p>Goals, shared notes, the next review and reviews to sign.</p></div>
+      <div><h4>Their clips</h4><p>Moments picked by a coach, each with a question to answer.</p></div>
+      <div><h4>Getting back from injury</h4><p>The steps ahead, exercises from the physio, and a place to say how each day went.</p></div>
+      <div><h4>Practice and exams</h4><p>Log football outside the club, and add exam dates so coaches can ease training.</p></div>
+      <div><h4>A daily check-in</h4><p>Sleep, energy, soreness and mood, plus "would you like a word with someone?". A parent agrees first, and it's always a choice.</p></div>
+      <div><h4>Someone to tell</h4><p>"Report a concern" goes straight to the club's wellbeing officer.</p></div>
+    </div>
+  </div>
+
+  <div class="sub see">
+    <div class="side"><h3>Private by role</h3><p>Children's health, school and wellbeing details reach only the people who need them.</p><p>Sensitive areas stay switched off until the club records a signed data protection assessment.</p></div>
+    <dl id="see"></dl>
+  </div>
+
+  <div class="sub"><h3>Lines we won't cross</h3>
+    <div class="prom">
+      <div><h4>No rankings of children</h4><p>No overall ratings or league tables on academy screens.</p></div>
+      <div><h4>No predictions</h4><p>Nothing claims to know who will get injured or who will make it.</p></div>
+      <div><h4>No calories or weight targets</h4><p>Food guides are plain advice, shown only once a nutritionist approves them.</p></div>
+      <div><h4>No shortcuts after concussion</h4><p>No full training before 14 days without symptoms, and no match before day 21.</p></div>
+      <div><h4>No bad news by app</h4><p>Staff are told to give next season's decisions to families in person.</p></div>
+      <div><h4>No goodbye and gone</h4><p>Someone from the club keeps in touch for three years after a player leaves.</p></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:56px"><a class="btn pri" data-go="signUp" href="#">Create an account</a></div>
+</div></section>
+
+<style>
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}.ways a{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:20px;background:var(--raise);text-decoration:none;border:1px solid var(--line)}.ways a:hover{border-color:var(--lilac)}.ways h3{font-size:30px}.ways span{color:var(--mute);font-size:16px}.ways b{margin-top:auto;padding-top:14px;font:700 20px "Barlow Condensed",sans-serif;color:var(--lilac)}
+@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}}
+.app{position:relative;background:var(--grass);overflow:hidden}.app .lines{position:absolute;inset:0;width:100%;height:100%;opacity:.35}.app .in{position:relative}.app p{color:#e2f7ea}
+footer{padding:34px max(5vw,16px);border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}footer a:not(.logo){display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--mute)}
+dialog{width:min(440px,calc(100vw - 32px));border:1px solid #54427a;border-radius:24px;background:var(--card);color:var(--ink);padding:28px}dialog::backdrop{background:#05020bcc}dialog h2{font-size:34px}dialog p{margin-top:12px;color:var(--mute)}
+</style>
+<section class="band" id="start"><div class="in">
+  <h2>How do you want to start?</h2>
+  <p class="lead">Create an account with your name and email, then choose.</p>
+  <div class="ways">
+    <a data-go="signUp" href="#"><h3>Join a team</h3><span>For parents, players and coaches. Use the code from your team.</span><b>Sign up to join</b></a>
+    <a data-go="signUp" href="#"><h3>Start a team</h3><span>You become its manager and can add players straight away.</span><b>Sign up to start a team</b></a>
+    <a data-go="signUp" href="#"><h3>Start a club</h3><span>Bring several teams together under one club.</span><b>Sign up to start a club</b></a>
+  </div>
+</div></section>
+
+<style>
+#how-to{background:var(--board)}#how-to .seg{padding:0;margin-top:34px;flex-wrap:wrap}#how-to .seg button{flex:1 1 150px;min-height:52px;font-size:20px}
+.how{list-style:none;margin:20px 0 0;padding:0;counter-reset:n;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.how li{counter-increment:n;display:grid;grid-template-rows:auto 1fr;grid-template-columns:46px minmax(0,1fr);gap:0 16px;background:var(--bg);border-radius:20px;padding:22px}.how li::before{content:counter(n);grid-row:1/3;font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--lilac)}.how h3{font-size:25px}.how p{margin-top:5px;color:#cbbce4;font-size:16px}.how b{color:#fff;font-weight:600}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="how-to"><div class="in">
+  <h2>How to use Origin Sports</h2>
+  <p class="lead">Choose who you are. These steps are for the web version. On a computer, <b>Squad</b> is called Players and <b>Matches</b> is called Calendar.</p>
+  <div class="seg" id="role" role="group" aria-label="Who you are"></div>
+  <ol class="how" id="how" aria-live="polite"></ol>
+</div></section>
+
+<section class="band app" id="app">
+  <svg class="lines" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M1080-20V480"/><circle class="ring" cx="1080" cy="230" r="150"/><circle cx="1080" cy="230" r="5" fill="#fff"/></svg>
+  <div class="in"><h2>Coming to your phone</h2><p class="lead">The iPhone and Android app adds fixture reminders and keeps fixtures and trip plans to hand when there's no signal. Your account will work on both.</p><div class="row stores"></div></div>
+</section>
+</main>
+
+<footer><div class="in"><a class="logo" href="#top">Origin Sports</a><a data-go="signIn" href="#">Sign in</a><a data-go="signUp" href="#">Sign up</a><a data-go="privacy" href="#">Privacy policy</a></div></footer>
+
+<dialog id="soon" aria-labelledby="soonT"><h2 id="soonT">Not in the store yet</h2><p id="soonP"></p><div class="row"><a class="btn pri" data-go="signUp" href="#">Sign up on the web</a><button class="btn sec" id="shut">Close</button></div></dialog>
+
+<script>
+/* ---- Change these when things move ----
+   Paste a store address between the quotes and that button becomes a real download link. */
+const LINKS = {
+  signIn: "/auth",
+  signUp: "/auth?view=sign-up",
+  privacy: "/privacy",
+  appStore: "",
+  googlePlay: "",
+};
+</script>
+<script>
+/* The app's own shirt, pitch and card drawing (expo/lib/shirt.ts, pitch.ts, playerCard.ts). */
+var Origin = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // entry.ts
+  var entry_exports = {};
+  __export(entry_exports, {
+    BODY_FOLDS: () => BODY_FOLDS,
+    CAPTION_HEIGHT: () => CAPTION_HEIGHT,
+    CARD_LOOKS: () => CARD_LOOKS,
+    HEM: () => HEM,
+    MIRROR: () => MIRROR,
+    PITCH_HEIGHT: () => PITCH_HEIGHT,
+    PITCH_WIDTH: () => PITCH_WIDTH,
+    SHADE_ACROSS: () => SHADE_ACROSS,
+    SHADE_DOWN: () => SHADE_DOWN,
+    SHADE_SLEEVE: () => SHADE_SLEEVE,
+    SHIRT_HEIGHT: () => SHIRT_HEIGHT,
+    SHIRT_WIDTH: () => SHIRT_WIDTH,
+    SLEEVE_FOLDS: () => SLEEVE_FOLDS,
+    drawShirt: () => drawShirt,
+    layoutPitch: () => layoutPitch,
+    readableOn: () => readableOn,
+    shirtNumber: () => shirtNumber,
+    shirtWidthFor: () => shirtWidthFor
+  });
+  var SHIRT_WIDTH = 200;
+  var SHIRT_HEIGHT = 240;
+  var MIRROR = "translate(200,0) scale(-1,1)";
+  var brightness = (hex) => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  };
+  var readableOn = (hex) => brightness(hex) > 0.55 ? "#000000" : "#ffffff";
+  var box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+  var across = (xs, w) => xs.map((x) => box(x, 0, w, SHIRT_HEIGHT)).join("");
+  function patternPath(pattern, back) {
+    switch (pattern) {
+      case "stripes":
+        return across([55.5, 77.5, 111.5, 133.5], 11);
+      case "pinstripes":
+        return across([53.2, 64.7, 76.2, 87.7, 99.2, 110.7, 122.2, 133.7, 145.2], 1.6);
+      case "hoops":
+        return [44, 80, 116, 152, 188].map((y) => `M30 ${y}Q100 ${y + 9} 170 ${y}v18Q100 ${y + 27} 30 ${y + 18}Z`).join("");
+      case "halves":
+        return box(100, 0, 70, SHIRT_HEIGHT);
+      case "sash":
+        return back ? "M160 22V62L40 190V150Z" : "M40 22V62L160 190V150Z";
+      case "band":
+        return "M30 84Q100 92 170 84V118Q100 126 30 118Z";
+      case "chevron":
+        return "M30 66L100 106L170 66V92L100 132L30 92Z";
+      case "shoulders":
+        return back ? "M30 0H170V48Q100 66 30 48Z" : "M30 0H170V56Q100 78 30 56Z";
+      case "fade":
+        return box(40, 0, 120, SHIRT_HEIGHT);
+      default:
+        return "";
+    }
+  }
+  var BODY = "M74 20C62 28 50 32 40 37C46 58 51 78 51 98C50 134 47 172 46 224Q100 238 154 224C153 172 150 134 149 98C149 78 154 58 160 37C150 32 138 28 126 20";
+  var NECK = "M74 20Q100 11 126 20C120 44 80 44 74 20Z";
+  function drawShirt(design, side) {
+    const back = side === "back";
+    const plainBehind = ["solid", "pinstripes", "shoulders", "fade"].includes(design.pattern) || patternPath(design.pattern, back) === "";
+    const lost = Math.abs(brightness(design.numberColor) - brightness(design.shirtColor)) < 0.12;
+    return {
+      body: BODY + (back ? "Q100 11 74 20Z" : "C120 44 80 44 74 20Z"),
+      sleeve: design.longSleeves ? "M40 37C25 44 18 62 13 104C8 144 7 178 9 212Q21 218 33 213C36 176 44 132 51 98C51 78 46 58 40 37Z" : "M40 37C26 43 17 60 6 106Q22 119 43 117C46 109 49 103 51 98C51 78 46 58 40 37Z",
+      cuff: design.longSleeves ? "M9 204V212Q21 218 33 213L34 205Q21 210 9 204Z" : "M8 98L6 106Q22 119 43 117L46 109Q25 111 8 98Z",
+      collar: back ? "M71 22L75 19Q100 10 125 19L129 22Q100 34 71 22Z" : design.collarStyle === "v" ? "M70 22L75 19Q82 38 100 50Q118 38 125 19L130 22Q122 46 100 60Q78 46 70 22Z" : "M70 22L75 19C81 42 119 42 125 19L130 22C124 52 76 52 70 22Z",
+      neck: back ? "" : NECK,
+      crest: back ? "" : "M120 66h16v10q0 8 -8 12q-8 -4 -8 -12Z",
+      yoke: back ? "M44 42Q100 58 156 42" : "",
+      pattern: patternPath(design.pattern, back),
+      fades: design.pattern === "fade",
+      numberColor: lost ? readableOn(design.shirtColor) : design.numberColor,
+      numberOutline: plainBehind ? null : design.shirtColor
+    };
+  }
+  var BODY_FOLDS = [
+    { d: "M51 96C70 104 84 122 90 146C76 128 62 118 50 114Z", strength: 0.12 },
+    { d: "M149 96C130 104 116 122 110 146C124 128 138 118 150 114Z", strength: 0.12 },
+    { d: "M47 168C62 172 74 184 80 206C68 192 58 186 46 186Z", strength: 0.11 },
+    { d: "M153 160C138 170 126 186 122 210C134 192 144 184 154 182Z", strength: 0.1 },
+    { d: "M94 176C98 196 97 214 92 234L106 234C106 212 102 194 94 176Z", strength: 0.07 },
+    { d: "M62 40C70 62 70 88 62 100C60 80 56 60 50 42Z", light: true, strength: 0.09 }
+  ];
+  var SLEEVE_FOLDS = [
+    { d: "M50 98C40 88 32 84 20 86C32 90 40 98 44 112Z", strength: 0.16 },
+    { d: "M45 60C36 66 28 78 24 92C34 80 42 74 49 72Z", strength: 0.12 }
+  ];
+  var HEM = "M46 217Q100 231 154 217";
+  var SHADE_ACROSS = [
+    { at: 0, color: "#000000", opacity: 0.34 },
+    { at: 0.16, color: "#000000", opacity: 0.07 },
+    { at: 0.36, color: "#ffffff", opacity: 0.13 },
+    { at: 0.6, color: "#000000", opacity: 0 },
+    { at: 0.84, color: "#000000", opacity: 0.1 },
+    { at: 1, color: "#000000", opacity: 0.4 }
+  ];
+  var SHADE_DOWN = [
+    { at: 0.05, color: "#ffffff", opacity: 0.12 },
+    { at: 0.3, color: "#ffffff", opacity: 0 },
+    { at: 1, color: "#000000", opacity: 0.22 }
+  ];
+  var SHADE_SLEEVE = [
+    { at: 0, color: "#000000", opacity: 0.2 },
+    { at: 0.4, color: "#ffffff", opacity: 0.14 },
+    { at: 1, color: "#000000", opacity: 0.34 }
+  ];
+  var DIGITS = [
+    { width: 453, d: "M30 -191V-509Q30 -600 84 -656Q138 -711 226 -711Q284 -711 329 -686Q374 -661 398 -615Q423 -569 423 -509V-191Q423 -131 398 -85Q374 -39 329 -14Q284 11 226 11Q138 11 84 -44Q30 -100 30 -191ZM282 -183V-517Q282 -550 266 -570Q251 -590 226 -590Q201 -590 186 -570Q171 -550 171 -517V-183Q171 -150 186 -130Q201 -110 226 -110Q251 -110 266 -130Q282 -150 282 -183Z" },
+    { width: 284, d: "M115 -700H236Q241 -700 244 -696Q248 -693 248 -688V-12Q248 -7 244 -4Q241 0 236 0H119Q114 0 110 -4Q107 -7 107 -12V-558Q107 -562 102 -562L25 -553H23Q12 -553 12 -564L9 -650Q9 -660 18 -664L100 -697Q108 -700 115 -700Z" },
+    { width: 438, d: "M200 -121H409Q414 -121 418 -118Q421 -114 421 -109V-12Q421 -7 418 -4Q414 0 409 0H39Q34 0 30 -4Q27 -7 27 -12V-113Q27 -122 32 -128Q72 -181 88 -200Q176 -313 213 -371Q267 -457 267 -516Q267 -550 254 -568Q240 -587 217 -587Q194 -587 180 -568Q166 -550 167 -521V-480Q167 -475 164 -472Q160 -468 155 -468H36Q31 -468 28 -472Q24 -475 24 -480V-527Q28 -609 83 -658Q138 -708 223 -708Q307 -708 358 -655Q410 -602 410 -515Q410 -463 394 -416Q377 -369 340 -315Q312 -274 244 -187L197 -127Q195 -125 196 -123Q197 -121 200 -121Z" },
+    { width: 436, d: "M404 -222Q404 -178 400 -147Q392 -75 344 -34Q297 8 217 8Q134 8 82 -36Q30 -80 26 -153Q23 -180 23 -211Q23 -223 35 -223H152Q164 -223 164 -211Q164 -188 167 -168Q170 -142 183 -128Q196 -113 217 -113Q237 -113 250 -127Q263 -141 267 -165Q270 -200 270 -237Q270 -284 265 -311Q261 -334 248 -346Q236 -359 217 -359Q202 -359 187 -346Q181 -342 179 -342Q175 -342 170 -347L110 -408Q106 -412 106 -417Q106 -421 109 -425L230 -574Q232 -576 231 -578Q230 -580 227 -580H47Q42 -580 38 -584Q35 -587 35 -592V-688Q35 -693 38 -696Q42 -700 47 -700H391Q396 -700 400 -696Q403 -693 403 -688V-588Q403 -580 398 -573L286 -432Q285 -430 285 -428Q285 -426 287 -426Q331 -422 362 -386Q392 -350 399 -296Q404 -258 404 -222Z" },
+    { width: 484, d: "M470 -292V-189Q470 -184 466 -180Q463 -177 458 -177H427Q422 -177 422 -172V-12Q422 -7 418 -4Q415 0 410 0H293Q288 0 284 -4Q281 -7 281 -12V-172Q281 -177 276 -177H26Q21 -177 18 -180Q14 -184 14 -189V-271Q14 -280 16 -286L149 -690Q152 -700 162 -700H289Q295 -700 298 -696Q301 -693 299 -686L179 -310Q178 -304 183 -304H276Q281 -304 281 -309V-413Q281 -418 284 -422Q288 -425 293 -425H410Q415 -425 418 -422Q422 -418 422 -413V-309Q422 -304 427 -304H458Q463 -304 466 -300Q470 -297 470 -292Z" },
+    { width: 439, d: "M416 -218Q416 -185 413 -155Q409 -78 358 -35Q308 8 223 8Q143 8 94 -32Q45 -72 35 -151L32 -179Q32 -191 44 -191H161Q173 -191 174 -179Q174 -173 176 -163Q185 -113 223 -113Q243 -113 256 -126Q268 -140 272 -164Q275 -190 275 -219Q275 -240 271 -270Q267 -293 254 -305Q242 -317 223 -317Q185 -317 174 -282Q171 -271 161 -271H43Q38 -271 34 -274Q31 -278 31 -283V-688Q31 -693 34 -696Q38 -700 43 -700H396Q401 -700 404 -696Q408 -693 408 -688V-591Q408 -586 404 -582Q401 -579 396 -579H177Q172 -579 172 -574V-406Q172 -403 174 -402Q176 -401 178 -404Q195 -421 218 -430Q241 -439 267 -439Q331 -439 370 -397Q408 -355 412 -280Q416 -242 416 -218Z" },
+    { width: 440, d: "M417 -218Q417 -196 415 -158Q412 -79 361 -36Q310 8 225 8Q145 8 96 -32Q46 -72 37 -151Q33 -172 33 -206L31 -529Q31 -611 84 -660Q136 -708 223 -708Q304 -708 356 -659Q407 -610 407 -529V-499Q407 -494 404 -490Q400 -487 395 -487H278Q273 -487 270 -490Q266 -494 266 -499V-521Q266 -548 253 -566Q240 -584 223 -584Q201 -584 187 -566Q173 -549 173 -521V-420Q173 -417 175 -416Q177 -416 179 -418Q212 -446 254 -446Q324 -446 366 -400Q409 -354 413 -277Q417 -253 417 -218ZM274 -228Q274 -255 270 -290Q267 -313 255 -326Q243 -339 224 -339Q204 -339 192 -326Q179 -312 176 -288Q173 -249 173 -228Q173 -204 176 -166Q179 -140 192 -126Q204 -112 224 -112Q244 -112 256 -127Q269 -142 272 -169Q274 -217 274 -228Z" },
+    { width: 407, d: "M83 -14 246 -573Q248 -579 242 -579H132Q127 -579 127 -574V-539Q127 -534 124 -530Q120 -527 115 -527H25Q20 -527 16 -530Q13 -534 13 -539L14 -688Q14 -693 18 -696Q21 -700 26 -700H385Q390 -700 394 -696Q397 -693 397 -688V-586Q397 -582 395 -572L230 -10Q227 0 217 0H93Q87 0 84 -4Q81 -8 83 -14Z" },
+    { width: 440, d: "M341 -362Q374 -341 390 -303Q410 -260 410 -202Q410 -156 394 -110Q373 -55 327 -24Q281 8 220 8Q159 8 113 -23Q67 -54 46 -110Q30 -151 30 -202Q30 -258 48 -300Q62 -338 99 -361Q105 -364 99 -367Q64 -391 49 -427Q30 -471 30 -520Q30 -574 49 -613Q70 -660 116 -686Q161 -713 220 -713Q278 -713 323 -688Q368 -662 390 -614Q410 -572 410 -520Q410 -471 391 -428Q376 -392 340 -369Q336 -365 341 -362ZM169 -507Q169 -484 176 -461Q180 -441 192 -429Q203 -417 220 -417Q237 -417 249 -430Q261 -442 265 -462Q271 -482 271 -506Q271 -532 264 -550Q259 -569 248 -580Q236 -592 220 -592Q203 -592 192 -580Q180 -569 175 -548Q169 -530 169 -507ZM271 -211Q271 -241 265 -263Q260 -285 248 -298Q237 -310 220 -310Q202 -310 190 -297Q178 -284 174 -261Q169 -238 169 -213Q169 -185 173 -165Q177 -141 189 -127Q201 -113 220 -113Q239 -113 252 -128Q264 -142 267 -167Q271 -193 271 -211Z" },
+    { width: 435, d: "M212 8Q130 8 79 -40Q28 -89 28 -171V-201Q28 -206 32 -210Q35 -213 40 -213H157Q162 -213 166 -210Q169 -206 169 -201V-179Q169 -152 182 -134Q194 -116 212 -116Q234 -116 248 -134Q261 -151 261 -179V-279Q261 -282 259 -282Q257 -283 255 -281Q223 -254 181 -254Q111 -254 68 -300Q26 -346 21 -423Q18 -450 18 -482Q18 -504 20 -542Q23 -621 74 -664Q125 -708 210 -708Q290 -708 340 -668Q389 -628 398 -549Q402 -517 402 -494L403 -171Q404 -89 352 -40Q299 8 212 8ZM261 -472Q261 -509 259 -534Q256 -560 244 -574Q231 -588 211 -588Q191 -588 178 -573Q166 -558 163 -531Q161 -507 161 -472Q161 -449 164 -410Q168 -387 180 -374Q192 -361 211 -361Q230 -361 242 -374Q255 -388 259 -412Q261 -438 261 -472Z" }
+  ];
+  function shirtNumber(value) {
+    const figures = [...String(value ?? "")].flatMap((figure) => /\d/.test(figure) ? [DIGITS[Number(figure)]] : []);
+    if (figures.length === 0) return [];
+    const width = figures.reduce((sum, figure) => sum + figure.width, 0);
+    const scale = Math.min(0.098, 88 / width);
+    let x = 100 - width * scale / 2;
+    return figures.map((figure) => {
+      const placed = { d: figure.d, transform: `translate(${x.toFixed(2)},138) scale(${scale.toFixed(4)})`, scale };
+      x += figure.width * scale;
+      return placed;
+    });
+  }
+  var PITCH_WIDTH = 390;
+  var PITCH_HEIGHT = 624;
+  var CAPTION_HEIGHT = 33;
+  var TOP = 60;
+  var BOTTOM = 611;
+  var SMALLEST = 36;
+  var LINE = 4;
+  function shirtWidthFor(format, players) {
+    const named = Number.parseInt(format ?? "", 10);
+    const size = Number.isFinite(named) && named > 0 ? named : players;
+    if (size <= 4) return 112;
+    if (size === 5) return 96;
+    if (size <= 7) return 86;
+    if (size <= 9) return 76;
+    return 64;
+  }
+  var clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  function arrange(players, width) {
+    const height = width * 1.2 + CAPTION_HEIGHT;
+    const reach = width * 0.97;
+    const placed = players.map((player, index) => {
+      const middle = 46 + 5.6 * clamp(player.y, 0, 100);
+      const half = Math.min(189, 135 + 54 * (middle - 46) / 132);
+      return { index, y: player.y, x: 195 + (clamp(player.x, 0, 100) - 50) / 50 * half, top: middle - 0.62 * width };
+    });
+    const lines = [];
+    for (const one of [...placed].sort((a, b) => a.y - b.y)) {
+      const last = lines[lines.length - 1];
+      if (last && one.y - last.from <= LINE) last.members.push(one);
+      else lines.push({ from: one.y, members: [one], top: 0 });
+    }
+    for (const line of lines) {
+      const row = line.members.sort((a, b) => a.x - b.x);
+      const tight = row.some((one, i) => i > 0 && one.x - row[i - 1].x < reach + 1);
+      if (tight) {
+        const span = (reach + 1) * (row.length - 1);
+        if (span + reach > 380) return null;
+        const middle = clamp(row.reduce((sum, one) => sum + one.x, 0) / row.length, 195 - (380 - span - reach) / 2, 195 + (380 - span - reach) / 2);
+        row.forEach((one, i) => {
+          one.x = middle + (i - (row.length - 1) / 2) * (reach + 1);
+        });
+      }
+      line.top = Math.max(TOP, row.reduce((sum, one) => sum + one.top, 0) / row.length);
+    }
+    const meet = (a, b) => a.members.some((p) => b.members.some((q) => Math.abs(p.x - q.x) < reach));
+    lines.forEach((line, i) => {
+      for (const above of lines.slice(0, i)) if (meet(line, above)) line.top = Math.max(line.top, above.top + height);
+    });
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const line = lines[i];
+      line.top = Math.min(line.top, BOTTOM - height);
+      for (const below of lines.slice(i + 1)) if (meet(line, below)) line.top = Math.min(line.top, below.top - height);
+    }
+    if (lines.some((line) => line.top < TOP - 0.5)) return null;
+    const spots = [];
+    for (const line of lines) {
+      line.members.forEach((one, i) => {
+        const gaps = [line.members[i - 1], line.members[i + 1]].flatMap((other) => other ? [Math.abs(other.x - one.x)] : []);
+        const edge = 2 * Math.min(one.x, PITCH_WIDTH - one.x);
+        spots[one.index] = { x: one.x, top: line.top, caption: Math.min(edge, ...gaps.map((gap) => gap - 3), Math.max(width, 100)) };
+      });
+    }
+    return spots;
+  }
+  function layoutPitch(players, format) {
+    for (let width = shirtWidthFor(format, players.length); width > SMALLEST; width -= 2) {
+      const spots = arrange(players, width);
+      if (spots) return { width, spots };
+    }
+    return {
+      width: SMALLEST,
+      spots: players.map((player) => ({
+        x: 195 + (clamp(player.x, 6, 94) - 50) / 50 * 180,
+        top: clamp(46 + 5.6 * player.y - 22, TOP, BOTTOM - SMALLEST * 1.2 - CAPTION_HEIGHT),
+        caption: 64
+      }))
+    };
+  }
+  var CARD_LOOKS = [
+    { id: "goldBallon", name: "Gold", ground: ["#7a5410", "#2a1a04"], light: "#ffd873", metal: "#f4c95d", mark: "rays" },
+    { id: "orangeStadium", name: "Floodlight", ground: ["#b34a0a", "#331204"], light: "#ffb35c", metal: "#ff9d3d", mark: "beams" },
+    { id: "blueChampions", name: "Night blue", ground: ["#1746b8", "#071338"], light: "#7fb2ff", metal: "#6aa5ff", mark: "rings" },
+    { id: "pinkVortex", name: "Pink wave", ground: ["#b01a6d", "#330521"], light: "#ff9ad0", metal: "#ff7abf", mark: "waves" },
+    { id: "redCrystal", name: "Ruby", ground: ["#a3142b", "#2e040b"], light: "#ff96a1", metal: "#f26d7d", mark: "facets" },
+    { id: "galaxyGems", name: "Galaxy", ground: ["#5a35a8", "#140a30"], light: "#cdb4ff", metal: "#b79aff", mark: "stars" }
+  ];
+  return __toCommonJS(entry_exports);
+})();
+
+</script>
+<script>
+{
+const O = Origin, $ = id => document.getElementById(id);
+let uid = 0;
+
+document.querySelectorAll("[data-go]").forEach(a => a.href = LINKS[a.dataset.go]);
+const phone = '<svg viewBox="0 0 24 30" fill="none" stroke="#bc96f2" stroke-width="2.4" aria-hidden="true"><rect x="4" y="2" width="16" height="26" rx="4"/><path d="M10 23.5h4" stroke-linecap="round"/></svg>';
+const stores = [["appStore", "App Store", "iPhone"], ["googlePlay", "Google Play", "Android"]];
+document.querySelectorAll(".stores").forEach(box => box.innerHTML = stores.map(([key, name, kind]) => LINKS[key]
+  ? `<a class="store" href="${LINKS[key]}">${phone}<span>Get it on<b>${name}</b></span></a>`
+  : `<button class="store" data-soon="${kind}">${phone}<span>Coming soon to<b>${name}</b></span></button>`).join(""));
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-soon]");
+  if (!b) return;
+  $("soonP").textContent = `The ${b.dataset.soon} app is still being finished. Origin Sports already works in your phone's browser, and the same account will sign you in to the app.`;
+  $("soon").showModal();
+});
+$("shut").onclick = () => $("soon").close();
+
+const stops = list => list.map(s => `<stop offset="${s.at}" stop-color="${s.color}" stop-opacity="${s.opacity}"/>`).join("");
+function shirt(k, side, number, box = "") {
+  const i = "k" + uid++, s = O.drawShirt(k, side), nums = side === "back" ? O.shirtNumber(number) : [];
+  const sleeve = `<path d="${s.sleeve}" fill="${k.sleeveColor}"/><path d="${s.cuff}" fill="${k.collarColor}"/><path d="${s.sleeve}" fill="url(#${i}l)" stroke="#000" stroke-opacity=".28"/>`;
+  return `<svg ${box} viewBox="0 0 200 240" aria-hidden="true"><defs><clipPath id="${i}b"><path d="${s.body}"/></clipPath>
+<linearGradient id="${i}h" x1="46" x2="154" y1="0" y2="0" gradientUnits="userSpaceOnUse">${stops(O.SHADE_ACROSS)}</linearGradient><linearGradient id="${i}v" x1="0" x2="0" y1="0" y2="240" gradientUnits="userSpaceOnUse">${stops(O.SHADE_DOWN)}</linearGradient><linearGradient id="${i}l" x1="10" x2="52" y1="70" y2="88" gradientUnits="userSpaceOnUse">${stops(O.SHADE_SLEEVE)}</linearGradient><linearGradient id="${i}p" x1="0" x2="0" y1="40" y2="225" gradientUnits="userSpaceOnUse"><stop stop-color="${k.stripeColor}" stop-opacity="0"/><stop offset="1" stop-color="${k.stripeColor}"/></linearGradient></defs>
+<g>${sleeve}</g><g transform="${O.MIRROR}">${sleeve}</g>${s.neck ? `<path d="${s.neck}" fill="${k.shirtColor}"/><path d="${s.neck}" fill-opacity=".45"/>` : ""}
+<path d="${s.body}" fill="${k.shirtColor}"/><g clip-path="url(#${i}b)">${s.pattern ? `<path d="${s.pattern}" fill="${s.fades ? `url(#${i}p)` : k.stripeColor}"/>` : ""}${O.BODY_FOLDS.map(f => `<path d="${f.d}" fill="${f.light ? "#fff" : "#000"}" fill-opacity="${f.strength}"/>`).join("")}</g>
+<path d="${s.body}" fill="url(#${i}h)"/><path d="${s.body}" fill="url(#${i}v)" stroke="#000" stroke-opacity=".3"/><path d="${s.collar}" fill="${k.collarColor}" stroke="#000" stroke-opacity=".3"/>${s.crest ? `<path d="${s.crest}" fill="${s.numberColor}"/>` : ""}
+${s.numberOutline ? nums.map(n => `<path d="${n.d}" transform="${n.transform}" fill="${s.numberOutline}" stroke="${s.numberOutline}" stroke-width="${9 / n.scale}" stroke-linejoin="round"/>`).join("") : ""}${nums.map(n => `<path d="${n.d}" transform="${n.transform}" fill="${s.numberColor}"/>`).join("")}</svg>`;
+}
+
+/* x, y, position, name, number */
+const TEAMS = {
+  "7-a-side": [[50,93,"GK","Rory",1],[27,70,"DL","Finn",3],[73,70,"DR","Isla",2],[18,43,"ML","Noah",11],[50,46,"MC","Ava",8],[82,43,"MR","Leo",7],[50,14,"ST","Jamie",9]],
+  "9-a-side": [[50,93,"GK","Rory",1],[20,71,"DL","Finn",3],[50,73,"DC","Callum",5],[80,71,"DR","Isla",2],[14,42,"ML","Noah",11],[38,46,"MC","Ava",8],[62,46,"MC","Evie",6],[86,42,"MR","Leo",7],[50,13,"ST","Jamie",9]],
+  "11-a-side": [[50,93,"GK","Rory",1],[12,72,"DL","Finn",3],[37,74,"DC","Callum",5],[63,74,"DC","Maya",4],[88,72,"DR","Isla",2],[12,42,"ML","Noah",11],[37,45,"MC","Ava",8],[63,45,"MC","Evie",6],[88,42,"MR","Leo",7],[35,13,"ST","Jamie",9],[65,13,"ST","Ollie",10]],
+};
+const KEEPER = {shirtColor:"#ffb35c",sleeveColor:"#ff9d3d",stripeColor:"#ff9d3d",collarColor:"#120823",pattern:"solid",numberColor:"#120823",collarStyle:"crew",longSleeves:true};
+function pitch(format, kit) {
+  const list = TEAMS[format], id = "g" + uid++;
+  const { width: w, spots } = O.layoutPitch(list.map(([x, y]) => ({ x, y })), format);
+  const people = list.map(([, , pos, name, num], i) => {
+    const at = spots[i];
+    return `<g class="sp" style="--i:${i}">` + shirt(pos === "GK" ? KEEPER : kit, "back", num, `x="${at.x - w / 2}" y="${at.top}" width="${w}" height="${w * 1.2}"`)
+      + (num === 8 ? `<circle cx="${at.x - w / 2 + 9}" cy="${at.top + 9}" r="10" fill="#120823"/><text x="${at.x - w / 2 + 9}" y="${at.top + 13.5}" font-size="12">C</text>` : "")
+      + `<text x="${at.x}" y="${at.top + w * 1.2 + 14}" font-size="14">${name}</text><text x="${at.x}" y="${at.top + w * 1.2 + 27}" font-size="11" font-weight="500">${pos}</text></g>`;
+  }).join("");
+  return `<svg viewBox="0 0 390 624" width="100%" overflow="visible" role="img" aria-label="${format} line-up in the team's shirts" fill="#fff" font-family="Inter,sans-serif" font-weight="700" text-anchor="middle"><clipPath id="${id}"><path d="M52 36H338L390 170V624H0V170Z"/></clipPath>
+<path d="M52 8q0-6 6-6H332q6 0 6 6V38H52Z" fill="#2c1a4d"/><g clip-path="url(#${id})">${Array.from({ length: 10 }, (_, i) => `<rect y="${36 + i * 60}" width="390" height="60" fill="${i % 2 ? "#187a42" : "#14703b"}"/>`).join("")}</g>
+<path d="M6 614V178L60 46H330L384 178V614ZM118 46L96 108H294L272 46M152 46L143 72H247L238 46M150 108Q195 130 240 108M6 306H384M82 614L88 512H302L308 614M146 512Q195 486 244 512" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><ellipse cx="195" cy="306" rx="66" ry="46" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><path d="M160 44V12H230V44" fill="none" stroke="#fff" stroke-width="3"/>
+<g fill="#bc96f2" font-family="Barlow Condensed,sans-serif" font-size="15"><text x="106" y="25">FERNHILL</text><text x="284" y="25">FERNHILL</text></g>${people}</svg>`;
+}
+
+/* Hero phones */
+let going = null;
+const ask = $("ask");
+const drawAsk = () => ask.innerHTML = going === null
+  ? `<p>Is Jamie going?</p><div><button class="y" data-a="1">GOING</button><button data-a="0">CAN'T MAKE IT</button></div>`
+  : `<div class="done ${going ? "" : "no"}"><span class="stamp">${going ? "JAMIE IS GOING" : "JAMIE CAN'T MAKE IT"}</span><button data-a="x">Change</button></div>`;
+ask.onclick = e => { const a = e.target.dataset.a; if (a) { going = a === "x" ? null : a === "1"; drawAsk(); ask.querySelector("button").focus({ preventScroll: true }); } };
+drawAsk();
+$("fix").innerHTML = [[12,"TUE","Training","18:00 at Mill Park","Going"],[16,"SAT","v Northgate","11:00, away",""],[19,"TUE","Training","18:00 at Mill Park",""],[23,"SAT","v Lochside","10:30 at Mill Park",""]].map(([d, w, t, s, ok]) => `<div class="fx"><div class="day"><b>${d}</b>${w}</div><div><strong>${t}</strong>${s}</div><em class="${ok ? "ok" : ""}">${ok ? "GOING" : "REPLY"}</em></div>`).join("");
+
+/* Kit designer */
+const kit = {shirtColor:"#bc96f2",sleeveColor:"#5b2ea6",stripeColor:"#5b2ea6",collarColor:"#ffffff",pattern:"hoops",numberColor:"#ffffff",collarStyle:"v",longSleeves:false};
+$("heroPitch").innerHTML = pitch("9-a-side", kit);
+let format = "9-a-side";
+const COLOURS = [["#bc96f2","Lilac"],["#5b2ea6","Purple"],["#c8102e","Red"],["#1d4fbf","Blue"],["#0b1f4a","Navy"],["#ffd23f","Yellow"],["#ffffff","White"],["#15151a","Black"]];
+const PATTERNS = ["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"];
+const NAMES = { solid: "Plain", pinstripes: "Pins", shoulders: "Yoke" };
+const cap = s => NAMES[s] || s[0].toUpperCase() + s.slice(1);
+function drawKit(still) {
+  $("kitPitch").innerHTML = pitch(format, kit);
+  $("front").innerHTML = shirt(kit, "front", null, `width="100%" class="${still ? "new" : ""}"`);
+  $("kitPitch").classList.toggle("still", !!still);
+  $("fmt").innerHTML = Object.keys(TEAMS).map(f => `<button data-f="${f}" aria-pressed="${f === format}">${f}</button>`).join("");
+  $("pats").innerHTML = PATTERNS.map(p => `<button data-p="${p}" aria-label="${cap(p)}" aria-pressed="${p === kit.pattern}">${shirt({ ...kit, pattern: p }, "front")}${cap(p)}</button>`).join("");
+  $("sw").innerHTML = [["shirtColor", "Shirt"], ["stripeColor", "Pattern"], ["sleeveColor", "Sleeves"]].map(([key, label]) => `<p>${label}</p><div role="group" aria-label="${label} colour">${COLOURS.map(([c, n]) => `<button data-k="${key}" data-c="${c}" style="--c:${c}" aria-label="${n}" aria-pressed="${kit[key] === c}"></button>`).join("")}</div>`).join("");
+}
+$("match-day").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const { f, p, k, c } = b.dataset;
+  if (f) format = f; else if (p) kit.pattern = p; else if (k) { kit[k] = c; kit.numberColor = O.readableOn(kit.shirtColor); } else return;
+  drawKit(!f);
+  document.querySelector(f ? `[data-f="${f}"]` : p ? `[data-p="${p}"]` : `[data-k="${k}"][data-c="${c}"]`).focus({ preventScroll: true });
+});
+drawKit();
+
+/* Player card */
+const at = d => `${160 + 520 * Math.cos(d * Math.PI / 180)} ${165 + 520 * Math.sin(d * Math.PI / 180)}`;
+const MARKS = {
+  rays: l => Array.from({ length: 12 }, (_, i) => `<path d="M160 165L${at(i * 30)}L${at(i * 30 + 11)}Z" fill="${l}" fill-opacity="${i % 2 ? .1 : .2}"/>`).join(""),
+  beams: l => `<g fill="${l}" fill-opacity=".2"><path d="M20 0H70L250 340H150ZM300 0H250L70 340H170Z"/><path d="M130 0H190L215 340H105Z"/></g>`,
+  rings: l => [70,104,140,178,218,260].map((r, i) => `<circle cx="160" cy="165" r="${r}" fill="none" stroke="${l}" stroke-opacity="${.42 - i * .055}" stroke-width="${i % 2 ? 2 : 9}"/>`).join(""),
+  waves: l => Array.from({ length: 8 }, (_, i) => `<path d="M-20 ${i * 48 - 10}Q80 ${i * 48 - 70} 160 ${i * 48 - 10}T340 ${i * 48 - 10}" fill="none" stroke="${l}" stroke-width="14" stroke-opacity="${.08 + i % 3 * .07}"/>`).join(""),
+  facets: l => `<g fill="${l}"><path d="M0 0H130L70 110Z" fill-opacity=".16"/><path d="M130 0H320L200 150Z" fill-opacity=".2"/><path d="M70 110L200 150L110 290Z" fill-opacity=".17"/><path d="M200 150L320 170L250 310Z" fill-opacity=".15"/></g>`,
+  stars: l => Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 97 + 31) % 306 + 7}" cy="${(i * 151 + 17) % 330 + 8}" r="${.8 + (i * 7 % 5) * .55}" fill="${l}" fill-opacity="${.35 + i % 4 * .18}"/>`).join(""),
+};
+function art(k) {
+  const i = "c" + uid++, inner = "M38 11H282L309 38V442L282 469H38L11 442V38Z";
+  return `<svg viewBox="0 0 320 480" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="${i}c"><path d="${inner}"/></clipPath><linearGradient id="${i}g" x2="0" y2="1"><stop stop-color="${k.ground[0]}"/><stop offset="1" stop-color="${k.ground[1]}"/></linearGradient><linearGradient id="${i}m" x2="1" y2="1"><stop stop-color="${k.light}"/><stop offset=".45" stop-color="${k.metal}"/><stop offset=".55" stop-color="${k.ground[0]}"/><stop offset="1" stop-color="${k.light}"/></linearGradient><linearGradient id="${i}d" x2="0" y2="1"><stop stop-opacity="0"/><stop offset=".35" stop-opacity=".6"/><stop offset="1" stop-opacity=".7"/></linearGradient></defs><path d="M34 3H286L317 34V446L286 477H34L3 446V34Z" fill="url(#${i}m)"/><g clip-path="url(#${i}c)"><rect width="320" height="480" fill="url(#${i}g)"/>${MARKS[k.mark](k.light)}<rect y="230" width="320" height="250" fill="url(#${i}d)"/></g><path d="${inner}" fill="none" stroke="${k.light}" stroke-opacity=".55" stroke-width="1.5"/></svg>`;
+}
+let look = O.CARD_LOOKS[5];
+function drawCard() {
+  $("card").innerHTML = `<div class="pc" style="--l:${look.light}">${art(look)}<div class="t">9<span>ST</span><span>MR</span></div><div class="f">${shirt({ ...kit, pattern: "hoops", shirtColor: "#bc96f2", stripeColor: "#5b2ea6", sleeveColor: "#5b2ea6", numberColor: "#ffffff" }, "back", 9)}</div><div class="n"><b>JAMIE</b><dl>${[["PAC",78],["SHO",74],["PAS",66],["DRI",71],["DEF",43],["PHY",58]].map(([k, v]) => `<div><dt>${k}</dt><dd data-v="${v}">${v}</dd></div>`).join("")}</dl><div class="s"><span>Rapid</span><span>First Touch</span><span>Power Shot</span></div></div></div>`;
+  $("looks").innerHTML = O.CARD_LOOKS.map(k => `<button data-l="${k.id}" aria-label="${k.name}" aria-pressed="${k === look}">${art(k)}</button>`).join("");
+}
+$("looks").onclick = e => { const b = e.target.closest("button"); if (!b) return; look = O.CARD_LOOKS.find(k => k.id === b.dataset.l); drawCard(); document.querySelector(`[data-l="${look.id}"]`).focus({ preventScroll: true }); };
+drawCard();
+
+/* Session plan: block height follows its minutes */
+$("plan").innerHTML = [[15,"Warm-up","FIFA 11+ Kids"],[15,"Passing in threes","First touch away from pressure"],[20,"4 v 4 to small goals","High intensity"],[5,"Heading practice","Within guidance: once a week, 5 each"],[20,"Match, two teams","Try out Saturday's shape"]].map(([m, t, s], i) => `<div class="bk" style="--i:${i};--h:${Math.max(56, m * 4.4)}px"><b>${m}</b><div><strong>${t}</strong><span>${s}</span></div></div>`).join("");
+
+/* Family home */
+const PURPLE = { ...kit, pattern: "hoops", shirtColor: "#bc96f2", stripeColor: "#5b2ea6", sleeveColor: "#5b2ea6", numberColor: "#ffffff" };
+const RED = { ...PURPLE, pattern: "stripes", shirtColor: "#ffffff", stripeColor: "#c8102e", sleeveColor: "#c8102e", collarColor: "#c8102e", numberColor: "#15151a" };
+const WEEK = [["Jamie","v Riverside","Fernhill, Saturday 10:30",PURPLE,9,0],["Skye","Training","Northgate Girls, Tuesday 17:30",RED,4,1],["Jamie","Training","Fernhill, Tuesday 18:00",PURPLE,9,1],["Skye","Festival","Northgate Girls, Sunday 13:00",RED,4,0]];
+let who = "Everyone";
+function drawKids() {
+  $("who").innerHTML = ["Everyone","Jamie","Skye"].map(n => `<button data-w="${n}" aria-pressed="${n === who}">${n}</button>`).join("");
+  $("kids").innerHTML = WEEK.filter(r => who === "Everyone" || r[0] === who).map((row, i) => { const [n, t, s, k, num, ok] = row; return `<div class="kid" style="--i:${i}">${shirt(k, "back", num, 'width="50"')}<div><strong>${n}: ${t}</strong><span>${s}</span></div><button class="rep ${ok ? "ok" : ""}" data-n="${WEEK.indexOf(row)}" aria-label="${n}, ${t}: ${ok ? "going, press to change" : "press to reply going"}">${ok ? "GOING" : "REPLY"}</button></div>`; }).join("");
+}
+$("kids").onclick = e => { const b = e.target.closest(".rep"); if (!b) return; const row = WEEK[b.dataset.n]; row[5] = row[5] ? 0 : 1; b.className = "rep stamp " + (row[5] ? "ok" : ""); b.textContent = row[5] ? "GOING" : "REPLY"; b.setAttribute("aria-label", `${row[0]}, ${row[1]}: ${row[5] ? "going, press to change" : "press to reply going"}`); };
+$("who").onclick = e => { const w = e.target.dataset.w; if (w) { who = w; drawKids(); document.querySelector(`[data-w="${w}"]`).focus({ preventScroll: true }); } };
+drawKids();
+
+/* Academies */
+$("record").innerHTML = `<div class="hd">${shirt(PURPLE, "back", 6, 'width="58"')}<div><b>EVIE</b><span class="small">Under 13s, midfielder. Next review 21 January</span></div></div>
+<div class="chg"><strong>Changed training until Friday:</strong> no repeated jumping, everything else as normal.</div>`
++ [["Check over both shoulders before receiving","Tactical","On track",1],["Play forward with her left foot","Technical","Improving",0],["Give one clear call in every drill","Social","Just started",0]].map(([g, c, s, ok]) => `<div class="goal"><strong>${g}</strong><em class="${ok ? "ok" : ""}">${s}</em><span>${c}</span></div>`).join("")
++ `<p class="note"><span>Coach's note, shared with player and family</span>Turned out of pressure four times on Saturday because she had already looked. More of that.</p>`;
+/* 80% to 100% of adult height across the box */
+$("gz").insertAdjacentHTML("beforeend", [["Leo",82.5,92],["Ava",84,170],["Noah",87.5,84],["Evie",89.5,168],["Callum",91.5,100],["Maya",94,182],["Finn",97.5,120]].map(([n, p, y], i) => `<i style="--i:${i};left:${(p - 80) * 5}%;top:${y}px">${n}<br>${p}%</i>`).join(""));
+const KINDS = [["Club training","#bc96f2"],["Matches","#6fe3a0"],["At home","#ffb35c"],["School","#7fb2ff"],["Another team","#ff9ad0"]];
+$("wk").innerHTML = [["Evie",[4.5,1,1.5,1,0]],["Noah",[4.5,1.5,.5,1,2]],["Maya",[3,.5,2,0,1.5]],["Leo",[4.5,1,3,1,0]]].map(([n, v]) => { const t = v.reduce((a, b) => a + b); return `<div class="r">${n}<div class="b">${v.map((h, i) => h ? `<i style="--i:${i};width:${h * 10}%;background:${KINDS[i][1]}"></i>` : "").join("")}</div>${t} h</div>`; }).join("") + `<div class="key">${KINDS.map(([k, c]) => `<span style="--c:${c}">${k}</span>`).join("")}</div>`;
+$("areas").innerHTML = [
+  ["Today", [["Overview","Matches in the next three weeks, changed training and what needs doing."],["Staff meeting","One page per player for the whole staff, ending in actions with an owner and a date."]]],
+  ["Development", [["Playing time","Each player's share of the squad's minutes, and the positions they've played."],["Video","Linked clips tagged by position and moment, tied to a goal, with a question for the player."],["Mind skills","One at a time, such as resetting after a mistake or speaking up. The player says whether it helped."],["School and life","Exams, attendance, how school is going, and workshops from online safety to life after football."]]],
+  ["Body", [["Growth and load","Measurements, growth stage and fast growth, and training compared with the player's own usual week."],["Late developers","Birth months across the squad, mixed-age groups, and a staff-only list of players worth waiting for."],["Fitness tests","Results beside players at the same growth stage as well as the same age."],["Injuries","Six steps from rest to full training, with a plan the physio can share with the family."],["Food","Guides for normal days, before training, after matches and more."]]],
+  ["Pathway", [["Recruitment","Follow players from first seen to signed, with scouts' reports, trial matches and four checks before any trial."],["Next season","Each player's decision, the date to tell the family by, and what they need before then."],["First-team steps","Training up, loans, first-team days and debuts."],["Player passport","A printable record to take with them, without injuries, growth or staff-only notes."]]],
+  ["Wellbeing", [["Concerns","Only the wellbeing officer opens them, and every opening is logged. Case notes stay in COMET."],["Support after leaving","Reminders to get in touch at two weeks, three months, six months, then every year."]]],
+  ["Club", [["Coaches","Each coach's own plan, with observations, courses, visits and mentoring."],["Standards","Evidence for your Club Academy Scotland level and season, with an owner and an expiry date, ready to download."],["Playing down","Applications tracked, with a warning if someone is picked before approval."],["Roles and squads","Eleven staff roles, from head of academy to scout, and the squads each one works with."]]],
+].map(([g, list]) => `<div><h3>${g}</h3><ul>${list.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ul></div>`).join("");
+$("see").innerHTML = [["Physio-only notes","The physio"],["Recovery plan and check-in answers","The physio and the family. Coaches see only changed training, or that a player asked for a word"],["School notes","Education officer, wellbeing officer, head of academy and administrator"],["Exam dates","The family, and staff who work with the player"],["Fitness results","Staff. Families see only their own child's"],["Next season's decisions","Head of academy and administrator"],["Reported concerns","The wellbeing officer"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+
+/* Videos: one plays at a time */
+$("reel").innerHTML = [["families","One home for the family","Every child's replies in one place"],["matchday","Match day","Your kit, your line-up, every goal"],["players","Player cards","A card of their own"],["training","Training","A session ready before you arrive"],["drills","Drill Builder","Draw it, then press play"],["academies","Academies","Judge the player, not the height"]].map(([f, t, d]) => `<figure><video controls playsinline preload="none" poster="/site/${f}.jpg" src="/site/origin-sports-${f}.mp4" aria-label="${t}: 12-second video with music, no speech"></video><figcaption>${t}<span>${d}</span></figcaption></figure>`).join("");
+$("reel").addEventListener("play", e => document.querySelectorAll("#reel video").forEach(v => v !== e.target && v.pause()), true);
+
+/* How to: words in <b> are the labels on screen */
+const HOW = {
+  "Parents and players": [
+    ["Ask the coach for your code","Every player has two: one for their parents and one for themselves."],
+    ["Create an account","Press <b>Sign up</b> and enter your name, email and a password."],
+    ["Join the team","Choose <b>Join a team</b> and type in the code. Check the player's name is right before you confirm."],
+    ["Reply to what's coming up","On your home screen, press <b>Going</b> or <b>Can't make it</b> for each match and training session."],
+    ["Add another child","On a phone, open <b>Manage Connections</b> from the home screen, then <b>Join Team with Code</b>. Use that child's own code."],
+    ["Changed your mind?","Open the event again and change your reply. The coach sees the new one."]],
+  "Coaches": [
+    ["Start your team","Sign up, choose <b>Start a new team</b>, then give its name, age group and players a side."],
+    ["Add your players","Open <b>Squad</b> and press <b>Add Player</b>."],
+    ["Send out the codes","In <b>Squad</b>, open <b>Codes</b>. Send each family their own <b>Parent Code</b>. The <b>Team Code</b> is only for other coaches and staff, and you approve them before they join."],
+    ["Put a match or training in","Open <b>Matches</b> and create an event. Set the type, date, time and place, and repeat it if it's every week."],
+    ["Pick the team","Open the event and choose <b>Team Selection</b>. Drag shirts into place, name a captain and add periods if you rotate."],
+    ["On the day","Choose <b>Game Day</b> to record goals, assists, saves and cards. Afterwards, fill in the <b>Match Report</b>."],
+    ["Plan training","Open a training event and add drills from the <b>Drill Library</b>, or press <b>Draw a drill</b> to make your own. Give each one its minutes."],
+    ["Design your kit","Open <b>Team Settings</b>, then <b>Kit Designer</b>. Your line-ups change to match."]],
+  "Clubs and academies": [
+    ["Start your club","Sign up, choose <b>Start a club</b>, then give its name and level. Pick <b>Amateur or professional</b> if you want an academy."],
+    ["Bring your teams in","Give each team manager the club's serial number. They enter it in <b>Team Settings</b>, under <b>Club Association</b>."],
+    ["Add your places","Add pitches, halls and rooms under <b>Facilities</b> so teams can book them."],
+    ["Create an academy","On the club's page, choose <b>Create an academy</b> and set your Club Academy Scotland level."],
+    ["Add academy staff","In the academy's <b>Settings</b>, add people by email, then choose their role and squads. They need an Origin Sports account first."],
+    ["Switch on sensitive areas","Record your signed data protection assessment in <b>Settings</b>. Growth, check-ins and concerns stay off until you do."]],
+  "Put it on your phone": [
+    ["On an iPhone","Open Origin Sports in Safari and sign in. Press the share button, then <b>Add to Home Screen</b>."],
+    ["On an Android phone","Open Origin Sports in Chrome and sign in. Open the menu, then choose <b>Add to Home screen</b> or <b>Install app</b>."],
+    ["Open it from the icon","It fills the screen like an app and keeps you signed in."],
+    ["When the app arrives","Download it and sign in with the same email and password. Everything will be there."]],
+};
+let role = "Parents and players";
+function drawHow() {
+  $("role").innerHTML = Object.keys(HOW).map(n => `<button data-r="${n}" aria-pressed="${n === role}">${n}</button>`).join("");
+  $("how").innerHTML = HOW[role].map(([h, p], i) => `<li style="--i:${i}"><h3>${h}</h3><p>${p}</p></li>`).join("");
+}
+$("role").onclick = e => { const n = e.target.dataset.r; if (n) { role = n; drawHow(); document.querySelector(`[data-r="${n}"]`).focus({ preventScroll: true }); } };
+drawHow();
+
+/* Motion that needs script */
+const moving = () => document.documentElement.classList.contains("anim");
+document.querySelectorAll(".steps li").forEach((li, i) => li.style.setProperty("--i", i));
+function count() {
+  if (!moving()) return;
+  const cells = [...document.querySelectorAll("#card dd")], start = performance.now();
+  const tick = now => { const p = Math.min(1, (now - start) / 800), e = 1 - (1 - p) ** 3; cells.forEach(c => c.textContent = Math.round(c.dataset.v * e)); if (p < 1 && cells[0].isConnected) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+$("looks").addEventListener("click", e => e.target.closest("button") && count());
+$("card").addEventListener("pointermove", e => { const c = $("card").firstElementChild; if (!moving() || e.pointerType === "touch") return; const b = $("card").getBoundingClientRect(); c.style.setProperty("--ry", ((e.clientX - b.left) / b.width - .5) * 24 + "deg"); c.style.setProperty("--rx", (.5 - (e.clientY - b.top) / b.height) * 16 + "deg"); });
+$("card").addEventListener("pointerleave", () => { const c = $("card").firstElementChild; c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); });
+if ("IntersectionObserver" in window) {
+  /* Each picture waits for its own part of the page, so a long section doesn't play out of sight. */
+  const parts = document.querySelectorAll(".board, .plan, .fam, #card, .vis, .steps, #how, #app, section.band > .in > h2, .two > div > h2");
+  const seen = new IntersectionObserver(list => list.forEach(x => { if (!x.isIntersecting) return; x.target.classList.add("go"); seen.unobserve(x.target); if (x.target.id === "card") count(); }), { rootMargin: "0px 0px -12% 0px" });
+  parts.forEach(p => { p.classList.add("watch"); seen.observe(p); });
+  addEventListener("beforeprint", () => parts.forEach(p => p.classList.add("go")));
+}
+}
+</script>
+<script>
+/* The app's own drill drawing, built from expo/lib/drill-board.ts and drill-scene.ts. */
+(() => {
+  // expo/lib/drill-board.ts
+  var GOALS = {
+    small: { name: "Small", w: 2, h: 1, d: 0.8 },
+    youth: { name: "Youth", w: 4.88, h: 1.83, d: 1.4 },
+    full: { name: "Full size", w: 7.32, h: 2.44, d: 2 }
+  };
+  var tokenSize = (board) => Math.max(board.pitch.w, board.pitch.h) * 0.066;
+  var distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  var canMove = (item) => item.kind === "player" || item.kind === "ball" || item.kind === "coach";
+  var atFeet = (board, holder) => {
+    const gap = tokenSize(board) * 0.42;
+    return { x: holder.x + gap, y: holder.y + gap };
+  };
+  function settle(board, spots) {
+    for (const item of board.items) {
+      const spot = spots[item.id];
+      if (item.kind !== "ball" || !spot?.on)
+        continue;
+      const holder = spots[spot.on];
+      if (holder)
+        Object.assign(spot, atFeet(board, holder));
+      else
+        delete spot.on;
+    }
+    return spots;
+  }
+  function spotsAfter(board, done) {
+    const spots = {};
+    for (const item of board.items)
+      spots[item.id] = { x: item.x, y: item.y, on: item.kind === "ball" ? item.on : undefined };
+    settle(board, spots);
+    for (const step of board.steps.slice(0, done)) {
+      for (const [key, move] of Object.entries(step.moves))
+        if (spots[key])
+          spots[key] = { x: move.x, y: move.y, on: move.on };
+      settle(board, spots);
+    }
+    return spots;
+  }
+  function along(from, to, bend, t) {
+    const length = distance(from, to) || 1;
+    const cx = (from.x + to.x) / 2 + (to.y - from.y) / length * bend * 2;
+    const cy = (from.y + to.y) / 2 - (to.x - from.x) / length * bend * 2;
+    const u = 1 - t;
+    return { x: u * u * from.x + 2 * u * t * cx + t * t * to.x, y: u * u * from.y + 2 * u * t * cy + t * t * to.y };
+  }
+  var run = (t) => t * t * (3 - 2 * t);
+  var kick = (t) => 1 - (1 - t) ** 1.7;
+  function spotsDuring(board, index, part) {
+    const step = board.steps[index];
+    if (!step)
+      return spotsAfter(board, board.steps.length);
+    const from = spotsAfter(board, index);
+    const to = spotsAfter(board, index + 1);
+    const spots = {};
+    for (const item of board.items) {
+      const start = from[item.id];
+      const end = to[item.id];
+      const move = step.moves[item.id];
+      if (!move) {
+        spots[item.id] = { ...start };
+        continue;
+      }
+      spots[item.id] = { ...along(start, end, move.bend ?? 0, item.kind === "ball" ? kick(part) : run(part)), on: undefined };
+    }
+    return settle(board, spots);
+  }
+  var playingTime = (board) => board.steps.reduce((sum, step) => sum + step.seconds, 0);
+  function spotsAt(board, seconds) {
+    let left = seconds;
+    for (const [index, step] of board.steps.entries()) {
+      if (left < step.seconds)
+        return { spots: spotsDuring(board, index, Math.max(0, left / step.seconds)), step: index };
+      left -= step.seconds;
+    }
+    return { spots: spotsAfter(board, board.steps.length), step: Math.max(0, board.steps.length - 1) };
+  }
+  function pathsOf(board, index) {
+    const step = board.steps[index];
+    if (!step)
+      return [];
+    const from = spotsAfter(board, index);
+    const to = spotsAfter(board, index + 1);
+    const size = tokenSize(board);
+    return Object.entries(step.moves).flatMap(([key, move]) => {
+      const item = board.items.find((one) => one.id === key);
+      const start = from[key];
+      const end = to[key];
+      if (!item || !start || !end || distance(start, end) < 0.3)
+        return [];
+      const carrying = item.kind === "player" && board.items.some((ball) => ball.kind === "ball" && from[ball.id]?.on === key && !step.moves[ball.id]);
+      const kind = item.kind === "ball" ? "pass" : carrying ? "dribble" : "run";
+      const points = Array.from({ length: 41 }, (_, i) => along(start, end, move.bend ?? 0, i / 40));
+      const gap = item.kind === "ball" && !move.on ? size * 0.25 : size * 0.5;
+      const shown = points.filter((point) => distance(point, end) > gap);
+      const line = shown.length > 1 ? shown : points;
+      return [{ item: key, step: index, kind, points: kind === "dribble" ? wave(line, size * 0.13, size * 0.55) : line, middle: along(start, end, move.bend ?? 0, 0.5) }];
+    });
+  }
+  function wave(points, height, length) {
+    let travelled = 0;
+    const total = points.reduce((sum, point, i) => i ? sum + distance(points[i - 1], point) : 0, 0);
+    const waves = Math.max(1, Math.round(total * 0.82 / length));
+    const out = [];
+    for (let i = 1;i < points.length; i++) {
+      const a = points[i - 1];
+      const b = points[i];
+      const gap = distance(a, b) || 1;
+      for (let part = 0;part < 6; part++) {
+        const done = (travelled + gap * part / 6) / (total * 0.82);
+        const off = done < 1 ? Math.sin(done * waves * Math.PI * 2) * height : 0;
+        out.push({ x: a.x + (b.x - a.x) * part / 6 + (b.y - a.y) / gap * off, y: a.y + (b.y - a.y) * part / 6 - (b.x - a.x) / gap * off });
+      }
+      travelled += gap;
+    }
+    return [...out, points[points.length - 1]];
+  }
+  var playerCount = (board) => board.items.filter((item) => item.kind === "player").length;
+
+  // expo/lib/shirt.ts
+  var SHIRT_HEIGHT = 240;
+  var MIRROR = "translate(200,0) scale(-1,1)";
+  var brightness = (hex) => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  };
+  var readableOn = (hex) => brightness(hex) > 0.55 ? "#000000" : "#ffffff";
+  var box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+  var across = (xs, w) => xs.map((x) => box(x, 0, w, SHIRT_HEIGHT)).join("");
+  function patternPath(pattern, back) {
+    switch (pattern) {
+      case "stripes":
+        return across([55.5, 77.5, 111.5, 133.5], 11);
+      case "pinstripes":
+        return across([53.2, 64.7, 76.2, 87.7, 99.2, 110.7, 122.2, 133.7, 145.2], 1.6);
+      case "hoops":
+        return [44, 80, 116, 152, 188].map((y) => `M30 ${y}Q100 ${y + 9} 170 ${y}v18Q100 ${y + 27} 30 ${y + 18}Z`).join("");
+      case "halves":
+        return box(100, 0, 70, SHIRT_HEIGHT);
+      case "sash":
+        return back ? "M160 22V62L40 190V150Z" : "M40 22V62L160 190V150Z";
+      case "band":
+        return "M30 84Q100 92 170 84V118Q100 126 30 118Z";
+      case "chevron":
+        return "M30 66L100 106L170 66V92L100 132L30 92Z";
+      case "shoulders":
+        return back ? "M30 0H170V48Q100 66 30 48Z" : "M30 0H170V56Q100 78 30 56Z";
+      case "fade":
+        return box(40, 0, 120, SHIRT_HEIGHT);
+      default:
+        return "";
+    }
+  }
+  var BODY = "M74 20C62 28 50 32 40 37C46 58 51 78 51 98C50 134 47 172 46 224Q100 238 154 224C153 172 150 134 149 98C149 78 154 58 160 37C150 32 138 28 126 20";
+  var NECK = "M74 20Q100 11 126 20C120 44 80 44 74 20Z";
+  function drawShirt(design, side) {
+    const back = side === "back";
+    const plainBehind = ["solid", "pinstripes", "shoulders", "fade"].includes(design.pattern) || patternPath(design.pattern, back) === "";
+    const lost = Math.abs(brightness(design.numberColor) - brightness(design.shirtColor)) < 0.12;
+    return {
+      body: BODY + (back ? "Q100 11 74 20Z" : "C120 44 80 44 74 20Z"),
+      sleeve: design.longSleeves ? "M40 37C25 44 18 62 13 104C8 144 7 178 9 212Q21 218 33 213C36 176 44 132 51 98C51 78 46 58 40 37Z" : "M40 37C26 43 17 60 6 106Q22 119 43 117C46 109 49 103 51 98C51 78 46 58 40 37Z",
+      cuff: design.longSleeves ? "M9 204V212Q21 218 33 213L34 205Q21 210 9 204Z" : "M8 98L6 106Q22 119 43 117L46 109Q25 111 8 98Z",
+      collar: back ? "M71 22L75 19Q100 10 125 19L129 22Q100 34 71 22Z" : design.collarStyle === "v" ? "M70 22L75 19Q82 38 100 50Q118 38 125 19L130 22Q122 46 100 60Q78 46 70 22Z" : "M70 22L75 19C81 42 119 42 125 19L130 22C124 52 76 52 70 22Z",
+      neck: back ? "" : NECK,
+      crest: back ? "" : "M120 66h16v10q0 8 -8 12q-8 -4 -8 -12Z",
+      yoke: back ? "M44 42Q100 58 156 42" : "",
+      pattern: patternPath(design.pattern, back),
+      fades: design.pattern === "fade",
+      numberColor: lost ? readableOn(design.shirtColor) : design.numberColor,
+      numberOutline: plainBehind ? null : design.shirtColor
+    };
+  }
+  var DIGITS = [
+    { width: 453, d: "M30 -191V-509Q30 -600 84 -656Q138 -711 226 -711Q284 -711 329 -686Q374 -661 398 -615Q423 -569 423 -509V-191Q423 -131 398 -85Q374 -39 329 -14Q284 11 226 11Q138 11 84 -44Q30 -100 30 -191ZM282 -183V-517Q282 -550 266 -570Q251 -590 226 -590Q201 -590 186 -570Q171 -550 171 -517V-183Q171 -150 186 -130Q201 -110 226 -110Q251 -110 266 -130Q282 -150 282 -183Z" },
+    { width: 284, d: "M115 -700H236Q241 -700 244 -696Q248 -693 248 -688V-12Q248 -7 244 -4Q241 0 236 0H119Q114 0 110 -4Q107 -7 107 -12V-558Q107 -562 102 -562L25 -553H23Q12 -553 12 -564L9 -650Q9 -660 18 -664L100 -697Q108 -700 115 -700Z" },
+    { width: 438, d: "M200 -121H409Q414 -121 418 -118Q421 -114 421 -109V-12Q421 -7 418 -4Q414 0 409 0H39Q34 0 30 -4Q27 -7 27 -12V-113Q27 -122 32 -128Q72 -181 88 -200Q176 -313 213 -371Q267 -457 267 -516Q267 -550 254 -568Q240 -587 217 -587Q194 -587 180 -568Q166 -550 167 -521V-480Q167 -475 164 -472Q160 -468 155 -468H36Q31 -468 28 -472Q24 -475 24 -480V-527Q28 -609 83 -658Q138 -708 223 -708Q307 -708 358 -655Q410 -602 410 -515Q410 -463 394 -416Q377 -369 340 -315Q312 -274 244 -187L197 -127Q195 -125 196 -123Q197 -121 200 -121Z" },
+    { width: 436, d: "M404 -222Q404 -178 400 -147Q392 -75 344 -34Q297 8 217 8Q134 8 82 -36Q30 -80 26 -153Q23 -180 23 -211Q23 -223 35 -223H152Q164 -223 164 -211Q164 -188 167 -168Q170 -142 183 -128Q196 -113 217 -113Q237 -113 250 -127Q263 -141 267 -165Q270 -200 270 -237Q270 -284 265 -311Q261 -334 248 -346Q236 -359 217 -359Q202 -359 187 -346Q181 -342 179 -342Q175 -342 170 -347L110 -408Q106 -412 106 -417Q106 -421 109 -425L230 -574Q232 -576 231 -578Q230 -580 227 -580H47Q42 -580 38 -584Q35 -587 35 -592V-688Q35 -693 38 -696Q42 -700 47 -700H391Q396 -700 400 -696Q403 -693 403 -688V-588Q403 -580 398 -573L286 -432Q285 -430 285 -428Q285 -426 287 -426Q331 -422 362 -386Q392 -350 399 -296Q404 -258 404 -222Z" },
+    { width: 484, d: "M470 -292V-189Q470 -184 466 -180Q463 -177 458 -177H427Q422 -177 422 -172V-12Q422 -7 418 -4Q415 0 410 0H293Q288 0 284 -4Q281 -7 281 -12V-172Q281 -177 276 -177H26Q21 -177 18 -180Q14 -184 14 -189V-271Q14 -280 16 -286L149 -690Q152 -700 162 -700H289Q295 -700 298 -696Q301 -693 299 -686L179 -310Q178 -304 183 -304H276Q281 -304 281 -309V-413Q281 -418 284 -422Q288 -425 293 -425H410Q415 -425 418 -422Q422 -418 422 -413V-309Q422 -304 427 -304H458Q463 -304 466 -300Q470 -297 470 -292Z" },
+    { width: 439, d: "M416 -218Q416 -185 413 -155Q409 -78 358 -35Q308 8 223 8Q143 8 94 -32Q45 -72 35 -151L32 -179Q32 -191 44 -191H161Q173 -191 174 -179Q174 -173 176 -163Q185 -113 223 -113Q243 -113 256 -126Q268 -140 272 -164Q275 -190 275 -219Q275 -240 271 -270Q267 -293 254 -305Q242 -317 223 -317Q185 -317 174 -282Q171 -271 161 -271H43Q38 -271 34 -274Q31 -278 31 -283V-688Q31 -693 34 -696Q38 -700 43 -700H396Q401 -700 404 -696Q408 -693 408 -688V-591Q408 -586 404 -582Q401 -579 396 -579H177Q172 -579 172 -574V-406Q172 -403 174 -402Q176 -401 178 -404Q195 -421 218 -430Q241 -439 267 -439Q331 -439 370 -397Q408 -355 412 -280Q416 -242 416 -218Z" },
+    { width: 440, d: "M417 -218Q417 -196 415 -158Q412 -79 361 -36Q310 8 225 8Q145 8 96 -32Q46 -72 37 -151Q33 -172 33 -206L31 -529Q31 -611 84 -660Q136 -708 223 -708Q304 -708 356 -659Q407 -610 407 -529V-499Q407 -494 404 -490Q400 -487 395 -487H278Q273 -487 270 -490Q266 -494 266 -499V-521Q266 -548 253 -566Q240 -584 223 -584Q201 -584 187 -566Q173 -549 173 -521V-420Q173 -417 175 -416Q177 -416 179 -418Q212 -446 254 -446Q324 -446 366 -400Q409 -354 413 -277Q417 -253 417 -218ZM274 -228Q274 -255 270 -290Q267 -313 255 -326Q243 -339 224 -339Q204 -339 192 -326Q179 -312 176 -288Q173 -249 173 -228Q173 -204 176 -166Q179 -140 192 -126Q204 -112 224 -112Q244 -112 256 -127Q269 -142 272 -169Q274 -217 274 -228Z" },
+    { width: 407, d: "M83 -14 246 -573Q248 -579 242 -579H132Q127 -579 127 -574V-539Q127 -534 124 -530Q120 -527 115 -527H25Q20 -527 16 -530Q13 -534 13 -539L14 -688Q14 -693 18 -696Q21 -700 26 -700H385Q390 -700 394 -696Q397 -693 397 -688V-586Q397 -582 395 -572L230 -10Q227 0 217 0H93Q87 0 84 -4Q81 -8 83 -14Z" },
+    { width: 440, d: "M341 -362Q374 -341 390 -303Q410 -260 410 -202Q410 -156 394 -110Q373 -55 327 -24Q281 8 220 8Q159 8 113 -23Q67 -54 46 -110Q30 -151 30 -202Q30 -258 48 -300Q62 -338 99 -361Q105 -364 99 -367Q64 -391 49 -427Q30 -471 30 -520Q30 -574 49 -613Q70 -660 116 -686Q161 -713 220 -713Q278 -713 323 -688Q368 -662 390 -614Q410 -572 410 -520Q410 -471 391 -428Q376 -392 340 -369Q336 -365 341 -362ZM169 -507Q169 -484 176 -461Q180 -441 192 -429Q203 -417 220 -417Q237 -417 249 -430Q261 -442 265 -462Q271 -482 271 -506Q271 -532 264 -550Q259 -569 248 -580Q236 -592 220 -592Q203 -592 192 -580Q180 -569 175 -548Q169 -530 169 -507ZM271 -211Q271 -241 265 -263Q260 -285 248 -298Q237 -310 220 -310Q202 -310 190 -297Q178 -284 174 -261Q169 -238 169 -213Q169 -185 173 -165Q177 -141 189 -127Q201 -113 220 -113Q239 -113 252 -128Q264 -142 267 -167Q271 -193 271 -211Z" },
+    { width: 435, d: "M212 8Q130 8 79 -40Q28 -89 28 -171V-201Q28 -206 32 -210Q35 -213 40 -213H157Q162 -213 166 -210Q169 -206 169 -201V-179Q169 -152 182 -134Q194 -116 212 -116Q234 -116 248 -134Q261 -151 261 -179V-279Q261 -282 259 -282Q257 -283 255 -281Q223 -254 181 -254Q111 -254 68 -300Q26 -346 21 -423Q18 -450 18 -482Q18 -504 20 -542Q23 -621 74 -664Q125 -708 210 -708Q290 -708 340 -668Q389 -628 398 -549Q402 -517 402 -494L403 -171Q404 -89 352 -40Q299 8 212 8ZM261 -472Q261 -509 259 -534Q256 -560 244 -574Q231 -588 211 -588Q191 -588 178 -573Q166 -558 163 -531Q161 -507 161 -472Q161 -449 164 -410Q168 -387 180 -374Q192 -361 211 -361Q230 -361 242 -374Q255 -388 259 -412Q261 -438 261 -472Z" }
+  ];
+  function shirtNumber(value) {
+    const figures = [...String(value ?? "")].flatMap((figure) => /\d/.test(figure) ? [DIGITS[Number(figure)]] : []);
+    if (figures.length === 0)
+      return [];
+    const width = figures.reduce((sum, figure) => sum + figure.width, 0);
+    const scale = Math.min(0.098, 88 / width);
+    let x = 100 - width * scale / 2;
+    return figures.map((figure) => {
+      const placed = { d: figure.d, transform: `translate(${x.toFixed(2)},138) scale(${scale.toFixed(4)})`, scale };
+      x += figure.width * scale;
+      return placed;
+    });
+  }
+
+  // expo/lib/drill-scene.ts
+  var ANGLE = 50 * Math.PI / 180;
+  function cameraFor(board, tilt) {
+    const { w, h } = board.pitch;
+    const far = Math.max(w, h) * 1.9;
+    const s = Math.sin(ANGLE * tilt);
+    const c = Math.cos(ANGLE * tilt);
+    const at = (x, y, z = 0) => {
+      const dx = x - w / 2;
+      const dy = y - h / 2;
+      const scale = far / (far - dy * s - z * c);
+      return { x: dx * scale, y: (dy * c - z * s) * scale, scale };
+    };
+    const ground = (point) => {
+      const dy = point.y * far / (c * far + point.y * s);
+      return { x: point.x * (far - dy * s) / far + w / 2, y: dy + h / 2 };
+    };
+    const edge = tokenSize(board) * 0.75;
+    const corners = [at(-edge, -edge), at(w + edge, -edge), at(-edge, h + edge), at(w + edge, h + edge)];
+    const left = Math.min(...corners.map((one) => one.x));
+    const right = Math.max(...corners.map((one) => one.x));
+    const top = Math.min(...corners.map((one) => one.y)) - edge * tilt * 1.6;
+    const bottom = Math.max(...corners.map((one) => one.y));
+    return { at, ground, box: { x: left, y: top, w: right - left, h: bottom - top }, tilt };
+  }
+  var GRASS = ["#2f7d43", "#2a7340"];
+  var BLACK = "#000000";
+  var WHITE = "#ffffff";
+  var list = (points) => points.map((point) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" ");
+  var shape = (points, paint) => ({ mark: "shape", points, ...paint });
+  var stroke = (points, paint) => ({ mark: "stroke", points, ...paint });
+  var ring = (camera, x, y, radius, z = 0) => list(Array.from({ length: 18 }, (_, i) => camera.at(x + Math.cos(i * Math.PI / 9) * radius, y + Math.sin(i * Math.PI / 9) * radius, z)));
+  function pitchMarks(board, camera) {
+    const { w, h, lines, grid } = board.pitch;
+    const edge = tokenSize(board) * 0.75;
+    const strips = Math.max(6, Math.round(w / 5));
+    const wide = (w + edge * 2) / strips;
+    const flat = (points) => list(points.map(([x, y]) => camera.at(x, y)));
+    const chalk = tokenSize(board) * 0.055;
+    const line = { stroke: WHITE, strokeOpacity: 0.75, strokeWidth: chalk, round: true };
+    const marks = Array.from({ length: strips }, (_, i) => {
+      const x = -edge + i * wide;
+      return shape(flat([[x, -edge], [x + wide * 1.02, -edge], [x + wide * 1.02, h + edge], [x, h + edge]]), { fill: GRASS[i % 2] });
+    });
+    if (grid) {
+      const faint = { stroke: WHITE, strokeOpacity: 0.2, strokeWidth: chalk * 0.6 };
+      for (let x = 5;x < w; x += 5)
+        marks.push(stroke(flat([[x, 0], [x, h]]), faint));
+      for (let y = 5;y < h; y += 5)
+        marks.push(stroke(flat([[0, y], [w, y]]), faint));
+    }
+    if (lines === "none")
+      return marks;
+    const k = lines === "full" ? w / 105 : w / 52.5;
+    const ky = h / 68;
+    const arc = (cx, cy, r, from, to) => list(Array.from({ length: 31 }, (_, i) => from + (to - from) * i / 30).map((a) => camera.at(cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * ky)));
+    const boxAt = (goal, inwards) => {
+      for (const [deep, half] of [[16.5, 20.16], [5.5, 9.16]]) {
+        marks.push(stroke(flat([[goal, h / 2 - half * ky], [goal + inwards * deep * k, h / 2 - half * ky], [goal + inwards * deep * k, h / 2 + half * ky], [goal, h / 2 + half * ky]]), line));
+      }
+      marks.push(stroke(inwards === 1 ? arc(11 * k, h / 2, 9.15, -0.925, 0.925) : arc(w - 11 * k, h / 2, 9.15, Math.PI - 0.925, Math.PI + 0.925), line));
+      marks.push(shape(ring(camera, goal + inwards * 11 * k, h / 2, chalk), { fill: WHITE, fillOpacity: 0.8 }));
+    };
+    marks.push(shape(flat([[0, 0], [w, 0], [w, h], [0, h]]), line));
+    boxAt(w, -1);
+    if (lines === "full") {
+      boxAt(0, 1);
+      marks.push(stroke(flat([[w / 2, 0], [w / 2, h]]), line), stroke(arc(w / 2, h / 2, 9.15, 0, Math.PI * 2), line));
+    } else
+      marks.push(stroke(arc(0, h / 2, 9.15, -Math.PI / 2, Math.PI / 2), line));
+    return marks;
+  }
+  function pathMarks(board, camera, paths) {
+    const size = tokenSize(board);
+    return paths.flatMap((path) => {
+      const points = path.points.map((point) => camera.at(point.x, point.y));
+      const tip = points[points.length - 1];
+      const before = points[Math.max(0, points.length - (path.kind === "dribble" ? 14 : 4))];
+      const turn = Math.atan2(tip.y - before.y, tip.x - before.x);
+      const head = size * 0.26;
+      const point = (away, by) => ({ x: tip.x + Math.cos(turn + away) * by, y: tip.y + Math.sin(turn + away) * by });
+      const colour = path.kind === "pass" ? WHITE : "#fde047";
+      const dash = path.kind === "run" ? { dash: `${size * 0.26} ${size * 0.22}` } : {};
+      return [
+        stroke(list(points), { stroke: BLACK, strokeOpacity: 0.35, strokeWidth: size * 0.13, round: true, ...dash }),
+        stroke(list(points), { stroke: colour, strokeWidth: size * 0.075, round: true, ...dash }),
+        shape(list([point(0, head * 0.75), point(2.5, head * 0.8), point(-2.5, head * 0.8)]), { fill: colour, stroke: BLACK, strokeOpacity: 0.35, strokeWidth: size * 0.025 })
+      ];
+    });
+  }
+  var spun = (item, turn, x, y) => {
+    const a = turn * Math.PI / 180;
+    return { x: item.x + x * Math.cos(a) - y * Math.sin(a), y: item.y + x * Math.sin(a) + y * Math.cos(a) };
+  };
+  function coneMarks(camera, x, y, unit, colour) {
+    return [
+      shape(ring(camera, x + 0.06 * unit, y + 0.08 * unit, 0.36 * unit), { fill: BLACK, fillOpacity: 0.3 }),
+      ...[0, 1, 2, 3].map((layer) => shape(ring(camera, x, y, (0.34 - layer * 0.065) * unit, layer * 0.09 * unit), { fill: colour, stroke: BLACK, strokeOpacity: 0.18, strokeWidth: 0.03 * unit })),
+      shape(ring(camera, x, y, 0.1 * unit, 0.27 * unit), { fill: BLACK, fillOpacity: 0.45 })
+    ];
+  }
+  function itemMarks(board, camera, item, spot) {
+    const size = tokenSize(board);
+    const unit = Math.max(1, size / 1.8);
+    const { x, y } = spot;
+    const up = (points) => list(points.map(([point, z]) => camera.at(point.x, point.y, z)));
+    const shadow = (radius) => shape(ring(camera, x + radius * 0.12, y + radius * 0.16, radius), { fill: BLACK, fillOpacity: 0.28 });
+    switch (item.kind) {
+      case "player": {
+        const colour = board.teams[item.team] ?? WHITE;
+        const trim = readableOn(colour);
+        const shirt = drawShirt({ shirtColor: colour, sleeveColor: colour, stripeColor: trim, collarColor: trim, pattern: "solid", numberColor: trim, collarStyle: "crew", longSleeves: false }, "back");
+        const foot = camera.at(x, y);
+        const scale = size * foot.scale / 200;
+        const edge = { fill: colour, stroke: trim, strokeWidth: 9, round: true };
+        return [
+          shadow(size * 0.36),
+          {
+            mark: "group",
+            transform: `translate(${foot.x},${foot.y}) scale(${scale}) translate(-100,${-122 - camera.tilt * 88})`,
+            marks: [
+              { mark: "path", d: shirt.sleeve, ...edge },
+              { mark: "path", d: shirt.sleeve, transform: MIRROR, ...edge },
+              { mark: "path", d: shirt.body, ...edge },
+              { mark: "path", d: shirt.sleeve, fill: BLACK, fillOpacity: 0.14 },
+              { mark: "path", d: shirt.sleeve, transform: MIRROR, fill: BLACK, fillOpacity: 0.14 },
+              { mark: "path", d: shirt.collar, fill: trim },
+              { mark: "group", transform: "translate(-28,-36) scale(1.28)", marks: shirtNumber(item.number).map((figure) => ({ mark: "path", d: figure.d, transform: figure.transform, fill: shirt.numberColor })) }
+            ]
+          }
+        ];
+      }
+      case "ball": {
+        const r = size * 0.19;
+        const at = camera.at(x, y, r);
+        const drawn = r * at.scale;
+        return [
+          shadow(r),
+          { mark: "circle", x: at.x, y: at.y, r: drawn, fill: WHITE, stroke: "#111827", strokeWidth: drawn * 0.16 },
+          shape(list(Array.from({ length: 5 }, (_, i) => ({ x: at.x + Math.sin(i * Math.PI / 2.5) * drawn * 0.42, y: at.y - Math.cos(i * Math.PI / 2.5) * drawn * 0.42 }))), { fill: "#111827" })
+        ];
+      }
+      case "cone":
+        return coneMarks(camera, x, y, unit, item.colour);
+      case "area": {
+        const corners = [{ x, y }, { x: x + item.w, y }, { x: x + item.w, y: y + item.h }, { x, y: y + item.h }];
+        return [
+          shape(list(corners.map((one) => camera.at(one.x, one.y))), { fill: item.colour, fillOpacity: 0.14, stroke: item.colour, strokeOpacity: 0.95, strokeWidth: size * 0.05, ...item.cones ? {} : { dash: `${size * 0.3} ${size * 0.2}` } }),
+          ...item.cones ? corners.flatMap((one) => coneMarks(camera, one.x, one.y, unit, item.colour)) : []
+        ];
+      }
+      case "line": {
+        const ends = list([camera.at(x, y), camera.at(x + item.dx, y + item.dy)]);
+        return [stroke(ends, { stroke: item.colour, strokeWidth: size * 0.1, round: true, ...item.dotted ? { dash: `0 ${size * 0.24}` } : {} })];
+      }
+      case "goal": {
+        const goal = GOALS[item.size];
+        const grow = Math.max(1, size * 1.1 / goal.w);
+        const half = goal.w * grow / 2;
+        const high = goal.h * grow;
+        const deep = goal.d * grow;
+        const g = (back, side) => spun({ x, y }, item.turn, -back, side);
+        const net = { stroke: WHITE, strokeOpacity: 0.6, strokeWidth: size * 0.022 };
+        return [
+          shape(up([[g(0, -half), 0], [g(0, half), 0], [g(deep, half), 0], [g(deep, -half), 0]]), { fill: WHITE, fillOpacity: 0.22 }),
+          ...[-1, -0.5, 0, 0.5, 1].map((side) => stroke(up([[g(0, side * half), high], [g(deep, side * half), 0]]), net)),
+          ...[0.33, 0.66].map((part) => stroke(up([[g(0, -half), high * (1 - part)], [g(deep * part, -half), high * (1 - part)], [g(deep * part, half), high * (1 - part)], [g(0, half), high * (1 - part)]]), net)),
+          stroke(up([[g(0, -half), 0], [g(deep, -half), 0], [g(deep, half), 0], [g(0, half), 0]]), net),
+          stroke(up([[g(0, -half), 0], [g(0, -half), high], [g(0, half), high], [g(0, half), 0]]), { stroke: WHITE, strokeWidth: Math.max(size * 0.075, 0.12), round: true })
+        ];
+      }
+      case "ladder": {
+        const long = 4 * unit;
+        const wide = 0.25 * unit;
+        const bar = (from, to) => stroke(list([spun(spot, item.turn, ...from), spun(spot, item.turn, ...to)].map((one) => camera.at(one.x, one.y))), { stroke: "#fde047", strokeWidth: size * 0.055, round: true });
+        return [
+          bar([-long / 2, -wide], [long / 2, -wide]),
+          bar([-long / 2, wide], [long / 2, wide]),
+          ...Array.from({ length: 9 }, (_, i) => -long / 2 + long * i / 8).map((at) => bar([at, -wide], [at, wide]))
+        ];
+      }
+      case "mannequin": {
+        const wide = 0.42 * unit;
+        const tall = 1.8 * unit;
+        const body = up([[{ x: x - wide, y }, 0.3 * unit], [{ x: x + wide, y }, 0.3 * unit], [{ x: x + wide, y }, tall * 0.78], [{ x: x + wide * 0.4, y }, tall], [{ x: x - wide * 0.4, y }, tall], [{ x: x - wide, y }, tall * 0.78]]);
+        return [
+          shape(ring(camera, x, y, 0.5 * unit), { fill: "#111827", fillOpacity: 0.65 }),
+          shape(body, { fill: "#f97316", stroke: WHITE, strokeWidth: size * 0.26, round: true }),
+          shape(body, { fill: "#f97316", stroke: "#f97316", strokeWidth: size * 0.15, round: true })
+        ];
+      }
+      case "pole":
+        return [
+          shape(ring(camera, x, y, 0.28 * unit), { fill: "#111827", stroke: "#facc15", strokeWidth: size * 0.06 }),
+          stroke(list([camera.at(x, y), camera.at(x, y, 1.6 * unit)]), { stroke: "#facc15", strokeWidth: size * 0.1, round: true })
+        ];
+      case "coach": {
+        const at = camera.at(x, y, size * 0.4 * camera.tilt);
+        return [
+          shadow(size * 0.34),
+          { mark: "circle", x: at.x, y: at.y, r: size * 0.36 * at.scale, fill: "#111827", stroke: WHITE, strokeWidth: size * 0.06 },
+          { mark: "letter", x: at.x, y: at.y, size: size * 0.44 * at.scale, text: "C", fill: WHITE }
+        ];
+      }
+    }
+  }
+  var LAYER = { area: 0, line: 1, ladder: 1, cone: 2, goal: 2, pole: 2, mannequin: 2, coach: 2, player: 2, ball: 3 };
+  var drawingOrder = (board, spots) => [...board.items].sort((a, b) => LAYER[a.kind] - LAYER[b.kind] || (spots[a.id]?.y ?? 0) - (spots[b.id]?.y ?? 0));
+
+  // site-entry.ts
+  globalThis.Drill = { pathsOf, playingTime, spotsAfter, spotsAt, playerCount, canMove, tokenSize, cameraFor, drawingOrder, itemMarks, pathMarks, pitchMarks };
+})();
+
+</script>
+<script>
+const DRILLS = [
+  {"name":"Pass, overlap and finish","ages":"Ages 11 to adult","board":{"v":1,"pitch":{"w":36,"h":24,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"a1","kind":"player","team":0,"number":6,"x":6,"y":16},{"id":"a2","kind":"player","team":0,"number":10,"x":17,"y":9},{"id":"k","kind":"player","team":3,"number":1,"x":33,"y":12},{"id":"m1","kind":"mannequin","x":20.5,"y":11},{"id":"g","kind":"goal","size":"youth","turn":180,"x":35,"y":12},{"id":"c1","kind":"cone","colour":"#f97316","x":6,"y":18.5},{"id":"c2","kind":"cone","colour":"#f97316","x":17,"y":6.5},{"id":"ball","kind":"ball","x":6,"y":16,"on":"a1"}],"steps":[{"id":"s1","seconds":1.6,"note":"6 passes firmly into 10's feet.","moves":{"ball":{"x":17,"y":9,"on":"a2"}}},{"id":"s2","seconds":2.6,"note":"6 overlaps round the outside while 10 takes it inside the mannequin.","moves":{"a1":{"x":25,"y":18,"bend":-3},"a2":{"x":20,"y":14}}},{"id":"s3","seconds":1.4,"note":"10 slides it into the run.","moves":{"ball":{"x":25,"y":18,"on":"a1"},"k":{"x":33,"y":14}}},{"id":"s4","seconds":1.2,"note":"Finish first time, across the keeper.","moves":{"ball":{"x":35,"y":10.4}}}]}},
+  {"name":"Treasure islands","ages":"Ages 5 to 7","board":{"v":1,"pitch":{"w":24,"h":18,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":1,"y":1,"kind":"area","w":5,"h":5,"colour":"#dc2626","cones":false},{"id":"g1","x":18,"y":1,"kind":"area","w":5,"h":5,"colour":"#2563eb","cones":false},{"id":"g2","x":1,"y":12,"kind":"area","w":5,"h":5,"colour":"#facc15","cones":false},{"id":"g3","x":18,"y":12,"kind":"area","w":5,"h":5,"colour":"#16a34a","cones":false},{"id":"g4","x":12,"y":17,"kind":"coach"},{"id":"a1","kind":"player","team":0,"number":1,"x":8,"y":8},{"id":"a2","kind":"player","team":0,"number":2,"x":12,"y":5},{"id":"a3","kind":"player","team":0,"number":3,"x":16,"y":7},{"id":"a4","kind":"player","team":0,"number":4,"x":8,"y":12},{"id":"a5","kind":"player","team":0,"number":5,"x":12,"y":13},{"id":"a6","kind":"player","team":0,"number":6,"x":16,"y":12},{"id":"o1","kind":"ball","x":8,"y":8,"on":"a1"},{"id":"o2","kind":"ball","x":12,"y":5,"on":"a2"},{"id":"o3","kind":"ball","x":16,"y":7,"on":"a3"},{"id":"o4","kind":"ball","x":8,"y":12,"on":"a4"},{"id":"o5","kind":"ball","x":12,"y":13,"on":"a5"},{"id":"o6","kind":"ball","x":16,"y":12,"on":"a6"}],"steps":[{"id":"s1","seconds":1,"note":"Everyone sails their ball round the sea, looking for space.","moves":{"a1":{"x":10,"y":6},"a2":{"x":15,"y":3},"a3":{"x":14,"y":9},"a4":{"x":8,"y":9},"a5":{"x":9,"y":14},"a6":{"x":13,"y":12}}},{"id":"s2","seconds":3.6,"note":"The coach shouts two islands: red and green!","moves":{"a1":{"x":4.5,"y":2.5},"a2":{"x":2.5,"y":4.5},"a4":{"x":4.8,"y":5},"a3":{"x":19.5,"y":13.5},"a5":{"x":19.5,"y":16},"a6":{"x":22,"y":14.5}}},{"id":"s3","seconds":2.1,"note":"Back out to sea, with a new way to move the ball.","moves":{"a1":{"x":9,"y":4},"a2":{"x":7,"y":8},"a4":{"x":10,"y":10},"a3":{"x":15,"y":9},"a5":{"x":13,"y":14},"a6":{"x":17,"y":12}}}]}},
+  {"name":"End-zone game, 5 v 5","ages":"Ages 8 to 14","board":{"v":1,"pitch":{"w":40,"h":26,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":6,"y":0,"kind":"line","dx":0,"dy":26,"colour":"#ffffff","dotted":true},{"id":"g1","x":34,"y":0,"kind":"line","dx":0,"dy":26,"colour":"#ffffff","dotted":true},{"id":"a1","kind":"player","team":0,"number":1,"x":9,"y":13},{"id":"a2","kind":"player","team":0,"number":2,"x":13,"y":5},{"id":"a3","kind":"player","team":0,"number":3,"x":13,"y":21},{"id":"a4","kind":"player","team":0,"number":4,"x":20.5,"y":10.5},{"id":"a5","kind":"player","team":0,"number":5,"x":27,"y":6},{"id":"b1","kind":"player","team":1,"number":1,"x":17,"y":13},{"id":"b2","kind":"player","team":1,"number":2,"x":23,"y":16},{"id":"b3","kind":"player","team":1,"number":3,"x":30,"y":9},{"id":"b4","kind":"player","team":1,"number":4,"x":31,"y":18},{"id":"b5","kind":"player","team":1,"number":5,"x":18,"y":20},{"id":"o1","kind":"ball","x":9,"y":13,"on":"a1"}],"steps":[{"id":"s1","seconds":1,"note":"Make the pitch wide.","moves":{"b5":{"x":17,"y":20.6},"b1":{"x":14.5,"y":12.2},"o1":{"x":13,"y":21,"on":"a3"}}},{"id":"s2","seconds":1.2,"note":"Inside to 4, who's looking forward.","moves":{"a4":{"x":20,"y":8.4},"b1":{"x":16.8,"y":9.4},"o1":{"x":20,"y":8.4,"on":"a4"}}},{"id":"s3","seconds":1.9,"note":"5 runs into the end zone to meet the pass.","moves":{"a5":{"x":36,"y":5},"b3":{"x":32.6,"y":8},"o1":{"x":36,"y":5,"on":"a5"}}}]}},
+  {"name":"Win it and go, 4 v 4","ages":"Ages 11 to adult","board":{"v":1,"pitch":{"w":40,"h":30,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":0.5,"y":15,"kind":"goal","size":"youth","turn":0},{"id":"g1","x":39.5,"y":15,"kind":"goal","size":"youth","turn":180},{"id":"g2","x":20,"y":0,"kind":"line","dx":0,"dy":30,"colour":"#ffffff","dotted":true},{"id":"a1","kind":"player","team":0,"number":1,"x":8,"y":10},{"id":"a2","kind":"player","team":0,"number":2,"x":9,"y":20},{"id":"a3","kind":"player","team":0,"number":3,"x":15.5,"y":14},{"id":"a4","kind":"player","team":0,"number":4,"x":23,"y":8},{"id":"b1","kind":"player","team":1,"number":1,"x":12.5,"y":7},{"id":"b2","kind":"player","team":1,"number":2,"x":12.5,"y":23},{"id":"b3","kind":"player","team":1,"number":3,"x":20.5,"y":15},{"id":"b4","kind":"player","team":1,"number":4,"x":23,"y":23},{"id":"k1","kind":"player","team":3,"number":1,"x":3,"y":15},{"id":"k12","kind":"player","team":3,"number":12,"x":37,"y":15},{"id":"o1","kind":"ball","x":12.5,"y":7,"on":"b1"}],"steps":[{"id":"s1","seconds":1,"note":"3 reads the pass and steps in.","moves":{"a3":{"x":17,"y":11.4},"o1":{"x":17,"y":11.4,"on":"a3"}}},{"id":"s2","seconds":1,"note":"First look is forward.","moves":{"a4":{"x":27,"y":8},"b3":{"x":21.5,"y":12.6},"o1":{"x":27,"y":8,"on":"a4"}}},{"id":"s3","seconds":2.5,"note":"Drive, with someone running to support.","moves":{"a4":{"x":32.5,"y":10},"a3":{"x":27,"y":18},"b3":{"x":28.6,"y":13},"k12":{"x":37,"y":13}}},{"id":"s4","seconds":1,"note":"Square it.","moves":{"a3":{"x":32,"y":18.4},"o1":{"x":32,"y":18.4,"on":"a3"}}},{"id":"s5","seconds":1,"note":"Finish before they get back.","moves":{"o1":{"x":39.5,"y":13.6}}}]}},
+  {"name":"First rondo, 4 v 1","ages":"Ages 8 to 12","board":{"v":1,"pitch":{"w":14,"h":14,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":2,"y":2,"kind":"area","w":10,"h":10,"colour":"#f97316","cones":true},{"id":"a1","kind":"player","team":0,"number":1,"x":2,"y":7},{"id":"a2","kind":"player","team":0,"number":2,"x":7,"y":2},{"id":"a3","kind":"player","team":0,"number":3,"x":12,"y":7},{"id":"a4","kind":"player","team":0,"number":4,"x":7,"y":12},{"id":"b1","kind":"player","team":1,"number":1,"x":7,"y":7},{"id":"o1","kind":"ball","x":2,"y":7,"on":"a1"}],"steps":[{"id":"s1","seconds":1,"note":"Pass round the outside.","moves":{"b1":{"x":5.4,"y":4.6},"o1":{"x":7,"y":2,"on":"a2"}}},{"id":"s2","seconds":1,"note":"Slide along your side to help.","moves":{"b1":{"x":9,"y":4.8},"a1":{"x":2,"y":5.5},"a4":{"x":8.6,"y":12},"o1":{"x":12,"y":7,"on":"a3"}}},{"id":"s3","seconds":1,"note":"Always two passes to choose from.","moves":{"b1":{"x":9.6,"y":9},"a2":{"x":5.5,"y":2},"o1":{"x":8.6,"y":12,"on":"a4"}}}]}},
+  {"name":"2 v 1 to goal","ages":"Ages 8 to 13","board":{"v":1,"pitch":{"w":28,"h":18,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":27.5,"y":9,"kind":"goal","size":"youth","turn":180},{"id":"a1","kind":"player","team":0,"number":1,"x":4,"y":6},{"id":"a2","kind":"player","team":0,"number":2,"x":4,"y":13},{"id":"b1","kind":"player","team":1,"number":1,"x":16,"y":9},{"id":"k1","kind":"player","team":3,"number":1,"x":25,"y":9},{"id":"o1","kind":"ball","x":4,"y":6,"on":"a1"}],"steps":[{"id":"s1","seconds":1.7,"note":"1 drives at the defender. 2 stays wide.","moves":{"a1":{"x":12,"y":6.5},"a2":{"x":12,"y":13.5},"b1":{"x":14.8,"y":7.6}}},{"id":"s2","seconds":1.4,"note":"The defender steps out, so pass.","moves":{"a2":{"x":18.5,"y":12.5},"b1":{"x":14.8,"y":8.6},"o1":{"x":18.5,"y":12.5,"on":"a2"}}},{"id":"s3","seconds":1,"note":"Finish early, low into the corner.","moves":{"o1":{"x":27.5,"y":10.9},"k1":{"x":25,"y":9}}}]}},
+  {"name":"Gate hunters","ages":"Ages 6 to 11","board":{"v":1,"pitch":{"w":26,"h":20,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":5,"y":5,"kind":"cone","colour":"#dc2626"},{"id":"g1","x":5,"y":7,"kind":"cone","colour":"#dc2626"},{"id":"g2","x":13,"y":3,"kind":"cone","colour":"#2563eb"},{"id":"g3","x":15,"y":3,"kind":"cone","colour":"#2563eb"},{"id":"g4","x":21,"y":6,"kind":"cone","colour":"#facc15"},{"id":"g5","x":21,"y":8,"kind":"cone","colour":"#facc15"},{"id":"g6","x":8,"y":15,"kind":"cone","colour":"#f97316"},{"id":"g7","x":10,"y":15,"kind":"cone","colour":"#f97316"},{"id":"g8","x":17,"y":14,"kind":"cone","colour":"#16a34a"},{"id":"g9","x":17,"y":16,"kind":"cone","colour":"#16a34a"},{"id":"a1","kind":"player","team":0,"number":1,"x":3,"y":6},{"id":"a2","kind":"player","team":0,"number":2,"x":14,"y":6},{"id":"a3","kind":"player","team":0,"number":3,"x":23.5,"y":7},{"id":"a4","kind":"player","team":0,"number":4,"x":9,"y":17.5},{"id":"o1","kind":"ball","x":3,"y":6,"on":"a1"},{"id":"o2","kind":"ball","x":14,"y":6,"on":"a2"},{"id":"o3","kind":"ball","x":23.5,"y":7,"on":"a3"},{"id":"o4","kind":"ball","x":9,"y":17.5,"on":"a4"}],"steps":[{"id":"s1","seconds":1.6,"note":"Dribble through the nearest gate. One point.","moves":{"a1":{"x":8,"y":6},"a2":{"x":14,"y":1},"a3":{"x":19,"y":7},"a4":{"x":9,"y":12}}},{"id":"s2","seconds":3,"note":"Head up: which gate is free?","moves":{"a1":{"x":14,"y":14.5},"a2":{"x":20,"y":3},"a3":{"x":11,"y":8},"a4":{"x":4,"y":9.5}}},{"id":"s3","seconds":2.7,"note":"Never the same gate twice in a row.","moves":{"a1":{"x":20,"y":15.5},"a2":{"x":24,"y":4},"a3":{"x":2,"y":5.3},"a4":{"x":4,"y":14}}}]}},
+  {"name":"1 v 1 to two gates","ages":"Ages 7 to 13","board":{"v":1,"pitch":{"w":18,"h":12,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":17,"y":1.5,"kind":"cone","colour":"#dc2626"},{"id":"g1","x":17,"y":4,"kind":"cone","colour":"#dc2626"},{"id":"g2","x":17,"y":8,"kind":"cone","colour":"#2563eb"},{"id":"g3","x":17,"y":10.5,"kind":"cone","colour":"#2563eb"},{"id":"a1","kind":"player","team":0,"number":1,"x":3,"y":6},{"id":"b1","kind":"player","team":1,"number":1,"x":13,"y":6},{"id":"o1","kind":"ball","x":13,"y":6,"on":"b1"}],"steps":[{"id":"s1","seconds":1,"note":"The defender passes in, and it's live.","moves":{"o1":{"x":3,"y":6,"on":"a1"}}},{"id":"s2","seconds":1.3,"note":"Attack at speed, towards one gate.","moves":{"a1":{"x":9,"y":4},"b1":{"x":11.5,"y":4.6}}},{"id":"s3","seconds":1,"note":"Slow down, move the defender, then change direction.","moves":{"a1":{"x":11.5,"y":8,"bend":0.6},"b1":{"x":13.2,"y":6}}},{"id":"s4","seconds":1.2,"note":"Accelerate through the other gate.","moves":{"a1":{"x":17,"y":9.3},"b1":{"x":15.4,"y":7.4}}}]}},
+  {"name":"Switch it: four small goals","ages":"Ages 9 to 16","board":{"v":1,"pitch":{"w":36,"h":26,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":35.5,"y":5,"kind":"goal","size":"small","turn":180},{"id":"g1","x":35.5,"y":21,"kind":"goal","size":"small","turn":180},{"id":"g2","x":0.5,"y":5,"kind":"goal","size":"small","turn":0},{"id":"g3","x":0.5,"y":21,"kind":"goal","size":"small","turn":0},{"id":"a1","kind":"player","team":0,"number":1,"x":10,"y":13},{"id":"a2","kind":"player","team":0,"number":2,"x":15,"y":5},{"id":"a3","kind":"player","team":0,"number":3,"x":15,"y":21},{"id":"a4","kind":"player","team":0,"number":4,"x":23,"y":13},{"id":"b1","kind":"player","team":1,"number":1,"x":17,"y":8.4},{"id":"b2","kind":"player","team":1,"number":2,"x":21.5,"y":8},{"id":"b3","kind":"player","team":1,"number":3,"x":28,"y":6},{"id":"b4","kind":"player","team":1,"number":4,"x":28,"y":14},{"id":"o1","kind":"ball","x":15,"y":5,"on":"a2"}],"steps":[{"id":"s1","seconds":1,"note":"This side is crowded. Come back out.","moves":{"b1":{"x":13.6,"y":10.8},"o1":{"x":10,"y":13,"on":"a1"}}},{"id":"s2","seconds":1,"note":"Switch to the free side.","moves":{"a3":{"x":18,"y":21.5},"b4":{"x":27,"y":16.8},"o1":{"x":18,"y":21.5,"on":"a3"}}},{"id":"s3","seconds":1.9,"note":"Drive into the space.","moves":{"a3":{"x":27,"y":22},"b4":{"x":30,"y":19}}},{"id":"s4","seconds":1,"note":"Finish in the open goal.","moves":{"o1":{"x":35.5,"y":21}}}]}},
+  {"name":"Build from the keeper, 7-a-side","ages":"Ages 9 to 13","board":{"v":1,"pitch":{"w":40,"h":30,"lines":"none","grid":false},"teams":["#9333ea","#dc2626","#facc15","#16a34a"],"items":[{"id":"g0","x":0.5,"y":15,"kind":"goal","size":"youth","turn":0},{"id":"g1","x":30,"y":0,"kind":"line","dx":0,"dy":30,"colour":"#ffffff","dotted":true},{"id":"a2","kind":"player","team":0,"number":2,"x":9,"y":6},{"id":"a3","kind":"player","team":0,"number":3,"x":9,"y":24},{"id":"a4","kind":"player","team":0,"number":4,"x":14,"y":15},{"id":"a5","kind":"player","team":0,"number":5,"x":25,"y":6},{"id":"b1","kind":"player","team":1,"number":1,"x":15.5,"y":9.5},{"id":"b2","kind":"player","team":1,"number":2,"x":15.5,"y":20.5},{"id":"b3","kind":"player","team":1,"number":3,"x":23,"y":15},{"id":"k1","kind":"player","team":3,"number":1,"x":3,"y":15},{"id":"o1","kind":"ball","x":3,"y":15,"on":"k1"}],"steps":[{"id":"s1","seconds":1.2,"note":"The defenders split wide, and the keeper picks one.","moves":{"a2":{"x":8,"y":4},"a3":{"x":8,"y":26},"b1":{"x":11,"y":6.2},"o1":{"x":8,"y":4,"on":"a2"}}},{"id":"s2","seconds":1.3,"note":"Pressed? Back to the keeper.","moves":{"b1":{"x":7.4,"y":11},"o1":{"x":3,"y":15,"on":"k1"}}},{"id":"s3","seconds":1,"note":"Round to the free side.","moves":{"b2":{"x":11.4,"y":23.4},"o1":{"x":8,"y":26,"on":"a3"}}},{"id":"s4","seconds":1.2,"note":"4 shows in the space that's left.","moves":{"a4":{"x":17,"y":18},"b3":{"x":20.5,"y":20},"o1":{"x":17,"y":18,"on":"a4"}}},{"id":"s5","seconds":1.5,"note":"Find 5 running over the dotted line.","moves":{"a5":{"x":32,"y":7},"o1":{"x":32,"y":7,"on":"a5"}}}]}}
+];
+{
+/* Drill Builder. The drills are drawn and moved by the app's own code (expo/lib/drill-board.ts, drill-scene.ts). */
+const D = Drill, $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)");
+const paint = m => `fill="${m.fill || "none"}"` + [["fill-opacity", m.fillOpacity], ["stroke", m.stroke], ["stroke-opacity", m.strokeOpacity], ["stroke-width", m.strokeWidth], ["stroke-dasharray", m.dash]].map(([k, v]) => v === undefined ? "" : ` ${k}="${v}"`).join("") + (m.round ? ' stroke-linecap="round" stroke-linejoin="round"' : "");
+const ink = marks => marks.map(m => m.mark === "shape" ? `<polygon points="${m.points}" ${paint(m)}/>` : m.mark === "stroke" ? `<polyline points="${m.points}" ${paint(m)}/>` : m.mark === "circle" ? `<circle cx="${m.x}" cy="${m.y}" r="${m.r}" ${paint(m)}/>` : m.mark === "path" ? `<path d="${m.d}" ${m.transform ? `transform="${m.transform}"` : ""} ${paint(m)}/>` : m.mark === "letter" ? `<text x="${m.x}" y="${m.y}" font-size="${m.size}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${m.fill}">${m.text}</text>` : `<g transform="${m.transform}">${ink(m.marks)}</g>`).join("");
+const frame = (board, cam, inside, label) => { const { x, y, w, h } = cam.box; return `<svg viewBox="${x} ${y} ${w} ${h}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${inside}</svg>`; };
+const about = d => `${d.name}: a moving drawing with ${D.playerCount(d.board)} players`;
+
+/* From above, everything is drawn once and only slid about. Leaning back changes every shape, so that is drawn afresh. */
+function scene(box, d) {
+  const { board } = d, flat = D.cameraFor(board, 0), long = D.playingTime(board), { w, h } = board.pitch, start = D.spotsAfter(board, 0);
+  const still = D.drawingOrder(board, start), lines = board.steps.map((_, i) => ink(D.pathMarks(board, flat, D.pathsOf(board, i))));
+  let step = -1, movers = null, lean = 0;
+  const flatten = () => {
+    box.innerHTML = frame(board, flat, ink(D.pitchMarks(board, flat)) + '<g class="ln"></g>' + still.filter(i => !D.canMove(i)).map(i => ink(D.itemMarks(board, flat, i, start[i.id]))).join("") + still.filter(D.canMove).map(i => `<g data-i="${i.id}">${ink(D.itemMarks(board, flat, i, { x: w / 2, y: h / 2 }))}</g>`).join(""), about(d));
+    movers = [...box.querySelectorAll("[data-i]")]; step = -1;
+  };
+  flatten();
+  return { long, board, at(time, tilt = 0) {
+    const now = D.spotsAt(board, Math.min(time, long));
+    if (tilt > 0) {
+      const cam = D.cameraFor(board, tilt);
+      box.innerHTML = frame(board, cam, ink(D.pitchMarks(board, cam)) + ink(D.pathMarks(board, cam, D.pathsOf(board, now.step))) + D.drawingOrder(board, now.spots).map(i => ink(D.itemMarks(board, cam, i, now.spots[i.id]))).join(""), about(d));
+    } else {
+      if (lean > 0) flatten();
+      if (now.step !== step) box.querySelector(".ln").innerHTML = lines[now.step];
+      for (const g of movers) { const s = now.spots[g.dataset.i]; g.setAttribute("transform", `translate(${(s.x - w / 2).toFixed(2)},${(s.y - h / 2).toFixed(2)})`); }
+    }
+    lean = tilt; step = now.step; return now.step;
+  } };
+}
+
+/* The big one */
+const BIG = DRILLS.slice(0, 4), SHORT = ["Overlap and finish", "Treasure islands", "End-zone game", "Win it and go"];
+let chosen = 0, big, time = 0, running = !calm.matches, leaning = false, tilt = 0, said = -1;
+function choose(n) {
+  chosen = n; time = 0; said = -1; big = scene($("bigDrill"), BIG[n]);
+  $("pickDrill").innerHTML = BIG.map((d, i) => `<button data-n="${i}" aria-pressed="${i === n}">${SHORT[i]}</button>`).join("");
+  show();
+}
+function show() {
+  const step = big.at(time, tilt);
+  if (step !== said) { said = step; $("says").innerHTML = `${BIG[chosen].board.steps[step].note}<span>${BIG[chosen].ages}. Move ${step + 1} of ${BIG[chosen].board.steps.length}</span>`; }
+}
+const label = () => { $("drillPlay").textContent = running ? "Pause" : "Play"; $("drillPlay").setAttribute("aria-label", running ? "Pause the drills" : "Play the drills"); };
+$("pickDrill").onclick = e => { const n = e.target.dataset.n; if (n) { choose(+n); document.querySelector(`[data-n="${n}"]`).focus({ preventScroll: true }); } };
+$("drillPlay").onclick = () => { running = !running; label(); };
+$("drillView").onclick = () => { leaning = !leaning; $("drillView").textContent = leaning ? "From above" : "From the touchline"; if (calm.matches || !running) { tilt = leaning ? 1 : 0; show(); } };
+choose(0); label();
+
+/* The small ones */
+$("many").innerHTML = DRILLS.slice(4).map(d => `<figure><div class="turf"></div><figcaption>${d.name}<span>${d.ages}, ${D.playerCount(d.board)} players</span></figcaption></figure>`).join("");
+const minis = [...document.querySelectorAll("#many .turf")].map((box, i) => { const s = scene(box, DRILLS[i + 4]); s.at(0); return { box, clock: 0, tick(by) { this.clock = (this.clock + by) % (s.long + 1.2); s.at(this.clock); } }; });
+
+/* Three steps: the same little drill set up, drawn, then played */
+const kit = [{ id: "c1", kind: "cone", colour: "#f97316", x: 4, y: 13.5 }, { id: "c2", kind: "cone", colour: "#f97316", x: 12, y: 3 }, { id: "g", kind: "goal", size: "youth", turn: 180, x: 23, y: 8 }, { id: "a1", kind: "player", team: 0, number: 7, x: 4, y: 11 }, { id: "a2", kind: "player", team: 0, number: 10, x: 12, y: 5.5 }, { id: "o", kind: "ball", x: 4, y: 11, on: "a1" }];
+const little = (items, steps) => ({ v: 1, pitch: { w: 24, h: 16, lines: "none", grid: false }, teams: ["#9333ea", "#dc2626", "#facc15", "#16a34a"], items, steps });
+const run = { x: 17, y: 12.5, bend: -1.4 }, STEPS = [{ id: "s1", seconds: 1.7, note: "", moves: { a1: run, o: { x: 12, y: 5.5, on: "a2" } } }, { id: "s2", seconds: 1.1, note: "", moves: { o: { x: 17, y: 12.5, on: "a1" } } }, { id: "s3", seconds: .9, note: "", moves: { o: { x: 23, y: 7 } } }];
+const ease = t => t * t * (3 - 2 * t), part = (t, from, to) => ease(Math.min(1, Math.max(0, (t - from) / (to - from))));
+const finger = (x, y, down) => `<g transform="translate(${x - 12},${y - 8}) scale(.75)"><circle r="${down ? 1.5 : 1.1}" fill="#fff" fill-opacity="${down ? .35 : .15}"/><path d="M0 0L0 3.3L.9 2.6L1.6 4L2.3 3.7L1.7 2.3L2.8 2.2Z" fill="#fff" stroke="#120823" stroke-width=".22" stroke-linejoin="round"/></g>`;
+const base = little(kit, []), cam = D.cameraFor(base, 0), grass = ink(D.pitchMarks(base, cam)), where = D.spotsAfter(base, 0);
+const things = (board, spots, how = () => 1) => D.drawingOrder(board, spots).map(i => { const s = spots[i.id], k = how(i); return k <= 0 ? "" : `<g transform="translate(${s.x - 12 - (s.x - 12) * k},${s.y - 8 - (s.y - 8) * k}) scale(${k})">${ink(D.itemMarks(board, cam, i, s))}</g>`; }).join("");
+const boxes = [...document.querySelectorAll("[data-step]")], order = ["c1", "c2", "g", "a1", "a2", "o"];
+const draws = [
+  t => { const n = order.length, i = Math.min(n - 1, Math.floor(t / .75)), at = where[order[i]], old = where[order[Math.max(0, i - 1)]], go = part(t, i * .75, i * .75 + .4); return things(base, where, one => { const p = (t - order.indexOf(one.id) * .75 - .4) / .22; return p >= 1 ? 1 : p <= 0 ? 0 : p * (1.5 - .5 * p); }) + (t < n * .75 + .4 ? finger(old.x + (at.x - old.x) * go, old.y + (at.y - old.y) * go, t - i * .75 > .35) : ""); },
+  t => { const p = part(t, .5, 2), q = part(t, 2.9, 4.1), a = where.a1, moves = {}; if (p > 0) moves.a1 = { x: a.x + (run.x - a.x) * p, y: a.y + (run.y - a.y) * p, bend: run.bend * p };
+    const o0 = where.o, ox = o0.x + (12 - o0.x) * q, oy = o0.y + (5.5 - o0.y) * q; moves.o = q >= 1 ? { x: 12, y: 5.5, on: "a2" } : { x: ox, y: oy };
+    const board = little(kit, [{ id: "s", seconds: 1, note: "", moves }]), spots = D.spotsAfter(board, 1), onBall = part(t, 2.2, 2.8), f = q > 0 ? spots.o : { x: spots.a1.x + (o0.x - spots.a1.x) * onBall, y: spots.a1.y + (o0.y - spots.a1.y) * onBall };
+    return ink(D.pathMarks(board, cam, D.pathsOf(board, 0))) + things(board, spots) + (t < 4.6 ? finger(f.x, f.y, (t > .4 && t < 2.1) || (t > 2.8 && t < 4.2)) : ""); },
+  t => { const board = little(kit, STEPS), now = D.spotsAt(board, Math.min(t, D.playingTime(board))); return ink(D.pathMarks(board, cam, D.pathsOf(board, now.step))) + things(board, now.spots); },
+];
+const LAST = [5.6, 5.6, 5], REST = [5.4, 4.8, .8];
+const three = boxes.map((box, i) => { const put = t => box.innerHTML = frame(base, cam, grass + draws[i](t)); put(REST[i]); return { box, clock: 0, tick(by) { this.clock = (this.clock + by) % LAST[i]; put(this.clock); } }; });
+
+/* Only what's on screen moves, and nothing does for someone who has asked for less movement until they press play. */
+const seen = new Set(), eye = new IntersectionObserver(list => list.forEach(x => x.isIntersecting ? seen.add(x.target) : seen.delete(x.target)), { threshold: .2 });
+[$("bigDrill"), ...boxes, ...minis.map(m => m.box)].forEach(b => eye.observe(b));
+let last = 0;
+const loop = now => {
+  const by = Math.min(100, now - last) / 1000; last = now;
+  if (seen.has($("bigDrill")) && (running || tilt !== (leaning ? 1 : 0))) {
+    if (running) time = (time + by) % (big.long + 1);
+    if (!calm.matches) tilt = leaning ? Math.min(1, tilt + by * 2.2) : Math.max(0, tilt - by * 2.2);
+    show();
+  }
+  if (running) for (const one of [...three, ...minis]) if (seen.has(one.box)) one.tick(by);
+  requestAnimationFrame(loop);
+};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
