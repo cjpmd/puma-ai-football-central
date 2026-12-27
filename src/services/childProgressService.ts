@@ -92,7 +92,6 @@ export const childProgressService = {
             photo_url,
             squad_number,
             play_style,
-            match_stats,
             team_id,
             teams!inner (
               id,
@@ -107,7 +106,7 @@ export const childProgressService = {
 
       if (playersError) throw playersError;
 
-      const born = new Map((await withPlayerDetails(supabase, (userPlayers || []).map(row => row.players))).map(player => [player.id, player.date_of_birth]));
+      const details = new Map((await withPlayerDetails(supabase, (userPlayers || []).map(row => row.players))).map(player => [player.id, player]));
       const childrenData: ChildProgressData[] = [];
 
       for (const userPlayer of userPlayers || []) {
@@ -115,7 +114,7 @@ export const childProgressService = {
           const player = userPlayer.players;
           
           // Calculate age
-          const age = new Date().getFullYear() - new Date(born.get(player.id) ?? Date.now()).getFullYear();
+          const age = new Date().getFullYear() - new Date(details.get(player.id)?.date_of_birth ?? Date.now()).getFullYear();
           
           // Get club name separately to avoid complex join
           let clubName = null;
@@ -132,7 +131,7 @@ export const childProgressService = {
           const performanceTrend = await calculatePerformanceTrend(player.id);
           
           // Safely extract match_stats with defensive parsing
-          const matchStats = safeParseJson(player.match_stats, {});
+          const matchStats = safeParseJson(details.get(player.id)?.match_stats, {});
           
           // Safely get recentGames as an array
           const recentGames = safeGetArray(matchStats.recentGames);

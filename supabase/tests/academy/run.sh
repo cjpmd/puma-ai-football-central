@@ -37,5 +37,11 @@ sql -At -f "$here/details.sql" | grep -v "^$"
 sql -f "$here/ratings_before.sql"
 sql -1 -f "$migrations/20261231090000_private_ratings.sql"
 sql -At -f "$here/ratings.sql" | grep -v "^$"
-sql -1 -f "$migrations/20270104090000_academy_scouting.sql"
+sql -f "$here/numbers_before.sql"
+# Both of these must still show the gap, or the checks after the change prove nothing.
+[ "$(sql -At -c "BEGIN; SELECT t.rows(7, 'SELECT 1 FROM event_player_stats', 2, 'the gap was there'); SELECT t.rows(971, 'SELECT 1 FROM fitness_test_result', 1, 'and for a helper'); ROLLBACK" 2>&1 | grep -c -i error || true)" = 0 ]
+sql -1 -f "$migrations/20270104090000_own_numbers_only.sql"
+sql -1 -f "$migrations/20270104100000_close_season_totals.sql"
+sql -At -f "$here/numbers.sql" | grep -v "^$"
+sql -1 -f "$migrations/20270105090000_academy_scouting.sql"
 sql -At -f "$here/scouting.sql" | grep -v "^$"

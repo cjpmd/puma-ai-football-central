@@ -7863,73 +7863,6 @@ export type Database = {
           },
         ]
       }
-      video_clip: {
-        Row: {
-          academy_id: string | null
-          clip_url: string | null
-          created_at: string
-          created_by: string | null
-          duration_seconds: number | null
-          hudl_clip_id: string | null
-          id: string
-          metadata: Json | null
-          player_id: string | null
-          session_date: string | null
-          source: string
-          tags: string[] | null
-          thumbnail_url: string | null
-          title: string
-        }
-        ComputedFields: never
-        Insert: {
-          academy_id?: string | null
-          clip_url?: string | null
-          created_at?: string
-          created_by?: string | null
-          duration_seconds?: number | null
-          hudl_clip_id?: string | null
-          id?: string
-          metadata?: Json | null
-          player_id?: string | null
-          session_date?: string | null
-          source?: string
-          tags?: string[] | null
-          thumbnail_url?: string | null
-          title: string
-        }
-        Update: {
-          academy_id?: string | null
-          clip_url?: string | null
-          created_at?: string
-          created_by?: string | null
-          duration_seconds?: number | null
-          hudl_clip_id?: string | null
-          id?: string
-          metadata?: Json | null
-          player_id?: string | null
-          session_date?: string | null
-          source?: string
-          tags?: string[] | null
-          thumbnail_url?: string | null
-          title?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "video_clip_academy_id_fkey"
-            columns: ["academy_id"]
-            isOneToOne: false
-            referencedRelation: "academies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "video_clip_player_id_fkey"
-            columns: ["player_id"]
-            isOneToOne: false
-            referencedRelation: "players"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       year_groups: {
         Row: {
           age_year: number | null
@@ -8834,6 +8767,7 @@ export type Database = {
           date_of_birth: string
           leave_comments: string
           objectives: Json
+          match_stats: Json
           performance_summary: Json
           player_id: string
         }[]

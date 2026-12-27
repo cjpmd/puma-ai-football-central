@@ -1,4 +1,5 @@
--- Follows ratings.sql in the same database. 1 head, 2 coach, 6 scout, 9 stranger, 14 head of another club's academy, 15 another scout.
+-- Follows numbers.sql in the same database. 1 head, 2 coach, 6 scout, 9 stranger, 14 head of another club's academy, 15 another scout.
+DELETE FROM t.passed;
 DELETE FROM academy_prospects;
 CREATE FUNCTION t.add(who int, age text, extra_cols text, extra_vals text) RETURNS text LANGUAGE sql AS $$
   SELECT format('INSERT INTO academy_prospects (academy_id, name, age_group%s) SELECT id, ''Kid %s'', %L%s FROM t.a RETURNING ''in''', extra_cols, who, age, extra_vals) $$;
