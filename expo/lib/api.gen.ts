@@ -2744,6 +2744,7 @@ export interface ListDrillsOutput {
       name: string;
     }[];
     hasVideo: boolean;
+    drawing: string | null;
   }[];
 }
 /** The drill library the caller may see: the club's shared drills and their own */

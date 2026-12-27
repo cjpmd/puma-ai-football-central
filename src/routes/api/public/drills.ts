@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { readBoard } from "@/lib/drill-board-schema";
 
 const lines = (value: string[] | null) => (value ?? []).map((line) => line.trim()).filter(Boolean);
 const text = (value: string | null) => (value && value.trim() !== "" ? value.trim() : null);
@@ -21,6 +22,9 @@ export const Drill = z.object({
   equipment: z.array(z.string()),
   tags: z.array(z.object({ id: z.uuid(), name: z.string() })),
   hasVideo: z.boolean(),
+  // The drill drawn on the pitch, as JSON; null when nobody has drawn it. Text, because an installed phone app must be able
+  // to leave out a drawing it doesn't understand yet without refusing the whole library.
+  drawing: z.string().nullable(),
 });
 
 export const Route = createFileRoute("/api/public/drills")({
@@ -34,13 +38,15 @@ export const Route = createFileRoute("/api/public/drills")({
           const found = await supabase
             .from("drills")
             .select(
-              "id, name, description, duration_minutes, difficulty_level, age_group, practice_design, how_to_play, coach_tips, player_tips, variations, equipment, drill_tag_assignments(drill_tags(id, name)), drill_media(id, file_type)",
+              "id, name, description, duration_minutes, difficulty_level, age_group, practice_design, how_to_play, coach_tips, player_tips, variations, equipment, board, drill_tag_assignments(drill_tags(id, name)), drill_media(id, file_type)",
             )
             .order("name")
             .limit(500);
           if (found.error) throw found.error;
           return {
-            drills: found.data.map((drill) => ({
+            drills: found.data.map((drill) => {
+              const board = readBoard(drill.board);
+              return {
               id: drill.id,
               name: drill.name,
               description: text(drill.description),
@@ -55,7 +61,9 @@ export const Route = createFileRoute("/api/public/drills")({
               equipment: lines(drill.equipment),
               tags: (drill.drill_tag_assignments ?? []).flatMap((assignment) => (assignment.drill_tags ? [{ id: assignment.drill_tags.id, name: assignment.drill_tags.name }] : [])),
               hasVideo: (drill.drill_media ?? []).length > 0,
-            })),
+              drawing: board ? JSON.stringify(board) : null,
+              };
+            }),
           };
         },
       }),

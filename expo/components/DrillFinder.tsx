@@ -5,7 +5,7 @@ import type { Drill } from "@/lib/drills";
 import { space } from "@/lib/theme";
 
 /** What a drill is, in a line under its name. */
-export const drillLine = (drill: Drill) => [drill.minutes ? `${drill.minutes} min` : null, drill.hasVideo ? "Video" : null, ...drill.tags.map((tag) => tag.name)].filter(Boolean).join(" · ") || "Drill";
+export const drillLine = (drill: Drill) => [drill.minutes ? `${drill.minutes} min` : null, drill.board ? "Moving drawing" : null, drill.hasVideo ? "Video" : null, ...drill.tags.map((tag) => tag.name)].filter(Boolean).join(" · ") || "Drill";
 
 interface DrillFinderProps {
   drills: Drill[];

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { readBoard } from '@/lib/drill-board-schema';
 import { supabase } from '@/integrations/supabase/client';
 import type { DrillTag, DrillWithRelations } from './types';
 
@@ -13,7 +14,7 @@ export function useDrillLibrary(enabled = true) {
         .from('drills')
         .select(`
           id, name, description, practice_design, how_to_play,
-          coach_tips, player_tips, variations, equipment,
+          coach_tips, player_tips, variations, equipment, board,
           drill_tag_assignments(drill_tags(id, name, color)),
           drill_media(id, file_url, file_name, file_type)
         `)
@@ -29,6 +30,7 @@ export function useDrillLibrary(enabled = true) {
         player_tips: d.player_tips,
         variations: d.variations,
         equipment: d.equipment,
+        board: readBoard(d.board),
         drill_media: d.drill_media || [],
         tags: (d.drill_tag_assignments || []).map((a: any) => a.drill_tags).filter(Boolean) as DrillTag[],
       }));
