@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { cn } from '@/lib/utils';
 
 interface DrillTagPillProps {
@@ -16,7 +17,7 @@ export function DrillTagPill({ name, color, onClick, active, className }: DrillT
 
   return (
     <span
-      onClick={onClick}
+      {...pressable(onClick)}
       style={style}
       className={cn(
         'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',

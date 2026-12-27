@@ -374,7 +374,7 @@ export const YearGroupManagement = ({ clubId, onTeamManagement }: YearGroupManag
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-3 sm:p-6">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <Button
+              <Button aria-label="Back"
                 variant="ghost"
                 size="sm"
                 className="h-8 w-8 p-0"

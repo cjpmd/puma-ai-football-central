@@ -237,7 +237,7 @@ export const TeamClubAssociation: React.FC<TeamClubAssociationProps> = ({ team, 
                   onChange={(e) => setSerialNumber(e.target.value.toUpperCase())}
                   className="font-mono"
                 />
-                <Button 
+                <Button aria-label="Search" 
                   onClick={handleSearchClub}
                   disabled={isSearching || !serialNumber.trim()}
                 >

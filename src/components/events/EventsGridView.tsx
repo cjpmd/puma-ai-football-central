@@ -343,7 +343,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                           Next Event
                         </Badge>
                         <Badge 
-                          className={`text-xs ${matchType ? 'bg-red-500' : 'bg-blue-500'}`}
+                          className={`text-xs ${matchType ? 'bg-red-600' : 'bg-blue-700'}`}
                           variant="default"
                         >
                           {event.event_type}
@@ -470,7 +470,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <div className="flex gap-2">
                   <Badge 
-                    className={`text-xs ${matchType ? 'bg-red-500' : 'bg-blue-500'}`}
+                    className={`text-xs ${matchType ? 'bg-red-600' : 'bg-blue-700'}`}
                     variant="default"
                   >
                     {event.event_type}
@@ -620,7 +620,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex gap-2">
                         <Badge 
-                          className={`text-xs ${matchType ? 'bg-red-500' : 'bg-blue-500'}`}
+                          className={`text-xs ${matchType ? 'bg-red-600' : 'bg-blue-700'}`}
                           variant="default"
                         >
                           {event.event_type}
@@ -710,7 +710,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
         <Card key={session.id} className="flex flex-col border-l-purple-500 border-l-4 bg-purple-50">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between mb-2">
-              <Badge className="text-xs bg-purple-500" variant="default">
+              <Badge className="text-xs bg-purple-700" variant="default">
                 Individual Training
               </Badge>
               <Target className="w-4 h-4 text-purple-600" />

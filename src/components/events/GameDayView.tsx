@@ -565,7 +565,7 @@ export const GameDayView: React.FC = () => {
       <div className="game-day-header-glass">
         <div className="flex items-center justify-between px-3 py-2 gap-2">
           {/* Back */}
-          <button className="glass-icon-btn" onClick={() => navigate('/calendar')}>
+          <button aria-label="Back" className="glass-icon-btn" onClick={() => navigate('/calendar')}>
             <ArrowLeft className="h-4 w-4" />
           </button>
 
@@ -577,7 +577,7 @@ export const GameDayView: React.FC = () => {
           </div>
 
           {/* Play / Pause */}
-          <button className="glass-icon-btn" onClick={isRunning ? pause : start}>
+          <button className="glass-icon-btn" aria-label={isRunning ? "Pause the match clock" : "Start the match clock"} onClick={isRunning ? pause : start}>
             {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           </button>
         </div>
@@ -588,7 +588,7 @@ export const GameDayView: React.FC = () => {
         {/* Period navigation chip */}
         <div className="flex justify-center px-4 pt-2 pb-1">
           <div className="glass-chip">
-            <button
+            <button aria-label="Previous period"
               className="glass-chip-btn"
               onClick={handlePreviousPeriod}
               disabled={currentPeriodIndex === 0}
@@ -600,7 +600,7 @@ export const GameDayView: React.FC = () => {
                 ? `Period ${currentSelection.period_number}${currentSelection.formation ? ` · ${currentSelection.formation}` : ''}`
                 : currentSelection.formation || 'Formation'}
             </span>
-            <button
+            <button aria-label="Next period"
               className="glass-chip-btn"
               onClick={handleNextPeriod}
               disabled={currentPeriodIndex === totalPeriods - 1}
@@ -652,7 +652,7 @@ export const GameDayView: React.FC = () => {
             </div>
           ) : (
             <div className="text-center">
-              <button className="glass-icon-btn" onClick={reset} style={{ width: 32, height: 32 }}>
+              <button aria-label="Reset the match clock" className="glass-icon-btn" onClick={reset} style={{ width: 32, height: 32 }}>
                 <RotateCcw className="h-3 w-3" />
               </button>
               <div style={{ fontSize: 11, color: 'rgba(235,235,245,0.60)', marginTop: 3 }}>Reset</div>

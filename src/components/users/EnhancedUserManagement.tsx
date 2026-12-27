@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { everyRow, everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
@@ -357,7 +358,7 @@ export const EnhancedUserManagement = () => {
             <Card 
               key={user.id} 
               className="hover:shadow-lg transition-shadow cursor-pointer"
-              onClick={() => setSelectedUser(user.id)}
+              {...pressable(() => setSelectedUser(user.id))}
             >
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
@@ -379,7 +380,7 @@ export const EnhancedUserManagement = () => {
                       )}
                     </div>
                   </div>
-                  <Button
+                  <Button aria-label="Settings"
                     variant="ghost"
                     size="sm"
                     onClick={(e) => {

@@ -275,7 +275,7 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
                       </div>
                       
                       {onViewTeamDetails && (
-                        <Button
+                        <Button aria-label="Next"
                           variant="ghost"
                           size="sm"
                           onClick={() => onViewTeamDetails(team.id)}

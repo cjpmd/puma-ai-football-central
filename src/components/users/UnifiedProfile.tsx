@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
@@ -299,7 +300,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
               <Badge 
                 variant={activeRole === 'all' ? 'default' : 'outline'}
                 className={`cursor-pointer ${activeRole === 'all' ? '' : 'hover:bg-muted'}`}
-                onClick={() => setActiveRole('all')}
+                {...pressable(() => setActiveRole('all'))}
               >
                 <Star className="h-3 w-3 mr-1" />
                 All Roles
@@ -313,7 +314,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
                       ? getRoleBadgeColor(role.type)
                       : 'hover:bg-muted'
                   }`}
-                  onClick={() => setActiveRole(role.id)}
+                  {...pressable(() => setActiveRole(role.id))}
                 >
                   {getRoleIcon(role.type)}
                   <span className="ml-1">{role.context || role.name}</span>

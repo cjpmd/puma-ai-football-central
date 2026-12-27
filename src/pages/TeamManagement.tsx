@@ -260,11 +260,11 @@ const TeamManagement = () => {
       const clubIds = clubs.map(club => club.id);
       const userTeamIds = teams?.map(t => t.id) || [];
       
-      const { data, error } = await supabase
+      const { data: inTheClub, error } = await supabase
         .from('teams')
         .select('*')
-        .in('club_id', clubIds)
-        .not('id', 'in', `(${userTeamIds.join(',') || 'null'})`);
+        .in('club_id', clubIds);
+      const data = inTheClub?.filter((team) => !userTeamIds.includes(team.id));
 
       if (error) throw error;
       

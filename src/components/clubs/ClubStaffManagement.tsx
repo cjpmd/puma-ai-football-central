@@ -492,7 +492,7 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
                   </div>
                   <div className="flex items-center gap-2">
                     <Select value={member.role} onValueChange={role => updateClubRole(member.id, role)}>
-                      <SelectTrigger className="w-28 h-8 text-xs">
+                      <SelectTrigger className="w-28 h-8 text-xs" aria-label="Their role">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -501,7 +501,7 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
                         <SelectItem value="club_secretary">Secretary</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive" onClick={() => removeClubStaff(member.id)}>
+                    <Button aria-label="Remove" variant="ghost" size="sm" className="h-8 w-8 p-0 text-destructive" onClick={() => removeClubStaff(member.id)}>
                       <UserX className="h-4 w-4" />
                     </Button>
                   </div>
@@ -641,7 +641,7 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
                     {/* Actions dropdown */}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <Button aria-label="More options" variant="ghost" size="sm" className="h-8 w-8 p-0">
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

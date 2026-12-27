@@ -588,7 +588,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
           )}
 
           {onClose && (
-            <Button
+            <Button aria-label="Close"
               variant="ghost"
               size="sm"
               onClick={(e) => { e.stopPropagation(); onClose(); }}
@@ -671,7 +671,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
                 </div>
                 {onUpdatePhoto && canManageCard && (
                   <>
-                    <button
+                    <button aria-label="Change the photo"
                       type="button"
                       onClick={handleCameraButtonClick}
                       className="absolute -bottom-2 -right-2 bg-white/90 text-gray-800 rounded-full p-2 cursor-pointer hover:bg-white transition-colors shadow-lg"

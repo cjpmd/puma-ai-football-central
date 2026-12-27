@@ -225,7 +225,7 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
     switch (availability) {
       case 'green': return 'bg-green-500';
       case 'amber': return 'bg-yellow-500';
-      case 'red': return 'bg-red-500';
+      case 'red': return 'bg-red-600';
       default: return 'bg-gray-500';
     }
   };

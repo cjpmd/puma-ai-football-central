@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Package, Video } from 'lucide-react';
 import { DrillStill } from '@/components/training/drill-board/DrillStill';
@@ -15,7 +16,7 @@ export function DrillCard({ drill, onClick }: DrillCardProps) {
 
   return (
     <Card
-      onClick={onClick}
+      {...pressable(onClick)}
       className="cursor-pointer overflow-hidden hover:bg-white/[0.09] transition-colors"
     >
       {drill.board ? <DrillStill board={drill.board} className="block aspect-[8/5] w-full bg-[#2a7340]" /> : null}

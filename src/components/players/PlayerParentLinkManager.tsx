@@ -155,7 +155,7 @@ export function PlayerParentLinkManager({
                         {parent.relationship}
                       </Badge>
                     </div>
-                    <Button
+                    <Button aria-label="Delete"
                       variant="ghost"
                       size="sm"
                       className="h-8 w-8 p-0 text-destructive"

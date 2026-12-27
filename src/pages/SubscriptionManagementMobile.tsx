@@ -126,7 +126,7 @@ export default function SubscriptionManagementMobile() {
                   {subscriptionPlans.find(p => p.id === currentPlan)?.price}
                 </p>
               </div>
-              <Badge className="bg-green-500">Active</Badge>
+              <Badge className="bg-green-700">Active</Badge>
             </div>
             <div className="mt-4 text-sm text-white/60">
               <div className="flex items-center">
@@ -148,7 +148,7 @@ export default function SubscriptionManagementMobile() {
             >
               {plan.isPopular && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-blue-500">Most Popular</Badge>
+                  <Badge className="bg-blue-700">Most Popular</Badge>
                 </div>
               )}
               

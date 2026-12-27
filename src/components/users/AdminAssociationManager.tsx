@@ -315,7 +315,7 @@ export const AdminAssociationManager: React.FC<AdminAssociationManagerProps> = (
                       {new Date(assoc.created_at ?? 0).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
-                      <Button
+                      <Button aria-label="Delete"
                         variant="ghost"
                         size="sm"
                         className="text-destructive hover:text-destructive"
@@ -364,7 +364,7 @@ export const AdminAssociationManager: React.FC<AdminAssociationManagerProps> = (
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Button
+                      <Button aria-label="Delete"
                         variant="ghost"
                         size="sm"
                         className="text-destructive hover:text-destructive"

@@ -233,7 +233,7 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
       <Card className="w-full max-w-md mx-auto my-8">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="text-lg">Create Event</CardTitle>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <Button aria-label="Close" variant="ghost" size="icon" onClick={onClose}>
             <X className="h-5 w-5" />
           </Button>
         </CardHeader>

@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
@@ -725,7 +726,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                     {board ? 'Change drawing' : 'Draw it'}
                   </Button>
                 ) : null}
-                <Button 
+                <Button aria-label="Delete" 
                   variant="ghost" 
                   size="sm" 
                   onClick={() => removeDrill(drill.id)}
@@ -890,13 +891,13 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                                     key={player.id}
                                     variant={subgroup.players?.includes(player.id) ? "default" : "outline"}
                                     className="cursor-pointer text-xs"
-                                    onClick={() => {
+                                    {...pressable(() => {
                                       const isSelected = subgroup.players?.includes(player.id);
                                       const newPlayers = isSelected
                                         ? subgroup.players?.filter(id => id !== player.id) || []
                                         : [...(subgroup.players || []), player.id];
                                       updateSubgroup(drill.id, subgroup.id, { players: newPlayers });
-                                    }}
+                                    })}
                                   >
                                     {shownName(player)}
                                   </Badge>
@@ -983,7 +984,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                     onChange={(e) => updateEquipment(item.id, { notes: e.target.value })}
                     className="flex-1"
                   />
-                  <Button variant="ghost" size="sm" onClick={() => removeEquipment(item.id)}>
+                  <Button aria-label="Delete" variant="ghost" size="sm" onClick={() => removeEquipment(item.id)}>
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>

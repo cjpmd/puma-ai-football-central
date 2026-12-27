@@ -562,7 +562,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
           <Download className="h-4 w-4" />
           Save as PDF
         </Button>
-        <Button variant="outline" onClick={onClose}>
+        <Button aria-label="Close" variant="outline" onClick={onClose}>
           <X className="h-4 w-4" />
         </Button>
       </div>

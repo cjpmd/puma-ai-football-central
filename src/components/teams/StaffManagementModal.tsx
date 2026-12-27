@@ -682,7 +682,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
             <TabsTrigger value="requests" className="relative">
               Pending Requests
               {staffRequests.length > 0 && (
-                <Badge className="ml-2 bg-orange-500 text-white text-xs px-1.5 py-0.5">{staffRequests.length}</Badge>
+                <Badge className="ml-2 bg-orange-700 text-white text-xs px-1.5 py-0.5">{staffRequests.length}</Badge>
               )}
             </TabsTrigger>
           </TabsList>
@@ -980,7 +980,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                             </div>
                           </div>
                           <div className="flex gap-1 flex-shrink-0">
-                            <Button 
+                            <Button aria-label="Edit" 
                               variant="outline" 
                               size="sm"
                               className="h-8 w-8 p-0"
@@ -996,7 +996,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                             >
                               <Edit className="h-3 w-3" />
                             </Button>
-                            <Button 
+                            <Button aria-label="Delete" 
                               variant="outline" 
                               size="sm"
                               className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
@@ -1069,7 +1069,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                             </div>
                           </div>
                           <div className="flex gap-1 flex-shrink-0">
-                            <Button 
+                            <Button aria-label="Edit" 
                               variant="outline" 
                               size="sm"
                               className="h-8 w-8 p-0"
@@ -1085,7 +1085,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                             >
                               <Edit className="h-3 w-3" />
                             </Button>
-                            <Button 
+                            <Button aria-label="Delete" 
                               variant="outline" 
                               size="sm"
                               className="h-8 w-8 p-0 text-red-600 hover:text-red-700"

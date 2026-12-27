@@ -72,7 +72,7 @@ export const PlayerCommentsModal: React.FC<PlayerCommentsModalProps> = ({
                 className="flex-1"
                 rows={3}
               />
-              <Button 
+              <Button aria-label="Add" 
                 onClick={handleAddComment}
                 disabled={!newComment.trim()}
                 className="bg-puma-blue-500 hover:bg-puma-blue-600 self-end"
@@ -94,7 +94,7 @@ export const PlayerCommentsModal: React.FC<PlayerCommentsModalProps> = ({
                 {comments.map((comment) => (
                   <Card key={comment.id}>
                     <CardContent className="pt-6 relative">
-                      <Button
+                      <Button aria-label="Delete"
                         size="sm"
                         variant="ghost"
                         onClick={() => handleRemoveComment(comment.id)}

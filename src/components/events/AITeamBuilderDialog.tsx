@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { plainError } from '@/lib/plain-error';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
@@ -260,7 +261,7 @@ export const AITeamBuilderDialog: React.FC<AITeamBuilderDialogProps> = ({
                   key={action.label}
                   variant={selectedActions.includes(action.label) ? "default" : "outline"}
                   className="cursor-pointer hover:bg-accent transition-colors"
-                  onClick={() => handleQuickAction(action)}
+                  {...pressable(() => handleQuickAction(action))}
                 >
                   {action.label}
                 </Badge>

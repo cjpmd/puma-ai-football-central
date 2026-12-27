@@ -131,7 +131,7 @@ export const EventActionButtons: React.FC<EventActionButtonsProps> = ({
         <Button
           variant="ghost"
           size="sm"
-          className={`${buttonClass} text-red-600 hover:text-red-700`}
+          className={`${buttonClass} text-red-400 hover:text-red-300`}
           onClick={() => onDeleteEvent(event.id)}
           title="Delete Event"
         >

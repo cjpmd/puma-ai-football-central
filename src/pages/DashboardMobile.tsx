@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { MobileLayout } from '@/components/layout/MobileLayout';
@@ -391,7 +392,7 @@ export default function DashboardMobile() {
     if (ourScore === undefined || opponentScore === undefined) return null;
     
     if (ourScore > opponentScore) return { result: 'W', color: 'bg-green-500' };
-    if (ourScore < opponentScore) return { result: 'L', color: 'bg-red-500' };
+    if (ourScore < opponentScore) return { result: 'L', color: 'bg-red-600' };
     return { result: 'D', color: 'bg-gray-500' };
   };
 
@@ -785,7 +786,7 @@ export default function DashboardMobile() {
                     {index > 0 && <div className="h-px bg-white/10 mx-4" />}
                     <div 
                       className="flex gap-3 px-4 py-3 cursor-pointer hover:bg-white/5 active:bg-white/10 transition-colors"
-                      onClick={() => navigate(`/calendar?eventId=${event.id}`)}
+                      {...pressable(() => navigate(`/calendar?eventId=${event.id}`))}
                     >
                       {/* Date column */}
                       <div className="flex flex-col items-center justify-center min-w-[40px]">

@@ -89,6 +89,10 @@ const PitchPlayer: React.FC<PitchPlayerProps> = ({
       onSubstitution={onSubstitution}
     >
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={`${pos.playerName}: record a match event`}
+        onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.click(); } }}
         className="absolute"
         style={{
           left: `${pos.x}%`,

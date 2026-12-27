@@ -45,7 +45,7 @@ const SubstituteCard: React.FC<{
       {...longPressHandlers}
     >
       {player.replacedPlayerName && (
-        <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-red-500 text-white text-[6px] px-1 py-0.5 rounded whitespace-nowrap z-10">
+        <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-red-600 text-white text-[6px] px-1 py-0.5 rounded whitespace-nowrap z-10">
           {player.replacedPlayerName.split(' ')[0]}
         </div>
       )}

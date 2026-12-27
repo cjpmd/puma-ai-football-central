@@ -669,9 +669,9 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                                         'secondary'
                                       }
                                       className={`text-xs ${
-                                        item.status === 'available' ? 'bg-green-500 hover:bg-green-600' :
-                                        item.status === 'unavailable' ? 'bg-red-500 hover:bg-red-600' :
-                                        'bg-amber-500 hover:bg-amber-600'
+                                        item.status === 'available' ? 'bg-green-700 hover:bg-green-600' :
+                                        item.status === 'unavailable' ? 'bg-red-600 hover:bg-red-600' :
+                                        'bg-amber-700 hover:bg-amber-600'
                                       }`}
                                     >
                                       {item.status}

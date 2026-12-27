@@ -220,7 +220,7 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
                             <code className="bg-muted px-2 py-1 rounded text-xs sm:text-sm flex-1 truncate">
                               {player.linking_code}
                             </code>
-                            <Button
+                            <Button aria-label="Copy"
                               variant="outline"
                               size="sm"
                               onClick={() => copyToClipboard(player.linking_code, 'Player')}
@@ -228,7 +228,7 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
                             >
                               <Copy className="w-3 h-3" />
                             </Button>
-                            <Button
+                            <Button aria-label="Refresh"
                               variant="outline"
                               size="sm"
                               onClick={() => regeneratePlayerCode(player.id, 'player')}
@@ -249,7 +249,7 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
                             <code className="bg-muted px-2 py-1 rounded text-xs sm:text-sm flex-1 truncate">
                               {player.parent_linking_code}
                             </code>
-                            <Button
+                            <Button aria-label="Copy"
                               variant="outline"
                               size="sm"
                               onClick={() => copyToClipboard(player.parent_linking_code, 'Parent')}
@@ -257,7 +257,7 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
                             >
                               <Copy className="w-3 h-3" />
                             </Button>
-                            <Button
+                            <Button aria-label="Refresh"
                               variant="outline"
                               size="sm"
                               onClick={() => regeneratePlayerCode(player.id, 'parent')}

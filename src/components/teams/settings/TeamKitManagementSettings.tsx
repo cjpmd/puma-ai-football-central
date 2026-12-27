@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -355,9 +356,9 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
   const getKitTypeBadge = (kitType: KitType) => {
     switch (kitType) {
       case 'playing':
-        return <Badge variant="default" className="bg-blue-500 text-white text-xs">Playing</Badge>;
+        return <Badge variant="default" className="bg-blue-700 text-white text-xs">Playing</Badge>;
       case 'coaching':
-        return <Badge variant="secondary" className="bg-purple-500 text-white text-xs">Coaching</Badge>;
+        return <Badge variant="secondary" className="bg-purple-700 text-white text-xs">Coaching</Badge>;
       case 'both':
         return <Badge variant="outline" className="text-xs">Both</Badge>;
       default:
@@ -456,22 +457,22 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
                 <Badge 
                   variant={kitTypeFilter === 'all' ? 'default' : 'outline'}
                   className="cursor-pointer"
-                  onClick={() => setKitTypeFilter('all')}
+                  {...pressable(() => setKitTypeFilter('all'))}
                 >
                   All Kit
                 </Badge>
                 <Badge 
                   variant={kitTypeFilter === 'playing' ? 'default' : 'outline'}
-                  className={`cursor-pointer ${kitTypeFilter === 'playing' ? 'bg-blue-500' : ''}`}
-                  onClick={() => setKitTypeFilter('playing')}
+                  className={`cursor-pointer ${kitTypeFilter === 'playing' ? 'bg-blue-700' : ''}`}
+                  {...pressable(() => setKitTypeFilter('playing'))}
                 >
                   <Shirt className="h-3 w-3 mr-1" />
                   Playing Kit
                 </Badge>
                 <Badge 
                   variant={kitTypeFilter === 'coaching' ? 'default' : 'outline'}
-                  className={`cursor-pointer ${kitTypeFilter === 'coaching' ? 'bg-purple-500' : ''}`}
-                  onClick={() => setKitTypeFilter('coaching')}
+                  className={`cursor-pointer ${kitTypeFilter === 'coaching' ? 'bg-purple-700' : ''}`}
+                  {...pressable(() => setKitTypeFilter('coaching'))}
                 >
                   <UserCheck className="h-3 w-3 mr-1" />
                   Coaching Kit
@@ -500,7 +501,7 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
                       >
                         Edit
                       </Button>
-                      <Button
+                      <Button aria-label="Delete"
                         variant="outline"
                         size="sm"
                         onClick={() => handleDeleteKitItem(item.id)}
@@ -554,7 +555,7 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
                           >
                             Edit
                           </Button>
-                          <Button
+                          <Button aria-label="Delete"
                             variant="outline"
                             size="sm"
                             onClick={() => handleDeleteSize(size.id)}
@@ -580,7 +581,7 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
                           >
                             Edit
                           </Button>
-                          <Button
+                          <Button aria-label="Delete"
                             variant="outline"
                             size="sm"
                             onClick={() => handleDeleteSize(size.id)}

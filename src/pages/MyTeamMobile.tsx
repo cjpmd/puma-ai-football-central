@@ -947,7 +947,7 @@ export default function MyTeamMobile() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium">Goals Scored</span>
-                        <Badge className="bg-green-500">{displayStats.goalsScored}</Badge>
+                        <Badge className="bg-green-700">{displayStats.goalsScored}</Badge>
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-2">
                         <div
@@ -963,7 +963,7 @@ export default function MyTeamMobile() {
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-2">
                         <div
-                          className="bg-red-500 h-2 rounded-full"
+                          className="bg-red-600 h-2 rounded-full"
                           style={{ width: displayStats.goalsConceded > 0 ? `${Math.min((displayStats.goalsConceded / (displayStats.goalsScored + displayStats.goalsConceded)) * 100, 100)}%` : '0%' }}
                         />
                       </div>

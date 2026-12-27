@@ -465,7 +465,7 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
                   {canEdit && teamSelections.length > 1 && (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button
+                        <Button aria-label="Delete"
                           variant="outline"
                           size="sm"
                           className="text-xs px-2 py-1 text-destructive hover:text-destructive"

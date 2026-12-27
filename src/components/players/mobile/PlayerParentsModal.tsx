@@ -336,7 +336,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                         <div className="flex gap-1">
                           {isEditing ? (
                             <>
-                              <Button
+                              <Button aria-label="Confirm"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleUpdateParent(parent.id, editData)}
@@ -344,7 +344,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                               >
                                 <Check className="h-4 w-4 text-green-500" />
                               </Button>
-                              <Button
+                              <Button aria-label="Close"
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => {

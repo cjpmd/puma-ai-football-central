@@ -19,7 +19,7 @@ interface QuickAvailabilityControlsProps {
 
 const answers = [
   { status: 'available', label: 'Going', Icon: Check, on: 'bg-teal-500 hover:bg-teal-600 text-white border-teal-500', off: 'hover:border-teal-400 hover:text-teal-600 hover:bg-teal-50' },
-  { status: 'unavailable', label: 'Not going', Icon: X, on: 'bg-red-500 hover:bg-red-600 text-white border-red-500', off: 'hover:border-red-300 hover:text-red-500 hover:bg-red-50' },
+  { status: 'unavailable', label: 'Not going', Icon: X, on: 'bg-red-600 hover:bg-red-600 text-white border-red-500', off: 'hover:border-red-300 hover:text-red-500 hover:bg-red-50' },
 ] as const;
 
 /** A row for each child, and for staff themselves, who was asked to an event. */

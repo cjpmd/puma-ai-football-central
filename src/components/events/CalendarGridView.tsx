@@ -392,7 +392,7 @@ export const CalendarGridView: React.FC<CalendarGridViewProps> = ({
                           {/* Top line: Event type, Kit, and Win/Loss/Draw icons */}
                           <div className="flex items-center justify-between">
                             <Badge 
-                              className={`text-xs ${matchType ? 'bg-red-500' : 'bg-blue-500'}`}
+                              className={`text-xs ${matchType ? 'bg-red-600' : 'bg-blue-700'}`}
                               variant="default"
                             >
                               {event.event_type}
@@ -539,7 +539,7 @@ export const CalendarGridView: React.FC<CalendarGridViewProps> = ({
                         <div key={session.id} className="space-y-1 p-1 rounded border-l-purple-500 border-l-2 bg-purple-50">
                           {/* Individual Training Header */}
                           <div className="flex items-center justify-between">
-                            <Badge className="text-xs bg-purple-500" variant="default">
+                            <Badge className="text-xs bg-purple-700" variant="default">
                               Individual
                             </Badge>
                             <div className="flex items-center gap-1">

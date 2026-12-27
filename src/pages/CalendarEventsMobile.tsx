@@ -3,6 +3,7 @@
 // Cache key: offline_events_<sorted-teamIds>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { pressable } from '@/lib/pressable';
 import { everyAnswer } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect, useRef } from 'react';
@@ -836,7 +837,7 @@ export default function CalendarEventsMobile() {
       case 'available':
         return 'bg-green-500';
       case 'unavailable':
-        return 'bg-red-500';
+        return 'bg-red-600';
       case 'pending':
         return 'bg-amber-500';
       default:
@@ -1191,7 +1192,7 @@ export default function CalendarEventsMobile() {
                   <div 
                     key={availability.id} 
                     className="flex items-center justify-between p-2 rounded-md bg-white/5 cursor-pointer hover:bg-white/10 transition-colors"
-                    onClick={() => handleAvailabilityClick(availability)}
+                    {...pressable(() => handleAvailabilityClick(availability))}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="font-medium text-sm truncate text-white">
@@ -1268,7 +1269,7 @@ export default function CalendarEventsMobile() {
                       className={`ios-card cursor-pointer hover:bg-white/10 transition-colors relative ${
                         isNextEvent ? 'ring-2 ring-white/40' : ''
                       }`}
-                      onClick={(e) => handleEventClick(event, e)}
+                      {...pressable((e) => handleEventClick(event, e))}
                     >
                       <div className="p-3">
                         <div className="flex gap-3">
@@ -1538,7 +1539,7 @@ export default function CalendarEventsMobile() {
                     Team Selection
                   </h4>
                   {canEditEvents() && (
-                    <Button 
+                    <Button aria-label="Add" 
                       variant="ghost" 
                       size="sm"
                       onClick={() => handleAddTeam()}

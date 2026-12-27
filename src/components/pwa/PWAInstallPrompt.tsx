@@ -73,7 +73,7 @@ export const PWAInstallPrompt: React.FC = () => {
             <Smartphone className="h-5 w-5 text-primary" />
             <CardTitle className="text-base">Install Origin Sports</CardTitle>
           </div>
-          <Button
+          <Button aria-label="Close"
             variant="ghost"
             size="icon"
             className="h-6 w-6"

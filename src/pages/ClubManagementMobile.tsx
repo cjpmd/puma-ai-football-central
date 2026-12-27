@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { useState, useEffect } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { MobileLayout } from '@/components/layout/MobileLayout';
@@ -143,7 +144,7 @@ export default function ClubManagementMobile() {
               className="pl-10 h-12"
             />
           </div>
-          <Button size="sm" className="h-12 px-3" onClick={() => setShowCreateDialog(true)}>
+          <Button aria-label="Add" size="sm" className="h-12 px-3" onClick={() => setShowCreateDialog(true)}>
             <Plus className="h-4 w-4" />
           </Button>
         </div>
@@ -172,7 +173,7 @@ export default function ClubManagementMobile() {
               <Card 
                 key={club.id} 
                 className="touch-manipulation cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={() => navigate(`/clubs/${club.id}`)}
+                {...pressable(() => navigate(`/clubs/${club.id}`))}
               >
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-4">

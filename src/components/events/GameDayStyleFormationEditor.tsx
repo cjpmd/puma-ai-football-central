@@ -597,7 +597,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
         <div className={`shrink-0 border-t border-white/10 bg-white/[0.04] px-2 ${isMobile ? 'py-1' : 'py-1.5'}`}>
           <div className="flex items-center gap-1">
             {/* Left Arrow */}
-            <Button
+            <Button aria-label="Previous"
               variant="ghost"
               size="sm"
               className={`${isMobile ? 'h-6 w-6' : 'h-7 w-7'} p-0 shrink-0 text-white/70 hover:text-white hover:bg-white/10`}
@@ -678,7 +678,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
             </div>
 
             {/* Right Arrow */}
-            <Button
+            <Button aria-label="Next"
               variant="ghost"
               size="sm"
               className={`${isMobile ? 'h-6 w-6' : 'h-7 w-7'} p-0 shrink-0 text-white/70 hover:text-white hover:bg-white/10`}
@@ -690,7 +690,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
 
             {/* Add Period Button - hidden for read-only */}
             {!readOnly && (
-              <Button
+              <Button aria-label="Add"
                 variant="outline"
                 size="sm"
                 className={`${isMobile ? 'h-6 w-6' : 'h-7 w-7'} p-0 shrink-0 bg-white/5 border-white/15 text-white hover:bg-white/15`}

@@ -268,7 +268,7 @@ export default function AnalyticsMobile() {
     }
 
     if (ourScore > opponentScore) return { text: 'Win', color: 'bg-green-500' };
-    if (ourScore < opponentScore) return { text: 'Loss', color: 'bg-red-500' };
+    if (ourScore < opponentScore) return { text: 'Loss', color: 'bg-red-600' };
     return { text: 'Draw', color: 'bg-gray-500' };
   };
 
@@ -358,7 +358,7 @@ export default function AnalyticsMobile() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium">Goals Scored</span>
-                <Badge className="bg-green-500">{analytics.goalsScored}</Badge>
+                <Badge className="bg-green-700">{analytics.goalsScored}</Badge>
               </div>
               <div className="w-full bg-white/10 rounded-full h-2">
                 <div 
@@ -375,7 +375,7 @@ export default function AnalyticsMobile() {
               </div>
               <div className="w-full bg-white/10 rounded-full h-2">
                 <div 
-                  className="bg-red-500 h-2 rounded-full" 
+                  className="bg-red-600 h-2 rounded-full" 
                   style={{ width: analytics.goalsConceded > 0 ? `${Math.min((analytics.goalsConceded / (analytics.goalsScored + analytics.goalsConceded)) * 100, 100)}%` : '0%' }}
                 ></div>
               </div>
@@ -453,7 +453,7 @@ export default function AnalyticsMobile() {
                         {stats?.totalGames || 0} games
                       </div>
                     </div>
-                    <Badge className="bg-blue-500">
+                    <Badge className="bg-blue-700">
                       {stats?.totalGoals || 0} goals
                     </Badge>
                   </div>
@@ -483,7 +483,7 @@ export default function AnalyticsMobile() {
                         {stats?.totalGames || 0} games
                       </div>
                     </div>
-                    <Badge className="bg-green-500">
+                    <Badge className="bg-green-700">
                       {stats?.totalAssists || 0} assists
                     </Badge>
                   </div>
@@ -512,7 +512,7 @@ export default function AnalyticsMobile() {
                       {player.appearances} appearances
                     </div>
                   </div>
-                  <Badge className="bg-purple-500">
+                  <Badge className="bg-purple-700">
                     {Math.round(player.totalMinutes / player.appearances)} min avg
                   </Badge>
                 </div>

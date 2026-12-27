@@ -206,7 +206,7 @@ export const TeamAttributeSettings: React.FC<TeamAttributeSettingsProps> = ({
                       </span>
                     </div>
                     {!STANDARD_PLAYER_ATTRIBUTES.some(attr => attr.id === attribute.id) && (
-                      <Button
+                      <Button aria-label="Close"
                         variant="ghost"
                         size="sm"
                         onClick={() => removeAttribute(groupKey, attribute.id)}
@@ -226,7 +226,7 @@ export const TeamAttributeSettings: React.FC<TeamAttributeSettingsProps> = ({
                   placeholder={`Add new ${group} attribute`}
                   onKeyPress={(e) => e.key === 'Enter' && newAttribute.group === groupKey && addAttribute()}
                 />
-                <Button 
+                <Button aria-label="Add" 
                   type="button" 
                   variant="outline" 
                   size="sm" 

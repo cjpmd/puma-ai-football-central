@@ -168,7 +168,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 <div className="flex-1">
                   {item.name}
                   {item.description && (
-                    <div className="text-xs text-white/50 mt-0.5">
+                    <div className="text-xs text-white/70 mt-0.5">
                       {item.description}
                     </div>
                   )}
@@ -201,7 +201,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Mobile sidebar */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
         <SheetTrigger asChild>
-          <Button
+          <Button aria-label="Menu"
             variant="ghost"
             size="icon"
             className="lg:hidden fixed top-4 left-4 z-40"

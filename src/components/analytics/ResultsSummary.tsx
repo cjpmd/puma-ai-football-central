@@ -1,4 +1,5 @@
 
+import { pressable } from '@/lib/pressable';
 import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
@@ -325,7 +326,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
       case 'match': 
       case 'fixture': 
       case 'friendly': 
-        return 'bg-red-500';
+        return 'bg-red-600';
       case 'tournament': 
         return 'bg-purple-500';
       case 'festival': 
@@ -497,8 +498,8 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
                       <div className="text-xs space-y-1">
                         <div>Games: {team.totalGames}</div>
                         <div className="text-green-600">Wins: {team.wins}</div>
-                        <div className="text-gray-600">Draws: {team.draws}</div>
-                        <div className="text-red-600">Losses: {team.losses}</div>
+                        <div className="text-white/70">Draws: {team.draws}</div>
+                        <div className="text-red-400">Losses: {team.losses}</div>
                         <div>Goals: {team.goalsFor} for, {team.goalsAgainst} against</div>
                         <div>Goal Diff: {team.goalsFor - team.goalsAgainst > 0 ? '+' : ''}{team.goalsFor - team.goalsAgainst}</div>
                       </div>
@@ -573,10 +574,10 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
                     <TableRow 
                       key={`${result.id}-${team.teamNumber}`}
                       className="cursor-pointer hover:bg-muted/50"
-                      onClick={() => {
+                      {...pressable(() => {
                         setSelectedEventId(result.id);
                         setEventDetailsOpen(true);
-                      }}
+                      }, null)}
                     >
                       {teamIndex === 0 && (
                         <>
@@ -616,7 +617,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
                           <span className="text-lg">{team.outcomeIcon}</span>
                           <Badge 
                             variant={team.outcome === 'win' ? 'default' : team.outcome === 'loss' ? 'destructive' : 'secondary'}
-                            className={team.outcome === 'win' ? 'bg-green-500 hover:bg-green-600' : ''}
+                            className={team.outcome === 'win' ? 'bg-green-700 hover:bg-green-600' : ''}
                           >
                             {team.outcome.toUpperCase()}
                           </Badge>

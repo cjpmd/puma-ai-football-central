@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -200,7 +201,7 @@ export const AITrainingBuilderDialog = ({
                   key={action.id}
                   variant={selectedActions.includes(action.id) ? 'default' : 'outline'}
                   className="cursor-pointer hover:bg-primary/80"
-                  onClick={() => handleQuickAction(action.id)}
+                  {...pressable(() => handleQuickAction(action.id))}
                 >
                   {action.icon}
                   <span className="ml-1">{action.label}</span>

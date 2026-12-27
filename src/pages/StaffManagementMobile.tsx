@@ -363,7 +363,7 @@ export default function StaffManagementMobile() {
             />
           </div>
           {userTeams.length === 1 ? (
-            <Button 
+            <Button aria-label="Add" 
               size="sm" 
               className="h-12 px-3"
               onClick={() => handleOpenAddStaff(userTeams[0]!.id)}
@@ -373,7 +373,7 @@ export default function StaffManagementMobile() {
           ) : userTeams.length > 1 ? (
             <Popover>
               <PopoverTrigger asChild>
-                <Button size="sm" className="h-12 px-3">
+                <Button aria-label="Add" size="sm" className="h-12 px-3">
                   <Plus className="h-4 w-4" />
                 </Button>
               </PopoverTrigger>
@@ -427,7 +427,7 @@ export default function StaffManagementMobile() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <h3 className="font-medium text-lg truncate">{member.name}</h3>
-                        <Button 
+                        <Button aria-label="Delete" 
                           variant="ghost" 
                           size="sm" 
                           className="h-8 w-8 p-0 text-red-600"

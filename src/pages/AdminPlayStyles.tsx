@@ -256,14 +256,14 @@ export default function AdminPlayStyles() {
                       </div>
                     </div>
                     <div className="flex gap-1">
-                      <Button
+                      <Button aria-label="Edit"
                         variant="ghost"
                         size="icon"
                         onClick={() => handleOpenDialog(style)}
                       >
                         <Pencil className="w-4 h-4" />
                       </Button>
-                      <Button
+                      <Button aria-label="Delete"
                         variant="ghost"
                         size="icon"
                         onClick={() => handleDeleteClick(style)}
@@ -396,7 +396,7 @@ export default function AdminPlayStyles() {
                   {imagePreview && (
                     <div className="relative">
                       <img src={imagePreview} alt="Preview" className="w-12 h-12 object-contain" />
-                      <Button
+                      <Button aria-label="Close"
                         type="button"
                         variant="ghost"
                         size="icon"

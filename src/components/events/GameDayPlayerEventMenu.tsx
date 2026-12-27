@@ -163,7 +163,7 @@ export const GameDayPlayerEventMenu: React.FC<GameDayPlayerEventMenuProps> = ({
                         {getEventLabel(event.event_type)}
                         {event.minute !== null && event.minute !== undefined && ` (${event.minute}')`}
                       </span>
-                      <button
+                      <button aria-label="Delete"
                         onClick={() => handleDelete(event.id)}
                         className="text-destructive hover:text-destructive/80 p-1 rounded-sm hover:bg-destructive/10 transition-colors"
                       >

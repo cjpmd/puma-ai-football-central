@@ -144,7 +144,7 @@ export const PushNotificationSetup: React.FC = () => {
                     'Send Test Notification'
                   )}
                 </Button>
-                <Button
+                <Button aria-label="Show technical details"
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowDebug(!showDebug)}
@@ -188,7 +188,7 @@ export const PushNotificationSetup: React.FC = () => {
                     Enable browser notifications to receive event availability requests.
                   </p>
                 )}
-                <Button
+                <Button aria-label="Show technical details"
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowDebug(!showDebug)}

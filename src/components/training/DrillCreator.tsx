@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -247,7 +248,7 @@ export function DrillCreator({ open, onOpenChange }: DrillCreatorProps) {
                   variant="secondary"
                   className="cursor-pointer"
                   style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
-                  onClick={() => handleTagToggle(tag.id)}
+                  {...pressable(() => handleTagToggle(tag.id))}
                 >
                   {tag.name}
                   <X className="w-3 h-3 ml-1" />

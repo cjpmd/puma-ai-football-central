@@ -124,7 +124,7 @@ export const ClubEquipmentOverview: React.FC<ClubEquipmentOverviewProps> = ({
       case 'excellent': return 'bg-green-500';
       case 'good': return 'bg-blue-500';
       case 'fair': return 'bg-yellow-500';
-      case 'poor': return 'bg-red-500';
+      case 'poor': return 'bg-red-600';
       default: return 'bg-gray-500';
     }
   };

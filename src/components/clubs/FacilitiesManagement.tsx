@@ -156,10 +156,10 @@ export const FacilitiesManagement = ({ clubId, onRefreshClub }: FacilitiesManage
                         </Badge>
                       </CardTitle>
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => handleOpenForm(facility)} className="opacity-0 group-hover:opacity-100">
+                        <Button aria-label="Edit" variant="ghost" size="sm" onClick={() => handleOpenForm(facility)} className="opacity-0 group-hover:opacity-100">
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="sm" 
+                        <Button aria-label="Delete" variant="ghost" size="sm" 
                           onClick={() => {
                             if (confirm(`Are you sure you want to delete "${facility.name}"?`)) {
                               handleDeleteFacility(facility.id);

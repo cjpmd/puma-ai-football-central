@@ -366,7 +366,7 @@ export default function CalendarEvents() {
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">View:</span>
                 <div className="flex rounded-lg border">
-                  <Button
+                  <Button aria-label="Cards"
                     variant={calendarViewMode === 'grid' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setCalendarViewMode('grid')}
@@ -374,7 +374,7 @@ export default function CalendarEvents() {
                   >
                     <Grid3X3 className="h-4 w-4" />
                   </Button>
-                  <Button
+                  <Button aria-label="Month"
                     variant={calendarViewMode === 'calendar' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setCalendarViewMode('calendar')}
@@ -382,7 +382,7 @@ export default function CalendarEvents() {
                   >
                     <Calendar className="h-4 w-4" />
                   </Button>
-                  <Button
+                  <Button aria-label="List"
                     variant={calendarViewMode === 'list' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setCalendarViewMode('list')}
