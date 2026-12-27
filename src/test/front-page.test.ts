@@ -9,7 +9,7 @@ const inPublic = (path: string) => existsSync(join(process.cwd(), "public", path
 describe("Front page", () => {
   it("has every video, poster and picture it names", () => {
     const reel = [...page.matchAll(/\["(\w+)","[^"]+","[^"]+"\]/g)].map((m) => m[1]).filter((name) => inPublic(`site/${name}.jpg`));
-    expect(reel).toEqual(["families", "matchday", "players", "training", "academies"]);
+    expect(reel).toEqual(["families", "matchday", "players", "training", "drills", "academies"]);
     for (const name of reel) expect(inPublic(`site/origin-sports-${name}.mp4`)).toBe(true);
     expect(inPublic("site/share.jpg")).toBe(true);
     for (const [, path] of page.matchAll(/href="\/([\w./-]+\.(?:png|svg|webmanifest))"/g)) expect(inPublic(path ?? ""), path).toBe(true);
