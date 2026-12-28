@@ -41,6 +41,13 @@ function OptionalTime({ label, day, value, fallback, onChange }: { label: string
   );
 }
 
+/** A clock time so many minutes later or earlier, kept within the day. */
+const shifted = (time: string, minutes: number) => {
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  const at = Math.min(23 * 60 + 59, Math.max(0, h * 60 + m + minutes));
+  return `${two(Math.floor(at / 60))}:${two(at % 60)}`;
+};
+
 /** The staff's form for a new event or a change to one. Everyone in the team is invited to a new event. */
 export default function EditEventScreen() {
   const params = useLocalSearchParams<{ id?: string; date?: string }>();
@@ -61,6 +68,8 @@ export default function EditEventScreen() {
   const [meetTime, setMeetTime] = useState<string | null>(null);
   const [place, setPlace] = useState("");
   const [home, setHome] = useState<"home" | "away">("home");
+  const [kit, setKit] = useState<"home" | "away" | "training">("home");
+  const [ownTimes, setOwnTimes] = useState(false);
   const [notes, setNotes] = useState("");
   const [teams, setTeams] = useState(1);
   const [invite, setInvite] = useState<"everyone" | "players" | "staff" | "picked">("everyone");
@@ -76,7 +85,7 @@ export default function EditEventScreen() {
     if (!id) return;
     let live = true;
     getFixture({ id })
-      .then(({ fixture, entered }) => {
+      .then(({ fixture, entered, times }) => {
         if (!live) return;
         const known = TYPES.find((option) => option.value === entered?.type);
         setTeamId(fixture.teamId);
@@ -89,6 +98,8 @@ export default function EditEventScreen() {
         setMeetTime(fixture.meetTime);
         setPlace(fixture.place ?? "");
         setHome(fixture.home === false ? "away" : "home");
+        setKit(entered && entered.kit !== "__unknown__" ? entered.kit : "home");
+        setOwnTimes(times.length > 1);
         setNotes(fixture.notes ?? "");
         setReady(true);
       })
@@ -122,6 +133,10 @@ export default function EditEventScreen() {
       setProblem("The finish time is before the start time.");
       return;
     }
+    if (meetTime && startTime && meetTime > startTime) {
+      setProblem("The meeting time is after the start time.");
+      return;
+    }
     if (!id && invite === "picked" && picked.length === 0) {
       setProblem("Pick at least one player to invite.");
       return;
@@ -141,6 +156,7 @@ export default function EditEventScreen() {
         meetTime,
         place,
         home: home === "home",
+        ...(game ? { kit } : {}),
         notes,
         ...(id
           ? {}
@@ -223,14 +239,25 @@ export default function EditEventScreen() {
                     onChange={setHome}
                   />
                 </View>
+                <Label>KIT</Label>
+                <SegmentedControl
+                  options={[
+                    { label: "Home kit", value: "home" },
+                    { label: "Away kit", value: "away" },
+                    { label: "Training", value: "training" },
+                  ]}
+                  value={kit}
+                  onChange={setKit}
+                />
               </>
             ) : null}
 
             <Label>WHEN</Label>
             <DateField label="Date" value={atTime(date, null)} onChange={(d) => setDate(dayOf(d))} />
+            <OptionalTime label="Meeting time" day={date} value={meetTime} fallback={shifted(startTime ?? "18:00", -30)} onChange={setMeetTime} />
             <OptionalTime label="Start time" day={date} value={startTime} fallback="18:00" onChange={setStartTime} />
-            <OptionalTime label="Finish time" day={date} value={endTime} fallback="19:00" onChange={setEndTime} />
-            <OptionalTime label="Meet time" day={date} value={meetTime} fallback="17:30" onChange={setMeetTime} />
+            <OptionalTime label="Finish time" day={date} value={endTime} fallback={shifted(startTime ?? "18:00", game ? 90 : 60)} onChange={setEndTime} />
+            {ownTimes ? <Text className="mt-stack text-[15px] leading-[20px] text-muted-foreground">Your teams play at different times. Change each team's own times on the website.</Text> : null}
 
             <Label>WHERE</Label>
             <Input accessibilityLabel="Place" value={place} onChangeText={setPlace} placeholder="Pitch or address" />
@@ -248,7 +275,7 @@ export default function EditEventScreen() {
               accessibilityLabel="Notes"
               value={notes}
               onChangeText={setNotes}
-              placeholder="What to bring, where to park"
+              placeholder="Pitch type, parking, what to bring"
               multiline
               className="min-h-[96px]"
               style={{ textAlignVertical: "top" }}

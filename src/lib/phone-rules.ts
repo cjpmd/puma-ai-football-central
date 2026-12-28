@@ -586,6 +586,35 @@ export function kitDesignOf(stored: unknown, which?: KitKey): KitDesignShape {
   };
 }
 
+/** The words for families on an event. The website's form has two boxes, a description and notes; the phone shows them as one. */
+export function eventNotes(description: string | null, notes: string | null): string | null {
+  const said = [description, notes].map((text) => (text ?? "").trim()).filter(Boolean);
+  return [...new Set(said)].join("\n\n") || null;
+}
+
+export interface TeamTime {
+  /** "Pumas" or "Team 2"; null when one line is for everyone. */
+  label: string | null;
+  meetTime: string | null;
+  startTime: string | null;
+}
+
+/** When to meet and when it starts: one line for everyone, or a line for each team when a club's teams play at different times. */
+export function teamTimes(
+  event: { start_time: string | null; meeting_time: string | null },
+  teams: readonly { team_number: number; start_time: string | null; meeting_time: string | null }[],
+  labels: ReadonlyMap<number, string>,
+): TeamTime[] {
+  const clock = (time: string | null) => (time ? time.slice(0, 5) : null);
+  const lines = [...teams]
+    .sort((a, b) => a.team_number - b.team_number)
+    .map((team) => ({ label: labels.get(team.team_number) ?? `Team ${team.team_number}`, meetTime: clock(team.meeting_time ?? event.meeting_time), startTime: clock(team.start_time ?? event.start_time) }));
+  const same = lines.every((line) => line.meetTime === lines[0]!.meetTime && line.startTime === lines[0]!.startTime);
+  if (lines.length > 1 && !same) return lines;
+  // One line for everyone: the event's own times win, because that is what a coach changes.
+  return [{ label: null, meetTime: clock(event.meeting_time) ?? lines[0]?.meetTime ?? null, startTime: clock(event.start_time) ?? lines[0]?.startTime ?? null }];
+}
+
 /** The kits a team's line-up is drawn in: the one chosen for the event (home when none is), and the keeper's. */
 export function lineupKits(stored: unknown, chosen: string | null): { kit: KitDesignShape; keeperKit: KitDesignShape } {
   const designs = (stored && typeof stored === "object" ? stored : {}) as Record<string, unknown>;

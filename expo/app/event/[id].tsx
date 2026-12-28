@@ -5,7 +5,7 @@ import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AvailabilityControls } from "@/components/AvailabilityControl";
-import { FixtureHero } from "@/components/FixtureHero";
+import { EventHeader } from "@/components/EventHeader";
 import { EmptyState } from "@/components/native";
 import { Bench, Pitch } from "@/components/Pitch";
 import { ListSkeleton } from "@/components/ScreenStates";
@@ -16,18 +16,6 @@ import { useClub } from "@/lib/club";
 import { fixtureEnd } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
-
-function Fact({ label, value, last }: { label: string; value: string; last?: boolean }) {
-  return (
-    <View>
-      <View accessible className="min-h-[52px] flex-row items-center gap-item">
-        <Text className="w-[96px] text-[15px] leading-[20px] text-muted-foreground">{label}</Text>
-        <Text className="flex-1 text-[17px] leading-[22px] text-foreground">{value}</Text>
-      </View>
-      {last ? null : <View className="ml-[108px] h-hairline bg-border" />}
-    </View>
-  );
-}
 
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -85,15 +73,11 @@ export default function EventScreen() {
     );
   }
 
-  const facts: { label: string; value: string }[] = [];
-  if (fixture.meetTime) facts.push({ label: "Meet", value: fixture.meetTime });
-  if (fixture.endTime) facts.push({ label: "Finishes", value: fixture.endTime });
-  if (fixture.isMatch) facts.push({ label: "Type", value: fixture.typeLabel });
-  if (fixture.kit) facts.push({ label: "Kit", value: fixture.kit });
-  if (weather) {
-    const wind = weather.windMetresPerSecond !== null ? `, wind ${Math.round(weather.windMetresPerSecond * 2.237)} mph` : "";
-    facts.push({ label: "Forecast", value: `${Math.round(weather.degrees)}°C, ${weather.description}${wind}` });
-  }
+  const forecast = weather
+    ? `${Math.round(weather.degrees)}°C, ${weather.description}${weather.windMetresPerSecond !== null ? `, wind ${Math.round(weather.windMetresPerSecond * 2.237)} mph` : ""}`
+    : null;
+  // Until the detail arrives, the list already knows the event's own times.
+  const times = detail && detail.times.length > 0 ? detail.times : [{ label: null, meetTime: fixture.meetTime, startTime: fixture.startTime }];
   const squad = detail?.squadReplies ?? null;
   const open = fixtureEnd(fixture) > now;
   const lineups = detail?.lineups ?? [];
@@ -107,6 +91,8 @@ export default function EventScreen() {
     { title: "YET TO REPLY", people: answers.filter((answer) => answer.going === null) },
   ].filter((group) => group.people.length > 0);
   const place = fixture.place;
+  const gaps = [times.some((time) => time.meetTime) ? null : "meeting time", fixture.endTime ? null : "finish time", fixture.notes ? null : "notes"].filter((gap): gap is string => gap !== null);
+  const missing = gaps.length === 3 ? "times and notes" : gaps.length > 0 ? gaps.join(" and ") : null;
 
   const openMap = () => {
     if (!place) return;
@@ -150,22 +136,25 @@ export default function EventScreen() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group, paddingHorizontal: space.margin }]}
     >
-      <FixtureHero fixture={fixture} />
-      {open ? <AvailabilityControls fixture={fixture} /> : null}
+      <EventHeader fixture={fixture} times={times} shirt={detail?.kitLook ?? null} onMap={openMap} />
+      {forecast ? <Text className="mt-stack text-[15px] leading-[20px] text-muted-foreground">{forecast}</Text> : null}
 
-      {facts.length > 0 ? (
-        <View className="mt-pause">
-          {facts.map((fact, index) => (
-            <Fact key={fact.label} label={fact.label} value={fact.value} last={index === facts.length - 1} />
-          ))}
+      {fixture.notes ? (
+        <View className="mt-inset rounded-card bg-card p-inset">
+          <Text accessibilityRole="header" className="mb-inline font-display-semi text-[15px] leading-[20px] text-muted-foreground">
+            NOTES
+          </Text>
+          <Text selectable className="text-[17px] leading-[24px] text-foreground">
+            {fixture.notes}
+          </Text>
         </View>
       ) : null}
 
-      {fixture.notes ? <Text className="mt-group text-[17px] leading-[24px] text-foreground">{fixture.notes}</Text> : null}
+      {open ? <AvailabilityControls fixture={fixture} /> : null}
 
-      {place ? (
-        <Button variant="tinted" className="mt-group" onPress={openMap}>
-          Open in Maps
+      {detail?.canManage && open && missing ? (
+        <Button variant="tinted" className="mt-inset" onPress={() => router.push({ pathname: "/event/edit", params: { id } })}>
+          {`Add ${missing}`}
         </Button>
       ) : null}
 
