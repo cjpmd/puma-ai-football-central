@@ -713,9 +713,8 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="ghost" className="h-11 w-11 p-0" aria-label="Undo" disabled={!canUndo} onClick={() => { stop(); undo(); }}><Undo2 className="h-5 w-5" aria-hidden="true" /></Button>
             <Button type="button" variant="ghost" className="h-11 w-11 p-0" aria-label="Redo" disabled={!canRedo} onClick={() => { stop(); redo(); }}><Redo2 className="h-5 w-5" aria-hidden="true" /></Button>
-            <Button type="button" variant="ghost" className={`ml-auto h-11 ${leaning ? 'bg-white/20' : ''}`} aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
-              <Box className="mr-2 h-4 w-4" aria-hidden="true" />
-              3D view
+            <Button type="button" variant="ghost" className={`ml-auto h-11 w-11 p-0 ${leaning ? 'bg-white/20' : ''}`} aria-label="3D view" title="3D view" aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
+              <Box className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
         </div>

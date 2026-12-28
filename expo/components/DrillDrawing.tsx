@@ -5,6 +5,7 @@ import Svg, { Circle, G, Path, Polygon, Polyline, Text as Letter } from "react-n
 import { Button } from "@/components/ui/Button";
 import { type BoardItem, canMove, type DrillBoard, pathsOf, playerCount, playingTime, type Spots, spotsAfter, spotsAt } from "@/lib/drill-board";
 import { type Camera, cameraFor, drawingOrder, itemMarks, type Mark, pathMarks, pitchMarks } from "@/lib/drill-scene";
+import { useThemeColors } from "@/lib/theme";
 
 const Marks = memo(function Marks({ marks }: { marks: Mark[] }) {
   return marks.map((mark, index) => {
@@ -100,8 +101,11 @@ export const DrillStill = memo(function DrillStill({ board, width = 76 }: { boar
   );
 });
 
+const CUBE = ["M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z", "m3.3 7 8.7 5 8.7-5", "M12 22V12"];
+
 /** A drill to watch: play it, go to any move, slow it down, or see it in 3D. `autoPlay` starts it straight away, unless the phone is set to reduce motion. */
 export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; autoPlay?: boolean }) {
+  const c = useThemeColors();
   const [leaning, setLeaning] = useState(false);
   const { camera, viewBox, pitch, paths } = useDrawing(board, leaning);
   // The picture keeps its shape in 3D, so the buttons don't move under a finger.
@@ -151,9 +155,20 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
     setTime(clock.current);
   };
   const view = (
-    <Button variant="tinted" className="flex-1" accessibilityState={{ selected: leaning }} onPress={() => setLeaning(!leaning)}>
-      {leaning ? "From above" : "3D view"}
-    </Button>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="3D view"
+      accessibilityState={{ selected: leaning }}
+      onPress={() => setLeaning(!leaning)}
+      className={`min-h-[44px] w-[52px] items-center justify-center rounded-control ${leaning ? "bg-primary" : "bg-primary/15 active:bg-primary/20"}`}
+    >
+      {/* The same cube as on the website. */}
+      <Svg width={24} height={24} viewBox="0 0 24 24" pointerEvents="none">
+        {CUBE.map((d) => (
+          <Path key={d} d={d} fill="none" stroke={leaning ? c.primaryForeground : c.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+      </Svg>
+    </Pressable>
   );
   return (
     <View className="overflow-hidden rounded-card bg-card">
@@ -164,7 +179,7 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
           <Things board={board} camera={camera} spots={spots} />
         </Svg>
       </View>
-      {length > 0 ? null : <View className="p-item">{view}</View>}
+      {length > 0 ? null : <View className="items-end p-item">{view}</View>}
       {length > 0 ? (
         <View className="gap-stack p-item">
           {/* Two lines are kept free, so the buttons stay put as the words change. */}
@@ -174,6 +189,9 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
           <View className="flex-row gap-stack">
             <Button className="flex-1" onPress={() => setPlaying(!playing)}>
               {playing ? "Pause" : "Play"}
+            </Button>
+            <Button variant="tinted" className="flex-1" accessibilityState={{ selected: slow }} onPress={() => setSlow(!slow)}>
+              {slow ? "Normal" : "Slow down"}
             </Button>
             {view}
           </View>
@@ -191,9 +209,6 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
               </Pressable>
             ))}
           </ScrollView>
-          <Button variant="tinted" accessibilityState={{ selected: slow }} onPress={() => setSlow(!slow)}>
-            {slow ? "Normal speed" : "Slow down"}
-          </Button>
         </View>
       ) : null}
     </View>

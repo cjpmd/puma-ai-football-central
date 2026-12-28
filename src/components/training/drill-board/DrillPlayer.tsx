@@ -33,9 +33,8 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
               {playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
             </Button>
           ) : null}
-          <Button variant="outline" className={`h-11 ${leaning ? 'border-white bg-white/20' : ''}`} aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
-            <Box className="mr-2 h-4 w-4" aria-hidden="true" />
-            3D view
+          <Button variant="outline" className={`h-11 w-11 p-0 ${leaning ? 'border-white bg-white/20' : ''}`} aria-label="3D view" title="3D view" aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
+            <Box className="h-5 w-5" aria-hidden="true" />
           </Button>
           {length > 0 ? (
             <Button variant="ghost" className="h-11" onClick={() => setSpeed(speed === 1 ? 0.5 : 1)} aria-pressed={speed !== 1}>
