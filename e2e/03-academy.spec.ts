@@ -24,6 +24,7 @@ test("the club's admin sets up the academy on the website", async ({ browser }) 
   await page.goto(`/academy/${academy}/settings`);
   await page.locator("#s-by").fill("Test Officer"); await page.locator("#s-on").fill(day(-1));
   await page.getByRole("button", { name: "Record assessment" }).click();
+  await expect(page.getByText("Assessment recorded").first()).toBeVisible();
   await page.goto(`/academy/${academy}/teams`);
   await page.getByRole("button", { name: "Add a team", exact: true }).click(); await page.getByRole("button", { name: "One the club has" }).click();
   await page.locator("#t-existing").selectOption({ label: "E2E U14, U14" }); await page.getByRole("button", { name: "Add to the academy" }).click();
