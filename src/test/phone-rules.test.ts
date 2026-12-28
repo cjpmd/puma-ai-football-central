@@ -563,3 +563,24 @@ describe("kit sizes on a player's record", () => {
     expect(kitSizesOf(["YM"])).toEqual([]);
   });
 });
+
+describe("an event's words and times on the phone", () => {
+  it("shows the website's description and notes as one, without repeating either", async () => {
+    const { eventNotes } = await import("@/lib/phone-rules");
+    expect(eventNotes("Grass pitch", " Park behind the school ")).toBe("Grass pitch\n\nPark behind the school");
+    expect([eventNotes("Same", "Same"), eventNotes("", null), eventNotes(null, "Only notes")]).toEqual(["Same", null, "Only notes"]);
+  });
+
+  it("gives each team its own line only when they play at different times", async () => {
+    const { teamTimes } = await import("@/lib/phone-rules");
+    const row = (team_number: number, start: string | null, meet: string | null) => ({ team_number, start_time: start, meeting_time: meet });
+    const none = new Map<number, string>();
+    expect(teamTimes({ start_time: "10:00:00", meeting_time: null }, [row(2, "11:00:00", "10:30:00"), row(1, "10:00:00", "09:30:00")], new Map([[1, "Pumas"]]))).toEqual([
+      { label: "Pumas", meetTime: "09:30", startTime: "10:00" },
+      { label: "Team 2", meetTime: "10:30", startTime: "11:00" },
+    ]);
+    expect(teamTimes({ start_time: "10:00:00", meeting_time: null }, [row(1, "10:00:00", "09:30:00"), row(2, "10:00:00", "09:30:00")], none)).toEqual([{ label: null, meetTime: "09:30", startTime: "10:00" }]);
+    expect(teamTimes({ start_time: "20:00:00", meeting_time: "19:15:00" }, [row(1, null, null)], none)).toEqual([{ label: null, meetTime: "19:15", startTime: "20:00" }]);
+    expect(teamTimes({ start_time: null, meeting_time: null }, [], none)).toEqual([{ label: null, meetTime: null, startTime: null }]);
+  });
+});

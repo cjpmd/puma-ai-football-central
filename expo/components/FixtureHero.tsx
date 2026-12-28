@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 
 import { DisplayText } from "@/components/ui/DisplayText";
 import { type Fixture, useClub } from "@/lib/club";
-import { fixtureStart, longDay, untilText } from "@/lib/format";
+import { fixtureStart, longDay, whenText } from "@/lib/format";
 import { fonts, useThemeColors } from "@/lib/theme";
 
 export function fixtureHeadline(fixture: Fixture): string {
@@ -33,7 +33,7 @@ export function FixtureHero({ fixture }: { fixture: Fixture }) {
       <View className="flex-row items-baseline justify-between gap-item">
         <Text className="flex-1 text-[15px] leading-[20px] text-muted-foreground">{longDay(start, now)}</Text>
         <Text className="font-display-semi text-[17px] leading-[22px] text-primary">
-          {untilText(start, now, fixture.startTime !== null).toUpperCase()}
+          {whenText(fixture, now).toUpperCase()}
         </Text>
       </View>
       <View className="mt-inline">

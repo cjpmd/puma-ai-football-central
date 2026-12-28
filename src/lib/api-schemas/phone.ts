@@ -36,6 +36,7 @@ export const Fixture = z.object({
   home: z.boolean().nullable(),
   place: z.string().nullable(),
   kit: z.string().nullable(),
+  // Everything the staff wrote for families: the website's description and its notes, one after the other.
   notes: z.string().nullable(),
   replies: z.array(Reply),
   // Empty when there is no score yet or the team hides scores from the caller.
@@ -61,6 +62,9 @@ export const KitDesign = z.object({
   collarStyle: z.enum(KIT_COLLARS),
   longSleeves: z.boolean(),
 });
+
+// When to meet and when it starts. One line without a label for everyone, or a line for each team when they play at different times.
+export const TeamTime = z.object({ label: z.string().nullable(), meetTime: z.string().nullable(), startTime: z.string().nullable() });
 
 // What a line-up is drawn with: whose it is, how many play, and the shirts for the event.
 export const LineupLook = z.object({ teamName: z.string(), gameFormat: z.string().nullable(), kit: KitDesign, keeperKit: KitDesign });

@@ -7,7 +7,7 @@ import { formatPlayerName, nameDisplayOf, squadNames } from "@/utils/nameUtils";
 
 import { apiError } from "./api-route";
 import { withPlayerDetails } from "./player-details";
-import { canSeeLineup, canSeePlayerStats, canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
+import { eventNotes, canSeeLineup, canSeePlayerStats, canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
 import { everyAnswer } from "@/lib/every-row";
 
 type Db = SupabaseClient<Database>;
@@ -199,7 +199,7 @@ export function requireTeamStaff(caller: Caller, teamId: string): void {
 }
 
 export const EVENT_COLUMNS =
-  "id, team_id, title, event_type, date, start_time, end_time, meeting_time, location, opponent, is_home, kit_selection, description, scores";
+  "id, team_id, title, event_type, date, start_time, end_time, meeting_time, location, opponent, is_home, kit_selection, description, notes, scores";
 
 export interface EventRow {
   id: string;
@@ -215,6 +215,7 @@ export interface EventRow {
   is_home: boolean | null;
   kit_selection: string | null;
   description: string | null;
+  notes: string | null;
   scores: unknown;
 }
 
@@ -267,7 +268,7 @@ export function toFixture(event: EventRow, caller: Caller, replies: Map<string, 
     home: event.is_home,
     place: filled(event.location),
     kit: match && filled(event.kit_selection) ? `${words(event.kit_selection ?? "")} kit` : null,
-    notes: filled(event.description),
+    notes: eventNotes(event.description, event.notes),
     replies: replySubjects(caller, event.team_id, event.id).map((subject) => ({ ...subject, going: replies.get(`${event.id}|${subject.key}`) ?? null })),
     scores,
     squad: caller.callUps.find((call) => call.eventId === event.id)?.teamName ?? null,

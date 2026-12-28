@@ -102,18 +102,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "academies_framework_fkey"
-            columns: ["framework"]
-            isOneToOne: false
-            referencedRelation: "academy_rulebooks"
-            referencedColumns: ["framework"]
-          },
-          {
             foreignKeyName: "academies_club_id_fkey"
             columns: ["club_id"]
             isOneToOne: false
             referencedRelation: "clubs"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academies_framework_fkey"
+            columns: ["framework"]
+            isOneToOne: false
+            referencedRelation: "academy_rulebooks"
+            referencedColumns: ["framework"]
           },
           {
             foreignKeyName: "academies_head_of_academy_user_id_fkey"
@@ -1760,7 +1760,7 @@ export type Database = {
           framework: string
           league_confirms_trial: boolean
           level_label: string | null
-          levels: Json
+          levels: NonNullable<Json>
           name: string
           nation: string
           new_year_on: string | null
@@ -1795,7 +1795,7 @@ export type Database = {
           framework: string
           league_confirms_trial?: boolean
           level_label?: string | null
-          levels?: Json
+          levels?: NonNullable<Json>
           name: string
           nation: string
           new_year_on?: string | null
@@ -1829,7 +1829,7 @@ export type Database = {
           framework?: string
           league_confirms_trial?: boolean
           level_label?: string | null
-          levels?: Json
+          levels?: NonNullable<Json>
           name?: string
           nation?: string
           new_year_on?: string | null
@@ -1854,8 +1854,7 @@ export type Database = {
           visit_notice_hours?: number | null
           year_starts?: number
         }
-        Relationships: [
-        ]
+        Relationships: []
       }
       academy_school_notes: {
         Row: {
@@ -2061,8 +2060,29 @@ export type Database = {
             foreignKeyName: "academy_scout_visits_scout_id_fkey"
             columns: ["scout_id"]
             isOneToOne: false
+            referencedRelation: "all_user_roles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "academy_scout_visits_scout_id_fkey"
+            columns: ["scout_id"]
+            isOneToOne: false
+            referencedRelation: "profile_player_team"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "academy_scout_visits_scout_id_fkey"
+            columns: ["scout_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_scout_visits_scout_id_fkey"
+            columns: ["scout_id"]
+            isOneToOne: false
+            referencedRelation: "team_staff_roles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -2125,8 +2145,29 @@ export type Database = {
             foreignKeyName: "academy_scouts_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "all_user_roles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "academy_scouts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profile_player_team"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "academy_scouts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_scouts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "team_staff_roles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -2397,17 +2438,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "academy_visit_players_visit_id_fkey"
-            columns: ["visit_id"]
-            isOneToOne: false
-            referencedRelation: "academy_scout_visits"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "academy_visit_players_prospect_id_fkey"
             columns: ["prospect_id"]
             isOneToOne: false
             referencedRelation: "academy_prospects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_visit_players_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "academy_scout_visits"
             referencedColumns: ["id"]
           },
         ]
@@ -2694,6 +2735,48 @@ export type Database = {
             foreignKeyName: "club_join_codes_club_id_fkey"
             columns: ["club_id"]
             isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      club_media: {
+        Row: {
+          assessment_signed_by: string | null
+          assessment_signed_on: string | null
+          club_id: string
+          full_matches_ok: boolean
+          numbers_on: boolean
+          updated_at: string
+          updated_by_name: string | null
+          video_on: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_signed_by?: string | null
+          assessment_signed_on?: string | null
+          club_id: string
+          full_matches_ok?: boolean
+          numbers_on?: boolean
+          updated_at?: string
+          updated_by_name?: string | null
+          video_on?: boolean
+        }
+        Update: {
+          assessment_signed_by?: string | null
+          assessment_signed_on?: string | null
+          club_id?: string
+          full_matches_ok?: boolean
+          numbers_on?: boolean
+          updated_at?: string
+          updated_by_name?: string | null
+          video_on?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_media_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: true
             referencedRelation: "clubs"
             referencedColumns: ["id"]
           },
@@ -3483,33 +3566,6 @@ export type Database = {
           },
         ]
       }
-      event_staff_notes: {
-        Row: {
-          event_id: string
-          notes: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          event_id: string
-          notes?: string
-          updated_at?: string
-        }
-        Update: {
-          event_id?: string
-          notes?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "event_staff_notes_event_id_fkey"
-            columns: ["event_id"]
-            isOneToOne: true
-            referencedRelation: "events"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       event_player_stats: {
         Row: {
           created_at: string
@@ -3677,6 +3733,33 @@ export type Database = {
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_staff_notes: {
+        Row: {
+          event_id: string
+          notes: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          notes?: string
+          updated_at?: string
+        }
+        Update: {
+          event_id?: string
+          notes?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_staff_notes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
             referencedColumns: ["id"]
           },
         ]
@@ -4799,6 +4882,84 @@ export type Database = {
           },
         ]
       }
+      match_videos: {
+        Row: {
+          added_by_name: string
+          created_at: string
+          event_id: string | null
+          families: boolean
+          id: string
+          keep_until: string
+          kind: string
+          needs_check: boolean
+          other_team_told: boolean
+          starts_at_seconds: number | null
+          team_id: string
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by_name: string
+          created_at?: string
+          event_id?: string | null
+          families?: boolean
+          id?: string
+          keep_until: string
+          kind: string
+          needs_check?: boolean
+          other_team_told?: boolean
+          starts_at_seconds?: number | null
+          team_id: string
+          title: string
+          url: string
+        }
+        Update: {
+          added_by_name?: string
+          created_at?: string
+          event_id?: string | null
+          families?: boolean
+          id?: string
+          keep_until?: string
+          kind?: string
+          needs_check?: boolean
+          other_team_told?: boolean
+          starts_at_seconds?: number | null
+          team_id?: string
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_videos_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_videos_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "linked_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_videos_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_staff_roles"
+            referencedColumns: ["team_id"]
+          },
+          {
+            foreignKeyName: "match_videos_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       maturation_record: {
         Row: {
           bio_age_estimate: number
@@ -5166,6 +5327,87 @@ export type Database = {
             foreignKeyName: "player_medical_player_id_fkey"
             columns: ["player_id"]
             isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_permission_log: {
+        Row: {
+          agrees: boolean
+          answered_at: string
+          answered_by_name: string
+          id: number
+          kind: string
+          player_id: string
+          wording: string
+        }
+        ComputedFields: never
+        Insert: {
+          agrees: boolean
+          answered_at?: string
+          answered_by_name: string
+          id?: never
+          kind: string
+          player_id: string
+          wording: string
+        }
+        Update: {
+          agrees?: boolean
+          answered_at?: string
+          answered_by_name?: string
+          id?: never
+          kind?: string
+          player_id?: string
+          wording?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_permission_log_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_permissions: {
+        Row: {
+          agrees: boolean
+          answered_at: string
+          answered_by_name: string
+          child_asked: boolean
+          kind: string
+          player_id: string
+          user_id: string
+          wording: string
+        }
+        ComputedFields: never
+        Insert: {
+          agrees: boolean
+          answered_at?: string
+          answered_by_name: string
+          child_asked?: boolean
+          kind: string
+          player_id: string
+          user_id: string
+          wording?: string
+        }
+        Update: {
+          agrees?: boolean
+          answered_at?: string
+          answered_by_name?: string
+          child_asked?: boolean
+          kind?: string
+          player_id?: string
+          user_id?: string
+          wording?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_permissions_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
           },
@@ -6378,6 +6620,47 @@ export type Database = {
         }
         Relationships: []
       }
+      team_media_opened: {
+        Row: {
+          day: string
+          team_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_media_opened_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "linked_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_media_opened_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_staff_roles"
+            referencedColumns: ["team_id"]
+          },
+          {
+            foreignKeyName: "team_media_opened_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_privacy_settings: {
         Row: {
           created_at: string
@@ -6441,6 +6724,68 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      team_sharing: {
+        Row: {
+          clips: boolean
+          distance: boolean
+          full_matches: boolean
+          speed: boolean
+          sprints: boolean
+          team_id: string
+          under_eights: boolean
+          updated_at: string
+          updated_by_name: string | null
+          who_shares: string
+        }
+        ComputedFields: never
+        Insert: {
+          clips?: boolean
+          distance?: boolean
+          full_matches?: boolean
+          speed?: boolean
+          sprints?: boolean
+          team_id: string
+          under_eights?: boolean
+          updated_at?: string
+          updated_by_name?: string | null
+          who_shares?: string
+        }
+        Update: {
+          clips?: boolean
+          distance?: boolean
+          full_matches?: boolean
+          speed?: boolean
+          sprints?: boolean
+          team_id?: string
+          under_eights?: boolean
+          updated_at?: string
+          updated_by_name?: string | null
+          who_shares?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_sharing_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "linked_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_sharing_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "team_staff_roles"
+            referencedColumns: ["team_id"]
+          },
+          {
+            foreignKeyName: "team_sharing_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       team_squads: {
         Row: {
@@ -7097,6 +7442,175 @@ export type Database = {
           },
         ]
       }
+      tracker_names: {
+        Row: {
+          outside_name: string
+          player_id: string
+          supplier: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          outside_name: string
+          player_id: string
+          supplier: string
+          team_id: string
+        }
+        Update: {
+          outside_name?: string
+          player_id?: string
+          supplier?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracker_names_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tracker_names_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "linked_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tracker_names_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_staff_roles"
+            referencedColumns: ["team_id"]
+          },
+          {
+            foreignKeyName: "tracker_names_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracker_numbers: {
+        Row: {
+          distance_m: number | null
+          high_speed_m: number | null
+          minutes: number | null
+          player_id: string
+          session_id: string
+          sprint_m: number | null
+          sprints: number | null
+          top_speed_kmh: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          distance_m?: number | null
+          high_speed_m?: number | null
+          minutes?: number | null
+          player_id: string
+          session_id: string
+          sprint_m?: number | null
+          sprints?: number | null
+          top_speed_kmh?: number | null
+        }
+        Update: {
+          distance_m?: number | null
+          high_speed_m?: number | null
+          minutes?: number | null
+          player_id?: string
+          session_id?: string
+          sprint_m?: number | null
+          sprints?: number | null
+          top_speed_kmh?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracker_numbers_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tracker_numbers_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "tracker_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracker_sessions: {
+        Row: {
+          day: string
+          event_id: string | null
+          id: string
+          imported_at: string
+          imported_by_name: string
+          label: string
+          shared_at: string | null
+          shared_by_name: string | null
+          supplier: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          event_id?: string | null
+          id?: string
+          imported_at?: string
+          imported_by_name: string
+          label: string
+          shared_at?: string | null
+          shared_by_name?: string | null
+          supplier: string
+          team_id: string
+        }
+        Update: {
+          day?: string
+          event_id?: string | null
+          id?: string
+          imported_at?: string
+          imported_by_name?: string
+          label?: string
+          shared_at?: string | null
+          shared_by_name?: string | null
+          supplier?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracker_sessions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tracker_sessions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "linked_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tracker_sessions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_staff_roles"
+            referencedColumns: ["team_id"]
+          },
+          {
+            foreignKeyName: "tracker_sessions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       training_groups: {
         Row: {
           created_at: string | null
@@ -7666,6 +8180,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "user_invitations_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "user_invitations_player_id_fkey"
             columns: ["player_id"]
@@ -8324,6 +8845,10 @@ export type Database = {
         Args: { p_player: string; p_switch: string }
         Returns: boolean
       }
+      academy_level_known: {
+        Args: { p_framework: string; p_level: string }
+        Returns: boolean
+      }
       academy_load: {
         Args: { p_academy: string }
         Returns: {
@@ -8371,21 +8896,63 @@ export type Database = {
           squad_minutes: number
         }[]
       }
+      academy_rulebook: {
+        Args: { p_academy: string }
+        Returns: {
+          academy_consent: boolean
+          background_check: string
+          case_system: string | null
+          club_first: string
+          early_last: number
+          framework: string
+          league_confirms_trial: boolean
+          level_label: string | null
+          levels: NonNullable<Json>
+          name: string
+          nation: string
+          notice_days: number
+          play_down_by: string | null
+          play_down_opens: number[] | null
+          recruitment_ready: boolean
+          school_notice: boolean
+          scout_with_league: boolean
+          season: string
+          source: string | null
+          standards_from: string | null
+          talent_ok: string[]
+          travel_older_minutes: number | null
+          travel_young_minutes: number | null
+          trial_extra_weeks: number | null
+          trial_match_free_age: string | null
+          trial_matches_counted: boolean
+          trial_weeks: number | null
+          trialists_a_match: string | null
+          visit_notice: string
+          visit_notice_hours: number | null
+          year_starts: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "academy_rulebooks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       academy_scout_list: {
         Args: { p_academy: string }
         Returns: {
-          appraisal_on: string | null
-          background_on: string | null
-          league_on: string | null
-          area: string | null
-          card_ends_on: string | null
+          appraisal_on: string
+          area: string
+          background_on: string
+          card_ends_on: string
           cleared: boolean
-          code_on: string | null
+          code_on: string
+          league_on: string
           person_name: string
-          references_on: string | null
+          references_on: string
           talent_id: string
           user_id: string
-          wellbeing_on: string | null
+          wellbeing_on: string
         }[]
       }
       academy_staff: {
@@ -8455,6 +9022,7 @@ export type Database = {
         Returns: string
       }
       add_my_profile_role: { Args: { p_role: string }; Returns: undefined }
+      adds_team_media: { Args: { p_team: string }; Returns: boolean }
       agree_to_checkins: {
         Args: { p_agree: boolean; p_player: string }
         Returns: undefined
@@ -8468,7 +9036,12 @@ export type Database = {
         Returns: undefined
       }
       answer_permission: {
-        Args: { p_agrees: boolean; p_child_asked: boolean; p_kind: string; p_player: string }
+        Args: {
+          p_agrees: boolean
+          p_child_asked: boolean
+          p_kind: string
+          p_player: string
+        }
         Returns: undefined
       }
       answer_review_invite: {
@@ -8501,6 +9074,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      asks_for_self: { Args: { p_user: string }; Returns: boolean }
       backup_event_selections: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -8518,6 +9092,10 @@ export type Database = {
           team_id: string
           team_number: number
         }[]
+      }
+      books_facility: {
+        Args: { p_facility: string; p_team: string }
+        Returns: boolean
       }
       calculate_event_score: { Args: { event_uuid: string }; Returns: Json }
       call_up: {
@@ -8581,6 +9159,7 @@ export type Database = {
         Args: { p_day: string; p_move: string }
         Returns: undefined
       }
+      changes_own_training: { Args: { p_plan: string }; Returns: boolean }
       check_password_strength: { Args: { password: string }; Returns: boolean }
       check_rate_limit_enhanced: {
         Args: {
@@ -8614,10 +9193,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      clear_old_media: { Args: Record<PropertyKey, never>; Returns: undefined }
       cleared_to_scout: { Args: { p_academy: string }; Returns: boolean }
       coaches_academy_player: { Args: { p_player: string }; Returns: boolean }
       coaches_academy_team: { Args: { p_team: string }; Returns: boolean }
       coaches_in_academy: { Args: { p_academy: string }; Returns: boolean }
+      coaches_own_training: { Args: { p_plan: string }; Returns: boolean }
+      coaches_player: { Args: { p_player: string }; Returns: boolean }
       concern_openings: {
         Args: { p_academy: string }
         Returns: {
@@ -8635,7 +9217,12 @@ export type Database = {
         Returns: string
       }
       create_academy: {
-        Args: { p_club: string; p_framework?: string; p_level: string; p_name: string }
+        Args: {
+          p_club: string
+          p_framework?: string
+          p_level: string
+          p_name: string
+        }
         Returns: string
       }
       create_academy_team: {
@@ -8683,15 +9270,38 @@ export type Database = {
         Args: { p_id: string }
         Returns: undefined
       }
+      event_people: {
+        Args: { p_events: string[]; p_user?: string }
+        Returns: {
+          event_id: string
+          player_id: string
+          user_id: string
+        }[]
+      }
       events_asking_me: {
         Args: { p_events: string[] }
         Returns: {
           event_id: string
-          player_id: string | null
+          player_id: string
         }[]
       }
-      find_invitation: { Args: { p_code: string }; Returns: { club_name: string; email: string; name: string; name_display_option: string; player_name: string; role: string; state: string; team_name: string }[] }
-      finish_scout_visit: { Args: { p_summary: string; p_visit: string }; Returns: undefined }
+      find_invitation: {
+        Args: { p_code: string }
+        Returns: {
+          club_name: string
+          email: string
+          name: string
+          name_display_option: string
+          player_name: string
+          role: string
+          state: string
+          team_name: string
+        }[]
+      }
+      finish_scout_visit: {
+        Args: { p_summary: string; p_visit: string }
+        Returns: undefined
+      }
       follows_academy_team: {
         Args: { p_team: string }
         Returns: boolean
@@ -8793,11 +9403,14 @@ export type Database = {
         Args: { p_player: string; p_who: string }
         Returns: boolean
       }
-      i_may_invite: { Args: { p_club: string; p_role: string; p_team: string }; Returns: boolean }
+      i_may_invite: {
+        Args: { p_club: string; p_role: string; p_team: string }
+        Returns: boolean
+      }
       import_tracker: {
         Args: {
           p_day: string
-          p_event: string | null
+          p_event: string
           p_label: string
           p_rows: Json
           p_supplier: string
@@ -8809,7 +9422,20 @@ export type Database = {
         Args: { p_academy: string }
         Returns: boolean
       }
-      invite_person: { Args: { p_club?: string; p_email: string; p_name: string; p_player?: string; p_role: string; p_team?: string }; Returns: { code: string; id: string }[] }
+      invite_person: {
+        Args: {
+          p_club?: string
+          p_email: string
+          p_name: string
+          p_player?: string
+          p_role: string
+          p_team?: string
+        }
+        Returns: {
+          code: string
+          id: string
+        }[]
+      }
       is_academy_head: { Args: { p_academy: string }; Returns: boolean }
       is_academy_member: {
         Args: { _academy_id: string; _roles?: string[] }
@@ -8839,6 +9465,7 @@ export type Database = {
         Args: { p_academy: string; p_user: string }
         Returns: boolean
       }
+      is_or_parents: { Args: { p_player: string }; Returns: boolean }
       is_player_club_admin: { Args: { p_player_id: string }; Returns: boolean }
       is_player_team_staff: { Args: { p_player_id: string }; Returns: boolean }
       is_team_member: {
@@ -8872,10 +9499,7 @@ export type Database = {
           team_name: string
         }[]
       }
-      keep_match_video: {
-        Args: { p_id: string }
-        Returns: undefined
-      }
+      keep_match_video: { Args: { p_id: string }; Returns: undefined }
       leads_academy: { Args: { p_academy: string }; Returns: boolean }
       likely_same_children: {
         Args: Record<PropertyKey, never>
@@ -8948,10 +9572,16 @@ export type Database = {
         }
         Returns: number
       }
+      manages_team_sharing: { Args: { p_team: string }; Returns: boolean }
       mark_concern_recorded: {
         Args: { p_comet_reference: string; p_concern: string }
         Returns: undefined
       }
+      may_invite: {
+        Args: { p_club: string; p_role: string; p_team: string; p_user: string }
+        Returns: boolean
+      }
+      may_wear_tracker: { Args: { p_player: string }; Returns: boolean }
       measures_academy_player: { Args: { p_player: string }; Returns: boolean }
       media_teams: {
         Args: Record<PropertyKey, never>
@@ -8969,10 +9599,7 @@ export type Database = {
         Args: never
         Returns: string[]
       }
-      my_family_media: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      my_family_media: { Args: Record<PropertyKey, never>; Returns: Json }
       my_guest_players: {
         Args: never
         Returns: string[]
@@ -8998,10 +9625,7 @@ export type Database = {
           until: string
         }[]
       }
-      open_club_media: {
-        Args: { p_club: string }
-        Returns: Json
-      }
+      open_club_media: { Args: { p_club: string }; Returns: Json }
       open_concern: {
         Args: { p_concern: string }
         Returns: {
@@ -9012,11 +9636,13 @@ export type Database = {
           reporter_name: string
         }[]
       }
-      open_team_media: {
-        Args: { p_team: string }
-        Returns: Json
-      }
+      open_team_media: { Args: { p_team: string }; Returns: Json }
       open_trip: { Args: { p_trip: string }; Returns: Json }
+      own_training_of: { Args: { p_session: string }; Returns: string }
+      permission_state: {
+        Args: { p_kind: string; p_player: string }
+        Returns: string
+      }
       plan_band_group: {
         Args: {
           p_academy: string
@@ -9029,7 +9655,17 @@ export type Database = {
         Returns: string
       }
       plan_scout_visit: {
-        Args: { p_academy: string; p_age: string; p_host: string; p_kind: string; p_opponent: string; p_place: string; p_players?: string[]; p_scout: string; p_starts: string }
+        Args: {
+          p_academy: string
+          p_age: string
+          p_host: string
+          p_kind: string
+          p_opponent: string
+          p_place: string
+          p_players?: string[]
+          p_scout: string
+          p_starts: string
+        }
         Returns: string
       }
       player_details: {
@@ -9039,8 +9675,8 @@ export type Database = {
           comments: Json
           date_of_birth: string
           leave_comments: string
-          objectives: Json
           match_stats: Json
+          objectives: Json
           performance_summary: Json
           player_id: string
         }[]
@@ -9059,20 +9695,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
-      remove_exam: { Args: { p_exam: string }; Returns: undefined }
-      remove_match_video: {
-        Args: { p_id: string }
-        Returns: undefined
+      reminder_people: {
+        Args: { p_event: string }
+        Returns: {
+          user_id: string
+        }[]
       }
+      remove_exam: { Args: { p_exam: string }; Returns: undefined }
+      remove_match_video: { Args: { p_id: string }; Returns: undefined }
       remove_practice: { Args: { p_practice: string }; Returns: undefined }
       remove_team_staff_member: {
         Args: { p_team_id: string; p_user_id: string }
         Returns: undefined
       }
-      remove_tracker: {
-        Args: { p_session: string }
-        Returns: undefined
-      }
+      remove_tracker: { Args: { p_session: string }; Returns: undefined }
       remove_unavailable_player_from_event: {
         Args: { p_event_id: string; p_player_id?: string; p_user_id: string }
         Returns: Json
@@ -9087,6 +9723,9 @@ export type Database = {
         Returns: string
       }
       runs_aftercare: { Args: { p_academy: string }; Returns: boolean }
+      runs_club_media: { Args: { p_club: string }; Returns: boolean }
+      runs_event: { Args: { p_event: string }; Returns: boolean }
+      runs_facility: { Args: { p_facility: string }; Returns: boolean }
       runs_player_team: { Args: { p_player: string }; Returns: boolean }
       runs_prospect: { Args: { p_prospect: string }; Returns: boolean }
       runs_session: { Args: { p_event: string }; Returns: boolean }
@@ -9104,9 +9743,9 @@ export type Database = {
           p_academy: string
           p_appraisal: string
           p_area: string
+          p_background: string
           p_card_ends: string
           p_code: string
-          p_background: string
           p_league: string
           p_references: string
           p_talent_id: string
@@ -9137,8 +9776,8 @@ export type Database = {
           p_full_matches: boolean
           p_nation: string
           p_numbers: boolean
-          p_signed_by: string | null
-          p_signed_on: string | null
+          p_signed_by: string
+          p_signed_on: string
           p_video: boolean
         }
         Returns: undefined
@@ -9160,11 +9799,11 @@ export type Database = {
       }
       save_match_video: {
         Args: {
-          p_event: string | null
+          p_event: string
           p_families: boolean
-          p_id: string | null
+          p_id: string
           p_kind: string
-          p_starts_at: number | null
+          p_starts_at: number
           p_team: string
           p_title: string
           p_told: boolean
@@ -9214,12 +9853,18 @@ export type Database = {
         Args: { p_event_id: string }
         Returns: undefined
       }
+      scout_is_cleared: {
+        Args: { p_academy: string; p_user: string }
+        Returns: boolean
+      }
       scouted_by_me: { Args: { p_prospect: string }; Returns: boolean }
+      sees_own_training: { Args: { p_plan: string }; Returns: boolean }
       sees_player_medical: {
         Args: { p_player: string }
         Returns: boolean
       }
       sees_session: { Args: { p_event: string }; Returns: boolean }
+      sees_team_media: { Args: { p_team: string }; Returns: boolean }
       send_availability_notifications: {
         Args: { p_event_id: string }
         Returns: undefined
@@ -9252,6 +9897,7 @@ export type Database = {
           player_id: string
         }[]
       }
+      shares_team_media: { Args: { p_team: string }; Returns: boolean }
       sign_review_as_coach: {
         Args: {
           p_next_due?: string
@@ -9295,7 +9941,55 @@ export type Database = {
         Args: { p_academy: string }
         Returns: string
       }
+      studies_academy_player: { Args: { p_player: string }; Returns: boolean }
+      studies_academy_team: { Args: { p_team: string }; Returns: boolean }
+      take_due_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          event_id: string
+          id: string
+          notification_data: NonNullable<Json>
+          notification_type: string
+          scheduled_time: string
+          sent_at: string | null
+          status: string
+          target_users: NonNullable<Json>
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "scheduled_notifications"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       takes_checkins: { Args: { p_player: string }; Returns: boolean }
+      team_media_club: {
+        Args: { p_team: string }
+        Returns: {
+          assessment_signed_by: string | null
+          assessment_signed_on: string | null
+          club_id: string
+          full_matches_ok: boolean
+          numbers_on: boolean
+          updated_at: string
+          updated_by_name: string | null
+          video_on: boolean
+        }
+        SetofOptions: {
+          from: "*"
+          to: "club_media"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      training_drill_team: {
+        Args: { p_session_drill: string }
+        Returns: string
+      }
+      training_subgroup_team: { Args: { p_subgroup: string }; Returns: string }
+      training_team: { Args: { p_session: string }; Returns: string }
       trains_mind: { Args: { p_player: string }; Returns: boolean }
       treats_academy_player: { Args: { p_player: string }; Returns: boolean }
       treats_injury: { Args: { p_injury: string }; Returns: boolean }
@@ -9354,6 +10048,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      uses_drill_library: { Args: Record<PropertyKey, never>; Returns: boolean }
       validate_authentication_input: {
         Args: { action_type?: string; email?: string; password?: string }
         Returns: Json

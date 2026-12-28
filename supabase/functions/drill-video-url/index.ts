@@ -110,10 +110,12 @@ Deno.serve(async (req) => {
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } },
     );
     const token = authHeader.replace('Bearer ', '');
     const { data: claims, error: claimsErr } = await supabase.auth.getClaims(token);
-    if (claimsErr || !claims?.claims) {
+    // The site's public key is a valid token too, but it isn't a person.
+    if (claimsErr || claims?.claims?.role !== 'authenticated' || !claims.claims.sub) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -125,6 +127,25 @@ Deno.serve(async (req) => {
     if (!filePath) {
       return new Response(JSON.stringify({ error: 'file_path is required' }), {
         status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Only the video of a drill this person can see, read as them. The library's own drills belong to nobody, so nobody can
+    // attach a file to one: a coach's own drill doesn't count, because its owner could write any path on it.
+    const { data: media, error: mediaErr } = await supabase
+      .from('drill_media')
+      .select('file_url, drills!inner(created_by)')
+      .eq('file_url', filePath)
+      .is('drills.created_by', null)
+      .limit(1);
+    if (mediaErr) {
+      console.error('drill video could not be looked up:', mediaErr.message);
+      throw new Error('The video is not available right now');
+    }
+    if (!media?.length) {
+      return new Response(JSON.stringify({ error: 'No such video' }), {
+        status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

@@ -34,6 +34,8 @@ export const Route = createFileRoute("/api/public/events")({
           place: text(300).optional(),
           home: z.boolean().optional(),
           notes: text(4000).optional(),
+          // Which of the team's kits a match is played in; left as it was, or home for a new event, when absent.
+          kit: z.enum(["home", "away", "training"]).optional(),
           // The three below apply to a new event only.
           // How many of the club's teams play in a game; each gets its own line-up and score.
           teams: z.number().int().min(1).max(8).optional(),
@@ -67,12 +69,21 @@ export const Route = createFileRoute("/api/public/events")({
             opponent: game ? filled(input.opponent) : null,
             is_home: game ? (input.home ?? true) : null,
             description: filled(input.notes),
+            ...(input.kit ? { kit_selection: input.kit } : {}),
           };
 
           if (input.id) {
-            const changed = await supabase.from("events").update(fields).eq("id", input.id).eq("team_id", input.teamId).select("id").maybeSingle();
+            // The phone shows the website's description and notes as one text, so what comes back holds both.
+            const changed = await supabase.from("events").update({ ...fields, notes: null }).eq("id", input.id).eq("team_id", input.teamId).select("id").maybeSingle();
             if (changed.error) throw changed.error;
             if (!changed.data) throw apiError(404, "Event not found");
+            // The website reads times from the event's teams. Teams that play at different times keep the times they were given.
+            const rows = await supabase.from("event_teams").select("id, start_time, meeting_time").eq("event_id", input.id).eq("team_id", input.teamId);
+            const [first] = rows.data ?? [];
+            if (first && rows.data!.every((row) => row.start_time === first.start_time && row.meeting_time === first.meeting_time)) {
+              const moved = await supabase.from("event_teams").update({ start_time: fields.start_time, meeting_time: fields.meeting_time }).eq("event_id", input.id).eq("team_id", input.teamId);
+              if (moved.error) console.error("event team times not saved", moved.error.message);
+            } else if (rows.error) console.error("event team times not read", rows.error.message);
             return { id: changed.data.id, created: 0 };
           }
 

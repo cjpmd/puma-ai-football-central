@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { Fixture, Lineup, LineupLook, SquadAnswer, SquadReplies } from "@/lib/api-schemas/phone";
+import { Fixture, KitDesign, Lineup, LineupLook, SquadAnswer, SquadReplies, TeamTime } from "@/lib/api-schemas/phone";
 import { squadFor } from "@/lib/squad";
 import { EVENT_COLUMNS, loadCaller, loadReplies, playerNames, requireEventAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
-import { goingFromStatus, lineupKits } from "@/lib/phone-rules";
+import { goingFromStatus, isMatchType, lineupKits, teamTimes } from "@/lib/phone-rules";
 
 interface Placed {
   x?: number;
@@ -34,10 +34,13 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           lineups: z.array(Lineup).default([]),
           // The team name, format and shirts the line-up is drawn with; null when there is no line-up to show.
           lineupLook: LineupLook.nullable().default(null),
+          // The team's own shirt for this match; null for training, or when the team has never set its kits.
+          kitLook: KitDesign.nullable().default(null),
+          times: z.array(TeamTime).default([]),
           // The team's staff may change or remove the event.
           canManage: z.boolean().default(false),
           // The event as it was typed, for the staff's edit form.
-          entered: z.object({ type: z.string(), title: z.string() }).nullable().default(null),
+          entered: z.object({ type: z.string(), title: z.string(), kit: z.enum(["home", "away", "training"]).default("home") }).nullable().default(null),
         }),
         handler: async ({ input, supabase, userId }) => {
           const found = await supabase.from("events").select(`${EVENT_COLUMNS}, game_format`).eq("id", input.id).maybeSingle();
@@ -52,7 +55,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           const needSquad = view.staff || view.lineup;
           const people = needSquad ? await squadFor(supabase, event.team_id, event.id) : null;
           const pickable = new Set(people?.pickable);
-          const [answers, squad, selections, team, shown] = await Promise.all([
+          const [answers, squad, selections, team, shown, teamRows] = await Promise.all([
             view.staff
               ? supabase.from("event_availability").select("player_id, status").eq("event_id", event.id).eq("role", "player")
               : Promise.resolve({ data: [], error: null }),
@@ -67,15 +70,15 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
                   .order("team_number")
                   .order("period_number")
               : Promise.resolve({ data: [], error: null }),
-            view.lineup
-              ? supabase.from("teams").select("name, game_format, kit_designs").eq("id", event.team_id).maybeSingle()
-              : Promise.resolve({ data: null, error: null }),
+            supabase.from("teams").select("name, game_format, kit_designs").eq("id", event.team_id).maybeSingle(),
             playerNames(supabase, needSquad ? [event.team_id] : []),
+            supabase.from("event_teams").select("team_number, start_time, meeting_time").eq("event_id", event.id).eq("team_id", event.team_id),
           ]);
           if (answers.error) throw answers.error;
           if (squad.error) throw squad.error;
           if (selections.error) throw selections.error;
           if (team.error) throw team.error;
+          if (teamRows.error) throw teamRows.error;
 
           const byId = new Map(squad.data.map((player) => [player.id, player]));
           const person = (id: string | null | undefined) => {
@@ -97,6 +100,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           }
 
           const lineups: z.input<typeof Lineup>[] = [];
+          const teamLabels = new Map<number, string>();
           if (selections.data.length > 0) {
             const categoryIds = [...new Set(selections.data.map((row) => row.performance_category_id).filter((id): id is string => !!id))];
             const categories =
@@ -125,9 +129,10 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
                 const who = typeof id === "string" ? person(id) : null;
                 return who ? [who] : [];
               });
+              const category = categories.data.find((one) => one.id === row.performance_category_id)?.name;
+              if (category && row.team_number !== null) teamLabels.set(row.team_number, category);
               if (starters.length === 0 && substitutes.length === 0) continue;
-              const label =
-                categories.data.find((category) => category.id === row.performance_category_id)?.name ?? (several ? `Team ${row.team_number}` : "Line-up");
+              const label = category ?? (several ? `Team ${row.team_number}` : "Line-up");
               let lineup = lineups.find((existing) => existing.label === label);
               if (!lineup) {
                 lineup = { label, periods: [] };
@@ -153,8 +158,10 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
               lineups.length > 0 && team.data
                 ? { teamName: team.data.name, gameFormat: event.game_format ?? team.data.game_format, ...lineupKits(team.data.kit_designs, event.kit_selection) }
                 : null,
+            kitLook: isMatchType(event.event_type) && team.data?.kit_designs ? lineupKits(team.data.kit_designs, event.kit_selection).kit : null,
+            times: teamTimes(event, teamRows.data, teamLabels),
             canManage: view.staff,
-            entered: view.staff ? { type: event.event_type, title: event.title } : null,
+            entered: view.staff ? { type: event.event_type, title: event.title, kit: (["home", "away", "training"] as const).find((key) => key === event.kit_selection) ?? "home" } : null,
           };
         },
       }),

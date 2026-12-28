@@ -9593,6 +9593,130 @@
               }
             ]
           },
+          "kitLook": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "times": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "meetTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "startTime": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "meetTime",
+                "startTime"
+              ],
+              "additionalProperties": false
+            }
+          },
           "canManage": {
             "default": false,
             "type": "boolean"
@@ -9608,11 +9732,21 @@
                   },
                   "title": {
                     "type": "string"
+                  },
+                  "kit": {
+                    "default": "home",
+                    "type": "string",
+                    "enum": [
+                      "home",
+                      "away",
+                      "training"
+                    ]
                   }
                 },
                 "required": [
                   "type",
-                  "title"
+                  "title",
+                  "kit"
                 ],
                 "additionalProperties": false
               },
@@ -9628,6 +9762,8 @@
           "squadAnswers",
           "lineups",
           "lineupLook",
+          "kitLook",
+          "times",
           "canManage",
           "entered"
         ],
@@ -17991,6 +18127,14 @@
             "type": "string",
             "maxLength": 4000
           },
+          "kit": {
+            "type": "string",
+            "enum": [
+              "home",
+              "away",
+              "training"
+            ]
+          },
           "teams": {
             "type": "integer",
             "minimum": 1,
@@ -20932,7 +21076,7 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/family.ts": "sha256:538baddca45a0b418110661f5e50da4eed14ade0957d42254cca3f0efb3bae81",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
-    "src/lib/api-schemas/phone.ts": "sha256:f3b4c3c2bd52bfbd3d04a495d8e1fedef8de5474f7652dc8f000531544d5da74",
+    "src/lib/api-schemas/phone.ts": "sha256:303491d023e83a8a89417decaaa0d1f610b9c7ff22bf6e719a7acc060942d146",
     "src/lib/api-schemas/session-care.ts": "sha256:6b254c4a374b34d2afb654d2256551cc00c1baa57ee05904b901d1b7040b3cad",
     "src/lib/drill-board-schema.ts": "sha256:e975b177c880006760a5276c706072da1c52547ecfebd5ed166c29246b6cbba5",
     "src/lib/drill-board.ts": "sha256:edfde5e69118e4890e32d5bdaa9d5628c8d1bca3a840261405c8b7f187d83734",
@@ -20943,12 +21087,12 @@
     "src/lib/invitations.ts": "sha256:fed1f0065afe81fd0ef4a5f6a2ccbcf7f1a4357337201f791e2d526f81e36493",
     "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
     "src/lib/media-phone.server.ts": "sha256:06c6dd562b03114c12647389803b95a4ca188dbb7877ff03539c50a4b730d805",
-    "src/lib/media.ts": "sha256:6f197087fe04b447a3f75e63e4fad933ac2d1fc2de810d4fbaf35a38d14cda42",
+    "src/lib/media.ts": "sha256:3fbb018d2651e0d26a43f1cdd1d4d086e0923ded9bb61369e8cec6b9409dfe8d",
     "src/lib/nations.ts": "sha256:20b14d28e3cf58eebd6a5015dfb8145e465178c44748a37574df3609d281efc6",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
-    "src/lib/phone-data.server.ts": "sha256:1c39aa09c44d7dbe8baedf5266cbef143ec3d4a7cb8983fb53e9da0336917b8a",
+    "src/lib/phone-data.server.ts": "sha256:a0f61ccbeb22c57ac89291972885f412b3c2b1a8a4a49f6cfcf83fd13611b9ed",
     "src/lib/phone-match.server.ts": "sha256:349cf8f1950584ee80e8fd1611fcb6dc38bac6214d6f321fb3b4ad50298fd648",
-    "src/lib/phone-rules.ts": "sha256:6de28f77cc7f0dae25bbc01040185fd59dadaa5b280550896fd2447b2c94fb20",
+    "src/lib/phone-rules.ts": "sha256:9806a4a157cc8fa01542877f20296738ad4b1e00ed636a1a9889e96ff95f6c86",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
     "src/lib/privacy-policy.ts": "sha256:1da76ab398b3397959fbe04532f87f056d494de309b58c784c95f89a3f6768f3",
@@ -20978,11 +21122,11 @@
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:6da6b69c05e303782a437b920f52251e073d87af05f94912adac70579dba9a95",
     "src/routes/api/public/drills.ts": "sha256:5da0f14c84cb8d6114d3887fc7c867919b71f637bc093ec29dae5bb8f398e131",
-    "src/routes/api/public/events.ts": "sha256:c31219e8530d6670391fbbdcbb8aedad2a127ac91f9e08e4152abdf087261585",
+    "src/routes/api/public/events.ts": "sha256:22f461c5123d40c601c26e7e27b81074e30bc0e670e6fe5732c231069a95b258",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/family.ts": "sha256:1b356096b0f5d9439e981336f77a9be473c0ae619190e308988212985aa2f9fb",
     "src/routes/api/public/fixtures-past.ts": "sha256:742798f74e995e03a1791cd512e180b68ed0a3bcb9d5ae1ec2bdfaee07983da2",
-    "src/routes/api/public/fixtures.$id.ts": "sha256:84b3c16dfcb6f80573f67f243273869cd65f5ca53a9bc0aaa2b94c0296fffe65",
+    "src/routes/api/public/fixtures.$id.ts": "sha256:e94b0b618aa3709c5922fc5b43006c0414afad233877bea1985942575052ed3b",
     "src/routes/api/public/fixtures.ts": "sha256:baa466848deb0fa157a98e39300c67557d63288df06f4c0631cfcf5c0e015e02",
     "src/routes/api/public/invite.ts": "sha256:078eff43d904b0b8d3c9bcbbf96775f0b5b0332943d08ad6e3bd3094f3a6ed46",
     "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",
