@@ -37,7 +37,7 @@ export async function walkAcademy(A: string, people: string[]): Promise<{ failur
     }
     later.sort((a, b) => +last.test((a[1].form ?? a[1].act).action) - +last.test((b[1].form ?? b[1].act).action));
     for (const [screen, b] of later) {
-      const act = b.form ?? b.act; if (["remove_person", "set_squad", "switch_feature", "remove_team_staff"].includes(act.action)) continue;
+      const act = b.form ?? b.act; if (["remove_person", "set_squad", "switch_feature", "remove_team_staff", "create_team"].includes(act.action)) continue;
       const key = who + act.action + JSON.stringify(Object.keys(act.fixed)) + (act.fixed.on ?? act.fixed.status ?? ""); if (done.has(key)) continue; done.add(key);
       const answers: Record<string, string> = Object.fromEntries((b.form?.fields ?? []).map((f: any) => [f.key, answer(f)]));
       for (const f of b.form?.fields ?? []) if (f.when && !f.when.is.includes(answers[f.when.key])) answers[f.key] = "";

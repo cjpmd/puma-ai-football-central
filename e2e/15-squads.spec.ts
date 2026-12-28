@@ -224,6 +224,7 @@ test("everyone moves up on one day, families too, and it can be undone", async (
 });
 
 test("every new screen on the phone opens and every button on it works", async () => {
+  expect((await act("qhead", "create_team", { name: "U15s", age: "U15", format: "11-a-side" })).body.go).toMatchObject({ screen: "team" });
   const { failures, screens } = await walkAcademy(A(), ["qhead", "qred", "qblue"]);
   expect(failures.join("\n")).toBe(""); expect(screens).toBeGreaterThan(60);
 });
