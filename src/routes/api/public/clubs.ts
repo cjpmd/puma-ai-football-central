@@ -5,6 +5,7 @@ import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { nations } from "@/lib/nations";
 import { loadCaller } from "@/lib/phone-data.server";
 import { canManageClub, clubRoleWord } from "@/lib/phone-rules";
+import { everyAnswer } from "@/lib/every-row";
 
 const LEVELS = ["grassroots_junior", "amateur_professional"] as const;
 
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/api/public/clubs")({
           const [clubs, mine, teams] = await Promise.all([
             supabase.from("clubs").select("id, name, logo_url, user_group_tier").order("name").limit(500),
             supabase.from("user_clubs").select("club_id, role").eq("user_id", userId),
-            supabase.from("teams").select("id, club_id").not("club_id", "is", null).limit(5000),
+            everyAnswer((from, to) => supabase.from("teams").select("id, club_id").not("club_id", "is", null).order("id").range(from, to)),
           ]);
           if (clubs.error) throw clubs.error;
           if (mine.error) throw mine.error;

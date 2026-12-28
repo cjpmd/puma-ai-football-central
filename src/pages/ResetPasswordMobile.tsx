@@ -179,7 +179,7 @@ export default function ResetPasswordMobile() {
                     required
                     minLength={8}
                   />
-                  <button
+                  <button aria-label={showPassword ? "Hide password" : "Show password"}
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/60"
@@ -202,7 +202,7 @@ export default function ResetPasswordMobile() {
                     className="pl-10 pr-10 h-12"
                     required
                   />
-                  <button
+                  <button aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/60"

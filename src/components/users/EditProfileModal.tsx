@@ -279,7 +279,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
                         {getInitials(formData.name || profile?.name)}
                       </AvatarFallback>
                     </Avatar>
-                    <button
+                    <button aria-label="Change the photo"
                       type="button"
                       onClick={handleCameraButtonClick}
                       className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md hover:bg-primary/90 transition-colors"

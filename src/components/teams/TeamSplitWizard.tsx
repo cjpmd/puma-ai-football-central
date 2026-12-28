@@ -243,7 +243,7 @@ export const TeamSplitWizard: React.FC<TeamSplitWizardProps> = ({
                         Team {String.fromCharCode(65 + index)}
                       </CardTitle>
                       {newTeams.length > 2 && (
-                        <Button
+                        <Button aria-label="Delete"
                           variant="ghost"
                           size="sm"
                           onClick={() => removeTeam(newTeam.id)}

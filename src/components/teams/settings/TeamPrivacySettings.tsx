@@ -1,4 +1,6 @@
 
+import { useQueryClient } from '@tanstack/react-query';
+import { teamPrivacyKey } from '@/hooks/useTeamPrivacy';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,6 +52,7 @@ export const TeamPrivacySettings: React.FC<TeamPrivacySettingsProps> = ({ team, 
     hideFormationFromPlayers: true
   });
   const [loading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     loadPrivacySettings();
@@ -117,6 +120,7 @@ export const TeamPrivacySettings: React.FC<TeamPrivacySettingsProps> = ({ team, 
 
       if (error) throw error;
 
+      await queryClient.invalidateQueries({ queryKey: teamPrivacyKey(team.id) });
       toast.success('Privacy settings updated successfully');
     } catch (error: any) {
       logger.error('Error saving privacy settings:', error);
@@ -308,60 +312,6 @@ export const TeamPrivacySettings: React.FC<TeamPrivacySettingsProps> = ({ team, 
                 id="hide-formation-players"
                 checked={!settings.hideFormationFromPlayers}
                 onCheckedChange={(checked) => updateSetting('hideFormationFromPlayers', !checked)}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Other Button Visibility for Parents
-            </CardTitle>
-            <CardDescription>
-              Control which other action buttons are visible to parent users on calendar events
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-edit-parents" className="text-sm font-medium">
-                Show Edit button to parents
-              </Label>
-              <Switch
-                id="show-edit-parents"
-                checked={!settings.hideEditButtonFromParents}
-                onCheckedChange={(checked) => updateSetting('hideEditButtonFromParents', !checked)}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-team-selection-parents" className="text-sm font-medium">
-                Show Team Selection button to parents
-              </Label>
-              <Switch
-                id="show-team-selection-parents"
-                checked={!settings.hideTeamSelectionFromParents}
-                onCheckedChange={(checked) => updateSetting('hideTeamSelectionFromParents', !checked)}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-match-report-parents" className="text-sm font-medium">
-                Show Match Report button to parents
-              </Label>
-              <Switch
-                id="show-match-report-parents"
-                checked={!settings.hideMatchReportFromParents}
-                onCheckedChange={(checked) => updateSetting('hideMatchReportFromParents', !checked)}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-delete-parents" className="text-sm font-medium">
-                Show Delete button to parents
-              </Label>
-              <Switch
-                id="show-delete-parents"
-                checked={!settings.hideDeleteButtonFromParents}
-                onCheckedChange={(checked) => updateSetting('hideDeleteButtonFromParents', !checked)}
               />
             </div>
           </CardContent>

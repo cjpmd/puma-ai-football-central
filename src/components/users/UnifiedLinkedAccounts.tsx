@@ -294,7 +294,7 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
                           </div>
                         </div>
                         {entity.canRemove && (
-                          <Button
+                          <Button aria-label="Close"
                             variant="ghost"
                             size="sm"
                             onClick={() => handleRemoveEntity(entity)}

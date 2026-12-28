@@ -227,7 +227,7 @@ export const PerformanceCategoryManager: React.FC<PerformanceCategoryManagerProp
               <CardHeader className="py-3 px-4 flex flex-row items-center justify-between">
                 <CardTitle className="text-base font-medium">{category.name}</CardTitle>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => openForm(category)} className="opacity-0 group-hover:opacity-100">
+                  <Button aria-label="Edit" variant="ghost" size="sm" onClick={() => openForm(category)} className="opacity-0 group-hover:opacity-100">
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
                   <Button 

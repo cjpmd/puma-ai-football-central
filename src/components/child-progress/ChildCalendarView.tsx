@@ -96,7 +96,7 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
   };
 
   const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('en-US', {
+    return new Date(date).toLocaleDateString('en-GB', {
       weekday: 'short',
       month: 'short',
       day: 'numeric'
@@ -105,7 +105,7 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
 
   const formatTime = (time?: string) => {
     if (!time) return '';
-    return new Date(`2000-01-01T${time}`).toLocaleTimeString('en-US', {
+    return new Date(`2000-01-01T${time}`).toLocaleTimeString('en-GB', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true

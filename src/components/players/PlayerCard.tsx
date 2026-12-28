@@ -55,7 +55,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
     switch (availability) {
       case 'green': return 'bg-green-500';
       case 'amber': return 'bg-yellow-500';
-      case 'red': return 'bg-red-500';
+      case 'red': return 'bg-red-600';
       default: return 'bg-gray-500';
     }
   };
@@ -174,7 +174,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
               </Avatar>
               {!inactive && onUpdatePhoto && (
                 <>
-                  <button
+                  <button aria-label="Change the photo"
                     type="button"
                     onClick={handleCameraButtonClick}
                     className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1 cursor-pointer hover:bg-primary/90 transition-colors"

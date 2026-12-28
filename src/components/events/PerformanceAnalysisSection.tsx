@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -77,7 +78,7 @@ export const PerformanceAnalysisSection: React.FC<PerformanceAnalysisSectionProp
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-medium text-muted-foreground">{title}</h4>
-          <Button
+          <Button aria-label="Add"
             variant="ghost"
             size="sm"
             onClick={() => setShowTagSelector({ category, subcategory })}
@@ -99,7 +100,7 @@ export const PerformanceAnalysisSection: React.FC<PerformanceAnalysisSectionProp
                   color: tag.color,
                   borderColor: tag.color + '40'
                 }}
-                onClick={() => removeTag(tag.id, category, subcategory)}
+                {...pressable(() => removeTag(tag.id, category, subcategory))}
               >
                 {tag.name}
               </Badge>

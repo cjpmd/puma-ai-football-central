@@ -26,7 +26,7 @@ export async function loadMatchEvent(supabase: Db, userId: string, eventId: stri
   const found = await supabase
     .from("events")
     .select(
-      "id, team_id, title, opponent, event_type, date, scores, coach_notes, staff_notes, match_timer_started_at, match_timer_paused_elapsed_seconds, match_timer_is_running",
+      "id, team_id, title, opponent, event_type, date, scores, coach_notes, event_staff_notes(notes), match_timer_started_at, match_timer_paused_elapsed_seconds, match_timer_is_running",
     )
     .eq("id", eventId)
     .maybeSingle();
@@ -129,7 +129,7 @@ export async function loadMatch(supabase: Db, userId: string, eventId: string) {
       };
     }),
     coachNotes: event.coach_notes ?? "",
-    staffNotes: event.staff_notes ?? "",
+    staffNotes: event.event_staff_notes?.notes ?? "",
   };
 }
 

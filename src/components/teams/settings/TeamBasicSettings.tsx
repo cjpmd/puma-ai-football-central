@@ -59,7 +59,7 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
               .from('year_groups')
               .select('*')
               .eq('id', yearGroupId)
-              .single();
+              .maybeSingle();
 
             if (!error && data) {
               logger.log('Year group loaded:', data);

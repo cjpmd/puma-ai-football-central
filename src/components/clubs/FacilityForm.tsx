@@ -1,4 +1,5 @@
 
+import { plainError } from '@/lib/plain-error';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ export const FacilityForm = ({ clubId, onSuccess, onCancel, facility }: Facility
       onSuccess();
     } catch (error: any) {
       logger.error('Error managing facility:', error);
-      toast.error(error.message || 'Failed to manage facility');
+      toast.error(error.message ? plainError(error.message) : 'Failed to manage facility');
     } finally {
       setIsSubmitting(false);
     }

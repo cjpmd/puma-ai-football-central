@@ -274,7 +274,7 @@ export const RoleAwareCalendar: React.FC<RoleAwareCalendarProps> = ({
                     <div className="space-y-2 text-sm text-muted-foreground">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4" />
-                        <span>{format(parseISO(event.date), 'EEEE, MMMM d, yyyy')}</span>
+                        <span>{format(parseISO(event.date), 'EEEE, d MMMM yyyy')}</span>
                         {event.start_time && (
                           <>
                             <Clock className="h-4 w-4 ml-2" />

@@ -195,6 +195,7 @@ export function seasonOf(day: string): { from: string; to: string; label: string
 
 const PROBLEMS: Record<string, string> = {
   not_allowed: "You don't have access to do that.",
+  last_academy_admin: 'An academy keeps at least one administrator or head, with no end date. Give someone else the role first.',
   level_unknown: "That level isn't one of this association's.",
   no_play_down_rule: "No rule on playing down has been added for this association, so there is nothing to record. Ask the league first.",
   change_not_yours: 'Only the person who set this change, or the physio, can end it.',

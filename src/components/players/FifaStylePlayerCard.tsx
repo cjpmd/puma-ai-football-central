@@ -558,8 +558,9 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
           position: 'relative'
         }}
       >
-        {/* Front of card */}
+        {/* Front of card. The side facing away is out of reach of the keyboard and screen readers too. */}
         <div 
+          inert={flipped}
           className={
             `absolute inset-0 w-full h-full rounded-2xl ${currentDesign.border} border-4 ${currentDesign.shadow} shadow-xl overflow-hidden`
           }
@@ -587,7 +588,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
           )}
 
           {onClose && (
-            <Button
+            <Button aria-label="Close"
               variant="ghost"
               size="sm"
               onClick={(e) => { e.stopPropagation(); onClose(); }}
@@ -670,7 +671,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
                 </div>
                 {onUpdatePhoto && canManageCard && (
                   <>
-                    <button
+                    <button aria-label="Change the photo"
                       type="button"
                       onClick={handleCameraButtonClick}
                       className="absolute -bottom-2 -right-2 bg-white/90 text-gray-800 rounded-full p-2 cursor-pointer hover:bg-white transition-colors shadow-lg"
@@ -736,6 +737,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
 
         {/* Back of card - management view */}
         <div 
+          inert={!flipped}
           className={
             `absolute inset-0 w-full h-full rounded-2xl bg-gray-900 border-2 border-gray-700 shadow-xl overflow-hidden flex flex-col`
           }

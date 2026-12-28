@@ -1,4 +1,6 @@
 
+import { pressable } from '@/lib/pressable';
+import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -117,7 +119,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
 
       // Get performance category names for these events
       const eventIds = events.map(event => event.id);
-      const { data: selections, error: selectionsError } = await supabase
+      const selections = await everyRowFor(eventIds, (some, from, to) => supabase
         .from('event_selections')
         .select(`
           event_id,
@@ -125,15 +127,17 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
           performance_category_id,
           performance_categories!inner(name)
         `)
-        .in('event_id', eventIds);
-
-      if (selectionsError) {
-        logger.error('Error loading performance categories:', selectionsError);
-      }
+        .in('event_id', some)
+        .order('id')
+        .range(from, to))
+        .catch((selectionsError) => {
+          logger.error('Error loading performance categories:', selectionsError);
+          return [];
+        });
 
       // Create category map
       const categoryMap: { [eventId: string]: { [teamNumber: string]: string } } = {};
-      selections?.forEach(selection => {
+      selections.forEach(selection => {
         let eventCategoryMap = categoryMap[selection.event_id];
         if (!eventCategoryMap) {
           eventCategoryMap = {};
@@ -322,7 +326,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
       case 'match': 
       case 'fixture': 
       case 'friendly': 
-        return 'bg-red-500';
+        return 'bg-red-600';
       case 'tournament': 
         return 'bg-purple-500';
       case 'festival': 
@@ -494,8 +498,8 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
                       <div className="text-xs space-y-1">
                         <div>Games: {team.totalGames}</div>
                         <div className="text-green-600">Wins: {team.wins}</div>
-                        <div className="text-gray-600">Draws: {team.draws}</div>
-                        <div className="text-red-600">Losses: {team.losses}</div>
+                        <div className="text-white/70">Draws: {team.draws}</div>
+                        <div className="text-red-400">Losses: {team.losses}</div>
                         <div>Goals: {team.goalsFor} for, {team.goalsAgainst} against</div>
                         <div>Goal Diff: {team.goalsFor - team.goalsAgainst > 0 ? '+' : ''}{team.goalsFor - team.goalsAgainst}</div>
                       </div>
@@ -570,16 +574,16 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
                     <TableRow 
                       key={`${result.id}-${team.teamNumber}`}
                       className="cursor-pointer hover:bg-muted/50"
-                      onClick={() => {
+                      {...pressable(() => {
                         setSelectedEventId(result.id);
                         setEventDetailsOpen(true);
-                      }}
+                      }, null)}
                     >
                       {teamIndex === 0 && (
                         <>
                           <TableCell rowSpan={selectedTeam === 'all' ? result.teams.length : 1} className="border-r">
                             <div className="font-medium">
-                              {format(new Date(result.date), 'MMM dd, yyyy')}
+                              {format(new Date(result.date), 'd MMM yyyy')}
                             </div>
                           </TableCell>
                           <TableCell rowSpan={selectedTeam === 'all' ? result.teams.length : 1} className="border-r">
@@ -613,7 +617,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
                           <span className="text-lg">{team.outcomeIcon}</span>
                           <Badge 
                             variant={team.outcome === 'win' ? 'default' : team.outcome === 'loss' ? 'destructive' : 'secondary'}
-                            className={team.outcome === 'win' ? 'bg-green-500 hover:bg-green-600' : ''}
+                            className={team.outcome === 'win' ? 'bg-green-700 hover:bg-green-600' : ''}
                           >
                             {team.outcome.toUpperCase()}
                           </Badge>

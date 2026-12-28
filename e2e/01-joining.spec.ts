@@ -11,6 +11,7 @@ test("a manager signs up and starts a club", async ({ browser }) => {
   await page.goto("/welcome?start=club");
   await page.getByLabel("Club name").fill("E2E City");
   await page.getByText("Amateur or professional").click();
+  await page.getByText("Scotland", { exact: true }).click();
   await page.getByRole("button", { name: "Create club" }).click();
   await expect(page).toHaveURL(/\/clubs/);
   await expect(page.getByText("E2E City").first()).toBeVisible();

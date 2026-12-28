@@ -117,25 +117,6 @@ export const pushNotificationService = {
     }
   },
 
-  async sendAvailabilityNotification(eventId: string): Promise<void> {
-    try {
-      // Call the edge function to send notifications
-      const { error } = await supabase.functions.invoke('send-availability-notification', {
-        body: { eventId }
-      });
-
-      if (error) {
-        logger.error('Error sending availability notification:', error);
-        throw error;
-      }
-
-      logger.log('Availability notification sent successfully');
-    } catch (error) {
-      logger.error('Error in sendAvailabilityNotification:', error);
-      throw error;
-    }
-  },
-
   // Check if the current device has registered for push
   async checkRegistration(): Promise<{ registered: boolean; token?: string }> {
     if (!Capacitor.isNativePlatform()) {

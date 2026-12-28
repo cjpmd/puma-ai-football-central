@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
@@ -484,12 +485,13 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
   useImperativeHandle(ref, () => ({ save: handleSave }), [handleSave]);
 
   const handleAISessionApply = (aiSession: any) => {
+    const isCustom = (drill: any) => !drill.drillId || drill.drillId === 'custom';
     // Convert AI-generated drills to training session drills
     const newDrills: TrainingSessionDrill[] = aiSession.drills.map((drill: any, index: number) => ({
       id: crypto.randomUUID(),
-      drill_id: drill.drillId === 'custom' ? undefined : drill.drillId,
-      custom_drill_name: drill.drillId === 'custom' ? drill.name : undefined,
-      custom_drill_description: drill.drillId === 'custom' ? drill.description : undefined,
+      drill_id: isCustom(drill) ? undefined : drill.drillId,
+      custom_drill_name: isCustom(drill) ? drill.name : undefined,
+      custom_drill_description: isCustom(drill) ? drill.description : undefined,
       sequence_order: sessionDrills.length + index + 1,
       duration_minutes: drill.duration,
       notes: drill.notes || '',
@@ -724,7 +726,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                     {board ? 'Change drawing' : 'Draw it'}
                   </Button>
                 ) : null}
-                <Button 
+                <Button aria-label="Delete" 
                   variant="ghost" 
                   size="sm" 
                   onClick={() => removeDrill(drill.id)}
@@ -889,13 +891,13 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                                     key={player.id}
                                     variant={subgroup.players?.includes(player.id) ? "default" : "outline"}
                                     className="cursor-pointer text-xs"
-                                    onClick={() => {
+                                    {...pressable(() => {
                                       const isSelected = subgroup.players?.includes(player.id);
                                       const newPlayers = isSelected
                                         ? subgroup.players?.filter(id => id !== player.id) || []
                                         : [...(subgroup.players || []), player.id];
                                       updateSubgroup(drill.id, subgroup.id, { players: newPlayers });
-                                    }}
+                                    })}
                                   >
                                     {shownName(player)}
                                   </Badge>
@@ -982,7 +984,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                     onChange={(e) => updateEquipment(item.id, { notes: e.target.value })}
                     className="flex-1"
                   />
-                  <Button variant="ghost" size="sm" onClick={() => removeEquipment(item.id)}>
+                  <Button aria-label="Delete" variant="ghost" size="sm" onClick={() => removeEquipment(item.id)}>
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>

@@ -126,8 +126,10 @@ self.addEventListener('notificationclick', (event) => {
   let url = '/dashboard';
   const notificationData = event.notification.data;
   
-  if (notificationData?.eventId) {
-    url = `/calendar?event=${notificationData.eventId}`;
+  if (notificationData?.tripId) {
+    url = `/trips/${notificationData.tripId}`;
+  } else if (notificationData?.eventId) {
+    url = `/calendar?eventId=${notificationData.eventId}`;
   } else if (notificationData?.type === 'availability_request') {
     url = '/calendar';
   }

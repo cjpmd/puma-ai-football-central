@@ -250,7 +250,7 @@ export function DrillMediaManager({
                     className="w-full max-h-64 object-contain"
                     onEnded={() => setPlayingVideoId(null)}
                   />
-                  <Button
+                  <Button aria-label="Close"
                     type="button"
                     variant="ghost"
                     size="sm"
@@ -278,7 +278,7 @@ export function DrillMediaManager({
 
                 <div className="flex items-center gap-1 shrink-0">
                   {isVideo(mediaItem.file_type) && (
-                    <Button
+                    <Button aria-label="Start"
                       type="button"
                       variant="ghost"
                       size="sm"
@@ -289,7 +289,7 @@ export function DrillMediaManager({
                       <Play className="w-4 h-4 text-purple-500" />
                     </Button>
                   )}
-                  <Button
+                  <Button aria-label="Open"
                     type="button"
                     variant="ghost"
                     size="sm"
@@ -298,7 +298,7 @@ export function DrillMediaManager({
                     <ExternalLink className="w-4 h-4" />
                   </Button>
                   {!readOnly && (
-                    <Button
+                    <Button aria-label="Close"
                       type="button"
                       variant="ghost"
                       size="sm"

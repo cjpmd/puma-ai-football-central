@@ -23,7 +23,7 @@ export function PasswordStrength({ password, className }: PasswordStrengthProps)
               "h-1 flex-1 rounded-full bg-muted",
               strength === 'strong' && "bg-green-500",
               strength === 'medium' && level <= 2 && "bg-yellow-500",
-              strength === 'weak' && level === 1 && "bg-red-500"
+              strength === 'weak' && level === 1 && "bg-red-600"
             )}
           />
         ))}

@@ -1,3 +1,5 @@
+import { pressable } from '@/lib/pressable';
+import { plainError } from '@/lib/plain-error';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -110,7 +112,7 @@ export const AITeamBuilderDialog: React.FC<AITeamBuilderDialogProps> = ({
       toast.success('AI team selection generated!');
     } catch (error: any) {
       logger.error('Error generating team:', error);
-      toast.error(error.message || 'Failed to generate team selection');
+      toast.error(error.message ? plainError(error.message) : 'Failed to generate team selection');
     } finally {
       setLoading(false);
     }
@@ -259,7 +261,7 @@ export const AITeamBuilderDialog: React.FC<AITeamBuilderDialogProps> = ({
                   key={action.label}
                   variant={selectedActions.includes(action.label) ? "default" : "outline"}
                   className="cursor-pointer hover:bg-accent transition-colors"
-                  onClick={() => handleQuickAction(action)}
+                  {...pressable(() => handleQuickAction(action))}
                 >
                   {action.label}
                 </Badge>

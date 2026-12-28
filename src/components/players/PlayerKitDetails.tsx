@@ -11,7 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
 interface Player {
-  id: string;
+  /** Missing while the player is still being added: what is filled in goes with them when they are saved. */
+  id?: string;
   team_id: string;
   kit_sizes?: Record<string, string>;
 }
@@ -32,7 +33,9 @@ export const PlayerKitDetails: React.FC<PlayerKitDetailsProps> = ({
   player,
   onUpdate
 }) => {
-  const [kitDetails, setKitDetails] = useState<Record<string, string>>(player.kit_sizes || {});
+  const [edited, setKitDetails] = useState<Record<string, string>>(player.kit_sizes || {});
+  // While a player is being added, the form around this holds the answers: the shirt name follows the surname typed there.
+  const kitDetails = player.id ? edited : player.kit_sizes || {};
   const [kitItems, setKitItems] = useState<KitItem[]>([]);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -88,9 +91,11 @@ export const PlayerKitDetails: React.FC<PlayerKitDetailsProps> = ({
   const handleDetailChange = (itemName: string, value: string) => {
     const newDetails = { ...kitDetails, [itemName]: value };
     setKitDetails(newDetails);
+    if (!player.id) onUpdate(newDetails);
   };
 
   const handleSave = async () => {
+    if (!player.id) return;
     try {
       setSaving(true);
 
@@ -190,15 +195,12 @@ export const PlayerKitDetails: React.FC<PlayerKitDetailsProps> = ({
                 </div>
               ))}
             </div>
-
-            <Button 
-              onClick={handleSave} 
-              disabled={saving}
-              className="bg-puma-blue-500 hover:bg-puma-blue-600"
-            >
-              {saving ? 'Saving...' : 'Save Kit Details'}
-            </Button>
           </>
+        )}
+        {player.id && (
+          <Button onClick={handleSave} disabled={saving} className="bg-puma-blue-500 hover:bg-puma-blue-600">
+            {saving ? 'Saving...' : 'Save Kit Details'}
+          </Button>
         )}
       </CardContent>
     </Card>

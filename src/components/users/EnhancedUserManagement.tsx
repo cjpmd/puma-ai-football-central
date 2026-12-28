@@ -1,3 +1,5 @@
+import { pressable } from '@/lib/pressable';
+import { everyRow, everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -63,13 +65,12 @@ export const EnhancedUserManagement = () => {
     setLoading(true);
     try {
       // Load all profiles
-      const { data: profiles, error: profilesError } = await supabase
+      const profiles = await everyRow((from, to) => supabase
         .from('profiles')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(500);
-
-      if (profilesError) throw profilesError;
+        .order('id')
+        .range(from, to));
 
       if (!profiles) {
         setUsers([]);
@@ -82,22 +83,20 @@ export const EnhancedUserManagement = () => {
       const profileIds = profiles.map((p) => p.id);
 
       // Preload staff roles and player links for ALL users in two queries (not N+1)
-      const [staffRolesResult, allPlayerLinksResult] = await Promise.all([
-        supabase
+      const [staffRoles, allPlayerLinks] = await Promise.all([
+        everyRowFor(profileIds, (some, from, to) => supabase
           .from('user_teams')
           .select('user_id, team_id, role, teams!user_teams_team_id_fkey (name)')
-          .in('user_id', profileIds),
-        supabase
+          .in('user_id', some)
+          .order('id')
+          .range(from, to)),
+        everyRowFor(profileIds, (some, from, to) => supabase
           .from('user_players')
           .select('user_id, relationship, players!inner(name, teams!inner(name))')
-          .in('user_id', profileIds),
+          .in('user_id', some)
+          .order('id')
+          .range(from, to)),
       ]);
-
-      if (staffRolesResult.error) {
-        logger.error('Error loading staff roles:', staffRolesResult.error);
-      }
-      const staffRoles = staffRolesResult.data;
-      const allPlayerLinks = allPlayerLinksResult.data || [];
 
       for (const profile of profiles) {
         const roleContexts: { type: 'player' | 'parent' | 'staff' | 'admin'; context: string; count: number; }[] = [];
@@ -359,7 +358,7 @@ export const EnhancedUserManagement = () => {
             <Card 
               key={user.id} 
               className="hover:shadow-lg transition-shadow cursor-pointer"
-              onClick={() => setSelectedUser(user.id)}
+              {...pressable(() => setSelectedUser(user.id))}
             >
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
@@ -381,7 +380,7 @@ export const EnhancedUserManagement = () => {
                       )}
                     </div>
                   </div>
-                  <Button
+                  <Button aria-label="Settings"
                     variant="ghost"
                     size="sm"
                     onClick={(e) => {

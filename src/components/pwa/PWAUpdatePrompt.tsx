@@ -83,7 +83,7 @@ export function PWAUpdatePrompt() {
           >
             Update
           </Button>
-          <button
+          <button aria-label="Close"
             onClick={dismissPrompt}
             className="p-1 hover:opacity-70 transition-opacity"
           >

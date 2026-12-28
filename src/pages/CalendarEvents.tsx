@@ -1,3 +1,4 @@
+import { everyRow } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,6 +47,8 @@ export default function CalendarEvents() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { filteredTeams: teams } = useClubContext();
   const { currentTeam, viewMode: teamViewMode, setCurrentTeam, setViewMode: setTeamViewMode, availableTeams } = useTeamContext();
+
+  const addsEvents = (allTeams ?? authTeams ?? []).some((team) => runsTeam?.(team.id));
 
   // Derive selectedTeam from TeamContext
   const selectedTeam = teamViewMode === 'all' ? 'all' : (currentTeam?.id || 'all');
@@ -112,18 +115,15 @@ export default function CalendarEvents() {
       const windowEnd = new Date(now);
       windowEnd.setMonth(windowEnd.getMonth() + 12);
 
-      const { data, error } = await supabase
+      const eventData = await everyRow((from, to) => supabase
         .from('events')
         .select('id,team_id,title,description,date,start_time,end_time,location,latitude,longitude,notes,event_type,opponent,is_home,game_format,game_duration,scores,player_of_match_id,coach_notes,staff_notes,training_notes,facility_id,facility_booking_id,meeting_time,total_minutes,teams,kit_selection,is_recurring,recurrence_pattern,recurrence_day_of_week,recurrence_end_date,recurrence_occurrences,recurring_group_id,created_at,updated_at')
         .in('team_id', teamIds)
         .gte('date', windowStart.toISOString().split('T')[0])
         .lte('date', windowEnd.toISOString().split('T')[0])
         .order('date', { ascending: true })
-        .limit(500);
-
-      if (error) throw error;
-      
-      const eventData = (data || []) as DatabaseEvent[];
+        .order('id')
+        .range(from, to)) as DatabaseEvent[];
       logger.log('Loaded events:', eventData.length);
       setEvents(eventData);
     } catch (error: any) {
@@ -185,7 +185,7 @@ export default function CalendarEvents() {
   };
 
   // A link to one event, such as Training's next session, opens it for the people who run its team.
-  const linkedEventId = searchParams.get('eventId');
+  const linkedEventId = searchParams.get('eventId') ?? searchParams.get('event');
   useEffect(() => {
     if (!linkedEventId || !runsTeam) return;
     const event = events.find((one) => one.id === linkedEventId);
@@ -347,14 +347,16 @@ export default function CalendarEvents() {
                   </Badge>
                 </div>
                 <CardDescription className="text-base">
-                  Manage your team's schedule and events
+                  {addsEvents ? "Manage your team's schedule and events" : 'Training, matches and everything else coming up'}
                 </CardDescription>
               </div>
               <div className="flex gap-2">
-                <Button onClick={() => setShowEventForm(true)} size="lg">
-                  <Plus className="h-5 w-5 mr-2" />
-                  Add Event
-                </Button>
+                {addsEvents && (
+                  <Button onClick={() => setShowEventForm(true)} size="lg">
+                    <Plus className="h-5 w-5 mr-2" />
+                    Add Event
+                  </Button>
+                )}
               </div>
             </div>
           </CardHeader>
@@ -364,7 +366,7 @@ export default function CalendarEvents() {
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">View:</span>
                 <div className="flex rounded-lg border">
-                  <Button
+                  <Button aria-label="Cards"
                     variant={calendarViewMode === 'grid' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setCalendarViewMode('grid')}
@@ -372,7 +374,7 @@ export default function CalendarEvents() {
                   >
                     <Grid3X3 className="h-4 w-4" />
                   </Button>
-                  <Button
+                  <Button aria-label="Month"
                     variant={calendarViewMode === 'calendar' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setCalendarViewMode('calendar')}
@@ -380,7 +382,7 @@ export default function CalendarEvents() {
                   >
                     <Calendar className="h-4 w-4" />
                   </Button>
-                  <Button
+                  <Button aria-label="List"
                     variant={calendarViewMode === 'list' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setCalendarViewMode('list')}
@@ -441,8 +443,8 @@ export default function CalendarEvents() {
                   <div>
                     <p className="font-medium">{nextEvent.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      {format(new Date(nextEvent.date), 'EEEE, MMM dd')} 
-                      {nextEvent.start_time && ` at ${nextEvent.start_time}`}
+                      {format(new Date(nextEvent.date), 'EEEE, d MMM')} 
+                      {nextEvent.start_time && ` at ${nextEvent.start_time.slice(0, 5)}`}
                     </p>
                     {nextEvent.location && (
                       <p className="text-sm text-muted-foreground">📍 {nextEvent.location}</p>
@@ -497,7 +499,7 @@ export default function CalendarEvents() {
                         <p className="font-medium text-sm text-slate-900 truncate">{event.title}</p>
                         <p className="text-xs text-slate-500">
                           {format(new Date(event.date), 'EEE, d MMM yyyy')}
-                          {event.start_time && ` · ${event.start_time}`}
+                          {event.start_time && ` · ${event.start_time.slice(0, 5)}`}
                           {event.location && ` · ${event.location}`}
                         </p>
                       </div>
@@ -534,14 +536,16 @@ export default function CalendarEvents() {
               <h3 className="font-semibold mb-2">No Events Found</h3>
               <p className="text-muted-foreground mb-4">
                 {events.length === 0 && individualTrainingSessions.length === 0
-                  ? "You haven't created any events yet. Get started by adding your first event!"
+                  ? addsEvents ? "You haven't created any events yet. Get started by adding your first event!" : 'The coach has not added anything yet.'
                   : "No events match your current filters. Try adjusting your search criteria."
                 }
               </p>
-              <Button onClick={() => setShowEventForm(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Your First Event
-              </Button>
+              {addsEvents && events.length === 0 && (
+                <Button onClick={() => setShowEventForm(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Your First Event
+                </Button>
+              )}
             </CardContent>
           </Card>
         ) : (

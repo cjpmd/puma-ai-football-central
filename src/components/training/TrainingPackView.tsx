@@ -363,7 +363,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                 <Download className="h-4 w-4 mr-2" />
                 PDF
               </Button>
-              <Button onClick={onClose} variant="ghost" size="icon">
+              <Button aria-label="Close" onClick={onClose} variant="ghost" size="icon">
                 <X className="h-4 w-4" />
               </Button>
             </div>

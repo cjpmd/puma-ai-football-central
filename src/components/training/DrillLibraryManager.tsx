@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -266,7 +267,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                 variant="secondary"
                 className="cursor-pointer"
                 style={{ backgroundColor: tag.color + '20', color: tag.color ?? undefined }}
-                onClick={() => handleTagToggle(tag.id)}
+                {...pressable(() => handleTagToggle(tag.id))}
               >
                 {tag.name}
                 <X className="w-3 h-3 ml-1" />
@@ -299,7 +300,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
             <Card
               key={drill.id}
               className="hover:shadow-md transition-shadow cursor-pointer"
-              onClick={() => setDetailDrill(drill)}
+              {...pressable(() => setDetailDrill(drill))}
             >
               <CardContent className="p-4">
                 <div className="flex justify-between items-start gap-3">
@@ -359,12 +360,12 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                     )}
                     {/* The database lets only the person who made a drill change or delete it. */}
                     {drill.created_by === user?.id && <>
-                    <Button variant="outline" size="sm" onClick={() => setEditingDrill(drill)}>
+                    <Button aria-label="Edit" variant="outline" size="sm" onClick={() => setEditingDrill(drill)}>
                       <Edit className="w-4 h-4" />
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="outline" size="sm">
+                        <Button aria-label="Delete" variant="outline" size="sm">
                           <Trash2 className="w-4 h-4 text-red-500" />
                         </Button>
                       </AlertDialogTrigger>
@@ -506,7 +507,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="outline">
+                      <Button aria-label="Delete" variant="outline">
                         <Trash2 className="w-4 h-4 text-red-500" />
                       </Button>
                     </AlertDialogTrigger>

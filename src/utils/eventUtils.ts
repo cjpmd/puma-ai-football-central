@@ -44,7 +44,7 @@ export const formatTime = (time: string | undefined | null): string => {
     const date = new Date();
     date.setHours(parseInt(hours ?? ''), parseInt(minutes ?? ''), 0, 0);
     
-    return date.toLocaleTimeString('en-US', { 
+    return date.toLocaleTimeString('en-GB', { 
       hour: 'numeric', 
       minute: '2-digit',
       hour12: true 

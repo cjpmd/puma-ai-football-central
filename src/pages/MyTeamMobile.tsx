@@ -2,6 +2,7 @@
 // Screen: Team Analytics (My Team). Cache key: offline_analytics_<teamId>_<season>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { everyRowFor } from '@/lib/every-row';
 import { shownName } from '@/lib/playerNames';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -170,10 +171,12 @@ export default function MyTeamMobile() {
       const trainingCount = events.filter(e => e.event_type === 'training').length;
       const availableEventTypes = [...new Set(events.map(e => e.event_type as string))];
       const eventIds = matchEvents.map(e => e.id);
-      const { data: eventSelections } = await supabase
+      const eventSelections = await everyRowFor(eventIds, (some, from, to) => supabase
         .from('event_selections')
         .select('event_id, team_number, performance_category_id, performance_categories(id, name)')
-        .in('event_id', eventIds.length > 0 ? eventIds : ['00000000-0000-0000-0000-000000000000']);
+        .in('event_id', some)
+        .order('id')
+        .range(from, to));
 
       const eventCategoryMap = new Map<string, { categoryId: string | null; categoryName: string; teamNumber: number }[]>();
       eventSelections?.forEach(sel => {
@@ -275,33 +278,37 @@ export default function MyTeamMobile() {
       const totalGames = wins + draws + losses;
       const winRate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
 
-      const safeEventIds = eventIds.length > 0 ? eventIds : ['00000000-0000-0000-0000-000000000000'];
       const allPastEventIds = events.map(e => e.id);
-      const safeAllEventIds = allPastEventIds.length > 0 ? allPastEventIds : ['00000000-0000-0000-0000-000000000000'];
 
       // Appearances and minutes — all past events (incl. training)
-      const { data: playerStats } = await supabase
+      const playerStats = await everyRowFor(allPastEventIds, (some, from, to) => supabase
         .from('event_player_stats')
         .select('event_id, player_id, is_captain, position, players!inner(name), minutes_played')
-        .in('event_id', safeAllEventIds)
+        .in('event_id', some)
         .eq('players.team_id', currentTeam.id)
-        .gt('minutes_played', 0);
+        .gt('minutes_played', 0)
+        .order('id')
+        .range(from, to));
 
       // Confirmed availability ('available') — counts as attendance even if not selected
-      const { data: confirmedAvail } = await supabase
+      const confirmedAvail = await everyRowFor(allPastEventIds, (some, from, to) => supabase
         .from('event_availability')
         .select('event_id, player_id, players!inner(team_id)')
-        .in('event_id', safeAllEventIds)
+        .in('event_id', some)
         .eq('role', 'player')
         .eq('status', 'available')
-        .eq('players.team_id', currentTeam.id);
+        .eq('players.team_id', currentTeam.id)
+        .order('id')
+        .range(from, to));
 
       // Goals, assists, saves, cards — from match_events, season-scoped
-      const { data: matchEvData } = await supabase
+      const matchEvData = await everyRowFor(eventIds, (some, from, to) => supabase
         .from('match_events')
         .select('player_id, event_type, players!inner(name, team_id)')
-        .in('event_id', safeEventIds)
-        .eq('players.team_id', currentTeam.id);
+        .in('event_id', some)
+        .eq('players.team_id', currentTeam.id)
+        .order('id')
+        .range(from, to));
 
       type PlayerStat = { name: string; goals: number; assists: number; saves: number; yellowCards: number; redCards: number; appearances: number; totalMinutes: number; minutesByPosition: Record<string, number> };
       const playerMap = new Map<string, PlayerStat>();
@@ -940,7 +947,7 @@ export default function MyTeamMobile() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium">Goals Scored</span>
-                        <Badge className="bg-green-500">{displayStats.goalsScored}</Badge>
+                        <Badge className="bg-green-700">{displayStats.goalsScored}</Badge>
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-2">
                         <div
@@ -956,7 +963,7 @@ export default function MyTeamMobile() {
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-2">
                         <div
-                          className="bg-red-500 h-2 rounded-full"
+                          className="bg-red-600 h-2 rounded-full"
                           style={{ width: displayStats.goalsConceded > 0 ? `${Math.min((displayStats.goalsConceded / (displayStats.goalsScored + displayStats.goalsConceded)) * 100, 100)}%` : '0%' }}
                         />
                       </div>

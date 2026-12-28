@@ -50,7 +50,7 @@ export const ChildMatchHistory: React.FC<ChildMatchHistoryProps> = ({ child }) =
                       </Badge>
                     )}
                     {match.playerOfTheMatch && (
-                      <Badge variant="default" className="text-xs bg-yellow-500 hover:bg-yellow-600">
+                      <Badge variant="default" className="text-xs bg-yellow-700 hover:bg-yellow-600">
                         <Trophy className="h-3 w-3 mr-1" />
                         POTM
                       </Badge>
@@ -101,7 +101,7 @@ export const ChildMatchHistory: React.FC<ChildMatchHistoryProps> = ({ child }) =
                     </Badge>
                   )}
                   {match.matchStats.redCards > 0 && (
-                    <Badge className="text-xs bg-red-500 text-white hover:bg-red-500">
+                    <Badge className="text-xs bg-red-600 text-white hover:bg-red-500">
                       🟥 Red
                     </Badge>
                   )}

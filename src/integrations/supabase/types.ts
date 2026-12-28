@@ -3477,6 +3477,33 @@ export type Database = {
           },
         ]
       }
+      event_staff_notes: {
+        Row: {
+          event_id: string
+          notes: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          notes?: string
+          updated_at?: string
+        }
+        Update: {
+          event_id?: string
+          notes?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_staff_notes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_player_stats: {
         Row: {
           created_at: string

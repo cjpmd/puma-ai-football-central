@@ -1,3 +1,4 @@
+import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { useNavigate } from '@/lib/router-compat';
@@ -18,6 +19,9 @@ import { useSmartView } from '@/contexts/SmartViewContext';
 import { EventActionButtons } from './EventActionButtons';
 import { loadInvitedEventIds } from '@/lib/event-replies';
 import { TrainingPackView } from '../training/TrainingPackView';
+
+/** Cards drawn before "Show more": a club's season runs to well over a thousand events. */
+const AT_ONCE = 24;
 
 interface EventsGridViewProps {
   events: DatabaseEvent[];
@@ -50,6 +54,8 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
   onScoreEdit
 }) => {
   const navigate = useNavigate();
+  const [shownUpcoming, setShownUpcoming] = useState(AT_ONCE);
+  const [shownPast, setShownPast] = useState(AT_ONCE);
   const [performanceCategoryNames, setPerformanceCategoryNames] = useState<{ [eventId: string]: { [teamNumber: string]: string } }>({});
   const [eventWeather, setEventWeather] = useState<{ [eventId: string]: WeatherData }>({});
   const [userAvailability, setUserAvailability] = useState<UserAvailability[]>([]);
@@ -80,7 +86,9 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
       const { data: availabilityData, error } = await supabase
         .from('event_availability')
         .select('event_id, status, role')
-        .eq('user_id', (await supabase.auth.getUser()).data.user?.id as string);
+        .eq('user_id', (await supabase.auth.getUser()).data.user?.id as string)
+        // Newest first: past a thousand replies, it is the old ones that drop off.
+        .order('created_at', { ascending: false });
 
       if (error) {
         logger.error('Error loading user availability:', error);
@@ -135,7 +143,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
       const eventIds = events.map(event => event.id);
       if (eventIds.length === 0) return;
 
-      const { data: selections, error } = await supabase
+      const selections = await everyRowFor(eventIds, (some, from, to) => supabase
         .from('event_selections')
         .select(`
           event_id,
@@ -143,16 +151,13 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
           performance_category_id,
           performance_categories!inner(name)
         `)
-        .in('event_id', eventIds);
-
-      if (error) {
-        logger.error('Error loading performance categories:', error);
-        return;
-      }
+        .in('event_id', some)
+        .order('id')
+        .range(from, to));
 
       const categoryMap: { [eventId: string]: { [teamNumber: string]: string } } = {};
       
-      selections?.forEach(selection => {
+      selections.forEach(selection => {
         if (!categoryMap[selection.event_id]) {
           categoryMap[selection.event_id] = {};
         }
@@ -177,7 +182,8 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
           const weather = await WeatherService.getWeatherForecast(
             event.latitude,
             event.longitude,
-            event.date
+            event.date,
+            event.start_time
           );
           
           if (weather) {
@@ -298,10 +304,10 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
   };
 
   // Organize events by time
-  const now = new Date();
-  const upcomingEvents = events.filter(event => new Date(event.date) >= now)
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const upcomingEvents = events.filter(event => event.date.slice(0, 10) >= today)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  const pastEvents = events.filter(event => new Date(event.date) < now)
+  const pastEvents = events.filter(event => event.date.slice(0, 10) < today)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   
   const nextEvent = upcomingEvents[0];
@@ -337,7 +343,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                           Next Event
                         </Badge>
                         <Badge 
-                          className={`text-xs ${matchType ? 'bg-red-500' : 'bg-blue-500'}`}
+                          className={`text-xs ${matchType ? 'bg-red-600' : 'bg-blue-700'}`}
                           variant="default"
                         >
                           {event.event_type}
@@ -371,7 +377,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                     <div className="space-y-3">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <p className="text-lg font-medium text-primary">
-                          {format(new Date(event.date), 'EEEE, MMM dd, yyyy')}
+                          {format(new Date(event.date), 'EEEE, d MMM yyyy')}
                         </p>
                         
                         {eventTimeContexts[event.id] && (
@@ -446,7 +452,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
             Other Upcoming Events
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {upcomingEvents.slice(1).map((event) => {
+            {upcomingEvents.slice(1, 1 + shownUpcoming).map((event) => {
         const completed = isEventCompleted(event);
         const matchType = isMatchType(event.event_type);
         const teamScores = getTeamScores(event);
@@ -464,7 +470,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <div className="flex gap-2">
                   <Badge 
-                    className={`text-xs ${matchType ? 'bg-red-500' : 'bg-blue-500'}`}
+                    className={`text-xs ${matchType ? 'bg-red-600' : 'bg-blue-700'}`}
                     variant="default"
                   >
                     {event.event_type}
@@ -507,7 +513,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
             <CardContent className="pt-0 flex-1 flex flex-col">
               <div className="flex-1 space-y-2">
                 <p className="text-sm text-muted-foreground">
-                  {format(new Date(event.date), 'MMM dd, yyyy')}
+                  {format(new Date(event.date), 'd MMM yyyy')}
                 </p>
                 
                 {/* Time Display - now shows team-specific times */}
@@ -567,54 +573,28 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                 )}
               </div>
               
-              <div className="flex flex-wrap gap-1 mt-3 pt-3 border-t">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => onEditEvent(event)}
-                  title="Edit Event"
-                >
-                  <Edit className="h-3 w-3" />
-                </Button>
-                
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => onTeamSelection(event)}
-                  title="Team Selection"
-                >
-                  <Users className="h-3 w-3" />
-                </Button>
-                
-                {completed && matchType && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0"
-                    onClick={() => onPostGameEdit(event)}
-                    title="Post-Game Editor"
-                  >
-                    <Trophy className="h-3 w-3" />
-                  </Button>
-                )}
-                
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-                  onClick={() => onDeleteEvent(event.id)}
-                  title="Delete Event"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
+              <EventActionButtons
+                event={event}
+                completed={completed}
+                matchType={matchType}
+                onEditEvent={onEditEvent}
+                onTeamSelection={onTeamSelection}
+                onPostGameEdit={onPostGameEdit}
+                onDeleteEvent={onDeleteEvent}
+                onTrainingPack={setSelectedTrainingPack}
+                onGameDay={(event) => navigate(`/game-day/${event.id}`)}
+                size="sm"
+              />
             </CardContent>
           </Card>
             );
           })}
           </div>
+          {upcomingEvents.length - 1 > shownUpcoming && (
+            <Button variant="outline" className="mt-4 min-h-11" onClick={() => setShownUpcoming((shown) => shown + AT_ONCE)}>
+              Show more ({upcomingEvents.length - 1 - shownUpcoming} left)
+            </Button>
+          )}
         </div>
       )}
 
@@ -625,7 +605,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
             Past Events
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {pastEvents.map((event) => {
+            {pastEvents.slice(0, shownPast).map((event) => {
               const completed = isEventCompleted(event);
               const matchType = isMatchType(event.event_type);
               const teamScores = getTeamScores(event);
@@ -640,7 +620,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex gap-2">
                         <Badge 
-                          className={`text-xs ${matchType ? 'bg-red-500' : 'bg-blue-500'}`}
+                          className={`text-xs ${matchType ? 'bg-red-600' : 'bg-blue-700'}`}
                           variant="default"
                         >
                           {event.event_type}
@@ -685,7 +665,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                   <CardContent className="pt-0 flex-1 flex flex-col">
                     <div className="flex-1 space-y-2">
                       <p className="text-sm text-muted-foreground">
-                        {format(new Date(event.date), 'MMM dd, yyyy')}
+                        {format(new Date(event.date), 'd MMM yyyy')}
                       </p>
                       
                       {teamScores.length > 0 && matchType && (
@@ -717,6 +697,11 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
               );
             })}
           </div>
+          {pastEvents.length > shownPast && (
+            <Button variant="outline" className="mt-4 min-h-11" onClick={() => setShownPast((shown) => shown + AT_ONCE)}>
+              Show more ({pastEvents.length - shownPast} left)
+            </Button>
+          )}
         </div>
       )}
 
@@ -725,7 +710,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
         <Card key={session.id} className="flex flex-col border-l-purple-500 border-l-4 bg-purple-50">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between mb-2">
-              <Badge className="text-xs bg-purple-500" variant="default">
+              <Badge className="text-xs bg-purple-700" variant="default">
                 Individual Training
               </Badge>
               <Target className="w-4 h-4 text-purple-600" />
@@ -738,12 +723,12 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
           <CardContent className="pt-0 flex-1 flex flex-col">
             <div className="flex-1 space-y-2">
               <p className="text-sm text-purple-700">
-                {format(new Date(session.date), 'MMM dd, yyyy')}
+                {format(new Date(session.date), 'd MMM yyyy')}
               </p>
               
               {session.start_time && (
                 <p className="text-sm text-purple-600">
-                  🕐 {session.start_time}
+                  🕐 {session.start_time.slice(0, 5)}
                 </p>
               )}
               

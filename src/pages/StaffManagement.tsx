@@ -436,14 +436,14 @@ const StaffManagement = () => {
 
   const getRoleColor = (role: string) => {
     switch (role) {
-      case 'manager': return 'bg-blue-500';
-      case 'assistant_manager': return 'bg-purple-500';
-      case 'coach': return 'bg-green-500';
-      case 'helper': return 'bg-orange-500';
-      case 'club_admin': return 'bg-red-500';
-      case 'club_chair': return 'bg-indigo-500';
-      case 'club_secretary': return 'bg-yellow-500';
-      default: return 'bg-gray-500';
+      case 'manager': return 'bg-blue-700';
+      case 'assistant_manager': return 'bg-purple-700';
+      case 'coach': return 'bg-green-700';
+      case 'helper': return 'bg-orange-700';
+      case 'club_admin': return 'bg-red-600';
+      case 'club_chair': return 'bg-indigo-700';
+      case 'club_secretary': return 'bg-yellow-700';
+      default: return 'bg-gray-700';
     }
   };
 
@@ -534,7 +534,7 @@ const StaffManagement = () => {
                             <div className="flex items-start justify-between mb-3">
                               <div className="flex items-center gap-3">
                                 <Avatar>
-                                  <AvatarFallback className="bg-puma-blue-100 text-puma-blue-500">
+                                  <AvatarFallback className="bg-puma-blue-100 text-puma-blue-900">
                                     {staff.name.substring(0, 2).toUpperCase()}
                                   </AvatarFallback>
                                 </Avatar>
@@ -546,14 +546,14 @@ const StaffManagement = () => {
                                 </div>
                               </div>
                               <div className="flex gap-1">
-                                <Button
+                                <Button aria-label="Edit"
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => openEditDialog(staff)}
                                 >
                                   <Edit className="h-4 w-4" />
                                 </Button>
-                                <Button
+                                <Button aria-label="Close"
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => {

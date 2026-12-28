@@ -1,4 +1,5 @@
 
+import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseEvent } from '@/types/event';
@@ -136,18 +137,19 @@ export const getUserContextsForEvents = async (
   if (events.length === 0) return contexts;
 
   try {
-    const [userTeamConnections, { data: teamTimes, error }] = await Promise.all([
+    const [userTeamConnections, teamTimes] = await Promise.all([
       getUserTeamConnections(userId),
-      supabase
+      everyRowFor(events.map(e => e.id), (some, from, to) => supabase
         .from('event_teams')
         .select('event_id, team_number, start_time, meeting_time')
-        .in('event_id', events.map(e => e.id))
+        .in('event_id', some)
         .order('team_number')
+        .order('id')
+        .range(from, to))
     ]);
-    if (error) throw error;
 
     const timesByEvent = new Map<string, TeamTimeInfo[]>();
-    teamTimes?.forEach(team => {
+    teamTimes.forEach(team => {
       const list = timesByEvent.get(team.event_id) || [];
       list.push({
         teamNumber: team.team_number,
@@ -177,11 +179,11 @@ export const formatEventTimeDisplay = (context: UserTeamContext): string => {
   const { displayTime } = context;
   
   if (displayTime.meeting_time && displayTime.start_time) {
-    return `🕐 Meet: ${displayTime.meeting_time} | Start: ${displayTime.start_time}`;
+    return `🕐 Meet: ${displayTime.meeting_time.slice(0, 5)} | Start: ${displayTime.start_time.slice(0, 5)}`;
   }
   
   if (displayTime.start_time) {
-    return `🕐 ${displayTime.start_time}`;
+    return `🕐 ${displayTime.start_time.slice(0, 5)}`;
   }
   
   return 'Time TBD';

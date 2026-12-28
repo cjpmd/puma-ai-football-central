@@ -213,7 +213,7 @@ export default function AdminPlayStylesMobile() {
           <h1 className="text-2xl font-bold">Play Styles</h1>
           <p className="text-sm text-white/60">Manage platform styles</p>
         </div>
-        <Button size="sm" onClick={() => handleOpenDialog()}>
+        <Button aria-label="Add" size="sm" onClick={() => handleOpenDialog()}>
           <Plus className="w-4 h-4" />
         </Button>
       </div>
@@ -254,7 +254,7 @@ export default function AdminPlayStylesMobile() {
                     </div>
                   </div>
                   <div className="flex gap-1">
-                    <Button
+                    <Button aria-label="Edit"
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8"
@@ -262,7 +262,7 @@ export default function AdminPlayStylesMobile() {
                     >
                       <Pencil className="w-4 h-4" />
                     </Button>
-                    <Button
+                    <Button aria-label="Delete"
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8"

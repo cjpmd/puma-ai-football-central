@@ -115,11 +115,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex h-16 shrink-0 items-center border-b border-white/10 px-6">
         <div className="flex items-center gap-3">
           <img 
-            src="/lovable-uploads/0e7b2d9e-64e2-46da-8a4f-01a3e2cd50df.png" 
-            alt="Team Manager Logo" 
+            src="/brand/stopwatch-mark.svg" 
+            alt="" 
             className="w-8 h-8"
           />
-          <h1 className="text-xl font-bold text-white">Team Manager</h1>
+          <h1 className="text-xl font-bold text-white">Origin Sports</h1>
         </div>
       </div>
       <ScrollArea className="flex-1">
@@ -168,7 +168,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 <div className="flex-1">
                   {item.name}
                   {item.description && (
-                    <div className="text-xs text-white/50 mt-0.5">
+                    <div className="text-xs text-white/70 mt-0.5">
                       {item.description}
                     </div>
                   )}
@@ -201,7 +201,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Mobile sidebar */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
         <SheetTrigger asChild>
-          <Button
+          <Button aria-label="Menu"
             variant="ghost"
             size="icon"
             className="lg:hidden fixed top-4 left-4 z-40"

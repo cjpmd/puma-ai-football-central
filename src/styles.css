@@ -183,7 +183,7 @@
     --popover-foreground: 0 0% 98%;
 
     /* Purple primary — mirrors oklch(0.58 0.19 295) */
-    --primary: 270 65% 60%;
+    --primary: 270 63% 58%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 270 25% 16%;
@@ -433,3 +433,16 @@
     linear-gradient(180deg, oklch(0.35 0.18 295) 0%, oklch(0.28 0.16 290) 100%);
   background-size: 40px 40px, 40px 40px, 100% 100%;
 }
+
+/* Purple words on the dark pages need a lighter purple than the purple behind white words. */
+.text-primary:not(:hover) { color: hsl(270 80% 74%); }
+.bg-white .text-primary, .bg-white.text-primary, .print-sheet .text-primary { color: hsl(var(--primary)); }
+
+/* Pale panels sit on dark pages whose words are white: inside one, words are dark. */
+@layer base { [class~="bg-red-50"], [class~="bg-red-100"], [class~="bg-orange-50"], [class~="bg-orange-100"], [class~="bg-amber-50"], [class~="bg-amber-100"], [class~="bg-yellow-50"], [class~="bg-yellow-100"], [class~="bg-green-50"], [class~="bg-green-100"], [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class~="bg-sky-50"], [class~="bg-sky-100"], [class~="bg-blue-50"], [class~="bg-blue-100"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class~="bg-purple-50"], [class~="bg-purple-100"], [class~="bg-pink-50"], [class~="bg-pink-100"], [class~="bg-slate-50"], [class~="bg-slate-100"], [class~="bg-gray-50"], [class~="bg-gray-100"] { color: #1e1b2e; } }
+:is([class~="bg-red-50"], [class~="bg-red-100"], [class~="bg-orange-50"], [class~="bg-orange-100"], [class~="bg-amber-50"], [class~="bg-amber-100"], [class~="bg-yellow-50"], [class~="bg-yellow-100"], [class~="bg-green-50"], [class~="bg-green-100"], [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class~="bg-sky-50"], [class~="bg-sky-100"], [class~="bg-blue-50"], [class~="bg-blue-100"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class~="bg-purple-50"], [class~="bg-purple-100"], [class~="bg-pink-50"], [class~="bg-pink-100"], [class~="bg-slate-50"], [class~="bg-slate-100"], [class~="bg-gray-50"], [class~="bg-gray-100"]) :is(.text-muted-foreground, .text-white\/50, .text-white\/60, .text-white\/70) { color: #4b4660; }
+
+:is([class~="bg-red-50"], [class~="bg-red-100"], [class~="bg-orange-50"], [class~="bg-orange-100"], [class~="bg-amber-50"], [class~="bg-amber-100"], [class~="bg-yellow-50"], [class~="bg-yellow-100"], [class~="bg-green-50"], [class~="bg-green-100"], [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class~="bg-sky-50"], [class~="bg-sky-100"], [class~="bg-blue-50"], [class~="bg-blue-100"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class~="bg-purple-50"], [class~="bg-purple-100"], [class~="bg-pink-50"], [class~="bg-pink-100"], [class~="bg-slate-50"], [class~="bg-slate-100"], [class~="bg-gray-50"], [class~="bg-gray-100"]):is(.text-card-foreground, .text-foreground, .text-white) { color: #1e1b2e; }
+
+/* A field under 16px makes an iPhone zoom in when it is tapped. */
+@media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }

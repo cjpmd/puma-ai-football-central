@@ -116,7 +116,7 @@ export function RecommendedDrillsPanel({
             <Lightbulb className="w-5 h-5" />
             Recommended Drills
           </CardTitle>
-          <Button
+          <Button aria-label="Refresh"
             variant="ghost"
             size="sm"
             onClick={() => refetch()}
@@ -247,7 +247,7 @@ export function RecommendedDrillsPanel({
                     )}
                   </div>
                   
-                  <Button
+                  <Button aria-label="Add"
                     size="sm"
                     variant="outline"
                     onClick={() => handleAddDrill(recommendation.drill)}

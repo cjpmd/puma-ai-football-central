@@ -236,7 +236,7 @@ export const ManageConnectionsModal: React.FC<ManageConnectionsModalProps> = ({
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge variant="outline">{player.relationship}</Badge>
-                          <Button 
+                          <Button aria-label="Close" 
                             variant="outline" 
                             size="sm"
                             onClick={() => handleRemovePlayerConnection(player.id, shownName(player))}

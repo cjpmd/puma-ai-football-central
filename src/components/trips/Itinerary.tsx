@@ -45,13 +45,14 @@ export function Itinerary({ trip, onAdd, onEdit }: { trip: Trip; onAdd?: (day: s
   );
 }
 
-const Call = ({ what, name, phone }: { what: string; name: string | null; phone: string | null }) =>
-  name || phone ? (
+const Call = ({ what, name, phone, address = null }: { what: string; name: string | null; phone: string | null; address?: string | null }) =>
+  name || phone || address ? (
     <div>
       <dt className="text-sm text-muted-foreground">{what}</dt>
       <dd className="font-medium">
         {name}
         {phone ? <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="block min-h-8 text-sm font-normal underline underline-offset-4">{phone}</a> : null}
+        {address ? <span className="block text-sm font-normal text-muted-foreground">{address}</span> : null}
       </dd>
     </div>
   ) : null;
@@ -66,10 +67,7 @@ export function TripFacts({ trip, onEdit }: { trip: Trip; onEdit?: () => void })
       <dl className="grid gap-4 sm:grid-cols-3">
         <Call what="Wellbeing officer" name={trip.officerName} phone={trip.officerPhone} />
         <Call what="Contact at home" name={trip.homeContactName} phone={trip.homeContactPhone} />
-        <div>
-          <Call what="Staying at" name={trip.stayName} phone={trip.stayPhone} />
-          {trip.stayAddress ? <p className="text-sm text-muted-foreground">{trip.stayAddress}</p> : null}
-        </div>
+        <Call what="Staying at" name={trip.stayName} phone={trip.stayPhone} address={trip.stayAddress} />
       </dl>
       {kit.length > 0 ? (
         <div className="mt-5">

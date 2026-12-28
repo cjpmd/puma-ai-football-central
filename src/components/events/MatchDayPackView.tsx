@@ -172,7 +172,8 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
           const weatherData = await WeatherService.getWeatherForecast(
             event.latitude,
             event.longitude,
-            `${event.date}T${event.start_time || '15:00'}`
+            event.date,
+            event.start_time
           );
           setWeather(weatherData);
         } catch (error) {
@@ -561,7 +562,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
           <Download className="h-4 w-4" />
           Save as PDF
         </Button>
-        <Button variant="outline" onClick={onClose}>
+        <Button aria-label="Close" variant="outline" onClick={onClose}>
           <X className="h-4 w-4" />
         </Button>
       </div>

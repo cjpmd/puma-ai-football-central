@@ -1,3 +1,4 @@
+import { everyRow } from '@/lib/every-row';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Tables, TablesInsert } from '@/integrations/supabase/types';
 import { FamilyGrowing, type FamilyKind, type Helped, type TimeRow } from '@/lib/academy/growing';
@@ -27,15 +28,6 @@ const done = (answer: { error: { message: string } | null }): void => {
 };
 function mustChange(answer: Answer<{ length: number } | null>): void {
   if (must(answer).length === 0) throw new Error('not_allowed');
-}
-const PAGE = 1000;
-async function everyRow<T>(read: (from: number, to: number) => PromiseLike<Answer<T[] | null>>): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const page = must(await read(from, from + PAGE - 1));
-    rows.push(...page);
-    if (page.length < PAGE) return rows;
-  }
 }
 /** The generated types can't say that a text or date argument may be empty. */
 const orNull = (value: string): string => (value.trim() || null) as unknown as string;

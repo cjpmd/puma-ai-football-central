@@ -1,3 +1,4 @@
+import { plainError } from '@/lib/plain-error';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -543,7 +544,7 @@ export const EventForm: React.FC<EventFormProps> = ({
 
     } catch (error: any) {
       logger.error('Error saving event:', error);
-      toast.error(error.message || 'Failed to save event');
+      toast.error(error.message ? plainError(error.message) : 'Failed to save event');
     } finally {
       setLoading(false);
     }

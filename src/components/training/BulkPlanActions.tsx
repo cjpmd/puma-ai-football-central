@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
@@ -335,7 +336,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
           {/* Action Selection */}
           {!activeAction && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="cursor-pointer hover:bg-accent" onClick={() => setActiveAction('template')}>
+              <Card className="cursor-pointer hover:bg-accent" {...pressable(() => setActiveAction('template'))}>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3">
                     <Copy className="w-8 h-8 text-primary" />
@@ -349,7 +350,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
                 </CardContent>
               </Card>
 
-              <Card className="cursor-pointer hover:bg-accent" onClick={() => setActiveAction('custom')}>
+              <Card className="cursor-pointer hover:bg-accent" {...pressable(() => setActiveAction('custom'))}>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3">
                     <Target className="w-8 h-8 text-primary" />
@@ -363,7 +364,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
                 </CardContent>
               </Card>
 
-              <Card className="cursor-pointer hover:bg-accent" onClick={() => setActiveAction('manage')}>
+              <Card className="cursor-pointer hover:bg-accent" {...pressable(() => setActiveAction('manage'))}>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3">
                     <Settings className="w-8 h-8 text-primary" />
@@ -396,7 +397,7 @@ export const BulkPlanActions: React.FC<BulkPlanActionsProps> = ({
                     className={`cursor-pointer transition-colors ${
                       selectedTemplate === template.id ? 'ring-2 ring-primary bg-accent' : 'hover:bg-accent'
                     }`}
-                    onClick={() => setSelectedTemplate(template.id)}
+                    {...pressable(() => setSelectedTemplate(template.id))}
                   >
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between">

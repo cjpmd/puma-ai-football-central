@@ -30,11 +30,11 @@ export const ChildSummaryCard: React.FC<ChildSummaryCardProps> = ({ child }) => 
   const getTrendColor = () => {
     switch (child.performanceTrend) {
       case 'improving':
-        return 'text-green-600 bg-green-50 border-green-200';
+        return 'text-green-800 bg-green-50 border-green-200';
       case 'needs-work':
-        return 'text-red-600 bg-red-50 border-red-200';
+        return 'text-red-800 bg-red-50 border-red-200';
       default:
-        return 'text-blue-600 bg-blue-50 border-blue-200';
+        return 'text-blue-800 bg-blue-50 border-blue-200';
     }
   };
 
@@ -115,7 +115,7 @@ export const ChildSummaryCard: React.FC<ChildSummaryCardProps> = ({ child }) => 
             {getTrendIcon()}
             <span className="font-medium">Performance Trend</span>
           </div>
-          <Badge variant="outline" className="border-current">
+          <Badge variant="outline" className="border-current text-current">
             {child.performanceTrend === 'improving' && 'Improving'}
             {child.performanceTrend === 'needs-work' && 'Needs Work'}
             {child.performanceTrend === 'maintaining' && 'Maintaining'}

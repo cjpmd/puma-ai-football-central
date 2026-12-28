@@ -362,7 +362,7 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg">Team {index + 1}</CardTitle>
                         {newTeams.length > 2 && (
-                          <Button variant="ghost" size="sm" onClick={() => removeTeam(index)}>
+                          <Button aria-label="Delete" variant="ghost" size="sm" onClick={() => removeTeam(index)}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         )}

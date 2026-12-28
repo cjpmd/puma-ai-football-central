@@ -202,7 +202,7 @@ export const TeamHeaderSettings: React.FC<TeamHeaderSettingsProps> = ({
                   </>
                 )}
                 {formData.headerDisplayType === 'none' && (
-                  <span className="text-sm font-medium text-white">Team Manager</span>
+                  <span className="text-sm font-medium text-white">Origin Sports</span>
                 )}
                 {formData.headerDisplayType === 'custom_image' && formData.headerImageUrl && (
                   <img 

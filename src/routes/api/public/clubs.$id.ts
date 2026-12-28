@@ -6,6 +6,7 @@ import { clubPeople } from "@/lib/phone-club.server";
 import { nationOf, nations } from "@/lib/nations";
 import { loadCaller } from "@/lib/phone-data.server";
 import { canManageClub, CLUB_ROLE_CHOICES, clubRoleWord } from "@/lib/phone-rules";
+import { everyAnswer } from "@/lib/every-row";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
 
@@ -55,8 +56,8 @@ async function readClub(supabase: Db, userId: string, clubId: string): Promise<z
   for (const row of linked.data ?? []) if (row.teams) teams.set(row.teams.id, row.teams);
   const teamIds = [...teams.keys()];
   const [players, staff, profiles, people] = await Promise.all([
-    teamIds.length > 0 ? supabase.from("players").select("team_id, status").in("team_id", teamIds).limit(10000) : Promise.resolve({ data: [], error: null }),
-    teamIds.length > 0 ? supabase.from("team_staff").select("team_id").in("team_id", teamIds).limit(5000) : Promise.resolve({ data: [], error: null }),
+    teamIds.length > 0 ? everyAnswer((from, to) => supabase.from("players").select("team_id, status").in("team_id", teamIds).order("id").range(from, to)) : Promise.resolve({ data: [], error: null }),
+    teamIds.length > 0 ? everyAnswer((from, to) => supabase.from("team_staff").select("team_id").in("team_id", teamIds).order("id").range(from, to)) : Promise.resolve({ data: [], error: null }),
     members.data.length > 0 ? supabase.from("profiles").select("id, name, email").in("id", members.data.map((row) => row.user_id)) : Promise.resolve({ data: [], error: null }),
     clubPeople(supabase, clubId),
   ]);

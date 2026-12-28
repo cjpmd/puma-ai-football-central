@@ -124,7 +124,7 @@ export const FacilityCalendar: React.FC<FacilityCalendarProps> = ({ clubId, faci
   };
 
   const formatTime = (timeStr: string) => {
-    return new Date(`2000-01-01T${timeStr}`).toLocaleTimeString('en-US', {
+    return new Date(`2000-01-01T${timeStr}`).toLocaleTimeString('en-GB', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true
@@ -170,13 +170,13 @@ export const FacilityCalendar: React.FC<FacilityCalendarProps> = ({ clubId, faci
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="text-lg">
-            {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+            {currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
           </CardTitle>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => navigateMonth('prev')}>
+            <Button aria-label="Previous" variant="outline" size="sm" onClick={() => navigateMonth('prev')}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="sm" onClick={() => navigateMonth('next')}>
+            <Button aria-label="Next" variant="outline" size="sm" onClick={() => navigateMonth('next')}>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

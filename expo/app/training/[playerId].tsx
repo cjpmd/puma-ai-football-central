@@ -52,7 +52,7 @@ function SessionDetail({ session, large = false }: { session: Session; large?: b
 }
 
 /** One of the other sessions: a tick and a name, with what to do a tap away. */
-function SessionRow({ session, onMark }: { session: Session; onMark: (id: string, done: boolean) => void }) {
+function SessionRow({ session, onMark }: { session: Session; onMark?: (id: string, done: boolean) => void }) {
   const c = useThemeColors();
   const [open, setOpen] = useState(false);
   const more = session.description !== null || session.drills.length > 0;
@@ -63,7 +63,8 @@ function SessionRow({ session, onMark }: { session: Session; onMark: (id: string
         accessibilityState={{ checked: session.done }}
         aria-checked={session.done}
         accessibilityLabel={`${session.title}, ${session.done ? "done" : "not done"}`}
-        onPress={() => onMark(session.id, !session.done)}
+        disabled={!onMark}
+        onPress={() => onMark?.(session.id, !session.done)}
         className="min-h-[44px] min-w-[44px] items-center justify-center"
       >
         <SymbolView {...symbolProps(session.done ? "checkmark.circle.fill" : "circle")} size={28} tintColor={session.done ? c.success : c.mutedForeground} />
@@ -168,13 +169,13 @@ export default function PlayerTrainingScreen() {
                       {plan.progress.total > 0 ? `${plan.progress.done} of ${plan.progress.total} done · ` : ""}until {day(plan.endDate)}
                     </Text>
                   </View>
-                  <MenuButton
+                  {plan.canChange ? <MenuButton
                     label="Edit"
                     actions={[
                       { label: "Add a session", onPress: () => router.push({ pathname: "/training/session", params: { playerId, planId: plan.id } }) },
                       { label: "Put this plan away", onPress: () => putAway(plan.id) },
                     ]}
-                  />
+                  /> : null}
                 </View>
                 <View accessible accessibilityLabel={`${plan.progress.done} of ${plan.progress.total} sessions done`} className="mt-stack h-[8px] overflow-hidden rounded-full bg-secondary">
                   <View className="h-[8px] rounded-full bg-success" style={{ width: `${plan.progress.percent}%` }} />
@@ -184,14 +185,16 @@ export default function PlayerTrainingScreen() {
                   <View className="mt-item rounded-card bg-card p-inset">
                     <Text className="font-display-semi text-[15px] leading-[20px] text-primary">NEXT</Text>
                     <SessionDetail session={next} large />
-                    <Button className="mt-item min-h-[52px]" onPress={() => mark(next.id, true)}>
-                      Mark as done
-                    </Button>
+                    {plan.canChange ? (
+                      <Button className="mt-item min-h-[52px]" onPress={() => mark(next.id, true)}>
+                        Mark as done
+                      </Button>
+                    ) : null}
                   </View>
                 ) : (
                   <Text className="mt-item text-[17px] leading-[22px] text-foreground">{plan.sessions.length === 0 ? "No sessions yet." : "Every session is done. Well played."}</Text>
                 )}
-                {plan.sessions.length === 0 ? (
+                {plan.sessions.length === 0 && plan.canChange ? (
                   <Button variant="tinted" className="mt-item" onPress={() => router.push({ pathname: "/training/session", params: { playerId, planId: plan.id } })}>
                     Add the first session
                   </Button>
@@ -201,7 +204,7 @@ export default function PlayerTrainingScreen() {
                   <View className="mt-stack">
                     <Disclosure label={`${later.length} more to do`} detail={`Then ${later[0]!.title}`}>
                       {later.map((session) => (
-                        <SessionRow key={session.id} session={session} onMark={mark} />
+                        <SessionRow key={session.id} session={session} {...(plan.canChange ? { onMark: mark } : {})} />
                       ))}
                     </Disclosure>
                   </View>
@@ -209,7 +212,7 @@ export default function PlayerTrainingScreen() {
                 {done.length > 0 ? (
                   <Disclosure label={`${done.length} done`}>
                     {done.map((session) => (
-                      <SessionRow key={session.id} session={session} onMark={mark} />
+                      <SessionRow key={session.id} session={session} {...(plan.canChange ? { onMark: mark } : {})} />
                     ))}
                   </Disclosure>
                 ) : null}

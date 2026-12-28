@@ -3,6 +3,8 @@
 // Cache key: offline_events_<sorted-teamIds>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { pressable } from '@/lib/pressable';
+import { everyAnswer } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect, useRef } from 'react';
 import { readCache, writeCache, staleLabel, staleMins } from '@/lib/offlineCache';
@@ -20,6 +22,7 @@ import { isEventPast, formatTime } from '@/utils/eventUtils';
 import { useToast } from '@/hooks/use-toast';
 import { startingFormation } from '@/utils/formationUtils';
 import { supabase } from '@/integrations/supabase/client';
+import { useRunsTeam } from '@/components/training/useTrainingPlayers';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClubContext } from '@/contexts/ClubContext';
 import { useTeamContext } from '@/contexts/TeamContext';
@@ -273,6 +276,7 @@ export default function CalendarEventsMobile() {
   const pendingCloseActionRef = React.useRef<(() => void) | null>(null);
   const { toast } = useToast();
   const { user, profile, teams: authTeams, allTeams } = useAuth();
+  const runsTeam = useRunsTeam();
   const { filteredTeams: teams } = useClubContext();
   const { currentTeam, viewMode, availableTeams } = useTeamContext();
   const { hasPermission } = useAuthorization();
@@ -289,19 +293,10 @@ export default function CalendarEventsMobile() {
   };
 
   // Check if user can create events (admin or manager roles only)
-  const canCreateEvents = () => {
-    if (!profile?.roles) return false;
-    const allowedRoles = ['global_admin', 'club_admin', 'manager', 'team_manager'];
-    return profile.roles.some(role => allowedRoles.includes(role));
-  };
+  const canCreateEvents = () => (allTeams ?? authTeams ?? []).some((team) => runsTeam?.(team.id));
 
-  // Check if user can edit events (not parent or player)
-  const canEditEvents = () => {
-    if (!profile?.roles) return false;
-    // Allow editing if user has any management/coaching roles
-    const canEditRoles = ['global_admin', 'club_admin', 'manager', 'team_manager', 'coach', 'staff'];
-    return profile.roles.some(role => canEditRoles.includes(role));
-  };
+  // From their role in the event's own team: someone can coach one team and be a parent in another.
+  const canEditEvents = () => !!selectedEvent && !!runsTeam?.(selectedEvent.team_id);
 
   useEffect(() => {
     setEventsServerOffset(0);
@@ -388,7 +383,7 @@ export default function CalendarEventsMobile() {
 
   // Handle eventId from URL (e.g., from Dashboard click)
   useEffect(() => {
-    const eventIdFromUrl = searchParams.get('eventId');
+    const eventIdFromUrl = searchParams.get('eventId') ?? searchParams.get('event');
     if (eventIdFromUrl && events.length > 0 && !showEventDetails) {
       const event = events.find(e => e.id === eventIdFromUrl);
       if (event) {
@@ -542,12 +537,14 @@ export default function CalendarEventsMobile() {
           .lte('events.date', endDateStr),
 
         // Lightweight markers for the mini-calendar dots — unaffected by list paging
-        supabase
+        everyAnswer((from, to) => supabase
           .from('events')
           .select('date, event_type')
           .in('team_id', teamIds)
           .gte('date', startDateStr)
-          .lte('date', endDateStr),
+          .lte('date', endDateStr)
+          .order('id')
+          .range(from, to)),
       ]);
 
       console.timeEnd('[perf] CalendarEventsMobile.loadEvents');
@@ -840,7 +837,7 @@ export default function CalendarEventsMobile() {
       case 'available':
         return 'bg-green-500';
       case 'unavailable':
-        return 'bg-red-500';
+        return 'bg-red-600';
       case 'pending':
         return 'bg-amber-500';
       default:
@@ -1050,7 +1047,7 @@ export default function CalendarEventsMobile() {
   const getUserRelevantTimeDisplay = (event: DatabaseEvent): string => {
     const context = eventTimeContexts[event.id];
     if (!context) {
-      return event.start_time || 'TBD';
+      return event.start_time?.slice(0, 5) || 'TBD';
     }
 
     // Always show the user's specific time, never "Multiple Times"
@@ -1195,7 +1192,7 @@ export default function CalendarEventsMobile() {
                   <div 
                     key={availability.id} 
                     className="flex items-center justify-between p-2 rounded-md bg-white/5 cursor-pointer hover:bg-white/10 transition-colors"
-                    onClick={() => handleAvailabilityClick(availability)}
+                    {...pressable(() => handleAvailabilityClick(availability))}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="font-medium text-sm truncate text-white">
@@ -1272,7 +1269,7 @@ export default function CalendarEventsMobile() {
                       className={`ios-card cursor-pointer hover:bg-white/10 transition-colors relative ${
                         isNextEvent ? 'ring-2 ring-white/40' : ''
                       }`}
-                      onClick={(e) => handleEventClick(event, e)}
+                      {...pressable((e) => handleEventClick(event, e))}
                     >
                       <div className="p-3">
                         <div className="flex gap-3">
@@ -1489,6 +1486,7 @@ export default function CalendarEventsMobile() {
                       {...(selectedEvent.latitude !== undefined ? { lat: selectedEvent.latitude } : {})}
                       {...(selectedEvent.longitude !== undefined ? { lng: selectedEvent.longitude } : {})}
                       eventDate={selectedEvent.date}
+                      startTime={selectedEvent.start_time}
                     />
                   </div>
                 )}
@@ -1541,7 +1539,7 @@ export default function CalendarEventsMobile() {
                     Team Selection
                   </h4>
                   {canEditEvents() && (
-                    <Button 
+                    <Button aria-label="Add" 
                       variant="ghost" 
                       size="sm"
                       onClick={() => handleAddTeam()}

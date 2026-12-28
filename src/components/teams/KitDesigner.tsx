@@ -129,7 +129,7 @@ export const KitDesigner: React.FC<KitDesignerProps> = ({
 
   const kitTypes = [
     { key: 'home' as const, label: 'Home Kit', dot: 'bg-blue-500' },
-    { key: 'away' as const, label: 'Away Kit', dot: 'bg-red-500' },
+    { key: 'away' as const, label: 'Away Kit', dot: 'bg-red-600' },
     { key: 'training' as const, label: 'Training Kit', dot: 'bg-green-500' },
     { key: 'goalkeeper' as const, label: 'Goalkeeper Kit', dot: 'bg-yellow-500' },
   ];

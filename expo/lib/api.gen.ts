@@ -782,6 +782,7 @@ export interface ChangeTrainingPlanOutput {
     title: string;
     objective: string | null;
     setBy: string;
+    canChange: boolean;
     status: string;
     startDate: string;
     endDate: string;
@@ -3216,6 +3217,7 @@ export interface ListTrainingPlansOutput {
     title: string;
     objective: string | null;
     setBy: string;
+    canChange: boolean;
     status: string;
     startDate: string;
     endDate: string;

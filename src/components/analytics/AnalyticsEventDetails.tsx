@@ -62,12 +62,14 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
       // Fetch event data
       const { data: eventData, error: eventError } = await supabase
         .from('events')
-        .select('id, title, date, start_time, opponent, event_type, location, scores, player_of_match_id, coach_notes, staff_notes')
+        .select('id, title, date, start_time, opponent, event_type, location, scores, player_of_match_id, coach_notes')
         .eq('id', eventId)
         .single();
+      // Empty for anyone who does not run the team.
+      const staffOnly = await supabase.from('event_staff_notes').select('notes').eq('event_id', eventId).maybeSingle();
 
       if (eventError) throw eventError;
-      setEvent(eventData);
+      setEvent({ ...eventData, staff_notes: staffOnly.data?.notes || null });
 
       // Fetch match events summary
       const summary = await matchEventService.getEventMatchEventsSummary(eventId);
@@ -232,7 +234,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div className="flex items-center gap-2 text-sm">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
-                <span>{format(new Date(event.date), 'EEE, MMM dd, yyyy')}</span>
+                <span>{format(new Date(event.date), 'EEE, d MMM yyyy')}</span>
               </div>
               {event.start_time && (
                 <div className="flex items-center gap-2 text-sm">

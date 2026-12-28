@@ -1,3 +1,4 @@
+import { everyRow } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -68,33 +69,12 @@ export const ClubSummaryReport: React.FC<ClubSummaryReportProps> = ({ clubId, cl
         if (row.teams) teamMap.set(row.teams.id, row.teams);
       });
 
-      // Self-heal: backfill missing club_teams rows
-      const linkedIds = new Set((clubTeamsLink || []).map((r: any) => r.team_id));
-      const missingLinks = [...teamMap.keys()].filter(id => !linkedIds.has(id));
-      if (missingLinks.length > 0) {
-        try {
-          await supabase
-            .from('club_teams')
-            .upsert(
-              missingLinks.map(team_id => ({ club_id: clubId, team_id })),
-              { onConflict: 'club_id,team_id', ignoreDuplicates: true }
-            );
-        } catch (e) {
-          logger.warn('club_teams backfill skipped', e);
-        }
-      }
-
       const clubTeams = [...teamMap.values()].map(t => ({ team_id: t.id, teams: t }));
       const teamIds = clubTeams.map(ct => ct.team_id);
       const totalTeams = teamIds.length;
 
       // Get player counts per team
-      const { data: players, error: playersError } = await supabase
-        .from('players')
-        .select('id, team_id')
-        .in('team_id', teamIds.length > 0 ? teamIds : ['no-teams']);
-
-      if (playersError) throw playersError;
+      const players = teamIds.length === 0 ? [] : await everyRow((from, to) => supabase.from('players').select('id, team_id').in('team_id', teamIds).order('id').range(from, to));
 
       const totalPlayers = players?.length || 0;
 

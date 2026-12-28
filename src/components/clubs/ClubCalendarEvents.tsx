@@ -63,7 +63,9 @@ export const ClubCalendarEvents: React.FC<ClubCalendarEventsProps> = ({
       const { data: availabilityData, error } = await supabase
         .from('event_availability')
         .select('event_id, status')
-        .eq('user_id', (await supabase.auth.getUser()).data.user?.id as string);
+        .eq('user_id', (await supabase.auth.getUser()).data.user?.id as string)
+        // Newest first: past a thousand replies, it is the old ones that drop off.
+        .order('created_at', { ascending: false });
 
       if (error) {
         logger.error('Error loading user availability:', error);
@@ -199,7 +201,7 @@ export const ClubCalendarEvents: React.FC<ClubCalendarEventsProps> = ({
 
   const formatDate = (dateStr: string) => {
     try {
-      return format(new Date(dateStr), 'EEE, MMM d, yyyy');
+      return format(new Date(dateStr), 'EEE, d MMM yyyy');
     } catch (error) {
       return dateStr;
     }

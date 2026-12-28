@@ -1,9 +1,8 @@
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
-import { Crown, Users, BarChart3, Calendar, Shield, Zap } from 'lucide-react';
+import { Crown, Users, BarChart3, Calendar, Shield } from 'lucide-react';
 
 const SubscriptionManagement = () => {
   const { teams, clubs } = useAuth();
@@ -78,8 +77,7 @@ const SubscriptionManagement = () => {
                     <Crown className="h-5 w-5 text-yellow-500" />
                     Analytics Plus
                   </CardTitle>
-                  <Badge className="bg-puma-blue-500">Upgrade</Badge>
-                </div>
+                  </div>
                 <CardDescription>
                   Advanced features for serious team management
                 </CardDescription>
@@ -95,9 +93,7 @@ const SubscriptionManagement = () => {
                       </li>
                     ))}
                   </ul>
-                  <Button className="w-full bg-puma-blue-500 hover:bg-puma-blue-600">
-                    Upgrade Now
-                  </Button>
+                  <p className="text-sm text-muted-foreground">Not on sale yet.</p>
                 </div>
               </CardContent>
             </Card>
@@ -162,11 +158,11 @@ const SubscriptionManagement = () => {
                     Basic performance tracking
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-red-500 rounded-full" />
+                    <div className="w-2 h-2 bg-red-600 rounded-full" />
                     Match selection eligibility
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-red-500 rounded-full" />
+                    <div className="w-2 h-2 bg-red-600 rounded-full" />
                     Match statistics
                   </li>
                 </ul>
@@ -198,7 +194,7 @@ const SubscriptionManagement = () => {
                     Basic performance tracking
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-red-500 rounded-full" />
+                    <div className="w-2 h-2 bg-red-600 rounded-full" />
                     Full match statistics
                   </li>
                 </ul>
@@ -240,12 +236,6 @@ const SubscriptionManagement = () => {
                           {team.subscriptionType === 'analytics_plus' ? 'Analytics Plus' : 'Free Plan'}
                         </p>
                       </div>
-                      {team.subscriptionType === 'free' && (
-                        <Button size="sm" className="bg-puma-blue-500 hover:bg-puma-blue-600">
-                          <Zap className="mr-2 h-4 w-4" />
-                          Upgrade Team
-                        </Button>
-                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -284,12 +274,6 @@ const SubscriptionManagement = () => {
                           {club.subscriptionType === 'analytics_plus' ? 'Analytics Plus' : 'Free Plan'}
                         </p>
                       </div>
-                      {club.subscriptionType === 'free' && (
-                        <Button size="sm" className="bg-puma-blue-500 hover:bg-puma-blue-600">
-                          <Zap className="mr-2 h-4 w-4" />
-                          Upgrade Club
-                        </Button>
-                      )}
                     </div>
                   </CardContent>
                 </Card>

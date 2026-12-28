@@ -493,7 +493,7 @@ export const StaffManagementDashboard: React.FC = () => {
                           {new Date(member.created_at).toLocaleDateString()}
                         </TableCell>
                         <TableCell>
-                          <Button
+                          <Button aria-label="Delete"
                             variant="outline"
                             size="sm"
                             onClick={() => handleRemoveStaff(member.user_id, member.team_id, member.role)}

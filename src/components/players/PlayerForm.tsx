@@ -74,9 +74,9 @@ export const PlayerForm: React.FC<PlayerFormProps> = ({
       ...prev, 
       kit_sizes: { 
         ...prev.kit_sizes,
-        ...kitDetails,
-        nameOnShirt: prev.nameOnShirt
-      } 
+        ...kitDetails
+      },
+      nameOnShirt: kitDetails['nameOnShirt'] ?? prev.nameOnShirt
     }));
   };
 
@@ -221,7 +221,7 @@ export const PlayerForm: React.FC<PlayerFormProps> = ({
       {/* Kit Details Section - shown for both new and existing players */}
       <PlayerKitDetails 
         player={{ 
-          id: player?.id || 'temp', 
+          ...(player ? { id: player.id } : {}),
           team_id: teamId, 
           kit_sizes: Object.fromEntries(
             Object.entries({ ...formData.kit_sizes, nameOnShirt: formData.nameOnShirt })

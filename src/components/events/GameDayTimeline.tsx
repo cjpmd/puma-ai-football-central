@@ -1,3 +1,4 @@
+import { pressable } from '@/lib/pressable';
 import { shownName } from '@/lib/playerNames';
 import React, { useState } from 'react';
 import { MatchEvent } from '@/types/matchEvent';
@@ -59,7 +60,7 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
       case 'yellow_card':
         return 'bg-yellow-500';
       case 'red_card':
-        return 'bg-red-500';
+        return 'bg-red-600';
       default:
         return 'bg-gray-500';
     }
@@ -143,7 +144,7 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
               >
                 <div 
                   className={`w-6 h-6 rounded-full ${getEventColor(event.event_type)} flex items-center justify-center shadow-md cursor-pointer transition-transform hover:scale-110`}
-                  onClick={() => onEventDelete && setEventToDelete(event)}
+                  {...pressable(() => onEventDelete && setEventToDelete(event))}
                 >
                   {getEventIcon(event.event_type)}
                 </div>
@@ -182,7 +183,7 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
             <div 
               key={event.id} 
               className="flex items-center gap-2 text-sm cursor-pointer hover:bg-accent/50 p-1 rounded"
-              onClick={() => onEventDelete && setEventToDelete(event)}
+              {...pressable(() => onEventDelete && setEventToDelete(event))}
             >
               <span className="text-muted-foreground font-mono w-8">{event.minute}'</span>
               <div className="flex items-center gap-1">

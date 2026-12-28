@@ -262,7 +262,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                           <span className="font-medium text-xs sm:text-sm truncate text-white">{shownName(player)}</span>
                           <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white/85 hover:bg-white/10">#{player.squadNumber}</Badge>
                           {!isTrainingEvent && player.id === localCaptainId && (
-                            <Badge className="bg-amber-500 text-white text-[10px] px-1 h-4 hover:bg-amber-500">
+                            <Badge className="bg-amber-700 text-white text-[10px] px-1 h-4 hover:bg-amber-500">
                               <span className="font-bold">C</span>
                             </Badge>
                           )}

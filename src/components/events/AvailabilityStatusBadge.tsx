@@ -67,7 +67,7 @@ export const AvailabilityStatusBadge: React.FC<AvailabilityStatusBadgeProps> = (
       case 'unavailable':
         return {
           variant: 'destructive' as const,
-          className: 'bg-red-500 hover:bg-red-600 text-white',
+          className: 'bg-red-600 hover:bg-red-600 text-white',
           icon: XCircle,
           text: 'Unavailable'
         };

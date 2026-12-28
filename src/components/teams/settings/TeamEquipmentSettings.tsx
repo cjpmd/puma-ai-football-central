@@ -151,7 +151,7 @@ export const TeamEquipmentSettings: React.FC<TeamEquipmentSettingsProps> = ({ te
       case 'excellent': return 'bg-green-500';
       case 'good': return 'bg-blue-500';
       case 'fair': return 'bg-yellow-500';
-      case 'poor': return 'bg-red-500';
+      case 'poor': return 'bg-red-600';
       default: return 'bg-gray-500';
     }
   };
@@ -256,10 +256,10 @@ export const TeamEquipmentSettings: React.FC<TeamEquipmentSettingsProps> = ({ te
                 <div className="flex justify-between items-start mb-3">
                   <h4 className="font-semibold">{item.name}</h4>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" onClick={() => handleEdit(item)}>
+                    <Button aria-label="Edit" variant="ghost" size="sm" onClick={() => handleEdit(item)}>
                       <Edit className="h-3 w-3" />
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => handleDelete(item.id)}>
+                    <Button aria-label="Delete" variant="ghost" size="sm" onClick={() => handleDelete(item.id)}>
                       <Trash2 className="h-3 w-3 text-red-500" />
                     </Button>
                   </div>

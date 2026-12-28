@@ -1,3 +1,4 @@
+import { everyRow, everyRowFor } from "@/lib/every-row";
 import { supabase } from "@/integrations/supabase/client";
 import { insertPlayerAvailability } from "@/services/playerAvailabilityInsert";
 
@@ -12,30 +13,29 @@ export interface EventReply {
   status: ReplyStatus;
 }
 
+/** Who each event asks, among the people this account answers for. */
+const askedIn = (eventIds: string[]) => everyRow((from, to) => supabase.rpc("events_asking_me", { p_events: eventIds }).order("event_id").order("player_id").range(from, to));
+
 /** Which of these events asked this person, whether by name or by asking everyone. */
 export async function loadInvitedEventIds(eventIds: string[]): Promise<Set<string>> {
   if (eventIds.length === 0) return new Set();
-  const { data, error } = await supabase.rpc("events_asking_me", { p_events: eventIds });
-  if (error) throw error;
-  return new Set(data.map((row) => row.event_id));
+  return new Set((await askedIn(eventIds)).map((row) => row.event_id));
 }
 
 async function load(eventIds: string[], userId: string): Promise<Map<string, EventReply[]>> {
-  const asked = await supabase.rpc("events_asking_me", { p_events: eventIds });
-  if (asked.error) throw asked.error;
-  const playerIds = [...new Set(asked.data.flatMap((row) => row.player_id ?? []))];
+  const asked = await askedIn(eventIds);
+  const playerIds = [...new Set(asked.flatMap((row) => row.player_id ?? []))];
   const [players, answers] = await Promise.all([
     playerIds.length ? supabase.from("players").select("id, name, photo_url").in("id", playerIds) : Promise.resolve({ data: [], error: null }),
-    supabase.from("event_availability").select("event_id, user_id, player_id, role, status").in("event_id", eventIds)
-      .or([`user_id.eq.${userId}`, ...(playerIds.length ? [`player_id.in.(${playerIds.join(",")})`] : [])].join(",")),
+    everyRowFor(eventIds, (some, from, to) => supabase.from("event_availability").select("event_id, user_id, player_id, role, status").in("event_id", some)
+      .or([`user_id.eq.${userId}`, ...(playerIds.length ? [`player_id.in.(${playerIds.join(",")})`] : [])].join(",")).order("id").range(from, to)),
   ]);
-  const failed = players.error ?? answers.error;
-  if (failed) throw failed;
+  if (players.error) throw players.error;
 
   const replies = new Map<string, EventReply[]>();
-  for (const { event_id, player_id } of asked.data) {
+  for (const { event_id, player_id } of asked) {
     const player = players.data!.find((row) => row.id === player_id);
-    const answer = answers.data!.find((row) => row.event_id === event_id && (player_id ? row.role === "player" && row.player_id === player_id : row.role === "staff" && row.user_id === userId));
+    const answer = answers.find((row) => row.event_id === event_id && (player_id ? row.role === "player" && row.player_id === player_id : row.role === "staff" && row.user_id === userId));
     replies.set(event_id, [...(replies.get(event_id) ?? []), {
       role: player_id ? "player" : "staff",
       playerId: player_id,

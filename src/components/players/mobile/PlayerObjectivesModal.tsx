@@ -133,9 +133,9 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
       case 'ongoing':
         return <Badge variant="secondary">Ongoing</Badge>;
       case 'improving':
-        return <Badge className="bg-yellow-500">Improving</Badge>;
+        return <Badge className="bg-yellow-700">Improving</Badge>;
       case 'complete':
-        return <Badge className="bg-green-500">Complete</Badge>;
+        return <Badge className="bg-green-700">Complete</Badge>;
       default:
         return <Badge variant="outline">Unknown</Badge>;
     }
@@ -266,7 +266,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                     <CardContent className="relative pt-6">
                        {canEdit && (
                          <div className="absolute top-3 right-3">
-                           <Button
+                           <Button aria-label="Delete"
                              size="sm"
                              variant="ghost"
                              onClick={() => handleRemoveObjective(objective.id)}
@@ -283,7 +283,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                           <div className="flex items-center gap-2">
                             {getStatusBadge(objective.status)}
                             {canEdit && (
-                              <Button
+                              <Button aria-label="Close"
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handleRemoveObjective(objective.id)}

@@ -83,7 +83,7 @@ describe("names sent to the phone", () => {
   };
   const query = (table: string) => {
     const answer = Promise.resolve({ data: rows[table], error: null });
-    const chain = { select: () => chain, in: () => chain, limit: () => chain, then: answer.then.bind(answer) };
+    const chain = { select: () => chain, in: () => chain, limit: () => chain, order: () => chain, range: () => chain, then: answer.then.bind(answer) };
     return chain;
   };
   const db = { from: query } as unknown as Parameters<typeof playerNames>[0];
