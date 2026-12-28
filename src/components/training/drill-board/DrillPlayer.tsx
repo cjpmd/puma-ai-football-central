@@ -7,7 +7,7 @@ import { cameraFor } from '@/lib/drill-scene';
 import { Items, Paths, Pitch } from './BoardScene';
 import { movesAllowed, usePlayback, useTilt } from './usePlayback';
 
-/** A drill to watch: play it, go to any move, slow it down, and look from above or from the touchline. `autoPlay` starts it straight away. */
+/** A drill to watch: play it, go to any move, slow it down, and look from above or in 3D. `autoPlay` starts it straight away. */
 export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; autoPlay?: boolean }) {
   const length = playingTime(board);
   const { playing, setPlaying, time, seek, speed, setSpeed } = usePlayback(length, autoPlay && movesAllowed());
@@ -29,25 +29,29 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
         {length > 0 ? <p className="min-h-10 text-sm text-white" aria-live={playing ? 'off' : 'polite'}>{board.steps[step]?.note}</p> : null}
         <div className="flex flex-wrap items-center gap-2">
           {length > 0 ? (
-            <>
-              <Button className="h-11 w-11 p-0" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)}>
-                {playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
-              </Button>
-              {board.steps.map((one, index) => (
-                <Button key={one.id} variant="outline" className={`h-11 min-w-11 px-3 ${index === step ? 'border-white bg-white/20' : ''}`} aria-label={`Go to move ${index + 1}`} aria-pressed={index === step} onClick={() => { setPlaying(false); seek(starts[index]!); }}>
-                  {index + 1}
-                </Button>
-              ))}
-              <Button variant="ghost" className="h-11" onClick={() => setSpeed(speed === 1 ? 0.5 : 1)} aria-pressed={speed !== 1}>
-                {speed === 1 ? 'Slow down' : 'Normal speed'}
-              </Button>
-            </>
+            <Button className="h-11 w-11 p-0" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)}>
+              {playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
+            </Button>
           ) : null}
-          <Button variant="ghost" className="ml-auto h-11" aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
+          <Button variant="outline" className={`h-11 ${leaning ? 'border-white bg-white/20' : ''}`} aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
             <Box className="mr-2 h-4 w-4" aria-hidden="true" />
-            {leaning ? 'From above' : 'From the touchline'}
+            3D view
           </Button>
+          {length > 0 ? (
+            <Button variant="ghost" className="h-11" onClick={() => setSpeed(speed === 1 ? 0.5 : 1)} aria-pressed={speed !== 1}>
+              {speed === 1 ? 'Slow down' : 'Normal speed'}
+            </Button>
+          ) : null}
         </div>
+        {length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Moves">
+            {board.steps.map((one, index) => (
+              <Button key={one.id} variant="outline" className={`h-11 min-w-11 px-3 ${index === step ? 'border-white bg-white/20' : ''}`} aria-label={`Go to move ${index + 1}`} aria-pressed={index === step} onClick={() => { setPlaying(false); seek(starts[index]!); }}>
+                {index + 1}
+              </Button>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );
