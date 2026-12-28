@@ -1,11 +1,8 @@
-import { lazy } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Page } from "@/components/routing/Page";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-const AvailabilityConfirmation = lazy(() => import("@/pages/AvailabilityConfirmation"));
-
+/** Where old emails pointed. Replies are given on the event itself. */
 export const Route = createFileRoute("/availability-confirmation")({
-  component: () => (
-    <Page><AvailabilityConfirmation /></Page>
-  ),
+  beforeLoad: () => {
+    throw redirect({ to: "/calendar", replace: true });
+  },
 });

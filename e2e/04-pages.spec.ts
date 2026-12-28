@@ -1,8 +1,8 @@
 import { expect, test } from "playwright/test";
 import { as, DESK, kept, PHONE } from "./people";
 
-const staffPages = ["/dashboard", "/players", "/calendar", "/calendar?eventId={match}", "/training", "/analytics", "/teams", "/team-settings/{team}", "/staff", "/trips", "/trips/{trip}", "/trips/{trip}/pack", "/clubs", "/clubs/{club}", "/players/{player1}", "/profile", "/my-team", "/individual-training", "/fitness-testing", "/game-day/{match}", "/subscriptions"];
-const familyPages = ["/dashboard", "/players", "/calendar", "/training", "/my-team", "/family-teams", "/child-progress", "/trips", "/trips/{trip}", "/profile", "/account-linking", "/players/{player1}", "/passport/{player1}", "/privacy"];
+const staffPages = ["/dashboard", "/players", "/calendar", "/calendar?eventId={match}", "/training", "/analytics", "/teams", "/team-settings/{team}", "/staff", "/trips", "/trips/{trip}", "/trips/{trip}/pack", "/clubs", "/clubs/{club}", "/players/{player1}", "/profile", "/my-team", "/individual-training", "/game-day/{match}", "/subscriptions"];
+const familyPages = ["/dashboard", "/players", "/calendar", "/training", "/my-team", "/family-teams", "/child-progress", "/trips", "/trips/{trip}", "/profile", "/account-linking", "/players/{player1}", "/passport/{player1}", "/privacy", "/delete-account"];
 const areas = ["", "/players", "/players/{player1}", "/playing", "/growth", "/injuries", "/late", "/meeting", "/mind", "/recruitment", "/school", "/season", "/settings", "/standards", "/steps", "/tests", "/video", "/wellbeing", "/food", "/coaches"];
 const people: [string, string[]][] = [["manager", staffPages], ["coach", staffPages], ["parent", familyPages], ["head", ["/dashboard", ...areas.map((a) => `/academy/{academy}${a}`)]]];
 const fill = (path: string) => path.replace(/\{(\w+)\}/g, (_, key) => kept.get(key));

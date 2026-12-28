@@ -3,10 +3,10 @@ import { localDay } from '@/lib/academy/rules';
 import { Family } from '@/lib/api-schemas/family';
 
 /** Asks one of the operations the phone app uses, as whoever is signed in here. Its own words for a refusal come back in the error. */
-export async function callApi(path: string, body?: unknown): Promise<unknown> {
+export async function callApi(path: string, body?: unknown, method: 'GET' | 'POST' | 'DELETE' = body ? 'POST' : 'GET'): Promise<unknown> {
   const { data } = await supabase.auth.getSession();
   const answer = await fetch(path, {
-    method: body ? 'POST' : 'GET',
+    method,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });

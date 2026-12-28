@@ -247,7 +247,7 @@ export default function TeamSettingsScreen() {
             }}
           />
         ))}
-        <Text className="mt-item text-[15px] leading-[20px] text-muted-foreground">Staff always see everything. Splitting a team into two is on the website.</Text>
+        <Text className="mt-item text-[15px] leading-[20px] text-muted-foreground">Staff always see everything.</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

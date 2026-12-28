@@ -207,6 +207,7 @@ export interface ChangeClubMemberOutput {
   referenceNumber: string | null;
   plan: string;
   canManage: boolean;
+  nation: ("scotland" | "england" | "wales" | "northern_ireland" | "__unknown__") | null;
   totals: {
     teams: number;
     players: number;
@@ -241,7 +242,7 @@ export interface ChangeClubMemberOutput {
 /** Changes a club member's role or removes them from the club; the club's admins and chair, or a global admin */
 export function changeClubMember(input: ChangeClubMemberInput): Promise<ChangeClubMemberOutput> {
   const { id, ...rest } = input;
-  return api.post<ChangeClubMemberOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}`, rest);
+  return api.post<ChangeClubMemberOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"nation":{"anyOf":{"string":{"enum":["scotland","england","wales","northern_ireland"]}}}}}) as ChangeClubMemberOutput);
 }
 
 export interface ChangeClubSetupInput {
@@ -1546,6 +1547,7 @@ export interface GetClubOutput {
   referenceNumber: string | null;
   plan: string;
   canManage: boolean;
+  nation: ("scotland" | "england" | "wales" | "northern_ireland" | "__unknown__") | null;
   totals: {
     teams: number;
     players: number;
@@ -1580,7 +1582,7 @@ export interface GetClubOutput {
 /** A club for its members: its teams with player and staff counts, the people who run it, its academies and year groups */
 export function getClub(input: GetClubInput): Promise<GetClubOutput> {
   const { id, ...rest } = input;
-  return api.get<GetClubOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+  return api.get<GetClubOutput>(`/api/public/clubs/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"nation":{"anyOf":{"string":{"enum":["scotland","england","wales","northern_ireland"]}}}}}) as GetClubOutput);
 }
 
 export interface GetClubReportInput {
@@ -3473,11 +3475,12 @@ export interface SaveClubInput {
   name: string;
   level: "grassroots_junior" | "amateur_professional";
   referenceNumber?: string;
+  nation?: "scotland" | "england" | "wales" | "northern_ireland";
 }
 export interface SaveClubOutput {
   id: string;
 }
-/** Creates a club, whose creator becomes its admin, or changes a club's name, level or reference number */
+/** Creates a club, whose creator becomes its admin, or changes a club's name, level, nation or reference number */
 export function saveClub(input: SaveClubInput): Promise<SaveClubOutput> {
   return api.post<SaveClubOutput>(`/api/public/clubs`, input);
 }

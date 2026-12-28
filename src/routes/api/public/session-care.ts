@@ -51,7 +51,7 @@ async function read(supabase: Db, userId: string, eventId: string): Promise<z.in
     warmUp: (mine.data?.warm_up ?? null) as (typeof warmUps)[number] | null,
     warmUpDone: mine.data?.warm_up_done ?? false,
     age,
-    limitWords: limit?.words ?? null,
+    limitWords: limit ? `${limit.words}${nation ? "" : " Your club hasn't said which nation it plays in, so these are Scotland's."}` : null,
     limitFrom: associationLabel[nation ?? "scotland"],
     noHeading: limit?.none ?? false,
     suggested: limit?.headers ?? null,
