@@ -22,6 +22,8 @@ export interface StarterDrill {
   formats: Format[];
   minutes: number;
   words: { description: string; practice_design: string; how_to_play: string; coach_tips: string[]; variations: string[] };
+  /** What to bring besides what is counted from the drawing, such as cones for the corners of the area. */
+  bring: string[];
   board: () => DrillBoard;
 }
 
@@ -110,9 +112,39 @@ function draw(sketch: Sketch, oldest: number): DrillBoard {
 
 type Words = [description: string, setUp: string, howToPlay: string, points: string[], versions: string[]];
 
+/** Things the set-up needs that aren't drawn as things. Half-pitch drills use the pitch's own lines. */
+const BRING: Record<string, string[]> = {
+  "Treasure islands": ["16 cones in four colours, 4 for each island"],
+  "Cross the river": ["8 cones: 4 for the corners, 4 for the river"],
+  "Y passing pattern": ["4 cones, one for each station"],
+  "Quick feet, first touch, finish": ["Spare balls for the server", "8 flat cones if you have no ladder"],
+  "1 v 1 to two gates": ["4 more cones for the corners", "Spare balls"],
+  "2 v 1 to goal": ["4 cones for the corners", "Spare balls"],
+  "Turn and finish": ["4 cones for the corners", "Spare balls for the server"],
+  "4 v 4 with two end players": ["4 cones for the corners", "Spare balls"],
+  "Play through the middle": ["8 cones to mark the three zones", "Spare balls"],
+  "Switch it: four small goals": ["4 cones for the corners", "Spare balls"],
+  "Shoot, turn, shoot again": ["Spare balls for the server"],
+  "Pass, overlap and finish": ["4 more cones for the corners", "Spare balls at the first cone"],
+  "Cut it back": ["Spare balls for the passer"],
+  "3 v 2 to goal": ["Spare balls at the halfway line"],
+  "Guard the castle": ["4 cones for the square"],
+  "Press and cover, 2 v 2": ["4 cones for the corners", "Spare balls"],
+  "Back four: slide together": ["Spare balls"],
+  "Build from the keeper, 7-a-side": ["6 cones: 4 for the corners, 2 for the line", "Spare balls for the keeper"],
+  "Build-up from a goal kick, 11-a-side": ["2 cones for the line to reach", "Spare balls for the keeper"],
+  "Win it and go, 4 v 4": ["6 cones: 4 for the corners, 2 for halfway", "Spare balls"],
+  "Press the full back": ["Spare balls for the keeper"],
+  "3 v 3 with four goals": ["4 cones for the corners", "Spare balls"],
+  "End-zone game, 5 v 5": ["8 cones: 4 for the corners, 4 for the end zones", "Spare balls"],
+  "Keeper: set, save, throw": ["Spare balls for the server"],
+  "Short corner": ["Spare balls at the corner"],
+};
+
 const drill = (name: string, topic: StarterDrill["topic"], ages: [number, number], formats: Format[], minutes: number, sketch: Sketch | (() => DrillBoard), [description, practice_design, how_to_play, coach_tips, variations]: Words): StarterDrill => ({
   name, topic, ages, formats, minutes,
   words: { description, practice_design, how_to_play, coach_tips, variations },
+  bring: BRING[name] ?? [],
   board: typeof sketch === "function" ? sketch : () => draw(sketch, ages[1]),
 });
 

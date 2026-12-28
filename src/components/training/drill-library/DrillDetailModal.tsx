@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { DrillPlayer } from '@/components/training/drill-board/DrillPlayer';
 import { useNavigate } from '@/lib/router-compat';
 import { DrillTagPill } from './DrillTagPill';
+import { DrillWords } from './DrillWords';
 import type { DrillWithRelations } from './types';
 
 interface DrillDetailModalProps {
@@ -15,25 +16,6 @@ interface DrillDetailModalProps {
   onOpenChange: (open: boolean) => void;
   /** Offers the drill builder, to people who run a team. */
   canBuild?: boolean;
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">{title}</h3>
-      <div className="text-sm text-white/85">{children}</div>
-    </div>
-  );
-}
-
-function BulletList({ items }: { items: string[] }) {
-  return (
-    <ul className="list-disc list-inside space-y-1">
-      {items.map((it, i) => (
-        <li key={i}>{it}</li>
-      ))}
-    </ul>
-  );
 }
 
 export function DrillDetailModal({ drill, open, onOpenChange, canBuild = false }: DrillDetailModalProps) {
@@ -48,8 +30,6 @@ export function DrillDetailModal({ drill, open, onOpenChange, canBuild = false }
   });
 
   if (!drill) return null;
-
-  const hasArr = (a: string[] | null | undefined) => Array.isArray(a) && a.length > 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -66,12 +46,7 @@ export function DrillDetailModal({ drill, open, onOpenChange, canBuild = false }
         </DialogHeader>
 
         <div className="space-y-5 pt-2">
-          {drill.board ? <DrillPlayer key={drill.id} board={drill.board} /> : null}
-          {canBuild ? (
-            <Button variant="outline" className="h-11" onClick={() => navigate(`/drill-builder?drill=${drill.id}`)}>
-              {drill.board ? 'Open in the drill builder' : 'Draw this drill'}
-            </Button>
-          ) : null}
+          {drill.board ? <DrillPlayer key={drill.id} board={drill.board} autoPlay /> : null}
           {media && !videoError && (
             <div className="rounded-lg overflow-hidden bg-black/40 aspect-video flex items-center justify-center">
               {videoLoading || !videoUrl ? (
@@ -82,29 +57,17 @@ export function DrillDetailModal({ drill, open, onOpenChange, canBuild = false }
             </div>
           )}
 
-          {drill.description && <Section title="Description">{drill.description}</Section>}
-          {drill.practice_design && (
-            <Section title="Practice Design">
-              <p className="whitespace-pre-wrap">{drill.practice_design}</p>
-            </Section>
-          )}
-          {drill.how_to_play && (
-            <Section title="How to Play">
-              <p className="whitespace-pre-wrap">{drill.how_to_play}</p>
-            </Section>
-          )}
-          {hasArr(drill.coach_tips) && (
-            <Section title="Coach Tips"><BulletList items={drill.coach_tips!} /></Section>
-          )}
-          {hasArr(drill.player_tips) && (
-            <Section title="Player Tips"><BulletList items={drill.player_tips!} /></Section>
-          )}
-          {hasArr(drill.variations) && (
-            <Section title="Variations"><BulletList items={drill.variations!} /></Section>
-          )}
-          {hasArr(drill.equipment) && (
-            <Section title="Equipment"><BulletList items={drill.equipment!} /></Section>
-          )}
+          <DrillWords drill={drill} />
+          {/^https?:\/\//i.test(drill.external_url ?? '') ? (
+            <a href={drill.external_url!} target="_blank" rel="noreferrer" className="inline-block py-2 text-[15px] font-medium text-white underline underline-offset-4">
+              Open the link
+            </a>
+          ) : null}
+          {canBuild ? (
+            <Button variant="outline" className="h-11" onClick={() => navigate(`/drill-builder?drill=${drill.id}`)}>
+              {drill.board ? 'Change the drawing or words' : 'Draw this drill'}
+            </Button>
+          ) : null}
         </div>
       </DialogContent>
     </Dialog>

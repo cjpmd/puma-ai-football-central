@@ -13,17 +13,22 @@ export function useDrillLibrary(enabled = true) {
       const { data, error } = await supabase
         .from('drills')
         .select(`
-          id, name, description, practice_design, how_to_play,
+          id, name, description, duration_minutes, difficulty_level, age_group, external_url, practice_design, how_to_play,
           coach_tips, player_tips, variations, equipment, board,
           drill_tag_assignments(drill_tags(id, name, color)),
           drill_media(id, file_url, file_name, file_type)
         `)
+        .is('archived_at', null)
         .order('name');
       if (error) throw error;
       return (data || []).map((d: any): DrillWithRelations => ({
         id: d.id,
         name: d.name,
         description: d.description,
+        duration_minutes: d.duration_minutes,
+        difficulty_level: d.difficulty_level,
+        age_group: d.age_group,
+        external_url: d.external_url,
         practice_design: d.practice_design,
         how_to_play: d.how_to_play,
         coach_tips: d.coach_tips,
@@ -33,7 +38,9 @@ export function useDrillLibrary(enabled = true) {
         board: readBoard(d.board),
         drill_media: d.drill_media || [],
         tags: (d.drill_tag_assignments || []).map((a: any) => a.drill_tags).filter(Boolean) as DrillTag[],
-      }));
+      }))
+        // Drills with a drawing first: they are the ones that can be watched.
+        .sort((a, b) => Number(!!b.board) - Number(!!a.board));
     },
   });
 }

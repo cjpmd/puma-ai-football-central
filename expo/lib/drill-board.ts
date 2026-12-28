@@ -348,7 +348,20 @@ export function kitFor(boards: DrillBoard[]): Kit[] {
   return [...needed.values()];
 }
 
+/** The kit counted from a drawing, then whatever else was written down for the drill. `before` is the drawing the written list was counted from. */
+export const extrasOf = (written: readonly string[], before: DrillBoard | null) => {
+  const counted = new Set(before ? equipmentOf(before) : []);
+  return written.filter((line) => !counted.has(line));
+};
+
 export const playerCount = (board: DrillBoard) => board.items.filter((item) => item.kind === "player").length;
+
+/** How many it takes and how much room, in a few words. */
+export const factsOf = (board: DrillBoard) => {
+  const players = playerCount(board);
+  const { w, h, lines } = board.pitch;
+  return [`${players} ${players === 1 ? "player" : "players"}`, lines === "full" ? "Full pitch" : lines === "half" ? "Half a pitch" : `${w} × ${h} m`.replaceAll(" ", "\u00a0")];
+};
 
 /* ---------- somewhere to start ---------- */
 

@@ -9,6 +9,7 @@ import { DrillPlayer } from "@/components/DrillDrawing";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { getDrillVideo } from "@/lib/api.gen";
+import { factsOf } from "@/lib/drill-board";
 import { type Drill, loadDrills } from "@/lib/drills";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
@@ -83,11 +84,11 @@ export default function DrillScreen() {
         {drill.name.toUpperCase()}
       </Text>
       <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">
-        {[drill.minutes ? `${drill.minutes} min` : null, drill.difficulty, drill.ageGroup, ...drill.tags.map((tag) => tag.name)].filter(Boolean).join("  ·  ")}
+        {[drill.ageGroup, drill.minutes ? `${drill.minutes} min` : null, ...(drill.board ? factsOf(drill.board) : []), drill.difficulty, ...drill.tags.map((tag) => tag.name)].filter(Boolean).join("  ·  ")}
       </Text>
       {drill.board ? (
         <View className="mt-inset">
-          <DrillPlayer key={drill.id} board={drill.board} />
+          <DrillPlayer key={drill.id} board={drill.board} autoPlay />
         </View>
       ) : null}
       {drill.hasVideo ? (
@@ -96,12 +97,12 @@ export default function DrillScreen() {
         </Button>
       ) : null}
       {drill.description ? <Text className="mt-inset text-[17px] leading-[24px] text-foreground">{drill.description}</Text> : null}
-      <Part title="PRACTICE DESIGN" text={drill.practiceDesign} />
+      <Part title="WHAT YOU NEED" lines={drill.equipment} />
+      <Part title="SET-UP" text={drill.practiceDesign} />
       <Part title="HOW TO PLAY" text={drill.howToPlay} />
-      <Part title="COACH TIPS" lines={drill.coachTips} />
-      <Part title="PLAYER TIPS" lines={drill.playerTips} />
-      <Part title="VARIATIONS" lines={drill.variations} />
-      <Part title="EQUIPMENT" lines={drill.equipment} />
+      <Part title="COACHING POINTS" lines={drill.coachTips} />
+      <Part title="FOR PLAYERS" lines={drill.playerTips} />
+      <Part title="EASIER AND HARDER" lines={drill.variations} />
     </ScrollView>
   );
 }

@@ -12,8 +12,9 @@ import { DrillEditModal } from './DrillEditModal';
 import { DrillMediaManager } from './DrillMediaManager';
 import { DrillPlayer } from './drill-board/DrillPlayer';
 import { DrillStill } from './drill-board/DrillStill';
+import { type DrillText, DrillWords } from './drill-library/DrillWords';
+import { suitsAge } from '@/lib/drill-ages';
 import { readBoard } from '@/lib/drill-board-schema';
-import type { DrillBoard } from '@/lib/drill-board';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import {
@@ -30,7 +31,6 @@ import {
   Tag,
   ExternalLink,
   ChevronRight,
-  User,
   Link,
 } from 'lucide-react';
 import {
@@ -65,21 +65,16 @@ import {
 } from '@/components/ui/sheet';
 
 const AGE_GROUPS = [
-  'All Ages', 'U6', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12',
+  'U6', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12',
   'U13', 'U14', 'U15', 'U16', 'U17', 'U18', 'U21', 'Senior',
 ];
 
-interface Drill {
+interface Drill extends DrillText {
   id: string;
   name: string;
-  description: string | null;
-  duration_minutes: number | null;
-  difficulty_level: string | null;
-  age_group: string | null;
   external_url: string | null;
   is_public: boolean | null;
   created_by: string | null;
-  board: DrillBoard | null;
   created_at: string | null;
   drill_tags?: Array<{ id: string; name: string; color: string }>;
   drill_media?: Array<{ id: string; file_name: string; file_type: string; file_size: number | null; file_url: string }>;
@@ -116,16 +111,16 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
       let query = supabase
         .from('drills')
         .select(`*, drill_tags:drill_tag_assignments(tag:drill_tags(*)), drill_media(*)`)
-        .order('created_at', { ascending: false });
+        .is('archived_at', null)
+        .order('name');
 
       if (searchTerm) query = query.ilike('name', `%${searchTerm}%`);
       if (selectedDifficulty && selectedDifficulty !== 'all') query = query.eq('difficulty_level', selectedDifficulty);
-      if (selectedAgeGroup && selectedAgeGroup !== 'all') query = query.eq('age_group', selectedAgeGroup);
 
       const { data, error } = await query;
       if (error) throw error;
 
-      let filteredData = data || [];
+      let filteredData = (data || []).filter(drill => selectedAgeGroup === 'all' || suitsAge(drill.age_group, selectedAgeGroup));
 
       if (selectedTags.length > 0) {
         filteredData = filteredData.filter(drill => {
@@ -139,7 +134,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
         board: readBoard(drill.board),
         drill_tags: drill.drill_tags?.map((dt: any) => dt.tag).filter(Boolean) || [],
         drill_media: drill.drill_media || [],
-      }));
+      })).sort((a, b) => Number(!!b.board) - Number(!!a.board));
     },
   });
 
@@ -216,7 +211,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
               <SelectValue placeholder="Age Group" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Ages</SelectItem>
+              <SelectItem value="all">Any age</SelectItem>
               {AGE_GROUPS.map(ag => <SelectItem key={ag} value={ag}>{ag}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -406,31 +401,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
               </SheetHeader>
 
               <div className="space-y-5">
-                {detailDrill.board ? <DrillPlayer key={detailDrill.id} board={detailDrill.board} /> : null}
-                {/* Meta badges */}
-                <div className="flex flex-wrap gap-2">
-                  {detailDrill.duration_minutes && (
-                    <Badge variant="outline" className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" />{detailDrill.duration_minutes} min
-                    </Badge>
-                  )}
-                  {detailDrill.difficulty_level && (
-                    <Badge className={getDifficultyColor(detailDrill.difficulty_level)}>
-                      {detailDrill.difficulty_level}
-                    </Badge>
-                  )}
-                  {detailDrill.age_group && (
-                    <Badge variant="outline" className="flex items-center gap-1">
-                      <Users className="w-3 h-3" />{detailDrill.age_group}
-                    </Badge>
-                  )}
-                  {detailDrill.is_public && (
-                    <Badge variant="outline" className="flex items-center gap-1">
-                      <User className="w-3 h-3" />Public
-                    </Badge>
-                  )}
-                </div>
-
+                {detailDrill.board ? <DrillPlayer key={detailDrill.id} board={detailDrill.board} autoPlay /> : null}
                 {/* Tags */}
                 {detailDrill.drill_tags && detailDrill.drill_tags.length > 0 && (
                   <div className="flex flex-wrap gap-2">
@@ -446,13 +417,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                   </div>
                 )}
 
-                {/* Description */}
-                {detailDrill.description && (
-                  <div>
-                    <h4 className="font-medium mb-2">Description</h4>
-                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">{detailDrill.description}</p>
-                  </div>
-                )}
+                <DrillWords drill={detailDrill} />
 
                 {/* External URL */}
                 {detailDrill.external_url && (

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+/** False for someone who has asked their device for less movement: nothing should start by itself. */
+export const movesAllowed = () => typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 /** A clock that runs from 0 to `length` seconds, holds the last picture for a moment, and goes round again. */
-export function usePlayback(length: number) {
-  const [playing, setPlaying] = useState(false);
+export function usePlayback(length: number, start = false) {
+  const [playing, setPlaying] = useState(start);
   const [time, setTime] = useState(0);
   const [speed, setSpeed] = useState(1);
   const clock = useRef(0);

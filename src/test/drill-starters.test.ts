@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { distance, spotsAfter, tokenSize } from "@/lib/drill-board";
 import { readBoard } from "@/lib/drill-board-schema";
+import { suitsAge } from "@/lib/drill-ages";
 import { AGE_BANDS, FORMATS, STARTER_DRILLS, TOPICS } from "@/lib/drill-starters";
 
 describe("the ready-made drills", () => {
@@ -49,5 +50,11 @@ describe("the ready-made drills", () => {
       expect(drill.words.coach_tips.length).toBeGreaterThan(2);
       expect(drill.words.variations.length).toBeGreaterThan(1);
     }
+  });
+
+  it("suits the age groups it names", () => {
+    expect(["U8", "U9", "U13", "U14", "Senior"].map((group) => suitsAge("Ages 8 to 12", group))).toEqual([false, true, true, false, false]);
+    expect(["U11", "U12", "Senior"].map((group) => suitsAge("Ages 11 to adult", group))).toEqual([false, true, true]);
+    expect([suitsAge(null, "U9"), suitsAge("U9", "U9"), suitsAge("U9", "U10"), suitsAge("All Ages", "U10")]).toEqual([false, true, false, true]);
   });
 });
