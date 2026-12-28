@@ -14,7 +14,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
 
   const userName = profile?.name
     ? getFirstName(profile.name)
-    : user?.email?.split('@')[0] || 'there';
+    : user?.email?.split('@')[0] || null;
 
   useEffect(() => {
     const welcomeTimer = setTimeout(() => setShowWelcome(true), 600);
@@ -140,7 +140,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         }`}
       >
         <h1 className="text-2xl font-semibold text-white">
-          Welcome, {userName}
+          {userName ? `Welcome, ${userName}` : 'Welcome'}
         </h1>
       </div>
 
