@@ -70,8 +70,10 @@ test("the AI builders use the team's own drills and squad, for its staff only, w
 test("maps, videos and the yearly tidy-up answer only who they should", async () => {
   expect((await call("parent", "mapbox-config")).body.token).toBe("pk.fake");
   expect((await call("parent", "google-maps-config")).body.scriptUrl).toContain("maps.googleapis.com");
-  const video = await call("coach", "drill-video-url", { file_path: "warm up/rondo (1).mp4" });
-  expect(video.body.url, video.text).toMatch(/warm%20up\/rondo%20%281%29\.mp4\?.*X-Amz-Signature=[0-9a-f]{64}$/);
+  // Only the video of one of the library's own drills: not any file, and not one a coach wrote on a drill of theirs.
+  const mine = (await direct("coach", "drills", { method: "POST", body: { name: "E2E borrowed video", created_by: kept.get("coachId") } })).body[0];
+  await direct("coach", "drill_media", { method: "POST", body: { drill_id: mine.id, file_name: "x.mp4", file_type: "video/mp4", file_url: "warm up/rondo (1).mp4" } });
+  for (const who of ["coach", "stranger"]) expect((await call(who, "drill-video-url", { file_path: "warm up/rondo (1).mp4" })).status, who).toBe(404);
   for (const who of ["coach", "stranger"]) expect((await call(who, "sync-performance-summary")).status, who).toBe(403);
   for (const name of ["import-gps", "test-welfare-rls", "send-availability-notification", "notification-rsvp-handler"]) expect((await call("stranger", name, { user_email: email("coach") })).status, name).toBe(410);
   for (const name of ["send-push-notification", "ai-team-builder", "drill-video-url"]) expect((await fetch(`http://localhost:54321/functions/v1/${name}`, { method: "POST", body: "{}" })).status, name).toBe(401);

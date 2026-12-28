@@ -1,6 +1,6 @@
 import { test } from './helpers/test.ts';
 import { invoke } from './helpers/invoke.ts';
-import { assert, assertHasKeys, assertStatus } from './helpers/asserts.ts';
+import { assertStatus } from './helpers/asserts.ts';
 import { cfg } from './helpers/env.ts';
 import { setupSuite } from './helpers/db.ts';
 import { corsTest } from './helpers/shared.ts';
@@ -24,27 +24,13 @@ test(`${FN}: missing file_path returns 400`, async () => {
   assertStatus(res, 400, 'missing file_path');
 });
 
-test(`${FN}: returns a presigned URL for a valid user`, async () => {
-  // Presigning is pure crypto — no external call, safe in Tier 1.
-  const res = await invoke(FN, {
-    token: ctx.user.token,
-    body: { file_path: 'edge-tests/nonexistent.mp4' },
-  });
-  assertStatus(res, 200, 'presign');
-  assertHasKeys(res.json, ['url', 'expires_in'], 'presign body');
-  assert(String(res.json.url).includes('X-Amz-Signature='), 'url is presigned');
+test(`${FN}: refuses a file that is not a library drill's video`, async () => {
+  const res = await invoke(FN, { token: ctx.user.token, body: { file_path: 'edge-tests/nonexistent.mp4' } });
+  assertStatus(res, 404, 'unknown file');
 });
 
-test(`${FN}: accepts the anon-role key as auth (documents current behaviour)`, async () => {
-  // getClaims() validates any project JWT, including the public anon key.
-  // This means presigned URLs are obtainable without a user account —
-  // worth tightening to require an authenticated role. If this test starts
-  // failing with 401, that's an improvement: flip the assertion.
-  const res = await invoke(FN, {
-    token: cfg.anonKey,
-    body: { file_path: 'edge-tests/nonexistent.mp4' },
-  });
-  assertStatus(res, 200, 'anon key presign (current behaviour)');
+test(`${FN}: refuses the public key, which is not a person`, async () => {
+  assertStatus(await invoke(FN, { token: cfg.anonKey, body: { file_path: 'edge-tests/nonexistent.mp4' } }), 401, 'public key');
 });
 
 test('teardown', () => ctx.cleanup());
