@@ -28,4 +28,5 @@ REVOKE ALL ON FUNCTION public.keep_staff_notes_apart() FROM PUBLIC, anon, authen
 CREATE TRIGGER keep_staff_notes_apart BEFORE INSERT OR UPDATE OF staff_notes ON public.events
   FOR EACH ROW EXECUTE FUNCTION public.keep_staff_notes_apart();
 
-UPDATE public.events SET staff_notes = staff_notes WHERE staff_notes IS NOT NULL;
+-- Blank ones stay where they are: touching an event works out its reminders and statistics again.
+UPDATE public.events SET staff_notes = staff_notes WHERE btrim(staff_notes) <> '';
