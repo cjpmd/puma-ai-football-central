@@ -134,6 +134,7 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
             phone
           )
         `)
+        .eq('through_academy', false)
         .in('team_id', teamIds);
 
       if (userTeamsError) throw userTeamsError;

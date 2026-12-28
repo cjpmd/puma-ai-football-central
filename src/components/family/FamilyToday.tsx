@@ -105,7 +105,7 @@ export function FamilyToday({ family }: { family: Family }) {
         {unread.length ? <p className="mt-1 text-sm text-muted-foreground">{unread.map((player) => player.name).join(' and ')}: academy news couldn't be loaded. Refresh the page to try again.</p> : null}
         {first.length ? (
           <ul className="mt-4 divide-y divide-border">
-            {first.slice(0, replies).map((event) => <EventLine key={event.id} event={event} team={teamOf(event.teamId)} note={noteOf(event.id)} />)}
+            {first.slice(0, replies).map((event) => <EventLine key={event.id} event={event} team={event.squad ? `Called up to ${event.squad}` : teamOf(event.teamId)} note={noteOf(event.id)} />)}
           </ul>
         ) : null}
         {first.length > replies ? <Button variant="outline" className="mt-4 min-h-11" onClick={() => setReplies((now) => now + 10)}>Show more, {first.length - replies} left</Button> : null}
@@ -131,7 +131,7 @@ export function FamilyToday({ family }: { family: Family }) {
       ))}
       <div className={card}>
         <h2 className="mb-4 text-lg font-semibold">Coming up</h2>
-        {rest.length ? <ul className="divide-y divide-border">{rest.slice(0, later).map((event) => <EventLine key={event.id} event={event} team={teamOf(event.teamId)} note={noteOf(event.id)} />)}</ul> : <p className="text-sm text-muted-foreground">Matches and training appear here once you've replied.</p>}
+        {rest.length ? <ul className="divide-y divide-border">{rest.slice(0, later).map((event) => <EventLine key={event.id} event={event} team={event.squad ? `Called up to ${event.squad}` : teamOf(event.teamId)} note={noteOf(event.id)} />)}</ul> : <p className="text-sm text-muted-foreground">Matches and training appear here once you've replied.</p>}
         {rest.length > later ? <Button variant="outline" className="mt-4 min-h-11" onClick={() => setLater((now) => now + 10)}>Show more, {rest.length - later} left</Button> : null}
       </div>
       {family.players.length > 1 ? <Link to="/family-teams" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">One child in more than one team?</Link> : null}

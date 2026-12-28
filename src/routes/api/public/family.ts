@@ -9,7 +9,7 @@ import { problemText } from "@/lib/academy/rules";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { Family } from "@/lib/api-schemas/family";
 import { childrenOf, clashesFor } from "@/lib/family-children";
-import { dayFromToday, EVENT_COLUMNS, isTeamStaff, loadCaller, loadReplies, scoresVisible, toFixture, type EventRow } from "@/lib/phone-data.server";
+import { dayFromToday, EVENT_COLUMNS, eventsOf, isTeamStaff, loadCaller, loadReplies, scoresVisible, toFixture, type EventRow } from "@/lib/phone-data.server";
 
 export const Route = createFileRoute("/api/public/family")({
   server: {
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/public/family")({
         output: Family,
         handler: async ({ input, supabase, userId }) => {
           const caller = await loadCaller(supabase, userId);
-          const teamIds = [...new Set([...caller.players.map((player) => player.teamId), ...[...caller.teamRoles.keys()].filter((id) => isTeamStaff(caller, id))])];
+          const teamIds = [...new Set([...caller.players.map((player) => player.teamId), ...[...caller.teamRoles.keys()].filter((id) => isTeamStaff(caller, id) && !caller.throughAcademy.has(id))])];
           if (teamIds.length === 0) return { teams: [], children: [], alike: [], clashes: [], players: [], upcoming: [], recent: [] };
 
           const academyOf = async (playerId: string) => {
@@ -41,11 +41,11 @@ export const Route = createFileRoute("/api/public/family")({
             supabase.rpc("my_joined_children"),
             supabase.rpc("likely_same_children"),
             supabase.from("teams").select("id, name").in("id", teamIds).order("name"),
-            supabase.from("events").select(EVENT_COLUMNS).in("team_id", teamIds).gte("date", dayFromToday(-1)).order("date").order("start_time").limit(150),
+            supabase.from("events").select(EVENT_COLUMNS).or(eventsOf(caller, teamIds)).gte("date", dayFromToday(-1)).order("date").order("start_time").limit(150),
             supabase
               .from("events")
               .select(EVENT_COLUMNS)
-              .in("team_id", teamIds)
+              .or(eventsOf(caller, teamIds))
               .in("event_type", ["match", "fixture", "friendly"])
               .lte("date", dayFromToday(1))
               .order("date", { ascending: false })

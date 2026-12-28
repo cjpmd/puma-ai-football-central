@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { SessionCare } from "@/lib/api-schemas/session-care";
-import { dayFromToday, isTeamStaff, loadCaller, playerNames, requireTeamAccess, requireTeamStaff } from "@/lib/phone-data.server";
+import { dayFromToday, isTeamStaff, loadCaller, playerNames, requireEventAccess, requireTeamStaff } from "@/lib/phone-data.server";
 import { associationLabel, nationOf } from "@/lib/nations";
 import { headingAdvice, headingLimit, samePeriod, squadAge, warmUpFor, warmUps } from "@/lib/session-care";
 
@@ -16,7 +16,7 @@ async function read(supabase: Db, userId: string, eventId: string): Promise<z.in
   if (!event.data) throw apiError(404, "Event not found");
   const { team_id: teamId, date } = event.data;
   const caller = await loadCaller(supabase, userId);
-  requireTeamAccess(caller, teamId);
+  requireEventAccess(caller, { id: eventId, team_id: teamId });
   const canEdit = caller.isAdmin || isTeamStaff(caller, teamId);
   const [mine, near, past, elsewhere] = await Promise.all([
     supabase.from("session_care").select("headers_each, warm_up, warm_up_done").eq("event_id", eventId).maybeSingle(),

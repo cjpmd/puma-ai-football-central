@@ -28,7 +28,7 @@ export function FixtureHero({ fixture }: { fixture: Fixture }) {
     <View
       accessible
       accessibilityRole="header"
-      accessibilityLabel={`${fixture.isMatch ? `${fixture.typeLabel} against ${fixture.title}` : fixture.title}, ${longDay(start, now)}, ${time}${place ? `, ${place}` : ""}`}
+      accessibilityLabel={`${fixture.isMatch ? `${fixture.typeLabel} against ${fixture.title}` : fixture.title}, ${fixture.squad ? `called up to ${fixture.squad}, ` : ""}${longDay(start, now)}, ${time}${place ? `, ${place}` : ""}`}
     >
       <View className="flex-row items-baseline justify-between gap-item">
         <Text className="flex-1 text-[15px] leading-[20px] text-muted-foreground">{longDay(start, now)}</Text>
@@ -41,6 +41,7 @@ export function FixtureHero({ fixture }: { fixture: Fixture }) {
           {fixtureHeadline(fixture).toUpperCase()}
         </DisplayText>
       </View>
+      {fixture.squad ? <Text className="text-[17px] font-semibold leading-[22px] text-foreground">Called up to {fixture.squad}</Text> : null}
       <View className="flex-row items-baseline gap-item">
         {fixture.startTime ? (
           <Text className="font-display text-[44px] leading-[52px] text-primary" style={{ fontVariant: ["tabular-nums"] }}>

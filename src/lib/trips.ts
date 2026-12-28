@@ -132,8 +132,9 @@ export type TripRow = Awaited<ReturnType<typeof loadTrips>>[number];
 export async function loadTripTeams(supabase: Db): Promise<{ id: string; name: string; club: string }[]> {
   return must(await supabase.rpc('trip_teams')).map((team) => ({ id: team.team_id, name: team.team_name, club: (team.club_name as string | null) ?? '' }));
 }
-export async function loadTripSquad(supabase: Db, teamId: string): Promise<{ playerId: string; name: string }[]> {
-  return must(await supabase.rpc('trip_squad', { p_team: teamId })).map((player) => ({ playerId: player.player_id, name: player.player_name }));
+/** Who can be chosen for a trip: the team's own players, and anyone called up to it from another squad of the academy. */
+export async function loadTripSquad(supabase: Db, teamId: string, tripId: string): Promise<{ playerId: string; name: string }[]> {
+  return must(await supabase.rpc('trip_squad', { p_team: teamId, p_trip: tripId })).map((player) => ({ playerId: player.player_id, name: player.player_name }));
 }
 
 export async function loadTrip(supabase: Db, id: string): Promise<Trip> {

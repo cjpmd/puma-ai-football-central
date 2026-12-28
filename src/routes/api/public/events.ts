@@ -119,7 +119,7 @@ export const Route = createFileRoute("/api/public/events")({
             ),
             wantPlayers ? supabase.from("players").select("id").eq("team_id", input.teamId).eq("status", "active") : Promise.resolve({ data: [], error: null }),
             wantStaff ? supabase.from("team_staff").select("id").eq("team_id", input.teamId) : Promise.resolve({ data: [], error: null }),
-            wantStaff ? supabase.from("user_teams").select("user_id").eq("team_id", input.teamId).in("role", INVITED_STAFF_ROLES) : Promise.resolve({ data: [], error: null }),
+            wantStaff ? supabase.from("user_teams").select("user_id").eq("team_id", input.teamId).eq("through_academy", false).in("role", INVITED_STAFF_ROLES) : Promise.resolve({ data: [], error: null }),
           ]);
           if (entry.error) console.error("event team entry not saved", entry.error.message);
           if (players.error || staff.error || members.error) {

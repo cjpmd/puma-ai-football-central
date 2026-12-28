@@ -94,7 +94,8 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     const [roles, squads, teams] = await Promise.all([
       supabase.from('user_academies').select('role, ends_on').eq('academy_id', academyId).eq('user_id', userId),
       supabase.from('academy_squads').select('team_id').eq('academy_id', academyId),
-      supabase.from('user_teams').select('team_id, role').eq('user_id', userId),
+      // Leading the academy gives a place in every squad, which is not the same as coaching one.
+      supabase.from('user_teams').select('team_id, role').eq('user_id', userId).eq('through_academy', false),
     ]);
     const current = must(roles).filter((row) => !row.ends_on || row.ends_on >= today);
     const squadIds = new Set(must(squads).map((row) => row.team_id));
@@ -116,15 +117,6 @@ export function coreDb(supabase: SupabaseClient<Database>) {
       change: (row.training_change as string | null) ? { what: row.training_change, until: row.change_until } : null,
     }));
   }
-  /** The squads' matches between two days. */
-  async function loadFixtures(teamIds: string[], from: string, to: string) {
-    if (teamIds.length === 0) return [];
-    return must(
-      await supabase.from('events').select('id, team_id, title, opponent, date, start_time, location, event_type').in('team_id', teamIds)
-        .in('event_type', ['match', 'fixture', 'friendly', 'tournament', 'festival']).gte('date', from).lte('date', to).order('date').order('start_time').limit(12),
-    );
-  }
-
   async function loadReviews(playerIds: string[]): Promise<Review[]> {
     if (playerIds.length === 0) return [];
     return everyRow((from, to) => supabase.from('academy_reviews').select('*').in('player_id', playerIds).order('due_on').order('id').range(from, to));
@@ -314,7 +306,6 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     loadAcademy,
     loadAccess,
     loadPlayers,
-    loadFixtures,
     loadReviews,
     loadRecord,
     loadReview,

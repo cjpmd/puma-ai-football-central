@@ -60,13 +60,18 @@ async function mayAlertTeam(supabase: any, callerId: string, teamId: string): Pr
 // Of these accounts, the ones that belong to the team: its members, its players' families and its staff.
 // Invitations are not proof, because whoever makes an event writes them.
 async function onlyTeamPeople(supabase: any, teamId: string, userIds: string[]): Promise<string[]> {
-  const [members, players, staff] = await Promise.all([
+  const [members, players, staff, guests] = await Promise.all([
     supabase.from('user_teams').select('user_id').eq('team_id', teamId).in('user_id', userIds),
     supabase.from('user_players').select('user_id, players!inner(team_id)').eq('players.team_id', teamId).in('user_id', userIds),
     supabase.from('user_staff').select('user_id, team_staff!inner(team_id)').eq('team_staff.team_id', teamId).in('user_id', userIds),
+    // Families of players called up from another squad of the same academy, once their own coach has agreed.
+    supabase.from('player_call_ups').select('player_id').eq('team_id', teamId).eq('status', 'agreed').limit(1000),
   ]);
-  for (const found of [members, players, staff]) if (found.error) throw new Error(`Could not check the team: ${found.error.message}`);
-  const known = new Set([...members.data, ...players.data, ...staff.data].map((row: any) => row.user_id));
+  for (const found of [members, players, staff, guests]) if (found.error) throw new Error(`Could not check the team: ${found.error.message}`);
+  const called = [...new Set(guests.data.map((row: any) => row.player_id))];
+  const families = called.length > 0 ? await supabase.from('user_players').select('user_id').in('player_id', called).in('user_id', userIds) : { data: [], error: null };
+  if (families.error) throw new Error(`Could not check the team: ${families.error.message}`);
+  const known = new Set([...members.data, ...players.data, ...staff.data, ...families.data].map((row: any) => row.user_id));
   return [...new Set(userIds)].filter((id) => known.has(id));
 }
 

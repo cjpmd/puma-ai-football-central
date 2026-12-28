@@ -111,7 +111,7 @@ describe('academy code keeps the database types', () => {
 /** The phone draws what the server describes, so a button naming something the server can't do would only fail in someone's hand. */
 describe('academy screens on the phone', () => {
   const folder = path.resolve(__dirname, '../lib/academy/phone');
-  const code = ['development', 'body', 'club', 'scouting'].map((name) => readFileSync(path.join(folder, `${name}.ts`), 'utf8')).join('\n');
+  const code = ['development', 'body', 'club', 'scouting', 'squads'].map((name) => readFileSync(path.join(folder, `${name}.ts`), 'utf8')).join('\n');
   const can = new Set([...code.matchAll(/^ {2}([a-z_]+): act\(/gm)].map((found) => found[1]));
   const offered = [...code.matchAll(/\b(?:form|press)\((?:[^()'"`]|'[^']*'|"[^"]*"|`[^`]*`)*?, '([a-z_]+)'/g)].map((found) => found[1]!);
   it('offers only what the server can do', () => {

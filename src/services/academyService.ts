@@ -10,7 +10,6 @@ const db = coreDb(supabase);
 export const {
   loadAcademy,
   loadAccess,
-  loadFixtures,
   loadReviews,
   loadRecord,
   loadReview,

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AcademyShell, type AcademyContext } from '@/components/academy/AcademyShell';
-import { Choice, Empty, Field, Loaded, PageTitle, Panel, useSave } from '@/components/academy/parts';
+import { AcademyShell, areaPath, type AcademyContext } from '@/components/academy/AcademyShell';
+import { Choice, Field, Loaded, PageTitle, Panel, useSave } from '@/components/academy/parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { academySwitches, dayText, levelsOf, localDay, roleLabel, ROLES_TO_GIVE, SQUAD_ROLES } from '@/lib/academy/rules';
 import { bookLabel } from '@/lib/academy/scouting';
-import { addPerson, changeAcademy, loadRulebooks, loadSettings, removePerson, setSquad } from '@/services/academyService';
+import { Link } from '@/lib/router-compat';
+import { addPerson, changeAcademy, loadRulebooks, loadSettings, removePerson } from '@/services/academyService';
 
 function SettingsBody({ academy }: AcademyContext) {
   const { save, saving } = useSave();
@@ -33,7 +34,7 @@ function SettingsBody({ academy }: AcademyContext) {
   };
   return (
     <>
-      <PageTitle title="Settings" />
+      <PageTitle title="Settings" detail={<>Teams have their own page now: <Link className="underline underline-offset-4" to={areaPath(academy.id, 'teams')}>Teams</Link>. Player cards and ratings are set in each team's own settings; plain profiles suit academy squads.</>} />
       <Panel title="Academy">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="s-name" label="Name">
@@ -65,16 +66,6 @@ function SettingsBody({ academy }: AcademyContext) {
           const squads = teams.filter((team) => squadIds.includes(team.id));
           return (
             <>
-              <Panel title="Squads">
-                <p className="mb-3 text-sm text-muted-foreground">Academy staff reach players only through the squads chosen here. Player cards and ratings are set per team; plain profiles suit academy squads.</p>
-                {teams.length === 0 ? <Empty>The club has no teams yet.</Empty> : (
-                  <ul className="divide-y divide-border">
-                    {teams.map((team) => (
-                      <li key={team.id}><label className="flex min-h-12 items-center justify-between gap-4"><span>{team.name} <span className="text-sm text-muted-foreground">{team.age_group}</span></span><Switch checked={squadIds.includes(team.id)} disabled={saving} onCheckedChange={(on) => void save(() => setSquad(academy.id, team.id, on), on ? `${team.name} added` : `${team.name} removed`)} /></label></li>
-                    ))}
-                  </ul>
-                )}
-              </Panel>
               <Panel title="People">
                 <ul className="divide-y divide-border">
                   {people.map((person) => (

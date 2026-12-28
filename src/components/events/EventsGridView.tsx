@@ -1,3 +1,4 @@
+import { CallUpNote } from '@/components/events/CallUpNote';
 import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
@@ -356,6 +357,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                       </div>
                     </div>
                     
+                    <CallUpNote eventId={event.id} />
                     {shouldShowTitle(event) ? (
                       <CardTitle className="text-xl line-clamp-2">{event.title}</CardTitle>
                     ) : (
@@ -493,6 +495,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
               </div>
               
               {/* Club badge vs opponent OR title */}
+              <CallUpNote eventId={event.id} />
               {shouldShowTitle(event) ? (
                 <CardTitle className="text-base line-clamp-2">{event.title}</CardTitle>
               ) : (
@@ -645,6 +648,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
                       </div>
                     </div>
                     
+                    <CallUpNote eventId={event.id} />
                     {shouldShowTitle(event) ? (
                       <CardTitle className="text-base line-clamp-2">{event.title}</CardTitle>
                     ) : (

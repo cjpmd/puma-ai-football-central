@@ -1,3 +1,4 @@
+import { AcademyMark } from '@/components/academy/AcademyTeams';
 import { useState } from 'react';
 import { Check, Building2, Users, ChevronDown, LogOut } from 'lucide-react';
 import { useNavigate } from '@/lib/router-compat';
@@ -278,7 +279,7 @@ export function HeaderEntitySwitcher({ variant = 'desktop' }: HeaderEntitySwitch
                           </div>
                         )}
                         <div className="flex flex-col">
-                          <span className="font-medium">{team.name}</span>
+                          <span className="flex items-center gap-2 font-medium">{team.name}<AcademyMark teamId={team.id} /></span>
                           {team.ageGroup && (
                             <span className="text-xs text-muted-foreground">{team.ageGroup}</span>
                           )}
@@ -460,7 +461,7 @@ export function HeaderEntitySwitcher({ variant = 'desktop' }: HeaderEntitySwitch
                         </div>
                       )}
                       <div className="flex-1 text-left">
-                        <div className="font-semibold">{team.name}</div>
+                        <div className="flex items-center gap-2 font-semibold">{team.name}<AcademyMark teamId={team.id} /></div>
                         {team.ageGroup && (
                           <div className="text-sm text-muted-foreground">{team.ageGroup}</div>
                         )}

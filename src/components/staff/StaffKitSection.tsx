@@ -92,6 +92,7 @@ export const StaffKitSection: React.FC<StaffKitSectionProps> = ({ userId, onUpda
       const { data: userTeamsData, error: userTeamsError } = await supabase
         .from('user_teams')
         .select('team_id, role')
+        .eq('through_academy', false)
         .eq('user_id', userId)
         .in('role', STAFF_ROLES);
 

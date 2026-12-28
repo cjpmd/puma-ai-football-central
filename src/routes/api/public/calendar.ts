@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { Fixture } from "@/lib/api-schemas/phone";
-import { EVENT_COLUMNS, loadCaller, loadReplies, requireTeamAccess, scoresVisible, toFixture, type EventRow } from "@/lib/phone-data.server";
+import { EVENT_COLUMNS, eventsOf, loadCaller, loadReplies, requireTeamAccess, scoresVisible, toFixture, type EventRow } from "@/lib/phone-data.server";
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/calendar")({
             supabase
               .from("events")
               .select(EVENT_COLUMNS)
-              .eq("team_id", input.teamId)
+              .or(eventsOf(caller, [input.teamId]))
               .gte("date", input.from)
               .lte("date", input.to)
               .order("date")

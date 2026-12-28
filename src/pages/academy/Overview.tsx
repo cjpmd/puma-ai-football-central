@@ -4,12 +4,14 @@ import { Empty, Loaded, PageTitle, Panel } from '@/components/academy/parts';
 import { useAuth } from '@/contexts/AuthContext';
 import { nextSeason, painUp } from '@/lib/academy/care';
 import { quarterStart } from '@/lib/academy/growth';
+import { eventName, isPlaying } from '@/lib/academy/squads';
 import { thingsToDo } from '@/lib/academy/today';
 import { addDays, dayText, localDay, reviewState } from '@/lib/academy/rules';
 import { Link } from '@/lib/router-compat';
 import { loadAftercare, loadCheckins, loadPathway, loadRecovery } from '@/services/academyCareService';
 import { loadFutures, loadOpenActions } from '@/services/academyGrowingService';
-import { loadConcerns, loadFixtures, loadGrowth, loadInjuries, loadPlayDowns, loadPlayers, loadProspects, loadReviews } from '@/services/academyService';
+import { loadConcerns, loadGrowth, loadInjuries, loadPlayDowns, loadPlayers, loadProspects, loadReviews } from '@/services/academyService';
+import { loadCalendar, loadCallUps } from '@/services/academySquadsService';
 import { loadVisits } from '@/services/academyScoutingService';
 
 function OverviewBody({ academy, access }: AcademyContext) {
@@ -22,8 +24,7 @@ function OverviewBody({ academy, access }: AcademyContext) {
     queryFn: async () => {
       const players = seesPlayers ? await loadPlayers(academy.id) : [];
       const ids = players.map((player) => player.id);
-      const teamIds = [...new Set(players.map((player) => player.team_id))];
-      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures] = await Promise.all([
+      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps] = await Promise.all([
         access.coach || access.physio ? loadReviews(ids) : [],
         seesGrowth ? loadGrowth(academy.id) : [],
         seesGrowth ? loadPlayDowns(ids) : [],
@@ -41,19 +42,20 @@ function OverviewBody({ academy, access }: AcademyContext) {
         access.leads ? loadPathway(ids, nextSeason(today)) : [],
         loadOpenActions(ids),
         access.coach ? loadFutures(ids) : [],
-        access.coach ? loadFixtures(teamIds, today, addDays(today, 21)) : [],
+        access.coach ? loadCalendar(academy.id, today, addDays(today, 21)).then((events) => events.filter((event) => isPlaying(event.type))) : [],
+        access.coach ? loadCallUps(academy.id) : [],
       ]);
-      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures };
+      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps };
     },
   });
 
   return (
     <Loaded read={read}>
-      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures }) => {
+      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps }) => {
         const open = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
         const state = (id: string) => reviewState(open.get(id), today);
         const measured = new Set(growth.filter((row) => row.measured_on >= quarterStart(today)).map((row) => row.player_id));
-        const items = thingsToDo({ academy, access, userId: user?.id ?? '', today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures });
+        const items = thingsToDo({ academy, access, userId: user?.id ?? '', today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length });
         const seesReviews = access.coach || access.physio;
         const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
         const total = items.length;
@@ -74,7 +76,7 @@ function OverviewBody({ academy, access }: AcademyContext) {
             {seesPlayers ? (
               <Panel title="Squads">
                 {teams.length === 0 ? (
-                  <Empty>{access.head ? 'No squads yet. Choose them in Settings.' : 'No players are in your squads yet.'}</Empty>
+                  <Empty>{access.head ? 'No squads yet. Add them in Teams.' : 'No players are in your squads yet.'}</Empty>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm sm:min-w-[520px]">
@@ -115,7 +117,7 @@ function OverviewBody({ academy, access }: AcademyContext) {
             ) : null}
 
             {access.coach ? (
-              <Panel title="Matches in the next three weeks">
+              <Panel title="Matches in the next three weeks" action={<Link to={areaPath(academy.id, 'fixtures')} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">Every fixture</Link>}>
                 {fixtures.length === 0 ? (
                   <Empty>No matches are in the calendar.</Empty>
                 ) : (
@@ -124,9 +126,9 @@ function OverviewBody({ academy, access }: AcademyContext) {
                       <li key={event.id} className="flex flex-wrap items-baseline gap-x-4 py-3 text-sm">
                         <span className="w-28 font-semibold">{dayText(event.date)}</span>
                         <span className="min-w-0 flex-1">
-                          {teams.find(([teamId]) => teamId === event.team_id)?.[1]}: {event.opponent ? `v ${event.opponent}` : event.title}
+                          {event.teamName}: {eventName(event)}
                         </span>
-                        <span className="text-muted-foreground">{[event.start_time?.slice(0, 5), event.location].filter(Boolean).join(', ')}</span>
+                        <span className="text-muted-foreground">{[event.startTime, event.place].filter(Boolean).join(', ')}</span>
                       </li>
                     ))}
                   </ul>

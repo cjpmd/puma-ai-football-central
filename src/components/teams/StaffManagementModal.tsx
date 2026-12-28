@@ -132,6 +132,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
           role,
           profiles:user_id(id, name, email)
         `)
+        .eq('through_academy', false)
         .eq('team_id', team.id);
       
       if (error) throw error;
@@ -209,6 +210,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
       const { data: userTeamStaff } = await supabase
         .from('user_teams')
         .select('user_id, role, created_at')
+        .eq('through_academy', false)
         .eq('team_id', team.id)
         .in('role', staffRoles);
 

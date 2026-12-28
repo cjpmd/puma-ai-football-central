@@ -76,3 +76,6 @@
 - [ ] Privacy policy wording — waits on the owner: the organisation's legal name, a contact address for privacy requests, and a review of the text
 - [ ] Store listing and submission — needs paid Apple and Google developer accounts; the public page Google Play asks for is `/delete-account`
 - [x] `20270103110000_only_their_own.sql` and the `enhanced-notification-scheduler` function are live (27 December 2026)
+- [x] Academy teams page, fixtures with a season's list, call-ups between squads and the end-of-year move (website and phone)
+- [ ] Before that code is published: apply `20270111090000_academy_runs_its_teams.sql`, `20270111100000_players_across_squads.sql`, `20270111110000_academy_fixtures.sql` and `20270111120000_academy_year_move.sql` to the live database in that order, then redeploy `send-push-notification`. Check the daily `set-academy-places` and `run-due-year-moves` jobs exist afterwards
+- [ ] Check with the Scottish FA when Club Academy Scotland squads change over, and put it in `academy_rulebooks.new_year_on`: until then the squads' own season start is suggested

@@ -1,3 +1,5 @@
+import { AcademyMark, ofKind, TeamKindFilter, type TeamKind } from '@/components/academy/AcademyTeams';
+import { useAcademyTeams } from '@/hooks/useAcademyTeams';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
@@ -31,6 +33,8 @@ const TeamManagement = () => {
   const { filteredTeams: teams } = useClubContext();
   const { isGlobalAdmin, isClubAdmin } = useAuthorization();
   const { currentView } = useSmartView();
+  const [kind, setKind] = useState<TeamKind>('all');
+  const academyTeams = useAcademyTeams();
   const [allTeams, setAllTeams] = useState<ExtendedTeam[]>([]);
   const [filteredTeams, setFilteredTeams] = useState<ExtendedTeam[]>([]);
   const [allClubs, setAllClubs] = useState<Club[]>([]);
@@ -449,6 +453,7 @@ const TeamManagement = () => {
           <div className="flex-1">
             <CardTitle className="flex items-center gap-2">
               {team.name}
+              <AcademyMark teamId={team.id} />
               {isLinked && (
                 <Badge variant="outline">Linked</Badge>
               )}
@@ -629,6 +634,7 @@ const TeamManagement = () => {
         )}
 
         {/* Teams Grid */}
+        <TeamKindFilter teams={filteredTeams} value={kind} onChange={setKind} />
         {filteredTeams.length === 0 ? (
           <Card>
             <CardContent className="py-8 text-center">
@@ -650,7 +656,7 @@ const TeamManagement = () => {
           </Card>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredTeams.map((team) => (
+            {filteredTeams.filter(ofKind(kind, academyTeams)).map((team) => (
               <TeamCard key={team.id} team={team} />
             ))}
             {!isAdminUser && linkedTeams.map((team) => (

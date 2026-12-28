@@ -7,16 +7,18 @@ import { clubActs, clubScreens } from './club';
 import { developmentActs, developmentScreens } from './development';
 import { act, id, type Act, type Phone } from './kit';
 import { scoutingActs, scoutingScreens } from './scouting';
+import { squadActs, squadScreens } from './squads';
 import type { Done, Screen, ScreenName } from './screen';
 
-const screens = { ...developmentScreens, ...bodyScreens, ...clubScreens, ...scoutingScreens };
+const screens = { ...developmentScreens, ...bodyScreens, ...clubScreens, ...scoutingScreens, ...squadScreens };
 export const acts: Record<string, Act> = {
-  ...developmentActs, ...bodyActs, ...clubActs, ...scoutingActs,
+  ...developmentActs, ...bodyActs, ...clubActs, ...scoutingActs, ...squadActs,
   draft_review: act(z.object({ id }), async ({ supabase }, input) => ({ message: 'Read every word before you sign', fill: await writeDraft(supabase, input.id) })),
 };
 /** The area whose permission opens each screen that isn't an area itself. */
 const inside: Partial<Record<ScreenName, Area[]>> = {
   player: ['players', 'meeting'], passport: ['players'], review: ['players'], injury: ['injuries'], prospect: ['recruitment'], leaver: ['season', 'wellbeing'], coach: ['coaches'],
+  team: ['teams'], fixture: ['fixtures'], callup: ['callups'],
   visits: ['recruitment'], early: ['recruitment'], needs: ['recruitment'], scouts: ['recruitment'], balance: ['recruitment'],
 };
 

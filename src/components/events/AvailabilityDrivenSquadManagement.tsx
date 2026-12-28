@@ -261,6 +261,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                         <div className="flex items-center gap-1 flex-wrap">
                           <span className="font-medium text-xs sm:text-sm truncate text-white">{shownName(player)}</span>
                           <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white/85 hover:bg-white/10">#{player.squadNumber}</Badge>
+                          {player.fromTeam ? <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white hover:bg-white/10">{player.fromTeam}</Badge> : null}
                           {!isTrainingEvent && player.id === localCaptainId && (
                             <Badge className="bg-amber-700 text-white text-[10px] px-1 h-4 hover:bg-amber-500">
                               <span className="font-bold">C</span>
@@ -337,6 +338,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                       <div className="flex items-center gap-1 flex-wrap">
                         <span className="font-medium text-xs sm:text-sm truncate text-white">{shownName(player)}</span>
                         <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white/85 hover:bg-white/10">#{player.squadNumber}</Badge>
+                          {player.fromTeam ? <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white hover:bg-white/10">{player.fromTeam}</Badge> : null}
                         {isPlayerInOtherTeams(player.id) && (
                           <Badge variant="outline" className="text-blue-300 border-blue-300/40 text-[10px] px-1 h-4">
                             <Users className="h-2.5 w-2.5 sm:mr-0.5" />

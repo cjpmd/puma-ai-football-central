@@ -29,10 +29,12 @@ interface Found {
   season: Pathway[];
   actions: Action[];
   futures: Futures[];
+  /** Call-ups another squad is waiting to hear about. */
+  callUps: number;
 }
 
 /** What needs this person today, most pressing first. The website's overview and the phone's academy home both show it. */
-export function thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures }: Found): ToDo[] {
+export function thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps }: Found): ToDo[] {
   const now = new Date();
   const followed = prospects?.prospects ?? [];
   const due = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
@@ -40,6 +42,7 @@ export function thingsToDo({ academy, access, userId, today, players, reviews, p
   return [
     say(checkins.filter((row) => row.talk_to && !row.seen_at).length, 'player would like a word with you', 'players would like a word with you', 'wellbeing', true),
     say(sore, 'injured player says pain is up', 'injured players say pain is up', 'injuries', true),
+    say(callUps, 'call-up to answer', 'call-ups to answer', 'callups', true),
     say(season.filter((row) => !row.told_on && row.tell_by && row.tell_by <= addDays(today, 14)).length, 'family to tell about next season', 'families to tell about next season', 'season', false),
     say((leavers?.calls ?? []).filter((call) => !call.done_on && call.due_on <= today).length, 'catch-up due with a player who left', 'catch-ups due with players who left', access.leads ? 'season' : 'wellbeing', false),
     say(actions.filter((row) => row.owner_id === userId && row.due_on <= addDays(today, 7)).length, 'action of yours due this week', 'actions of yours due this week', 'meeting', false),

@@ -37,13 +37,15 @@ export async function walkAcademy(A: string, people: string[]): Promise<{ failur
     }
     later.sort((a, b) => +last.test((a[1].form ?? a[1].act).action) - +last.test((b[1].form ?? b[1].act).action));
     for (const [screen, b] of later) {
-      const act = b.form ?? b.act; if (["remove_person", "set_squad", "switch_feature"].includes(act.action)) continue;
+      const act = b.form ?? b.act; if (["remove_person", "set_squad", "switch_feature", "remove_team_staff"].includes(act.action)) continue;
       const key = who + act.action + JSON.stringify(Object.keys(act.fixed)) + (act.fixed.on ?? act.fixed.status ?? ""); if (done.has(key)) continue; done.add(key);
       const answers: Record<string, string> = Object.fromEntries((b.form?.fields ?? []).map((f: any) => [f.key, answer(f)]));
       for (const f of b.form?.fields ?? []) if (f.when && !f.when.is.includes(answers[f.when.key])) answers[f.key] = "";
       const r = await phone(who, "POST", "academy-app", { academyId: A, today, action: act.action, answers: { ...answers, ...act.fixed } });
       // The button is there for whoever may have set the change; someone else is told who can end it.
       if (act.action === "end_change" && JSON.stringify(r.body).includes("Only the person who set this")) continue;
+      // The same words typed a second time, or a player offered to the squad they are in already: each is refused in as many words.
+      if (/already in the calendar|already their main squad|already has a team with that name/.test(JSON.stringify(r.body))) continue;
       if (r.status !== 200) failures.push(`${who} on ${screen}, "${b.label}" [${act.action}]: ${r.status} ${JSON.stringify(r.body)}`);
     }
   }

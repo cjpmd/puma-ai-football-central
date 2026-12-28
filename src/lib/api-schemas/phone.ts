@@ -40,6 +40,8 @@ export const Fixture = z.object({
   replies: z.array(Reply),
   // Empty when there is no score yet or the team hides scores from the caller.
   scores: z.array(ScoreLine),
+  // The squad's name when a child of the caller's is called up to it from their own.
+  squad: z.string().nullable().default(null),
 });
 
 export const SquadReplies = z.object({ going: z.number(), out: z.number(), waiting: z.number() });
