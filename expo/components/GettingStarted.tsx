@@ -57,6 +57,7 @@ export function GettingStarted({ onCheck }: { onCheck: () => void }) {
           </Pressable>
         ))}
       </View>
+      <Text className="mt-inset text-[15px] leading-[20px] text-muted-foreground">Helping to run a club that's already here? Ask its admin to invite you by email.</Text>
     </View>
   );
 }

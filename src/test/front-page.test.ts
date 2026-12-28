@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { WAYS } from "@/lib/starting";
 import page from "@/site/front-page.html?raw";
 
 const inPublic = (path: string) => existsSync(join(process.cwd(), "public", path));
@@ -18,6 +19,9 @@ describe("Front page", () => {
   it("links into this site, whatever its address", () => {
     expect(page).toContain('signIn: "/auth"');
     expect(page).toContain('signUp: "/auth?view=sign-up"');
+    // Every button's link is named, and what someone pressed is carried into sign-up.
+    for (const [, go] of page.matchAll(/data-go="(\w+)"/g)) expect(page).toMatch(new RegExp(`\\n  ${go}: "/`));
+    for (const way of WAYS) expect(page).toContain(`"/auth?view=sign-up&start=${way}"`);
     expect(page).toContain('deleteAccount: "/delete-account"');
   });
 

@@ -453,9 +453,9 @@ dialog{width:min(440px,calc(100vw - 32px));border:1px solid #54427a;border-radiu
   <h2>How do you want to start?</h2>
   <p class="lead">Create an account with your name and email, then choose.</p>
   <div class="ways">
-    <a data-go="signUp" href="#"><h3>Join a team</h3><span>For parents, players and coaches. Use the code from your team.</span><b>Sign up to join</b></a>
-    <a data-go="signUp" href="#"><h3>Start a team</h3><span>You become its manager and can add players straight away.</span><b>Sign up to start a team</b></a>
-    <a data-go="signUp" href="#"><h3>Start a club</h3><span>Bring several teams together under one club.</span><b>Sign up to start a club</b></a>
+    <a data-go="joinTeam" href="#"><h3>Join a team</h3><span>For parents, players and coaches. Use the code from your team.</span><b>Sign up to join</b></a>
+    <a data-go="startTeam" href="#"><h3>Start a team</h3><span>You become its manager and can add players straight away.</span><b>Sign up to start a team</b></a>
+    <a data-go="startClub" href="#"><h3>Start a club</h3><span>Bring several teams together under one club.</span><b>Sign up to start a club</b></a>
   </div>
 </div></section>
 
@@ -487,6 +487,10 @@ dialog{width:min(440px,calc(100vw - 32px));border:1px solid #54427a;border-radiu
 const LINKS = {
   signIn: "/auth",
   signUp: "/auth?view=sign-up",
+  /* Carried through sign-up, so nobody is asked twice (src/lib/starting.ts). */
+  joinTeam: "/auth?view=sign-up&start=join",
+  startTeam: "/auth?view=sign-up&start=team",
+  startClub: "/auth?view=sign-up&start=club",
   privacy: "/privacy",
   deleteAccount: "/delete-account",
   appStore: "",

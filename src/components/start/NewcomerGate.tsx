@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { useNavigate } from "@/lib/router-compat";
+import { wayFrom } from "@/lib/starting";
 
 /**
  * Sends an account that is part of nothing yet from an empty dashboard to getting started. It asks the database itself:
@@ -12,6 +13,8 @@ export function NewcomerGate({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const userId = user?.id;
+  // What they pressed before signing up; Welcome forgets it once it has been opened.
+  const start = wayFrom(user?.user_metadata?.["start"]);
 
   useEffect(() => {
     if (!userId) return;
@@ -46,12 +49,14 @@ export function NewcomerGate({ children }: { children: ReactNode }) {
         !partOfSomething &&
         !profile.data?.roles?.includes("global_admin")
       )
-        navigate("/welcome", { replace: true });
+        navigate(start ? `/welcome?start=${start}` : "/welcome", {
+          replace: true,
+        });
     })();
     return () => {
       live = false;
     };
-  }, [userId, navigate]);
+  }, [userId, start, navigate]);
 
   return <>{children}</>;
 }
