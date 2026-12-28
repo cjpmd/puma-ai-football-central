@@ -85,10 +85,12 @@ test("own training opens at once, for the family and the coach", async () => {
 test("a parent or a player changes nothing that belongs to the team, however they ask", async () => {
   const tables = ["events", "event_teams", "event_selections", "event_player_stats", "match_events", "training_sessions", "training_session_drills", "training_groups", "team_equipment", "team_kit_items", "team_kit_issues", "performance_categories", "facility_availability", "team_staff", "team_privacy_settings", "teams", "clubs"];
   const all = async () => Object.fromEntries(await Promise.all(tables.map(async (table) => [table, (await direct("coach", `${table}?select=*`)).body])));
+  // The stranger runs a team of their own, and may do as they like there.
+  const ours = (row: any) => !row.team_id || row.team_id === kept.get("team");
   const before = await all(), taken: string[] = [];
   for (const who of ["parent", "player", "stranger"]) for (const table of tables) {
     const gone = await direct(who, `${table}?created_at=not.is.null`, { method: "DELETE" });
-    if (Array.isArray(gone.body) && gone.body.length) taken.push(`${who} removed ${table}`);
+    if (Array.isArray(gone.body) && gone.body.some(ours)) taken.push(`${who} removed ${table}`);
   }
   expect(taken).toEqual([]);
   const team_id = kept.get("team");
