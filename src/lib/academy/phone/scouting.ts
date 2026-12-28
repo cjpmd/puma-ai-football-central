@@ -176,7 +176,7 @@ async function visits(phone: Phone): Promise<Screen> {
       ],
     });
   };
-  const goers = access.head ? [...scouts.filter((entry) => entry.cleared).map((entry) => ({ value: entry.user_id, label: entry.person_name })), ...(access.leads ? [{ value: userId, label: `${me} (you)` }] : [])] : [];
+  const goers = access.head ? [...scouts.filter((entry) => entry.cleared && entry.user_id !== userId).map((entry) => ({ value: entry.user_id, label: entry.person_name })), ...(access.leads || scouts.some((entry) => entry.cleared && entry.user_id === userId) ? [{ value: userId, label: `${me} (you)` }] : [])] : [];
   const watchable = prospects.filter((entry) => !isEarly(entry.age_group, academy.book) && entry.stage !== 'signed').map((entry) => ({ value: entry.id, label: words(entry.name, underText(entry.age_group)) }));
   return screen('Visits', [
     section('To come', rows.filter((entry) => !entry.done_at).reverse().map(draw), { empty: 'No visits planned.' }),
