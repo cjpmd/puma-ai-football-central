@@ -28,17 +28,29 @@ export interface Caller {
   /** Team id to the roles the caller holds there. */
   teamRoles: Map<string, string[]>;
   players: LinkedPlayer[];
+  /** Teams the caller runs only because they lead its academy: theirs to change, but nobody asks them to every match. */
+  throughAcademy: Set<string>;
+  /** Events of another squad that the caller's children are called up to. */
+  callUps: CallUp[];
+}
+export interface CallUp {
+  playerId: string;
+  eventId: string;
+  teamId: string;
+  teamName: string;
 }
 
 export async function loadCaller(supabase: Db, userId: string): Promise<Caller> {
-  const [profile, memberships, links] = await Promise.all([
+  const [profile, memberships, links, others] = await Promise.all([
     supabase.from("profiles").select("roles").eq("id", userId).maybeSingle(),
-    supabase.from("user_teams").select("team_id, role").eq("user_id", userId),
+    supabase.from("user_teams").select("team_id, role, through_academy").eq("user_id", userId),
     supabase.from("user_players").select("player_id, relationship").eq("user_id", userId),
+    supabase.rpc("my_other_squads"),
   ]);
   if (profile.error) throw profile.error;
   if (memberships.error) throw memberships.error;
   if (links.error) throw links.error;
+  if (others.error) throw others.error;
 
   const teamRoles = new Map<string, string[]>();
   for (const row of memberships.data) {
@@ -71,7 +83,10 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
     players = players.map((player) => (clashing.has(player.id) ? { ...player, name: full.get(player.id)! } : player));
   }
 
-  return { userId, isAdmin: (profile.data?.roles ?? []).includes("global_admin"), teamRoles, players };
+  const callUps = others.data.flatMap((row) => ((row.event_id as string | null) ? [{ playerId: row.player_id, eventId: row.event_id, teamId: row.team_id, teamName: row.team_name }] : []));
+  const own = new Set(memberships.data.filter((row) => !row.through_academy && isStaffRole(row.role)).map((row) => row.team_id));
+  const throughAcademy = new Set(memberships.data.filter((row) => row.through_academy && !own.has(row.team_id)).map((row) => row.team_id));
+  return { userId, isAdmin: (profile.data?.roles ?? []).includes("global_admin"), teamRoles, players, throughAcademy, callUps };
 }
 
 /**
@@ -107,9 +122,21 @@ export function requireTeamAccess(caller: Caller, teamId: string): void {
   if (!caller.isAdmin && !caller.teamRoles.has(teamId) && !linked) throw apiError(403, "Not a member of this team");
 }
 
+/** Stops a caller who has no place in an event: in its team, or with a child called up to it. */
+export function requireEventAccess(caller: Caller, event: { id: string; team_id: string }): void {
+  if (!caller.callUps.some((call) => call.eventId === event.id)) requireTeamAccess(caller, event.team_id);
+}
+
+/** What to read for these teams: their own events, and those that the caller's children in them are called up to. */
+export function eventsOf(caller: Caller, teamIds: string[]): string {
+  const mine = new Set(caller.players.filter((player) => teamIds.includes(player.teamId)).map((player) => player.id));
+  const called = [...new Set(caller.callUps.filter((call) => mine.has(call.playerId)).map((call) => call.eventId))];
+  return [`team_id.in.(${teamIds.join(",")})`, ...(called.length > 0 ? [`id.in.(${called.join(",")})`] : [])].join(",");
+}
+
 export async function scoresVisible(supabase: Db, caller: Caller, teamId: string): Promise<boolean> {
   const roles = caller.teamRoles.get(teamId) ?? [];
-  const linked = caller.players.filter((player) => player.teamId === teamId);
+  const linked = linkedTo(caller, teamId);
   const viewer = {
     staff: caller.isAdmin || roles.some(isStaffRole),
     parent: roles.includes("team_parent") || roles.includes("parent") || linked.some((player) => player.relationship !== "self"),
@@ -128,9 +155,12 @@ export async function scoresVisible(supabase: Db, caller: Caller, teamId: string
   });
 }
 
+/** The caller's players in a team, or called up to it. */
+const linkedTo = (caller: Caller, teamId: string) => caller.players.filter((player) => player.teamId === teamId || caller.callUps.some((call) => call.playerId === player.id && call.teamId === teamId));
+
 function viewerOf(caller: Caller, teamId: string) {
   const roles = caller.teamRoles.get(teamId) ?? [];
-  const linked = caller.players.filter((player) => player.teamId === teamId);
+  const linked = linkedTo(caller, teamId);
   return {
     staff: caller.isAdmin || roles.some(isStaffRole),
     parent: roles.includes("team_parent") || roles.includes("parent") || linked.some((player) => player.relationship !== "self"),
@@ -193,12 +223,12 @@ const clock = (time: string | null) => (time ? time.slice(0, 5) : null);
 const words = (text: string) => text.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase());
 const filled = (text: string | null) => (text && text.trim() !== "" ? text.trim() : null);
 
-/** Who the caller answers availability for in a team: each linked player there, and themselves when staff. */
-export function replySubjects(caller: Caller, teamId: string) {
+/** Who the caller answers availability for in an event: each linked player in its team or called up to it, and themselves when on its staff. */
+export function replySubjects(caller: Caller, teamId: string, eventId: string) {
   const subjects = caller.players
-    .filter((player) => player.teamId === teamId)
+    .filter((player) => player.teamId === teamId || caller.callUps.some((call) => call.playerId === player.id && call.eventId === eventId))
     .map((player) => ({ key: `player:${player.id}`, playerId: player.id as string | null, name: player.name }));
-  if (isTeamStaff(caller, teamId)) subjects.push({ key: "staff", playerId: null, name: "" });
+  if (isTeamStaff(caller, teamId) && !caller.throughAcademy.has(teamId)) subjects.push({ key: "staff", playerId: null, name: "" });
   return subjects;
 }
 
@@ -239,8 +269,9 @@ export function toFixture(event: EventRow, caller: Caller, replies: Map<string, 
     place: filled(event.location),
     kit: match && filled(event.kit_selection) ? `${words(event.kit_selection ?? "")} kit` : null,
     notes: eventNotes(event.description, event.notes),
-    replies: replySubjects(caller, event.team_id).map((subject) => ({ ...subject, going: replies.get(`${event.id}|${subject.key}`) ?? null })),
+    replies: replySubjects(caller, event.team_id, event.id).map((subject) => ({ ...subject, going: replies.get(`${event.id}|${subject.key}`) ?? null })),
     scores,
+    squad: caller.callUps.find((call) => call.eventId === event.id)?.teamName ?? null,
   };
 }
 

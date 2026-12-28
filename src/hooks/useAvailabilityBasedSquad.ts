@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { type Answer, loadAnswers, withAnswers } from '@/lib/event-availability';
+import { squadFor } from '@/lib/squad';
 import { useSquadStateRecovery } from './useSquadStateRecovery';
 
 export interface AvailablePlayer {
@@ -15,6 +16,8 @@ export interface AvailablePlayer {
   isAssignedToSquad: boolean;
   squadRole?: 'player' | 'captain' | 'vice_captain';
   photo_url?: string;
+  /** The main squad of someone called up from another one. */
+  fromTeam?: string;
 }
 
 export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, currentTeamIndex?: number, repliesVersion = 0) => {
@@ -43,6 +46,7 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
       // If eventId is provided, only load players who were invited to the event
       let teamPlayersData;
       let playersError;
+      const squad = await squadFor(supabase, teamId, eventId);
       
       if (eventId) {
         // Single query for all invitations (any type) visible to this user under RLS
@@ -66,7 +70,7 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
           const result = await supabase
             .from('players')
             .select('id, name, squad_number, type, photo_url')
-            .in('id', invitedPlayerIds)
+            .in('id', [...new Set([...invitedPlayerIds, ...squad.from.keys()])])
             .eq('status', 'active')
             .order('squad_number');
 
@@ -79,8 +83,7 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
           const result = await supabase
             .from('players')
             .select('id, name, squad_number, type, photo_url')
-            .eq('team_id', teamId)
-            .eq('status', 'active')
+            .in('id', squad.pickable)
             .order('squad_number');
 
           teamPlayersData = result.data;
@@ -120,7 +123,8 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
         availabilityStatus: 'pending' as 'available' | 'unavailable' | 'pending',
         isAssignedToSquad: false,
         squadRole: 'player' as 'player' | 'captain' | 'vice_captain',
-        ...(player.photo_url ? { photo_url: player.photo_url } : {})
+        ...(player.photo_url ? { photo_url: player.photo_url } : {}),
+        ...(squad.from.has(player.id) ? { fromTeam: squad.from.get(player.id)! } : {})
       }));
 
       // Get availability data if eventId is provided

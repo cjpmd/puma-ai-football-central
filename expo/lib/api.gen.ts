@@ -1775,6 +1775,7 @@ export interface GetFamilyOutput {
       scored: number;
       conceded: number;
     }[];
+    squad: string | null;
   }[];
   recent: {
     id: string;
@@ -1802,6 +1803,7 @@ export interface GetFamilyOutput {
       scored: number;
       conceded: number;
     }[];
+    squad: string | null;
   }[];
 }
 /** Every player linked to the caller's account together, whichever clubs and teams they are in: what is coming up with each one's reply, recent results, and what a player in an academy has waiting. Includes the teams the caller helps run */
@@ -1839,6 +1841,7 @@ export interface GetFixtureOutput {
       scored: number;
       conceded: number;
     }[];
+    squad: string | null;
   };
   squadReplies: {
     going: number;
@@ -2994,6 +2997,7 @@ export interface ListCalendarOutput {
       scored: number;
       conceded: number;
     }[];
+    squad: string | null;
   }[];
 }
 /** Every event a team has between two days, past or coming, with the caller's replies */
@@ -3105,6 +3109,7 @@ export interface ListFixturesOutput {
       scored: number;
       conceded: number;
     }[];
+    squad: string | null;
   }[];
   recent: {
     id: string;
@@ -3132,6 +3137,7 @@ export interface ListFixturesOutput {
       scored: number;
       conceded: number;
     }[];
+    squad: string | null;
   }[];
 }
 /** A team's coming events with the caller's availability replies, and its recent matches */
@@ -3181,6 +3187,7 @@ export interface ListPastEventsOutput {
       scored: number;
       conceded: number;
     }[];
+    squad: string | null;
   }[];
   more: boolean;
 }

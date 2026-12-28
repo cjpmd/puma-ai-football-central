@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
-import { isTeamStaff, loadCaller } from "@/lib/phone-data.server";
+import { isTeamStaff, loadCaller, replySubjects } from "@/lib/phone-data.server";
 import { availabilityStatus, isAccountReplyClash } from "@/lib/phone-rules";
 
 export const Route = createFileRoute("/api/public/availability")({
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/public/availability")({
 
           if (input.playerId) {
             const player = caller.players.find((linked) => linked.id === input.playerId);
-            if (!player || player.teamId !== event.data.team_id) throw apiError(403, "This player is not linked to your account for this team");
+            if (!player || !replySubjects(caller, event.data.team_id, event.data.id).some((subject) => subject.playerId === player.id)) throw apiError(403, "This player is not linked to your account for this team");
 
             // One shared reply per player and event, so every account linked to the player sees the same answer.
             const existing = await supabase

@@ -131,6 +131,7 @@ export default function StaffManagementMobile() {
           role,
           profiles:user_id(id, name, email)
         `)
+        .eq('through_academy', false)
         .eq('team_id', teamId);
       
       if (error) throw error;

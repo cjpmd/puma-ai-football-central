@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { GuestPlayers } from '@/components/academy/CallUp';
 import { Empty, Loaded, PageTitle, Panel, Sheet, Tag, useSave } from '@/components/academy/parts';
 import { Itinerary, TripFacts } from '@/components/trips/Itinerary';
 import { Reply } from '@/components/trips/Reply';
@@ -121,6 +122,7 @@ function StaffView({ trip, squad }: { trip: TripPlan; squad: { playerId: string;
   const [untold, setUntold] = useState(false);
   const { save, saving } = useSave();
   const { toast } = useToast();
+  const client = useQueryClient();
   const close = () => setSheet(null);
   const saved = (told: boolean) => () => {
     close();
@@ -169,7 +171,12 @@ function StaffView({ trip, squad }: { trip: TripPlan; squad: { playerId: string;
           <TripFacts trip={trip} onEdit={() => setSheet({ kind: 'plan' })} />
           <Itinerary trip={trip} onAdd={(day) => setSheet({ kind: 'item', item: null, day })} onEdit={(item) => setSheet({ kind: 'item', item, day: item.day })} />
         </>
-      ) : tab === 'people' ? <People trip={trip} open={setSheet} /> : <Counts trip={trip} open={setSheet} />}
+      ) : tab === 'people' ? (
+        <>
+          {trip.status !== 'cancelled' && !over ? <GuestPlayers event={{ occasion: { tripId: trip.id }, title: trip.name, teamId: trip.teamId, date: trip.startsOn, type: 'trip', startTime: null, endTime: null }} onChanged={() => void client.invalidateQueries({ queryKey: ['trips'] })} /> : null}
+          <People trip={trip} open={setSheet} />
+        </>
+      ) : <Counts trip={trip} open={setSheet} />}
       <div className="flex flex-wrap gap-2">
         <Link to={`/trips/${trip.id}/pack`} className="inline-flex min-h-11 items-center rounded-md bg-secondary px-4 text-sm font-medium text-secondary-foreground">Trip pack to print</Link>
         {trip.status === 'shared' && !over ? <Button variant="ghost" className="min-h-11 text-destructive" onClick={() => setSheet({ kind: 'cancel' })}>Cancel this trip</Button> : null}
@@ -202,7 +209,7 @@ export function useTrip(id: string) {
     queryKey: ['trips', id, user?.id],
     queryFn: async () => {
       const trip = await loadTrip(supabase, id);
-      const squad = trip.runs ? await loadTripSquad(supabase, trip.teamId) : [];
+      const squad = trip.runs ? await loadTripSquad(supabase, trip.teamId, trip.id) : [];
       setSquads(squad.map((player) => ({ id: player.playerId, name: player.name, team_id: trip.teamId })));
       return { trip, squad };
     },

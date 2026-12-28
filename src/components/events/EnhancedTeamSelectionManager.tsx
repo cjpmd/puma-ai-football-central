@@ -17,6 +17,8 @@ import { MatchDayPackView } from './MatchDayPackView';
 import { TrainingPlanEditor, TrainingPlanEditorHandle } from './TrainingPlanEditor';
 import { SquadPlayer, FormationPeriod, TeamSelectionState } from '@/types/teamSelection';
 import { DatabaseEvent } from '@/types/event';
+import { GuestPlayers } from '@/components/academy/CallUp';
+import { eventName } from '@/lib/academy/squads';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -154,6 +156,8 @@ export const EnhancedTeamSelectionManager: React.FC<EnhancedTeamSelectionManager
   const [showMatchDayPack, setShowMatchDayPack] = useState(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [repliesVersion, setRepliesVersion] = useState(0);
+  // Goes up when somebody is called up from another squad, so the squad is read again.
+  const [guestsVersion, setGuestsVersion] = useState(0);
   const [staffLinksRefresh, setStaffLinksRefresh] = useState(0);
   const [hasAutoSyncedFormation, setHasAutoSyncedFormation] = useState(false);
   const [showAIBuilder, setShowAIBuilder] = useState(false);
@@ -1282,8 +1286,13 @@ return (
                     <Loader2 className="h-8 w-8 animate-spin text-white/60" />
                   </div>
                 ) : currentTeam ? (
+                  <div className="space-y-3">
+                  <GuestPlayers
+                    event={{ occasion: { eventId: event.id }, title: eventName({ type: event.event_type, title: event.title, opponent: event.opponent ?? null }), teamId, date: event.date.slice(0, 10), type: event.event_type, startTime: event.start_time?.slice(0, 5) ?? null, endTime: event.end_time?.slice(0, 5) ?? null }}
+                    onChanged={() => setGuestsVersion((version) => version + 1)}
+                  />
                   <AvailabilityDrivenSquadManagement
-                    key={`team-${currentTeamIndex}`}
+                    key={`team-${currentTeamIndex}-${guestsVersion}`}
                     teamId={teamId}
                     eventId={event.id}
                     {...(currentTeam.globalCaptainId !== undefined ? { globalCaptainId: currentTeam.globalCaptainId } : {})}
@@ -1297,6 +1306,7 @@ return (
                     eventType={event.event_type}
                     repliesVersion={repliesVersion}
                   />
+                  </div>
                 ) : null}
               </TabsContent>
 

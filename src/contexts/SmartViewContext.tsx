@@ -107,8 +107,9 @@ export const SmartViewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setAvailableViews(views);
     setPrimaryRole(primary);
     
-    // Only auto-set view if user hasn't manually chosen one and current view is invalid
-    if (!hasManuallySetView && !views.includes(currentView)) {
+    // Until they choose one, the view follows their highest role. Roles arrive one after another, so someone who runs a
+    // club must not stay on whichever of their other roles was read first.
+    if (!hasManuallySetView && views.length > 0 && currentView !== primary) {
       setCurrentView(primary);
       logger.log('Auto-set current view to:', primary);
     }

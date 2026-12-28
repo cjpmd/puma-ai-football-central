@@ -83,12 +83,13 @@ export interface AcademyAccess {
 }
 
 export type Area =
-  | 'overview' | 'meeting' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
+  | 'overview' | 'meeting' | 'teams' | 'fixtures' | 'callups' | 'yearmove' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
   | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'coaches' | 'standards' | 'settings';
 
-/** Nineteen tabs in a row is a wall, so areas sit in six groups. */
+/** Twenty-three tabs in a row is a wall, so areas sit in seven groups. */
 export const areaGroups: { label: string; areas: Area[] }[] = [
   { label: 'Today', areas: ['overview', 'meeting'] },
+  { label: 'Teams', areas: ['teams', 'fixtures', 'callups', 'yearmove'] },
   { label: 'Development', areas: ['players', 'playing', 'video', 'mind', 'school'] },
   { label: 'Body', areas: ['growth', 'late', 'tests', 'injuries', 'food'] },
   { label: 'Pathway', areas: ['season', 'steps', 'recruitment'] },
@@ -99,6 +100,10 @@ export const areaGroups: { label: string; areas: Area[] }[] = [
 export const areaLabel: Record<Area, string> = {
   overview: 'Overview',
   meeting: 'Staff meeting',
+  teams: 'Teams',
+  fixtures: 'Fixtures',
+  callups: 'Call-ups',
+  yearmove: 'End of year',
   players: 'Players',
   playing: 'Playing time',
   video: 'Video',
@@ -124,6 +129,10 @@ export function areasFor(access: AcademyAccess): Area[] {
   const open: Record<Area, boolean> = {
     overview: true,
     meeting: coach || physio || officer || education || psychologist,
+    teams: coach || physio || officer || education || psychologist,
+    fixtures: coach || physio || officer || education || psychologist || access.nutritionist,
+    callups: coach,
+    yearmove: access.leads,
     players: coach || physio || officer,
     playing: coach || physio || analyst,
     video: coach || analyst,
@@ -234,6 +243,19 @@ const PROBLEMS: Record<string, string> = {
   academy_open_sessions_counts: "The numbers don't add up. Check how many came.",
   academy_open_sessions_ages: 'The oldest age needs to be the same as or above the youngest.',
   squad_not_in_club: 'That team belongs to another club.',
+  academy_team_details: 'Give the team a name, an age group and how many play a side.',
+  academy_team_name_taken: 'Your academy already has a team with that name.',
+  fixture_details: 'Each fixture needs a day and an opponent or a name. Check that nothing is too long.',
+  call_up_own_squad: 'That is already their main squad.',
+  call_up_other_academy: 'Only players and squads of the same academy can be shared.',
+  call_up_past: 'That day has gone.',
+  call_up_play_down: "They are too old for this squad's age group, so they can't play until playing down is approved. Record the approval in Growth and load.",
+  call_up_answered: 'Somebody has already answered this one.',
+  call_up_played: 'They have minutes recorded in this match, so the call-up stays.',
+  year_move_day: 'Choose today or a day in the next year.',
+  year_move_closed: 'This has already happened, or was cancelled. Look at it again.',
+  year_move_squad: 'Choose one of the academy\'s squads.',
+  year_move_undecided: 'Somebody still needs a decision. New players may have joined since you started.',
   already_has_academy: 'This club already has an academy.',
   reference_needed: 'Add the reference first.',
   no_account: 'Nobody has an account with that email. Ask them to sign up first, then add them here.',

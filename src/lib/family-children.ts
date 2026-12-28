@@ -41,6 +41,8 @@ export function childrenOf(records: FamilyRecord[], joined: Joined[]): FamilyChi
 
 interface Timed {
   id: string;
+  /** Two squads can want one child, who is called up to the second. */
+  teamId?: string;
   title: string;
   isMatch: boolean;
   date: string;
@@ -69,8 +71,8 @@ export interface Clash {
 export function clashesFor(children: FamilyChild[], events: Timed[]): Clash[] {
   const found: Clash[] = [];
   for (const child of children) {
-    if (child.playerIds.length < 2) continue;
     const theirs = events.filter((event) => event.replies.some((reply) => reply.playerId !== null && child.playerIds.includes(reply.playerId) && reply.going !== false));
+    if (child.playerIds.length < 2 && new Set(theirs.map((event) => event.teamId)).size < 2) continue;
     for (const event of theirs) {
       const here = span(event);
       for (const other of theirs) {

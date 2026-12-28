@@ -50,8 +50,9 @@ function QuickReply({ fixture, reply, named }: { fixture: Fixture; reply: Reply;
 }
 
 /** A coming event on its own card: its day, a bar that shows where the replies stand, and the replies themselves. */
-export function EventCard({ fixture, team = null, note = null }: { fixture: Fixture; /** Something to know before replying. */ note?: string | null; /** Named where several teams are listed together. */ team?: string | null }) {
+export function EventCard({ fixture, team: ownTeam = null, note = null }: { fixture: Fixture; /** Something to know before replying. */ note?: string | null; /** Named where several teams are listed together. */ team?: string | null }) {
   const { now } = useClub();
+  const team = fixture.squad ? `Called up to ${fixture.squad}` : ownTeam;
   const start = fixtureStart(fixture);
   const title = fixtureHeadline(fixture);
   const replies = fixture.replies;

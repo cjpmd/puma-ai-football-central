@@ -261,7 +261,7 @@ export const eventsService = {
             : Promise.resolve({ data: [], error: null }),
           needStaff
             // @ts-ignore - Supabase type inference causes excessive depth
-            ? (supabase.from('user_teams').select('user_id, role').eq('team_id', teamId)
+            ? (supabase.from('user_teams').select('user_id, role').eq('team_id', teamId).eq('through_academy', false)
                 .in('role', ['team_manager', 'team_assistant_manager', 'team_coach', 'manager', 'coach', 'staff', 'helper', 'team_helper']) as Promise<any>)
             : Promise.resolve({ data: [], error: null }),
         ]);

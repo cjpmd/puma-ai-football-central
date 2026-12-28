@@ -122,7 +122,7 @@ export function Sheet({ title, detail, onClose, children }: { title: string; det
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+        <DialogHeader className="px-9 sm:pl-0">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className={detail ? '' : 'sr-only'}>{detail ?? title}</DialogDescription>
         </DialogHeader>

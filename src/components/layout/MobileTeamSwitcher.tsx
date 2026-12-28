@@ -1,3 +1,4 @@
+import { AcademyMark } from '@/components/academy/AcademyTeams';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -91,7 +92,7 @@ export function MobileTeamSwitcher({ isOpen, onClose }: MobileTeamSwitcherProps)
                   </div>
                 )}
                 <div className="flex-1 text-left">
-                  <div className="font-semibold">{team.name}</div>
+                  <div className="flex items-center gap-2 font-semibold">{team.name}<AcademyMark teamId={team.id} /></div>
                   {team.ageGroup && (
                     <div className="text-sm text-white/60">{team.ageGroup}</div>
                   )}

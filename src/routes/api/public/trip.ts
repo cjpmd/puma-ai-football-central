@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/public/trip")({
             if ((error as { code?: string }).code === "42501") throw apiError(404, "This trip isn't there, or isn't shared with you");
             throw error;
           }
-          const [nameOf, squad] = await Promise.all([playerNames(supabase, [trip.teamId]), trip.runs ? loadTripSquad(supabase, trip.teamId) : []]);
+          const [nameOf, squad] = await Promise.all([playerNames(supabase, [trip.teamId]), trip.runs ? loadTripSquad(supabase, trip.teamId, trip.id) : []]);
           const named = <T extends { playerId: string; name: string }>(person: T): T => ({ ...person, name: nameOf({ id: person.playerId, name: person.name, team_id: trip.teamId }) });
           return { trip: { ...trip, own: trip.own.map(named), people: trip.people?.map(named) ?? null }, gaps: trip.runs ? tripGaps(trip) : [], squad: squad.map(named) };
         },

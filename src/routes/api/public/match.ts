@@ -5,6 +5,7 @@ import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-rou
 import { Match } from "@/lib/api-schemas/match";
 import { loadMatch, loadMatchEvent, refreshAfterMatchEvent } from "@/lib/phone-match.server";
 import { cardToRecord, MATCH_EVENT_TYPES } from "@/lib/phone-rules";
+import { squadFor } from "@/lib/squad";
 
 // The database lets a team's listed staff record match events; anyone else is told so in words.
 const refused = (error: { code?: string } | null) => error?.code === "42501";
@@ -37,7 +38,8 @@ export const Route = createFileRoute("/api/public/match")({
           if (input.type === "substitution" && !input.playerOnId) throw apiError(400, "Choose who is coming on");
 
           const ids = input.playerOnId ? [input.playerId, input.playerOnId] : [input.playerId];
-          const players = await supabase.from("players").select("id, name").eq("team_id", event.team_id).in("id", ids);
+          const squad = new Set((await squadFor(supabase, event.team_id, input.eventId)).all);
+          const players = await supabase.from("players").select("id, name").in("id", ids.filter((id) => squad.has(id)));
           if (players.error) throw players.error;
           if (players.data.length !== ids.length) throw apiError(400, "That player is not in this team");
 

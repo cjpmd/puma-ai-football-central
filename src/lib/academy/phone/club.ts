@@ -219,10 +219,6 @@ async function settings(phone: Phone): Promise<Screen> {
         (signed || academy[key]) && press(academy[key] ? 'Switch off' : 'Switch on', 'switch_feature', { key, ...(academy[key] ? {} : { on: 'yes' }) }, { confirm: academy[key] ? `Switch off ${label.toLowerCase()}?` : `Does the signed assessment cover ${label.toLowerCase()}?` }),
       ] })),
     ], { note: 'These hold sensitive information about children. The club needs a signed data protection impact assessment that covers each one before it is switched on.' }),
-    section('Squads', teams.map((team) => {
-      const inside = squadIds.includes(team.id);
-      return row(team.id, team.name, { lines: [team.age_group], tags: [inside && tag('In the academy', 'good')], buttons: [press(inside ? 'Take out' : 'Add', 'set_squad', { team: team.id, ...(inside ? {} : { on: 'yes' }) }, inside ? { confirm: `Take ${team.name} out of the academy? Academy staff will no longer reach its players.`, tone: 'danger' } : {})] });
-    }), { empty: 'The club has no teams yet.', note: 'Academy staff reach players only through the squads chosen here.' }),
     section('People', staff.map((person) => row(person.membership_id, person.person_name, {
       lines: [person.person_email, words(roleLabel[person.role] ?? person.role, (person.team_ids as string[] | null)?.length ? teams.filter((team) => person.team_ids.includes(team.id)).map((team) => team.name).join(', ') : 'every squad', (person.ends_on as string | null) && `until ${dayText(person.ends_on, true)}`)],
       buttons: [press('Remove', 'remove_person', { id: person.membership_id }, { confirm: `Remove ${person.person_name} as ${(roleLabel[person.role] ?? person.role).toLowerCase()}?`, tone: 'danger' })],

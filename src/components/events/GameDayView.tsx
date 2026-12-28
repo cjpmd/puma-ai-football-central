@@ -10,6 +10,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { squadFor } from '@/lib/squad';
 import { useOfflineAwareQuery } from '@/hooks/useOfflineAwareQuery';
 import { staleLabel } from '@/lib/offlineCache';
 import { Button } from '@/components/ui/button';
@@ -100,13 +101,13 @@ export const GameDayView: React.FC = () => {
 
   // Fetch players for enriching player data
   const { data: players } = useQuery({
-    queryKey: ['team-players', event?.team_id],
+    queryKey: ['team-players', event?.team_id, eventId],
     enabled: !!event?.team_id,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('players')
         .select('id, name, squad_number')
-        .eq('team_id', event!.team_id);
+        .in('id', (await squadFor(supabase, event!.team_id, eventId)).all);
       if (error) throw error;
       return data || [];
     }

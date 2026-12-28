@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { Fixture } from "@/lib/api-schemas/phone";
-import { dayFromToday, EVENT_COLUMNS, loadCaller, loadReplies, requireTeamAccess, scoresVisible, toFixture, type EventRow } from "@/lib/phone-data.server";
+import { dayFromToday, EVENT_COLUMNS, eventsOf, loadCaller, loadReplies, requireTeamAccess, scoresVisible, toFixture, type EventRow } from "@/lib/phone-data.server";
 
 const PAGE = 30;
 
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/public/fixtures-past")({
             supabase
               .from("events")
               .select(EVENT_COLUMNS)
-              .eq("team_id", input.teamId)
+              .or(eventsOf(caller, [input.teamId]))
               .lte("date", dayFromToday(0))
               .order("date", { ascending: false })
               .order("start_time", { ascending: false })

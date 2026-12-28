@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { isTeamStaff, loadCaller, requireTeamAccess, requireTeamStaff } from "@/lib/phone-data.server";
+import { isTeamStaff, loadCaller, requireEventAccess, requireTeamStaff } from "@/lib/phone-data.server";
 import { sessionPlanProblem } from "@/lib/phone-rules";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
@@ -26,7 +26,7 @@ async function loadPlan(supabase: Db, userId: string, eventId: string, staffOnly
   if (!event.data) throw apiError(404, "Event not found");
   const caller = await loadCaller(supabase, userId);
   if (staffOnly) requireTeamStaff(caller, event.data.team_id);
-  else requireTeamAccess(caller, event.data.team_id);
+  else requireEventAccess(caller, event.data);
   const session = await supabase.from("training_sessions").select("id, session_objectives, session_intensity").eq("event_id", eventId).order("created_at").limit(1).maybeSingle();
   if (session.error) throw session.error;
   return { event: event.data, session: session.data, canEdit: caller.isAdmin || isTeamStaff(caller, event.data.team_id) };

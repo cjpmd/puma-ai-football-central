@@ -24,6 +24,9 @@ import { startingFormation } from '@/utils/formationUtils';
 import { supabase } from '@/integrations/supabase/client';
 import { useRunsTeam } from '@/components/training/useTrainingPlayers';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCallUps } from '@/hooks/useCallUps';
+import { teamsOrCallUps } from '@/lib/squad';
+import { CallUpNote } from '@/components/events/CallUpNote';
 import { useClubContext } from '@/contexts/ClubContext';
 import { useTeamContext } from '@/contexts/TeamContext';
 import { EnhancedTeamSelectionManager } from '@/components/events/EnhancedTeamSelectionManager';
@@ -277,6 +280,8 @@ export default function CalendarEventsMobile() {
   const { toast } = useToast();
   const { user, profile, teams: authTeams, allTeams } = useAuth();
   const runsTeam = useRunsTeam();
+  const { callUps, ready: callUpsReady } = useCallUps();
+  const inCalendar = (teamIds: string[]) => teamsOrCallUps(teamIds, callUps.filter((call) => teamIds.includes(call.playerTeamId)));
   const { filteredTeams: teams } = useClubContext();
   const { currentTeam, viewMode, availableTeams } = useTeamContext();
   const { hasPermission } = useAuthorization();
@@ -325,8 +330,8 @@ export default function CalendarEventsMobile() {
       }
     }
 
-    loadEvents();
-  }, [currentTeam, viewMode, availableTeams, dateRange]);
+    if (callUpsReady) loadEvents();
+  }, [currentTeam, viewMode, availableTeams, dateRange, callUps, callUpsReady]);
 
   // Widen the loaded range when the user pages the mini calendar outside it
   useEffect(() => {
@@ -364,7 +369,7 @@ export default function CalendarEventsMobile() {
           'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
           'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
         )
-        .in('team_id', teamIds)
+        .or(inCalendar(teamIds))
         .eq('date', dayKey);
 
       if (error || cancelled || !data?.length) return;
@@ -514,7 +519,7 @@ export default function CalendarEventsMobile() {
             'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
             'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
           )
-          .in('team_id', teamIds)
+          .or(inCalendar(teamIds))
           .gte('date', startDateStr)
           .lte('date', endDateStr)
           .order('date', { ascending: false })
@@ -540,7 +545,7 @@ export default function CalendarEventsMobile() {
         everyAnswer((from, to) => supabase
           .from('events')
           .select('date, event_type')
-          .in('team_id', teamIds)
+          .or(inCalendar(teamIds))
           .gte('date', startDateStr)
           .lte('date', endDateStr)
           .order('id')
@@ -611,7 +616,7 @@ export default function CalendarEventsMobile() {
           'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
           'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
         )
-        .in('team_id', teamIds)
+        .or(inCalendar(teamIds))
         .gte('date', startDateStr)
         .lte('date', endDateStr)
         .order('date', { ascending: false })
@@ -1310,6 +1315,7 @@ export default function CalendarEventsMobile() {
                             <p className="text-xs text-white/55 truncate">
                               {team?.name}
                             </p>
+                            <CallUpNote eventId={event.id} className="text-white" />
                             
                             {/* Scores for completed matches - respect privacy settings */}
                             {completed && teamScores.length > 0 && shouldShowScoresForEvent(event) && (

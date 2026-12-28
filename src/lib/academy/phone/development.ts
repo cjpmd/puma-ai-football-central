@@ -5,6 +5,7 @@ import type { Action, StaffMember } from '../db/growing';
 import { clipLink, clipSeconds, clipTime, goingLabel, helpedLabel, hoursText, kindLabel, milestoneLabel, mindSkill, mindSkills, moments, momentsLabel, positionLabel, positions, practiceKinds, tooMuch, usualFootball, weekTo, type Going, type Helped, type MindSkill } from '../growing';
 import { bandLabel, quarterStart, summarise } from '../growth';
 import { addDays, audienceLabel, cornerLabel, CORNERS, dayText, GOAL_STATUSES, goalStatusLabel, reviewState, seasonOf, type Corner, type GoalStatus, type NoteAudience } from '../rules';
+import { eventName, isPlaying } from '../squads';
 import { thingsToDo } from '../today';
 import { act, amount, count, dayAsked, id, ids, inSquad, nameIn, onePlayer, oneOf, people, perhaps, perhapsAmount, perhapsOneOf, perhapsTime, refuse, said, ticked, type Act, type Named, type Phone } from './kit';
 import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, visit, words, type Button, type Row, type Screen, type ScreenName } from './screen';
@@ -21,7 +22,7 @@ async function overview(phone: Phone): Promise<Screen> {
   const players = seesPlayers ? await phone.players() : [];
   const everyone = players.map((player) => player.id);
   const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
-  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures] = await Promise.all([
+  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps] = await Promise.all([
     seesReviews ? db.loadReviews(everyone) : [],
     seesGrowth ? db.loadGrowth(academy.id) : [],
     seesGrowth ? db.loadPlayDowns(everyone) : [],
@@ -39,9 +40,10 @@ async function overview(phone: Phone): Promise<Screen> {
     access.leads ? db.loadPathway(everyone, nextSeason(today)) : [],
     db.loadOpenActions(everyone),
     access.coach ? db.loadFutures(everyone) : [],
-    access.coach ? db.loadFixtures(teams.map(([team]) => team), today, addDays(today, 21)) : [],
+    access.coach ? db.loadCalendar(academy.id, today, addDays(today, 21)).then((events) => events.filter((event) => isPlaying(event.type))) : [],
+    access.coach ? db.loadCallUps(academy.id) : [],
   ]);
-  const todo = thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures });
+  const todo = thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length });
   const due = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
   const measured = new Set(growth.filter((entry) => entry.measured_on >= quarterStart(today)).map((entry) => entry.player_id));
   return screen(todo.length === 0 ? 'Nothing needs you today' : todo.length === 1 ? 'One thing needs you' : `${todo.length} things need you`, [
@@ -60,10 +62,10 @@ async function overview(phone: Phone): Promise<Screen> {
           seesGrowth && `Measured this quarter: ${done} of ${squad.length}`,
         ],
       });
-    }), { empty: access.head ? 'No squads yet. Choose them in Settings.' : 'No players are in your squads yet.' }),
-    access.coach && section('Matches in the next three weeks', fixtures.map((event) => row(event.id, event.opponent ? `v ${event.opponent}` : event.title, {
-      lines: [words(teams.find(([team]) => team === event.team_id)?.[1], dayText(event.date), event.start_time?.slice(0, 5)), event.location],
-    })), { empty: 'No matches are in the calendar.' }),
+    }), { empty: access.head ? 'No squads yet. Add them in Teams.' : 'No players are in your squads yet.' }),
+    access.coach && section('Matches in the next three weeks', fixtures.map((event) => row(event.id, eventName(event), {
+      lines: [words(event.teamName, dayText(event.date), event.startTime), event.place],
+    })), { empty: 'No matches are in the calendar.', buttons: [go('Fixtures', 'fixtures')] }),
   ]);
 }
 

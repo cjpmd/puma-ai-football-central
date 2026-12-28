@@ -8717,6 +8717,17 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "squad": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -8735,7 +8746,8 @@
                 "kit",
                 "notes",
                 "replies",
-                "scores"
+                "scores",
+                "squad"
               ],
               "additionalProperties": false
             }
@@ -8919,6 +8931,17 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "squad": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -8937,7 +8960,8 @@
                 "kit",
                 "notes",
                 "replies",
-                "scores"
+                "scores",
+                "squad"
               ],
               "additionalProperties": false
             }
@@ -9157,6 +9181,17 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "squad": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -9175,7 +9210,8 @@
               "kit",
               "notes",
               "replies",
-              "scores"
+              "scores",
+              "squad"
             ],
             "additionalProperties": false
           },
@@ -15180,6 +15216,17 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "squad": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -15198,7 +15245,8 @@
                 "kit",
                 "notes",
                 "replies",
-                "scores"
+                "scores",
+                "squad"
               ],
               "additionalProperties": false
             }
@@ -15798,6 +15846,17 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "squad": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -15816,7 +15875,8 @@
                 "kit",
                 "notes",
                 "replies",
-                "scores"
+                "scores",
+                "squad"
               ],
               "additionalProperties": false
             }
@@ -16000,6 +16060,17 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "squad": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -16018,7 +16089,8 @@
                 "kit",
                 "notes",
                 "replies",
-                "scores"
+                "scores",
+                "squad"
               ],
               "additionalProperties": false
             }
@@ -16279,6 +16351,17 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "squad": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -16297,7 +16380,8 @@
                 "kit",
                 "notes",
                 "replies",
-                "scores"
+                "scores",
+                "squad"
               ],
               "additionalProperties": false
             }
@@ -20965,55 +21049,59 @@
     "src/lib/academy/alert.ts": "sha256:4ae1e401aaf2d3d66ffad4bb2c70fc3555b8e1437c0c5e9396142a06c558d942",
     "src/lib/academy/care.ts": "sha256:0a1451b0ccf564d911490f893d6fc97295351005551cffeeaf2eedc468ad6c14",
     "src/lib/academy/db/care.ts": "sha256:f558726182525d5cf563cb4c10ce7ed767d572093996e4c31d0829bc64890286",
-    "src/lib/academy/db/core.ts": "sha256:9d6ea4e5d79a13b71d953338205e9fc68702a12e832a17ed1fdee1d561c9d715",
+    "src/lib/academy/db/core.ts": "sha256:adaf93b7e2f374433fe0155d4947b4dd654357b38f353ad3473b8a043e09626e",
     "src/lib/academy/db/growing.ts": "sha256:663d0dd497e3d89850ba6662bf6221cce9f42d1d684d8f6ae3c1f03787139c5e",
     "src/lib/academy/db/scouting.ts": "sha256:556aa887dd01c97c7d1eec9702af33472db7c95e037a1ffb663b790afcc85bfe",
+    "src/lib/academy/db/squads.ts": "sha256:016ad680d13ce04368ce09137210d67a6ce45182a3a7970d5ea0d0d6616802a3",
     "src/lib/academy/draft.server.ts": "sha256:0520d4632ed21328002712929475ab13a4c25196b56a537bc83afb4a2d5e7333",
     "src/lib/academy/draft.ts": "sha256:4513ca32e0fe20b89970814282e5fe7e6a2f4128fe5bf89e09c2af9853e3df0e",
     "src/lib/academy/family.ts": "sha256:65a35d856a7eb3774ae9b8d25daf232d6f9c4f4f6093d109035b7d15bdf7c581",
     "src/lib/academy/growing.ts": "sha256:1e443f48fe6e60a95e8f724c63cf4295823552f59e2e2b06925e81d0d5764d7a",
     "src/lib/academy/growth.ts": "sha256:c5092924897b9e82f83f68cefb258355ef2e3242cc6f3bea05f5af60aa3d43e2",
     "src/lib/academy/phone/body.ts": "sha256:eac29f9dfdc9daa73b12db8e17a20562b78a2d5a52d9a9f308bc51a0b8b964cd",
-    "src/lib/academy/phone/club.ts": "sha256:59ea7613421545a87e048ca65a651b66dc05efe010bd74c2f861950ed32034c4",
-    "src/lib/academy/phone/development.ts": "sha256:18d166fbc79967cb408ace5ede296baaab54d51deb85bc15d35e08c6d54a5e78",
-    "src/lib/academy/phone/index.server.ts": "sha256:ab2baefb18d32e51363be999441ded24f10f4052ed0d8c67af7ea0f9bf225aaa",
-    "src/lib/academy/phone/kit.ts": "sha256:587f4f8100e2dab34e0496edce40312ab08130405f19c8c2b1c4e1dcc91afded",
+    "src/lib/academy/phone/club.ts": "sha256:46d66c23d950c7f6b3df7b4ee908df1bb41fe390f14448f80030cb6f277dc5da",
+    "src/lib/academy/phone/development.ts": "sha256:760a1885185fabba6a6772094d6dee438e69c16ccc03376bbf3f856935194f79",
+    "src/lib/academy/phone/index.server.ts": "sha256:889d99f948ecc2c028e755163e090571f63d69fe3f421a206125df5ab2539aff",
+    "src/lib/academy/phone/kit.ts": "sha256:c440414d96b4503b87edaa81005382e74556f9b32e2a8c7ee908d2c12365c435",
     "src/lib/academy/phone/scouting.ts": "sha256:bd47f03dccaca541a134debca0c0f5d67383583e7b6f50abb52a7dcd5e338791",
-    "src/lib/academy/phone/screen.ts": "sha256:e3dbcf4c7a16bfaa90fa87005cdef83684b01289f961d13f26000aca774a94df",
+    "src/lib/academy/phone/screen.ts": "sha256:228bcbeb3b2f73c7930217c071f8d3bb5882e9dc77856b7b4e8fb6453382e136",
+    "src/lib/academy/phone/squads.ts": "sha256:a4418191fe9df7a1910bce57f3ad189731a47252e62f985a9419fa46bd65e91f",
     "src/lib/academy/playDown.ts": "sha256:2701c5b6bb1267f64b1b82766c16dafa0c09c9adc52c01e636d287d91454d933",
-    "src/lib/academy/rules.ts": "sha256:8d683822513ad2556a9b663769e7cfbef80d48b27b9abda924bc6be8c239b2b8",
+    "src/lib/academy/rules.ts": "sha256:4902a0828a8e6a06713f59a6680c7793ece68cc382c6e62d0e362ed7ae84ad43",
     "src/lib/academy/scouting.ts": "sha256:f5eb52c1b2ddcdbd9113e5b821361c5ca081eafc028a8f8a6b117818b2736a9d",
+    "src/lib/academy/squads.ts": "sha256:2bbf705eaa1479ae006743b3aae06aa6267c02055bd8deb11841aafb7d5d000f",
     "src/lib/academy/standards.ts": "sha256:e7bf861f0e799eb9833acb6427bb5a2899c14d034b38f9e76492a02058da3f5c",
-    "src/lib/academy/today.ts": "sha256:7fb9621d9ae00667739e56c722d398ac191a4039364a3cf4cb5c0282309c14d6",
+    "src/lib/academy/today.ts": "sha256:7ebd847e6b6aacf3e6ca85a063da6f35ea5009da86d69ed0dfc01bdbe8718050",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/family.ts": "sha256:538baddca45a0b418110661f5e50da4eed14ade0957d42254cca3f0efb3bae81",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
-    "src/lib/api-schemas/phone.ts": "sha256:604b9633e8f484e139f4f99a280f95dbdc55272b5b6b452437233703a791125c",
+    "src/lib/api-schemas/phone.ts": "sha256:303491d023e83a8a89417decaaa0d1f610b9c7ff22bf6e719a7acc060942d146",
     "src/lib/api-schemas/session-care.ts": "sha256:6b254c4a374b34d2afb654d2256551cc00c1baa57ee05904b901d1b7040b3cad",
     "src/lib/drill-board-schema.ts": "sha256:e975b177c880006760a5276c706072da1c52547ecfebd5ed166c29246b6cbba5",
     "src/lib/drill-board.ts": "sha256:edfde5e69118e4890e32d5bdaa9d5628c8d1bca3a840261405c8b7f187d83734",
     "src/lib/drill-video.ts": "sha256:552821d06800eb5662d413a2b8bde3f292c30b0a9b893ad19f2dc9619a366516",
     "src/lib/event-alerts.ts": "sha256:179e96af65bdb823b38b7340b9026be5c9fe9b4210e5701d54a7260f1e6656d5",
     "src/lib/every-row.ts": "sha256:44db5c2a5c4189097c81a8c3752915e894380196d42d3938ea60aae0c912fd74",
-    "src/lib/family-children.ts": "sha256:35ca81186d39010461ec6c65d3d13dff1768ce90eb1f352b695bc7e99a8d60ce",
+    "src/lib/family-children.ts": "sha256:e87019792a17659659da2b6cdc9b8e9059d4182ba26991a5fed5612445d8fd7c",
     "src/lib/invitations.ts": "sha256:fed1f0065afe81fd0ef4a5f6a2ccbcf7f1a4357337201f791e2d526f81e36493",
     "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
     "src/lib/media-phone.server.ts": "sha256:06c6dd562b03114c12647389803b95a4ca188dbb7877ff03539c50a4b730d805",
     "src/lib/media.ts": "sha256:3fbb018d2651e0d26a43f1cdd1d4d086e0923ded9bb61369e8cec6b9409dfe8d",
     "src/lib/nations.ts": "sha256:20b14d28e3cf58eebd6a5015dfb8145e465178c44748a37574df3609d281efc6",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
-    "src/lib/phone-data.server.ts": "sha256:535c1cd563aaa58c1cf12602fc7e91f9f82a7fad88254966b8964cc346e81795",
-    "src/lib/phone-match.server.ts": "sha256:df0bcf39c99dcdeeb6855521ab88c63790f2e0e8ffaba8946d6a49734174b148",
+    "src/lib/phone-data.server.ts": "sha256:a0f61ccbeb22c57ac89291972885f412b3c2b1a8a4a49f6cfcf83fd13611b9ed",
+    "src/lib/phone-match.server.ts": "sha256:349cf8f1950584ee80e8fd1611fcb6dc38bac6214d6f321fb3b4ad50298fd648",
     "src/lib/phone-rules.ts": "sha256:9806a4a157cc8fa01542877f20296738ad4b1e00ed636a1a9889e96ff95f6c86",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
     "src/lib/privacy-policy.ts": "sha256:1da76ab398b3397959fbe04532f87f056d494de309b58c784c95f89a3f6768f3",
     "src/lib/session-care.ts": "sha256:794e02a1754ef383fb4a67056d6b06589940cb4f954581056d0df88dbf4fad8e",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
+    "src/lib/squad.ts": "sha256:f458f9e206b1c767ff8eb0846d6ae71869e995aea5392d681f386a844b19872e",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/tracker-file.ts": "sha256:df80e8d70dd8de9a3aa655dc7806bf9fde7844c888017cc835a72ade782031a5",
-    "src/lib/trips.ts": "sha256:b59e442df41cc45f344ee0b0ea684e9137153b5881d140998650d2e35b59f3cc",
+    "src/lib/trips.ts": "sha256:557ff6e76a3da906188c160cbf55cd469116c6d6a708a77469e421c60edc1545",
     "src/routes/api/public/academies.ts": "sha256:9a3395bca20420b4ba9156ed11b0d7b8d04729f5a587524581d52d327ea09621",
     "src/routes/api/public/academy-app.ts": "sha256:0775f4cc1b9d6ee77d88660be73bd0ce8d9af44390678ee6180d75a561ad75d8",
     "src/routes/api/public/academy-care.ts": "sha256:9c9e0d87995c07ed1aa24c53181de5ee9cc544a2b4f9e8cc182c81509e501a33",
@@ -21024,8 +21112,8 @@
     "src/routes/api/public/academy-squad.ts": "sha256:d1fa547c92bca4de22d0f7b9e13a329fb684aaf588b8efb723e5f7e0ad3ec548",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
     "src/routes/api/public/analytics.ts": "sha256:ce16df05be3bff8dad36ff6d441db1e942f7f37f50cc33be0e6daee0941e33a3",
-    "src/routes/api/public/availability.ts": "sha256:6607c01961889c71ab2344fc4d165794d30aea24a20e3473c33adbb3050908f2",
-    "src/routes/api/public/calendar.ts": "sha256:b6537826b2a21e098816f5f107d08914559f44ba89b86cc2f8f2ecf9fc9a39f7",
+    "src/routes/api/public/availability.ts": "sha256:e68af41f0e1f797d977c818b80edc51aa4cac94147672f7dbc13258a5a7cb207",
+    "src/routes/api/public/calendar.ts": "sha256:3f8fa2bc7f914fe6710ba2bc1c9b8a95bdf832a7623a437ea907090c97fbdef3",
     "src/routes/api/public/club-report.ts": "sha256:c4e4bfdd8e270824085d0a48b5fc508aa8ce15d18554b3d59026aab8dd6f90c7",
     "src/routes/api/public/club-setup.ts": "sha256:6631cf80574ca1902e9850128ca961ce23d89ce935440ebbcb53b5b19ce5856b",
     "src/routes/api/public/clubs.$id.ts": "sha256:8709392f2add465e6b9122a41d9fe8d11a95876d4c9539ce3bff80214900c801",
@@ -21034,18 +21122,18 @@
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:6da6b69c05e303782a437b920f52251e073d87af05f94912adac70579dba9a95",
     "src/routes/api/public/drills.ts": "sha256:5da0f14c84cb8d6114d3887fc7c867919b71f637bc093ec29dae5bb8f398e131",
-    "src/routes/api/public/events.ts": "sha256:e0e56a738301970f50ad39062d3b47b18332516d336ed1283bab183d7b2b04eb",
+    "src/routes/api/public/events.ts": "sha256:22f461c5123d40c601c26e7e27b81074e30bc0e670e6fe5732c231069a95b258",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
-    "src/routes/api/public/family.ts": "sha256:329578574771134850320e5093e12243f8f8b677d76b8ffcf19891cd964593c1",
-    "src/routes/api/public/fixtures-past.ts": "sha256:71b5346b41097b67ec50f1fc4c39260d1dd38983c1748ee03c80179a3d9c9937",
-    "src/routes/api/public/fixtures.$id.ts": "sha256:090fd36ec4c7f694a95d3ebf62746e9c8368adc71053b9a83b077e9555d3e90c",
-    "src/routes/api/public/fixtures.ts": "sha256:c442d484958cc05482c6a868668e653eb63378eb7244e96f3b729f858f6c8f92",
+    "src/routes/api/public/family.ts": "sha256:1b356096b0f5d9439e981336f77a9be473c0ae619190e308988212985aa2f9fb",
+    "src/routes/api/public/fixtures-past.ts": "sha256:742798f74e995e03a1791cd512e180b68ed0a3bcb9d5ae1ec2bdfaee07983da2",
+    "src/routes/api/public/fixtures.$id.ts": "sha256:e94b0b618aa3709c5922fc5b43006c0414afad233877bea1985942575052ed3b",
+    "src/routes/api/public/fixtures.ts": "sha256:baa466848deb0fa157a98e39300c67557d63288df06f4c0631cfcf5c0e015e02",
     "src/routes/api/public/invite.ts": "sha256:078eff43d904b0b8d3c9bcbbf96775f0b5b0332943d08ad6e3bd3094f3a6ed46",
     "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",
     "src/routes/api/public/links.ts": "sha256:d4b7e38674e03d44ae381958db9ba8ba660bedc0b0feb3caa9e2cec8cbd31419",
     "src/routes/api/public/match-report.ts": "sha256:c5b76e3a26f0103ea4695e86bb6ba477dd54b15f38ae4f54c70697c5f4879db4",
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
-    "src/routes/api/public/match.ts": "sha256:3f9d5a8705e49bad8927d41d4858041dded21bc547f9ae8c6f6df6511dfa1948",
+    "src/routes/api/public/match.ts": "sha256:d67eafb4f54319a7f1e3312f34563e93b3ecc734a797535ce548083e5fb1bd55",
     "src/routes/api/public/me.ts": "sha256:02c4d272bc19214ac7a908d013c797ffd6e986a7ac845e94c21053d28007e223",
     "src/routes/api/public/media-summary.ts": "sha256:f14fd3db335ffc8e6a36d585e9a41178dc41319d834b24ed076469ef9a87ec3b",
     "src/routes/api/public/media.ts": "sha256:3de6db0fe205acacd1d619115892656b53db4e45516426dff15e5371378e54d6",
@@ -21057,9 +21145,9 @@
     "src/routes/api/public/players.ts": "sha256:314b885453a4d28fef8c1318708d11c5aee044a96c2a2d3db1672435cca84fbe",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
-    "src/routes/api/public/selection.ts": "sha256:352019994e1b0bd0318b9af532e8349cee04ae2dfbc3d27cb89428d6ed96bbf9",
-    "src/routes/api/public/session-care.ts": "sha256:73437332253306e9ba988404e224aae22028d0db55be95fbe36e695e108d0a3a",
-    "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
+    "src/routes/api/public/selection.ts": "sha256:3aee776c65acae665f8147c7b8e2862b4c99794e03b664117464ca824a8fd594",
+    "src/routes/api/public/session-care.ts": "sha256:88c29f669007258fcdd363996c405249bb4a47736428fc4daa9212587bf3669f",
+    "src/routes/api/public/session-plan.ts": "sha256:98e15a2151f30f02be98c9695b0405c30f0b68355a0aa1e4cad229414c746872",
     "src/routes/api/public/squad.ts": "sha256:0b4bdd36772feead335bfcf40421e3f8260053941c28aede0dea44b1c2c70f9f",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
     "src/routes/api/public/team-settings.ts": "sha256:6e68e317466bf7dbc62e64b97179bffa2d91b8335cdc58f79bf5ac024b6b497b",
@@ -21067,11 +21155,11 @@
     "src/routes/api/public/team-split.ts": "sha256:d02e6bf8d4e25048fd252d983814aa9a5e2e01ae2254b199cc4e49aaa5b7f635",
     "src/routes/api/public/teams.ts": "sha256:70ccaaa0f540fcc710f04fca6f261eae22dd7cef8b260f55cb47b2c2fc88c505",
     "src/routes/api/public/training-plans.ts": "sha256:69b01b91e57a644e9917b81897b7a36664c0ed952eb445ec9e3803b3bc93b944",
-    "src/routes/api/public/trip.ts": "sha256:25bd0ae8817e77819f019710416ae553efbba79251ce9623e9e3bd82070f5b33",
+    "src/routes/api/public/trip.ts": "sha256:6aaeb055701aa1c7e8046350f1ec8dda97cd6bbbe4ae29487a3f7542c02b4053",
     "src/routes/api/public/trips.ts": "sha256:8a3f3af3db9c40c02df34a912ad8a9c707789d2b0b87e3403fe2a8f9b83cd196",
     "src/routes/api/public/users.ts": "sha256:129714e06d8831831a71268b5c231188c49f5876beeae315c8aa2e50445c2593",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
-    "src/routes/api/public/weather.ts": "sha256:f1f062b32412f84e34ef04b9b90ac4a4546c406b4ce44bdae394d93c39797dd0",
+    "src/routes/api/public/weather.ts": "sha256:11e4abaf0402311fd396d610799abfe94c49c663e6d2989774f8623ad3e42902",
     "src/types/playerAttributes.ts": "sha256:eaaec205226b88f79e7d99b2b79c38bf946cae8464d391885dada3c5f6f03b45",
     "src/utils/formationUtils.ts": "sha256:f1f56bba40bd124bcb3d0dc3df3d40f2b20f6e08bf6ac40f88e56e99bc253755",
     "src/utils/nameUtils.ts": "sha256:407d0ea0d068a38fb4d254e39304eac59c8832c62af009f7ef163a7d21cad0e3"

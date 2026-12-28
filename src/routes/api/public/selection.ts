@@ -5,6 +5,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { playDownProblems } from "@/lib/academy/playDown";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { LineupLook } from "@/lib/api-schemas/phone";
+import { squadFor } from "@/lib/squad";
 import { loadCaller, playerNames, requireTeamStaff } from "@/lib/phone-data.server";
 import { goingFromStatus, lineupKits, periodProblem, positionGroup, positionShort } from "@/lib/phone-rules";
 import { formations as allFormations } from "@/utils/formationUtils";
@@ -51,9 +52,10 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
   const event = found.data;
   requireTeamStaff(await loadCaller(supabase, userId), event.team_id);
 
+  const people = await squadFor(supabase, event.team_id, eventId);
   const [team, players, replies, rows, categories, shown] = await Promise.all([
     supabase.from("teams").select("name, game_format, game_duration, kit_designs").eq("id", event.team_id).maybeSingle(),
-    supabase.from("players").select("id, name, squad_number, type, status, availability").eq("team_id", event.team_id).order("squad_number").limit(300),
+    supabase.from("players").select("id, name, squad_number, type, status, availability, team_id").in("id", people.pickable).order("squad_number").limit(300),
     supabase.from("event_availability").select("player_id, status").eq("event_id", eventId).eq("role", "player"),
     supabase
       .from("event_selections")
@@ -73,7 +75,7 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
     positions: formation.positions.map((spot) => ({ name: spot.position, short: positionShort(spot.position), x: spot.x, y: spot.y })),
   }));
   const fallback = formations[0];
-  const squad = (players.data ?? []).filter((player) => player.status !== "left");
+  const squad = players.data ?? [];
   const inSquad = new Set(squad.map((player) => player.id));
   const replied = new Map((replies.data ?? []).map((row) => [row.player_id, goingFromStatus(row.status)]));
   const defaultMinutes = event.game_duration ?? team.data?.game_duration ?? 90;
@@ -130,7 +132,8 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
     categories: categories.data ?? [],
     squad: squad.map((player) => ({
       id: player.id,
-      name: shown(player),
+      // A coach picking from two squads needs to see whose player this is.
+      name: people.from.has(player.id) ? `${shown(player)} (${people.from.get(player.id)})` : shown(player),
       squadNumber: player.squad_number,
       goalkeeper: player.type === "goalkeeper",
       going: replied.get(player.id) ?? null,

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { dayFromToday, loadCaller, requireTeamAccess } from "@/lib/phone-data.server";
+import { dayFromToday, loadCaller, requireEventAccess } from "@/lib/phone-data.server";
 import { forecastInReach } from "@/lib/phone-rules";
 
 const num = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : null);
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/public/weather")({
           const event = await supabase.from("events").select("team_id, date, start_time, latitude, longitude, is_home").eq("id", input.eventId).maybeSingle();
           if (event.error) throw event.error;
           if (!event.data) throw apiError(404, "Event not found");
-          requireTeamAccess(await loadCaller(supabase, userId), event.data.team_id);
+          requireEventAccess(await loadCaller(supabase, userId), { id: input.eventId, team_id: event.data.team_id });
           if (!forecastInReach(event.data.date, dayFromToday(0))) return { weather: null };
 
           let lat = num(event.data.latitude);

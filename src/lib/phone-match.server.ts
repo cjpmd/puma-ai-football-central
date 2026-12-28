@@ -5,6 +5,7 @@ import type { Database, Json } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
 import { loadCaller, playerNames, requireTeamStaff } from "./phone-data.server";
+import { squadFor } from "./squad";
 
 type Db = SupabaseClient<Database>;
 
@@ -45,7 +46,7 @@ export async function loadMatch(supabase: Db, userId: string, eventId: string) {
       .eq("event_id", eventId)
       .order("team_number")
       .order("period_number"),
-    supabase.from("players").select("id, name, squad_number").eq("team_id", event.team_id).limit(300),
+    squadFor(supabase, event.team_id, eventId).then((squad) => supabase.from("players").select("id, name, squad_number, team_id").in("id", squad.all)),
     supabase.from("match_events").select("id, player_id, event_type, minute, period_number, notes, created_at").eq("event_id", eventId).order("created_at"),
     playerNames(supabase, [event.team_id]),
   ]);

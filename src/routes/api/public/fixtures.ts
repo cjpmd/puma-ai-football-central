@@ -6,6 +6,7 @@ import { Fixture } from "@/lib/api-schemas/phone";
 import {
   dayFromToday,
   EVENT_COLUMNS,
+  eventsOf,
   loadCaller,
   loadReplies,
   requireTeamAccess,
@@ -28,11 +29,11 @@ export const Route = createFileRoute("/api/public/fixtures")({
 
           // A day either side of today, so the phone can decide in its own time what has finished.
           const [upcoming, recent, showScores] = await Promise.all([
-            supabase.from("events").select(EVENT_COLUMNS).eq("team_id", input.teamId).gte("date", dayFromToday(-1)).order("date").order("start_time").limit(60),
+            supabase.from("events").select(EVENT_COLUMNS).or(eventsOf(caller, [input.teamId])).gte("date", dayFromToday(-1)).order("date").order("start_time").limit(60),
             supabase
               .from("events")
               .select(EVENT_COLUMNS)
-              .eq("team_id", input.teamId)
+              .or(eventsOf(caller, [input.teamId]))
               .in("event_type", ["match", "fixture", "friendly"])
               .lte("date", dayFromToday(1))
               .order("date", { ascending: false })

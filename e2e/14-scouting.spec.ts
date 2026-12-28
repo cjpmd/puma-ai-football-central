@@ -148,6 +148,7 @@ test("a trial in Scotland: the club first, then the parents, five matches, and f
   await press(page, "Feedback after a trial"); await expect(page.locator("#letter")).toHaveValue(/Dear Sam Found and family,[\s\S]*Lovely first touch/); await close(page);
   await save.click();
   await said(page, /Look again on/);
+  await expect.poll(async () => (await direct("chief", `academy_prospects?select=stage&id=eq.${sam}`)).body[0].stage, "saved, before the phone changes it").toBe("not_now");
   expect(problems.filter((p) => !/^4\d\d PATCH .*academy_prospects/.test(p))).toEqual([]);
   expect((await does("chief", "scots", "change_prospect", { id: sam, stage: "trial", ends: day(20), contact: "Me" })).status, "Scotland allows another go").toBe(200);
   expect((await does("chief", "scots", "change_prospect", { id: sam, stage: "watching" })).status, "which needs feedback of its own").toBe(400);

@@ -3,6 +3,8 @@
 // Screens: Team Manager (teams list). Cache key: offline_teams_<userId>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { AcademyMark, ofKind, TeamKindFilter, type TeamKind } from '@/components/academy/AcademyTeams';
+import { useAcademyTeams } from '@/hooks/useAcademyTeams';
 import { everyAnswer } from '@/lib/every-row';
 import { useState, useEffect, useRef } from 'react';
 import { MobileLayout } from '@/components/layout/MobileLayout';
@@ -38,6 +40,8 @@ export default function TeamManagementMobile() {
   const { user } = useAuth();
   const { filteredTeams: clubTeams } = useClubContext();
   const { currentTeam } = useTeamContext();
+  const [kind, setKind] = useState<TeamKind>('all');
+  const academyTeams = useAcademyTeams();
   const [teamsData, setTeamsData] = useState<Team[]>([]);
   const [staleSavedAt, setStaleSavedAt] = useState<number | null>(null);
   const teamsCacheKeyRef = useRef<string | null>(null);
@@ -168,6 +172,8 @@ export default function TeamManagementMobile() {
           </Button>
         </div>
 
+        <TeamKindFilter teams={filteredTeams} value={kind} onChange={setKind} />
+
         {/* Teams List */}
         <div className="space-y-3">
           {loading ? (
@@ -180,7 +186,7 @@ export default function TeamManagementMobile() {
               <p className="text-white/60">No teams found</p>
             </div>
           ) : (
-            filteredTeams.map((team) => (
+            filteredTeams.filter(ofKind(kind, academyTeams)).map((team) => (
               <Card key={team.id} className="touch-manipulation">
                 <CardContent className="p-4">
                   <div className="flex items-center space-x-4">
@@ -196,7 +202,7 @@ export default function TeamManagementMobile() {
                     
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-medium text-lg truncate">{team.name}</h3>
+                        <h3 className="flex items-center gap-2 font-medium text-lg"><span className="truncate">{team.name}</span><AcademyMark teamId={team.id} /></h3>
                         <Button aria-label="Settings" variant="ghost" size="sm" className="h-8 w-8 p-0">
                           <Settings className="h-4 w-4" />
                         </Button>

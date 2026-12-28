@@ -1,4 +1,6 @@
 
+import { AcademyMark, ofKind, TeamKindFilter, type TeamKind } from '@/components/academy/AcademyTeams';
+import { useAcademyTeams } from '@/hooks/useAcademyTeams';
 import { everyRow } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
@@ -32,6 +34,8 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
   clubName,
   onViewTeamDetails
 }) => {
+  const [kind, setKind] = useState<TeamKind>('all');
+  const academyTeams = useAcademyTeams();
   const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalStats, setTotalStats] = useState({
@@ -239,13 +243,15 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
             </div>
           ) : (
             <div className="space-y-4">
-              {teams.map((team) => (
+              <TeamKindFilter teams={teams} value={kind} onChange={setKind} />
+              {teams.filter(ofKind(kind, academyTeams)).map((team) => (
                 <Card key={team.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <h4 className="font-semibold text-lg">{team.name}</h4>
+                          <AcademyMark teamId={team.id} />
                           <Badge variant="outline">{team.ageGroup}</Badge>
                           <Badge variant="outline">{team.gameFormat}</Badge>
                         </div>

@@ -3,7 +3,8 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { Fixture, KitDesign, Lineup, LineupLook, SquadAnswer, SquadReplies, TeamTime } from "@/lib/api-schemas/phone";
-import { EVENT_COLUMNS, loadCaller, loadReplies, playerNames, requireTeamAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
+import { squadFor } from "@/lib/squad";
+import { EVENT_COLUMNS, loadCaller, loadReplies, playerNames, requireEventAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
 import { goingFromStatus, isMatchType, lineupKits, teamTimes } from "@/lib/phone-rules";
 
 interface Placed {
@@ -48,16 +49,18 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           const event = found.data as EventRow & { game_format: string | null };
 
           const caller = await loadCaller(supabase, userId);
-          requireTeamAccess(caller, event.team_id);
+          requireEventAccess(caller, event);
           const [replies, view] = await Promise.all([loadReplies(supabase, caller, [event.id]), teamView(supabase, caller, event.team_id)]);
 
           const needSquad = view.staff || view.lineup;
+          const people = needSquad ? await squadFor(supabase, event.team_id, event.id) : null;
+          const pickable = new Set(people?.pickable);
           const [answers, squad, selections, team, shown, teamRows] = await Promise.all([
             view.staff
               ? supabase.from("event_availability").select("player_id, status").eq("event_id", event.id).eq("role", "player")
               : Promise.resolve({ data: [], error: null }),
             needSquad
-              ? supabase.from("players").select("id, name, squad_number, type, status").eq("team_id", event.team_id).limit(300)
+              ? supabase.from("players").select("id, name, squad_number, type, status, team_id").in("id", people?.all ?? [])
               : Promise.resolve({ data: [], error: null }),
             view.lineup
               ? supabase
@@ -88,7 +91,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           if (view.staff) {
             const replied = new Map(answers.data.map((row) => [row.player_id, goingFromStatus(row.status)]));
             squadAnswers = squad.data
-              .filter((player) => player.status !== "left")
+              .filter((player) => pickable.has(player.id))
               .map((player) => ({ name: shown(player), squadNumber: player.squad_number, going: replied.get(player.id) ?? null }))
               .sort((a, b) => a.squadNumber - b.squadNumber);
             const going = squadAnswers.filter((answer) => answer.going === true).length;

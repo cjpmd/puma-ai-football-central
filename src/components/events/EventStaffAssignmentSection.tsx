@@ -114,6 +114,7 @@ useEffect(() => {
           const { data: userTeamsRows } = await supabase
             .from('user_teams')
             .select('user_id')
+            .eq('through_academy', false)
             .eq('team_id', teamId);
 
           const userTeamUserIds = (userTeamsRows || [])

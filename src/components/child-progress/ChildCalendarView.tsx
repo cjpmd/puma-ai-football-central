@@ -1,5 +1,7 @@
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
+import { useCallUps } from '@/hooks/useCallUps';
+import { teamsOrCallUps } from '@/lib/squad';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,9 +31,10 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
   const [loading, setLoading] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month'>('week');
 
+  const { callUps } = useCallUps();
   useEffect(() => {
     loadCalendarEvents();
-  }, [child.id, selectedPeriod]);
+  }, [child.id, selectedPeriod, callUps]);
 
   const loadCalendarEvents = async () => {
     try {
@@ -52,7 +55,7 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
       const { data: eventsData, error } = await supabase
         .from('events')
         .select('*')
-        .eq('team_id', child.teamId)
+        .or(teamsOrCallUps([child.teamId], callUps.filter((call) => call.playerId === child.id)))
         .gte('date', startDate.toISOString().split('T')[0])
         .lte('date', endDate.toISOString().split('T')[0])
         .order('date', { ascending: true })
