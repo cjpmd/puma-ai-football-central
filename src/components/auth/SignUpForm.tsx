@@ -15,6 +15,7 @@ import {
 } from "@/lib/account";
 import { logger } from "@/lib/logger";
 import { Link } from "@/lib/router-compat";
+import { NEXT, type Way } from "@/lib/starting";
 import { sanitizeText } from "@/utils/inputValidation";
 import { AuthField, PasswordField } from "./AuthField";
 import { FrameTitle } from "./AuthFrame";
@@ -148,6 +149,8 @@ interface SignUpFormProps {
   name?: string;
   /** Where the link in the confirmation email comes back to. */
   back?: string;
+  /** What they pressed to get here. Kept with the account, because the email may be opened on another device. */
+  start?: Way | null;
   /** Other ways in, under the form; gone once the account is made. */
   children?: ReactNode;
 }
@@ -161,6 +164,7 @@ export function SignUpForm({
   fixedEmail = false,
   name: known = "",
   back,
+  start = null,
   children,
 }: SignUpFormProps) {
   const nameRef = useRef<HTMLInputElement>(null);
@@ -211,7 +215,7 @@ export function SignUpForm({
         email: address,
         password,
         options: {
-          data: { name: fullName, full_name: fullName },
+          data: { name: fullName, full_name: fullName, ...(start ? { start } : {}) },
           emailRedirectTo: back ?? siteUrl(),
         },
       });
@@ -243,7 +247,11 @@ export function SignUpForm({
   return (
     <div>
       <FrameTitle title="Create your account">
-        {fixedEmail ? "Then you're in." : "Then join your team, or start a new one."}
+        {fixedEmail
+          ? "Then you're in."
+          : start
+            ? NEXT[start]
+            : "Then join your team, or start a new one."}
       </FrameTitle>
       <form
         noValidate

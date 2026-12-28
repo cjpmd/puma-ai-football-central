@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
+import { wayFrom } from "@/lib/starting";
 
 type View = "sign-in" | "sign-up" | "forgot";
 
@@ -27,6 +28,9 @@ export default function Auth() {
   const { user, loading } = useAuth();
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitation");
+  // Chosen on the front page: signing in or up goes straight to it.
+  const start = wayFrom(searchParams.get("start"));
+  const home = start ? `/welcome?start=${start}` : "/dashboard";
   const [view, setView] = useState<View>(
     searchParams.get("view") === "sign-up" ? "sign-up" : "sign-in",
   );
@@ -41,8 +45,8 @@ export default function Auth() {
   // Signed in here, on arriving, or by the link in the confirmation email. The dashboard sends newcomers on to get started.
   useEffect(() => {
     if (!loading && user && !invitationCode)
-      navigate("/dashboard", { replace: true });
-  }, [user, loading, navigate, invitationCode]);
+      navigate(home, { replace: true });
+  }, [user, loading, navigate, invitationCode, home]);
 
   const show = (next: View) => {
     setView(next);
@@ -102,7 +106,8 @@ export default function Auth() {
         <SignUpForm
           email={email}
           onEmail={setEmail}
-          onSignedIn={() => navigate("/dashboard", { replace: true })}
+          start={start}
+          onSignedIn={() => navigate(home, { replace: true })}
           onSignIn={() => show("sign-in")}
         />
       </AuthFrame>

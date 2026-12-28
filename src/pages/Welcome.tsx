@@ -9,17 +9,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
-
-type Way = "join" | "team" | "club";
-const WAYS: readonly string[] = ["join", "team", "club"] satisfies Way[];
+import { wayFrom, type Way } from "@/lib/starting";
 
 /** Getting started once signed in: join a team, start one, or start a club. Also where someone waits to be approved. */
 export default function Welcome() {
   const navigate = useNavigate();
   const { user, profile, logout, refreshUserData } = useAuth();
   const [params, setParams] = useSearchParams();
-  const asked = params.get("start");
-  const way = asked && WAYS.includes(asked) ? (asked as Way) : null;
+  const way = wayFrom(params.get("start"));
   const [waiting, setWaiting] = useState<string[]>([]);
   // Once the team exists there is nothing to go back to.
   const [made, setMade] = useState(false);
@@ -50,6 +47,17 @@ export default function Welcome() {
   useEffect(() => {
     void loadWaiting();
   }, [loadWaiting]);
+
+  // Chosen before signing up, and opened now. Kept, it would hide a request that is waiting the next time they sign in.
+  const chosenBefore = Boolean(user?.user_metadata?.["start"]);
+  useEffect(() => {
+    if (!chosenBefore) return;
+    void supabase.auth
+      .updateUser({ data: { start: null } })
+      .then(({ error }) => {
+        if (error) logger.error("The first choice was not cleared:", error);
+      });
+  }, [chosenBefore]);
 
   // The rest of the site reads the person's teams once: they are read again on the way in.
   const leaveTo = (path: string) => {
@@ -156,6 +164,10 @@ export default function Welcome() {
           onClick={() => choose("club")}
         />
       </div>
+      <p className="mt-6 text-sm text-muted-foreground">
+        Helping to run a club that's already here? Ask its admin to invite you
+        by email.
+      </p>
       <Button
         variant="link"
         className="mt-8 h-11 w-full text-foreground underline underline-offset-4 decoration-white/40"
