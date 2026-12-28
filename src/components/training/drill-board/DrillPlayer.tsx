@@ -5,12 +5,12 @@ import { Button } from '@/components/ui/button';
 import { type DrillBoard, pathsOf, playerCount, playingTime, spotsAfter, spotsAt } from '@/lib/drill-board';
 import { cameraFor } from '@/lib/drill-scene';
 import { Items, Paths, Pitch } from './BoardScene';
-import { usePlayback, useTilt } from './usePlayback';
+import { movesAllowed, usePlayback, useTilt } from './usePlayback';
 
-/** A drill to watch: play it, go to any move, slow it down, and look from above or from the touchline. */
-export function DrillPlayer({ board }: { board: DrillBoard }) {
+/** A drill to watch: play it, go to any move, slow it down, and look from above or from the touchline. `autoPlay` starts it straight away. */
+export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; autoPlay?: boolean }) {
   const length = playingTime(board);
-  const { playing, setPlaying, time, seek, speed, setSpeed } = usePlayback(length);
+  const { playing, setPlaying, time, seek, speed, setSpeed } = usePlayback(length, autoPlay && movesAllowed());
   const [leaning, setLeaning] = useState(false);
   const tilt = useTilt(leaning);
   const camera = useMemo(() => cameraFor(board, tilt), [board, tilt]);

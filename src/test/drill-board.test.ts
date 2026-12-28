@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { addStep, bendMove, bendTo, type BoardItem, clearMove, distance, type DrillBoard, emptyBoard, equipmentOf, pathsOf, kitFor, playingTime, put, removeItem, resize, spotsAfter, spotsAt, spotsDuring, STARTERS, along } from "@/lib/drill-board";
+import { addStep, bendMove, bendTo, type BoardItem, clearMove, distance, type DrillBoard, emptyBoard, equipmentOf, extrasOf, pathsOf, kitFor, playingTime, put, removeItem, resize, spotsAfter, spotsAt, spotsDuring, STARTERS, along } from "@/lib/drill-board";
 import { readBoard } from "@/lib/drill-board-schema";
 import { cameraFor } from "@/lib/drill-scene";
 
@@ -24,6 +24,12 @@ describe("the drill board", () => {
   it("brings enough of everything for the drill that needs most, not for all of them at once", () => {
     const boards = [STARTERS[1]!.board(), STARTERS[2]!.board(), STARTERS[1]!.board()];
     expect(kitFor(boards).map((kit) => [kit.one, kit.count])).toEqual([["ball", 1], ["cone", 4], ["bib", 2], ["youth goal", 1], ["mannequin", 1]]);
+  });
+
+  it("keeps what a coach wrote down when the drawing's own kit is counted again", () => {
+    const board = STARTERS[1]!.board();
+    expect(extrasOf([...equipmentOf(board), "Spare balls"], board)).toEqual(["Spare balls"]);
+    expect(extrasOf(["8 cones", "3 balls"], null)).toEqual(["8 cones", "3 balls"]);
   });
 
   it("reads back every starter it offers, and refuses anything else", () => {

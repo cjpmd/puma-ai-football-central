@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle, G, Path, Polygon, Polyline, Text as Letter } from "react-native-svg";
 
 import { Button } from "@/components/ui/Button";
@@ -97,14 +97,27 @@ export const DrillStill = memo(function DrillStill({ board, width = 76 }: { boar
   );
 });
 
-/** A drill to watch: play it, go to any move, or slow it down. */
-export function DrillPlayer({ board }: { board: DrillBoard }) {
+/** A drill to watch: play it, go to any move, or slow it down. `autoPlay` starts it straight away, unless the phone is set to reduce motion. */
+export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; autoPlay?: boolean }) {
   const { camera, viewBox, shape, pitch, paths } = useDrawing(board);
   const length = playingTime(board);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
   const [time, setTime] = useState(0);
   const clock = useRef(0);
+
+  useEffect(() => {
+    if (!autoPlay) return;
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduced) => {
+        if (live && !reduced) setPlaying(true);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [autoPlay]);
 
   useEffect(() => {
     if (!playing || length <= 0) return;

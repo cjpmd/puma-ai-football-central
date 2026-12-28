@@ -3210,6 +3210,7 @@ export type Database = {
       drills: {
         Row: {
           age_group: string | null
+          archived_at: string | null
           board: Json | null
           coach_tips: string[] | null
           created_at: string | null
@@ -3233,6 +3234,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           age_group?: string | null
+          archived_at?: string | null
           board?: Json | null
           coach_tips?: string[] | null
           created_at?: string | null
@@ -3255,6 +3257,7 @@ export type Database = {
         }
         Update: {
           age_group?: string | null
+          archived_at?: string | null
           board?: Json | null
           coach_tips?: string[] | null
           created_at?: string | null

@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json, Tables } from '@/integrations/supabase/types';
-import { type DrillBoard, emptyBoard, equipmentOf } from '@/lib/drill-board';
+import { type DrillBoard, emptyBoard, equipmentOf, extrasOf } from '@/lib/drill-board';
 import { readBoard } from '@/lib/drill-board-schema';
 import { agesOf, type StarterDrill } from '@/lib/drill-starters';
 import { logger } from '@/lib/logger';
@@ -27,6 +27,7 @@ const FIELDS = [
   { key: 'how_to_play', name: 'How to play', rows: 4 },
   { key: 'coach_tips', name: 'Coaching points, one on each line', rows: 4 },
   { key: 'variations', name: 'Easier and harder, one on each line', rows: 3 },
+  { key: 'bring', name: 'Anything else to bring, one on each line', rows: 3 },
 ] as const;
 type Words = Record<(typeof FIELDS)[number]['key'], string>;
 
@@ -56,11 +57,13 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
   const [name, setName] = useState(drill ? (mine ? drill.name : `${drill.name} (copy)`) : (starter?.name ?? ''));
   const [minutes, setMinutes] = useState((drill?.duration_minutes ?? starter?.minutes)?.toString() ?? '');
   const [words, setWords] = useState<Words>({
-    description: drill?.description ?? (starter ? `${starter.words.description} ${agesOf(starter)}.` : ''),
+    description: drill?.description ?? starter?.words.description ?? '',
     practice_design: drill?.practice_design ?? starter?.words.practice_design ?? '',
     how_to_play: drill?.how_to_play ?? starter?.words.how_to_play ?? '',
     coach_tips: (drill?.coach_tips ?? starter?.words.coach_tips ?? []).join('\n'),
     variations: (drill?.variations ?? starter?.words.variations ?? []).join('\n'),
+    // The rest of the kit is counted from the drawing, so only what can't be drawn is written.
+    bring: (drill ? extrasOf(drill.equipment ?? [], drill.board === null ? null : first) : (starter?.bring ?? [])).join('\n'),
   });
   const [tags, setTags] = useState<string[]>(drill?.drill_tag_assignments.map((one) => one.tag_id) ?? []);
   const [touched, setTouched] = useState(false);
@@ -106,13 +109,12 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
         how_to_play: words.how_to_play.trim() || null,
         coach_tips: lines(words.coach_tips),
         variations: lines(words.variations),
-        // A written list may hold things that can't be drawn, so it is only replaced by what was counted from a drawing.
-        ...(mine && drill.equipment?.length && !drill.board ? {} : { equipment: equipmentOf(board) }),
+        equipment: [...equipmentOf(board), ...lines(words.bring)],
         board: board as unknown as Json,
       };
       const wrote = mine
         ? await supabase.from('drills').update(row).eq('id', drill.id).select('*').single()
-        : await supabase.from('drills').insert({ ...row, created_by: user.id, ...(drill ? { age_group: drill.age_group, difficulty_level: drill.difficulty_level, player_tips: drill.player_tips } : {}) }).select('*').single();
+        : await supabase.from('drills').insert({ ...row, created_by: user.id, ...(starter ? { age_group: agesOf(starter) } : {}), ...(drill ? { age_group: drill.age_group, difficulty_level: drill.difficulty_level, player_tips: drill.player_tips } : {}) }).select('*').single();
       if (wrote.error) throw wrote.error;
       const id = wrote.data.id;
       const before = mine ? drill.drill_tag_assignments.map((one) => one.tag_id) : [];
