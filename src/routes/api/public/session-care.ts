@@ -4,13 +4,14 @@ import { z } from "zod/v4";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { SessionCare } from "@/lib/api-schemas/session-care";
 import { dayFromToday, isTeamStaff, loadCaller, playerNames, requireTeamAccess, requireTeamStaff } from "@/lib/phone-data.server";
+import { associationLabel, nationOf } from "@/lib/nations";
 import { headingAdvice, headingLimit, samePeriod, squadAge, warmUpFor, warmUps } from "@/lib/session-care";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
 const shift = (day: string, by: number) => new Date(Date.parse(day) + by * 86_400_000).toISOString().slice(0, 10);
 
 async function read(supabase: Db, userId: string, eventId: string): Promise<z.input<typeof SessionCare>> {
-  const event = await supabase.from("events").select("id, team_id, date, teams!events_team_id_fkey(age_group)").eq("id", eventId).maybeSingle();
+  const event = await supabase.from("events").select("id, team_id, date, teams!events_team_id_fkey(age_group, club_id)").eq("id", eventId).maybeSingle();
   if (event.error) throw event.error;
   if (!event.data) throw apiError(404, "Event not found");
   const { team_id: teamId, date } = event.data;
@@ -25,8 +26,12 @@ async function read(supabase: Db, userId: string, eventId: string): Promise<z.in
   ]);
   const failed = mine.error ?? near?.error ?? past?.error ?? elsewhere?.error;
   if (failed) throw failed;
-  const age = squadAge(event.data.teams?.age_group, date);
-  const limit = age === null ? null : headingLimit(age);
+  const clubId = event.data.teams?.club_id;
+  const club = clubId ? await supabase.from("clubs").select("nation").eq("id", clubId).maybeSingle() : null;
+  if (club?.error) throw club.error;
+  const nation = nationOf(club?.data?.nation);
+  const age = squadAge(event.data.teams?.age_group, date, nation);
+  const limit = age === null ? null : headingLimit(age, nation);
   const every = limit?.every ?? "week";
   // An event has one row of care, which the database client may hand over on its own or in a list.
   const care = <T,>(row: T | T[] | null): T | null => (Array.isArray(row) ? (row[0] ?? null) : row);
@@ -47,12 +52,13 @@ async function read(supabase: Db, userId: string, eventId: string): Promise<z.in
     warmUpDone: mine.data?.warm_up_done ?? false,
     age,
     limitWords: limit?.words ?? null,
+    limitFrom: associationLabel[nation ?? "scotland"],
     noHeading: limit?.none ?? false,
     suggested: limit?.headers ?? null,
     day: date,
     others,
     matches,
-    advice: canEdit ? headingAdvice({ age, day: date, headers, others, matches }) : [],
+    advice: canEdit ? headingAdvice({ age, day: date, headers, others, matches, nation }) : [],
     every,
     already: alreadyNames,
     warmUpWords: warmUpFor(age),
@@ -65,7 +71,7 @@ export const Route = createFileRoute("/api/public/session-care")({
     handlers: apiHandlers(
       apiGet({
         name: "getSessionCare",
-        summary: "The care taken in a training session: its warm-up and any heading practice. Staff also get the Scottish FA's limit for the squad's age, what goes against it, and which players have headed with another team",
+        summary: "The care taken in a training session: its warm-up and any heading practice. Staff also get their association's limit for the squad's age, what goes against it, and which players have headed with another team",
         input: z.object({ eventId: z.uuid() }),
         output: SessionCare,
         handler: ({ input, supabase, userId }) => read(supabase, userId, input.eventId),

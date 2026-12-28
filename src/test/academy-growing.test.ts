@@ -69,6 +69,7 @@ describe('who opens what', () => {
     expect(new Set(all).size).toBe(all.length);
   });
   it('gives the education officer school and meetings, and no growth, injuries or full records', () => {
+    expect(areasFor(accessFrom(['analyst'], false, false))).toEqual(['overview', 'playing', 'video', 'growth', 'tests', 'wellbeing', 'coaches']);
     expect(areasFor(accessFrom(['education_officer'], false, false))).toEqual(['overview', 'meeting', 'school', 'wellbeing']);
   });
   it('gives the psychologist mind skills, and no wellbeing officer rights', () => {

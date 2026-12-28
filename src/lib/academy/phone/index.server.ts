@@ -6,23 +6,25 @@ import { bodyActs, bodyScreens } from './body';
 import { clubActs, clubScreens } from './club';
 import { developmentActs, developmentScreens } from './development';
 import { act, id, type Act, type Phone } from './kit';
+import { scoutingActs, scoutingScreens } from './scouting';
 import type { Done, Screen, ScreenName } from './screen';
 
-const screens = { ...developmentScreens, ...bodyScreens, ...clubScreens };
+const screens = { ...developmentScreens, ...bodyScreens, ...clubScreens, ...scoutingScreens };
 export const acts: Record<string, Act> = {
-  ...developmentActs, ...bodyActs, ...clubActs,
+  ...developmentActs, ...bodyActs, ...clubActs, ...scoutingActs,
   draft_review: act(z.object({ id }), async ({ supabase }, input) => ({ message: 'Read every word before you sign', fill: await writeDraft(supabase, input.id) })),
 };
 /** The area whose permission opens each screen that isn't an area itself. */
 const inside: Partial<Record<ScreenName, Area[]>> = {
   player: ['players', 'meeting'], passport: ['players'], review: ['players'], injury: ['injuries'], prospect: ['recruitment'], leaver: ['season', 'wellbeing'], coach: ['coaches'],
+  visits: ['recruitment'], early: ['recruitment'], needs: ['recruitment'], scouts: ['recruitment'], balance: ['recruitment'],
 };
 
 export const menu = (phone: Phone) =>
   areaGroups.map((group) => ({ label: group.label, areas: group.areas.filter((area) => area !== 'overview' && phone.areas.includes(area)).map((area) => ({ area, label: areaLabel[area] })) })).filter((group) => group.areas.length);
 
 /** What went wrong, for the person to read. Only the database's known refusals are put into words; the rest are logged and answered plainly. */
-function inWords(error: unknown): unknown {
+export function inWords(error: unknown): unknown {
   // An ApiRouteError already carries its own words.
   if (error && typeof error === 'object' && 'status' in error) return error;
   const words = problemText(error);

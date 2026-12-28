@@ -21,11 +21,12 @@ async function overview(phone: Phone): Promise<Screen> {
   const players = seesPlayers ? await phone.players() : [];
   const everyone = players.map((player) => player.id);
   const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
-  const [reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures, fixtures] = await Promise.all([
+  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures] = await Promise.all([
     seesReviews ? db.loadReviews(everyone) : [],
     seesGrowth ? db.loadGrowth(academy.id) : [],
     seesGrowth ? db.loadPlayDowns(everyone) : [],
     access.head ? db.loadProspects(academy.id) : null,
+    access.head ? db.loadVisits(academy.id) : [],
     access.officer ? db.loadConcerns(academy.id) : null,
     academy.checkins_enabled && (seesReviews || access.officer) ? db.loadCheckins(academy.id) : [],
     (async () => {
@@ -40,7 +41,7 @@ async function overview(phone: Phone): Promise<Screen> {
     access.coach ? db.loadFutures(everyone) : [],
     access.coach ? db.loadFixtures(teams.map(([team]) => team), today, addDays(today, 21)) : [],
   ]);
-  const todo = thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures });
+  const todo = thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures });
   const due = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
   const measured = new Set(growth.filter((entry) => entry.measured_on >= quarterStart(today)).map((entry) => entry.player_id));
   return screen(todo.length === 0 ? 'Nothing needs you today' : todo.length === 1 ? 'One thing needs you' : `${todo.length} things need you`, [

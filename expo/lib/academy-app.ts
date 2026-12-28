@@ -5,7 +5,7 @@ import { Alert, Platform } from "react-native";
 import { storedDay } from "./academy";
 import { settled, type Answers, type Fixed } from "./academy-form";
 import { ApiError, BackendUnavailableError } from "./lovable-api";
-import { doAcademyAction, getAcademyScreen, listMyAcademies, type ListMyAcademiesOutput, type DoAcademyActionOutput, type GetAcademyScreenOutput } from "./api.gen";
+import { doAcademyAction, doMediaAction, getAcademyScreen, getMediaScreen, getMediaSummary, listMyAcademies, type GetMediaSummaryOutput, type ListMyAcademiesOutput, type DoAcademyActionOutput, type GetAcademyScreenOutput } from "./api.gen";
 import { serverReason } from "./problem";
 import { useSession } from "./supabase-auth";
 
@@ -20,9 +20,12 @@ export type Failed = { kind: "error" | "unavailable" } | { kind: "refused"; reas
 
 const today = () => storedDay(new Date());
 
+/** Stands where an academy's id would. Video and numbers is described and drawn the same way, and belongs to no academy. */
+export const MEDIA = "media";
+
 /** One academy screen, read again each time it is looked at. Nothing is kept on the phone: this is children's information. */
 export function useAcademyScreen(academyId: string, screen: string, id: string | null, squad = "") {
-  const [found, setFound] = useState<GetAcademyScreenOutput | null>(null);
+  const [found, setFound] = useState<Pick<GetAcademyScreenOutput, "screen" | "menu" | "academyName"> | null>(null);
   const [failed, setFailed] = useState<Failed | null>(null);
   const [reading, setReading] = useState(true);
   const asked = useRef(0);
@@ -30,7 +33,7 @@ export function useAcademyScreen(academyId: string, screen: string, id: string |
     const mine = ++asked.current;
     setReading(true);
     try {
-      const answer = await getAcademyScreen({ academyId, today: today(), screen, id, squad });
+      const answer = academyId === MEDIA ? { academyName: "", menu: [], ...(await getMediaScreen({ today: today(), screen, id })) } : await getAcademyScreen({ academyId, today: today(), screen, id, squad });
       if (mine !== asked.current) return;
       setFound(answer);
       setFailed(null);
@@ -74,7 +77,29 @@ export function useMyAcademies(): Academies {
   return mine && mine.userId === userId ? mine.academies : [];
 }
 
-export const act = (academyId: string, action: string, answers: Fixed): Promise<Outcome> => doAcademyAction({ academyId, today: today(), action, answers: settled(answers) });
+let summary: { userId: string; found: GetMediaSummaryOutput } | null = null;
+/** Whether Video and numbers is offered on the Home tab, and how many of a family's players still need an answer. */
+export function useMediaSummary(): GetMediaSummaryOutput | null {
+  const { session } = useSession();
+  const userId = session?.user.id;
+  const [, redraw] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId) return;
+      getMediaSummary()
+        .then((found) => {
+          summary = { userId, found };
+          redraw((count) => count + 1);
+        })
+        // Without an answer the way in simply isn't offered yet.
+        .catch(() => undefined);
+    }, [userId]),
+  );
+  return summary && summary.userId === userId ? summary.found : null;
+}
+
+export const act = (academyId: string, action: string, answers: Fixed): Promise<Outcome> =>
+  academyId === MEDIA ? doMediaAction({ today: today(), action, answers: settled(answers) }) : doAcademyAction({ academyId, today: today(), action, answers: settled(answers) });
 
 // The form or words the next screen shows, and what was typed into forms left half done. In memory only.
 let handed: { form: Form | null; words: Words | null } = { form: null, words: null };
@@ -100,6 +125,7 @@ export const keepDraft = (form: Form, answers: Answers | null): void => {
 /** On signing out: the next person to use this phone finds nothing half written. */
 export function forgetAcademy(): void {
   mine = null;
+  summary = null;
   drafts.clear();
   handed = { form: null, words: null };
 }

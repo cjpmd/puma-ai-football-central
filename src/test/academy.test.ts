@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { bandOf, growthPerYear, nextWindow, quarterStart, summarise, type Measurement } from '@/lib/academy/growth';
+import { bandOf, growthPerYear, quarterStart, summarise, type Measurement } from '@/lib/academy/growth';
 import { accessFrom, addDays, areaGroups, areasFor, localDay, problemText, reviewState, seasonOf } from '@/lib/academy/rules';
 import { playDownProblems } from '@/lib/academy/playDown';
 import { countGrowth, countParentReviews, toCsv, writtenState } from '@/lib/academy/standards';
@@ -24,10 +24,8 @@ describe('growth', () => {
     expect(summarise(rows)).toMatchObject({ percent: 90, band: 'during', signs: 3 });
     expect(summarise([at('2026-01-01', 160)])).toMatchObject({ percent: null, band: null, signs: 0 });
   });
-  it('knows quarters and play-down windows', () => {
+  it('knows quarters', () => {
     expect(quarterStart('2026-12-23')).toBe('2026-10-01');
-    expect(nextWindow('2026-12-23')).toEqual({ month: 'January', open: false });
-    expect(nextWindow('2027-01-02')).toEqual({ month: 'January', open: true });
   });
 });
 
@@ -113,7 +111,7 @@ describe('academy code keeps the database types', () => {
 /** The phone draws what the server describes, so a button naming something the server can't do would only fail in someone's hand. */
 describe('academy screens on the phone', () => {
   const folder = path.resolve(__dirname, '../lib/academy/phone');
-  const code = ['development', 'body', 'club'].map((name) => readFileSync(path.join(folder, `${name}.ts`), 'utf8')).join('\n');
+  const code = ['development', 'body', 'club', 'scouting'].map((name) => readFileSync(path.join(folder, `${name}.ts`), 'utf8')).join('\n');
   const can = new Set([...code.matchAll(/^ {2}([a-z_]+): act\(/gm)].map((found) => found[1]));
   const offered = [...code.matchAll(/\b(?:form|press)\((?:[^()'"`]|'[^']*'|"[^"]*"|`[^`]*`)*?, '([a-z_]+)'/g)].map((found) => found[1]!);
   it('offers only what the server can do', () => {

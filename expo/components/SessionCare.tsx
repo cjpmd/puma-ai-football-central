@@ -70,7 +70,7 @@ export function SessionCare({ eventId }: { eventId: string }) {
       <Disclosure label="Heading practice" detail={care.headers ? `Up to ${care.headers} each` : "None"}>
         <Toggle label="Heading practice in this session" value={care.headers !== null} onChange={(on) => void change({ headers: on ? care.suggested || 5 : null })} />
         {care.headers !== null ? <Stepper label="Headers for each player" value={care.headers} min={1} max={50} onChange={(headers) => void change({ headers })} /> : null}
-        {care.limitWords ? <Text className={`mt-stack ${small}`}>{`Scottish FA: ${care.limitWords}`}</Text> : null}
+        {care.limitWords ? <Text className={`mt-stack ${small}`}>{`${care.limitFrom}: ${care.limitWords}`}</Text> : null}
       </Disclosure>
       {care.advice.map((line) => (
         <Text key={line} accessibilityLiveRegion="polite" className="mb-stack text-[15px] font-semibold leading-[21px] text-destructive">

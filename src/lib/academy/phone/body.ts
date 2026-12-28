@@ -1,9 +1,10 @@
 import { z } from 'zod/v4';
 import { concussionDates, foodMoments, injuryParts, injuryTypes, momentLabel, painUp, painWord, starterGuides, stepName, wordsToAvoid, type FoodMoment } from '../care';
 import type { FoodGuide } from '../db/care';
-import { academyTestsList, comparisons, lowerIsBetter, placeLabel, quarterCounts, quarterLabel, SMALLEST_GROUP, type Tested } from '../growing';
-import { bandLabel, FAST_GROWTH, nextWindow, quarterStart, summarise } from '../growth';
+import { academyTestsList, comparisons, lowerIsBetter, placeLabel, quarterCounts, SMALLEST_GROUP, type Tested } from '../growing';
+import { bandLabel, FAST_GROWTH, playDownText, quarterStart, summarise } from '../growth';
 import { addDays, dayText } from '../rules';
+import { quarterLabels } from '../scouting';
 import { act, amount, count, dayAsked, id, ids, inSquad, nameIn, oneOf, people, perhaps, perhapsAmount, perhapsDay, perhapsTime, refuse, said, ticked, type Act, type Named, type Phone } from './kit';
 import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, visit, words, type Button, type Screen, type ScreenName } from './screen';
 
@@ -24,7 +25,6 @@ async function growth(phone: Phone): Promise<Screen> {
   const shared = found.filter((entry) => entry.grown?.percent).sort((a, b) => a.grown!.percent! - b.grown!.percent!);
   const loads = load.filter((entry) => entry.weeks_logged >= 2 && entry.usual_week > 0 && squad.some((player) => player.id === entry.player_id));
   const latest = [...new Map([...playDowns].reverse().map((entry) => [entry.player_id, entry])).values()];
-  const window = nextWindow(today);
   // Whoever still needs measuring this quarter comes first.
   const queue = [...found].sort((a, b) => Number(isDone(a)) - Number(isDone(b)));
   return screen(!academy.growth_enabled ? 'Growth and load' : watch.length === 0 ? 'Nobody is growing unusually fast' : watch.length === 1 ? 'One player is growing fast' : `${watch.length} players are growing fast`, [
@@ -53,14 +53,14 @@ async function growth(phone: Phone): Promise<Screen> {
         buttons: canMeasure && entry.status === 'submitted' ? [press('Approved today', 'answer_play_down', { id: entry.id, approved: 'yes' }), press('Declined', 'answer_play_down', { id: entry.id }, { confirm: 'Record this application as declined?' })] : [],
       });
     }), {
-      empty: 'No applications yet.', note: `${window.open ? `The ${window.month} window is open.` : `The next window is ${window.month}.`} The Scottish FA approves each player for three months. Without an approval they can't play down.`,
-      buttons: [canMeasure && squad.length > 0 && form('Record an application', 'send_play_down', "An application you've sent", [pick('player', 'Player', people(squad))], { submit: 'Record' })],
+      empty: academy.book.play_down_by ? 'No applications yet.' : 'Nothing to record here.', note: playDownText(academy.book, today),
+      buttons: [canMeasure && !!academy.book.play_down_by && squad.length > 0 && form('Record an application', 'send_play_down', "An application you've sent", [pick('player', 'Player', people(squad))], { submit: 'Record' })],
     }),
   ], {
     detail: academy.growth_enabled ? `${found.filter(isDone).length} of ${count(squad.length, 'player', 'players')} measured this quarter` : null, squads,
     buttons: [canMeasure && squad.length > 0 && form('Record measurements', 'add_measurement', 'Record a measurement', [
       pick('player', 'Player', queue.map((entry) => ({ value: entry.player.id, label: `${entry.player.shown}, ${entry.player.teamName}${isDone(entry) ? ' (done this quarter)' : ''}` })), { value: queue[0]!.player.id }),
-      ask('date', 'day', 'Measured on', { value: today }), ask('number', 'height', 'Height, cm'), maybe('number', 'weight', 'Weight, kg'), maybe('number', 'predicted', 'Predicted adult height, cm', { hint: 'From your Scottish FA growth screening' }), maybe('tick', 'pain', 'Pain or symptoms around a joint'),
+      ask('date', 'day', 'Measured on', { value: today }), ask('number', 'height', 'Height, cm'), maybe('number', 'weight', 'Weight, kg'), maybe('number', 'predicted', 'Predicted adult height, cm', { hint: "From the academy's growth screening" }), maybe('tick', 'pain', 'Pain or symptoms around a joint'),
     ], { next: 'player', submit: 'Save and go to the next player', tone: 'main' })],
   });
 }
@@ -76,6 +76,7 @@ async function late(phone: Phone): Promise<Screen> {
   const byShare = (players: Named[]) => players.filter((player) => percent.has(player.id)).sort((a, b) => percent.get(a.id)! - percent.get(b.id)!);
   const waiting = new Map(futures.map((entry) => [entry.player_id, entry]));
   const counts = quarterCounts(squad.flatMap((player) => age.get(player.id)?.quarter ?? []));
+  const quarters = quarterLabels(academy.book);
   const known = counts.reduce((sum, value) => sum + value, 0);
   const futuresFields = (entry?: (typeof futures)[number]) => [
     ask('long', 'why', 'Why wait?', { max: 500, value: entry?.why ?? '' }), ask('long', 'support', 'What will they get?', { max: 500, value: entry?.support ?? '', hint: 'For example: sessions with the squad below, or dual registration' }),
@@ -93,10 +94,10 @@ async function late(phone: Phone): Promise<Screen> {
       empty: "Nobody yet. Use it for players you'd rather wait for than release.",
       buttons: [squad.some((player) => !waiting.has(player.id)) && form('Add a player', 'save_futures', 'Add to Futures', [pick('player', 'Player', people(squad.filter((player) => !waiting.has(player.id)))), ...futuresFields()], { note: futuresNote, tone: 'main' })],
     }),
-    section('When they were born', known === 0 ? [] : counts.map((value, at) => row(`q${at}`, quarterLabel[at]!, { lines: [count(value, 'player', 'players')], bar: { share: value / Math.max(...counts), mark: null } })), {
-      empty: 'No birth dates are recorded.', note: known ? `${counts[0] + counts[1]} of ${known} were born in the first half of the year. If selection were blind to birth month you'd expect about ${Math.round(known / 2)}.` : null,
+    section('When they were born', known === 0 ? [] : counts.map((value, at) => row(`q${at}`, quarters[at]!, { lines: [count(value, 'player', 'players')], bar: { share: value / Math.max(...counts), mark: null } })), {
+      empty: 'No birth dates are recorded.', note: known ? `${counts[0] + counts[1]} of ${known} were born in the first half of the age group's year. If selection were blind to birth month you'd expect about ${Math.round(known / 2)}.` : null,
     }),
-    section('Furthest from their adult height first', byShare(squad).map((player) => row(player.id, player.shown, { lines: [words(`${percent.get(player.id)}% of adult height`, age.has(player.id) && `aged ${age.get(player.id)!.age}`, age.has(player.id) && `born ${quarterLabel[age.get(player.id)!.quarter - 1]}`)] })), {
+    section('Furthest from their adult height first', byShare(squad).map((player) => row(player.id, player.shown, { lines: [words(`${percent.get(player.id)}% of adult height`, age.has(player.id) && `aged ${age.get(player.id)!.age}`, age.has(player.id) && `born ${quarters[age.get(player.id)!.quarter - 1]}`)] })), {
       empty: academy.growth_enabled ? 'Nobody has a predicted adult height yet. Record measurements first.' : 'This needs growth measurements, which are switched off.',
       buttons: [percent.size > 0 && form('Plan a mixed-age group', 'plan_group', 'Plan a mixed-age group', [
         ask('people', 'players', 'Players', { options: byShare(everyone).map((player) => ({ value: player.id, label: `${player.shown}, ${percent.get(player.id)}%, ${player.teamName}` })), hint: 'Listed from furthest to nearest their adult height. Pick a run of players at a similar stage.' }),

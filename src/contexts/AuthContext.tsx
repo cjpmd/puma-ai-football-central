@@ -579,6 +579,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         teams: [],
         subscriptionType: (clubData.subscription_type || 'free') as Club['subscriptionType'],
         userGroupTier: clubData.user_group_tier as NonNullable<Club['userGroupTier']>,
+        nation: clubData.nation,
         officials: [],
         facilities: [],
         createdAt: clubData.created_at as string,

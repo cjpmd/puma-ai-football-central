@@ -10,6 +10,7 @@ import { Link } from '@/lib/router-compat';
 import { loadAftercare, loadCheckins, loadPathway, loadRecovery } from '@/services/academyCareService';
 import { loadFutures, loadOpenActions } from '@/services/academyGrowingService';
 import { loadConcerns, loadFixtures, loadGrowth, loadInjuries, loadPlayDowns, loadPlayers, loadProspects, loadReviews } from '@/services/academyService';
+import { loadVisits } from '@/services/academyScoutingService';
 
 function OverviewBody({ academy, access }: AcademyContext) {
   const today = localDay();
@@ -22,11 +23,12 @@ function OverviewBody({ academy, access }: AcademyContext) {
       const players = seesPlayers ? await loadPlayers(academy.id) : [];
       const ids = players.map((player) => player.id);
       const teamIds = [...new Set(players.map((player) => player.team_id))];
-      const [reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures, fixtures] = await Promise.all([
+      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures] = await Promise.all([
         access.coach || access.physio ? loadReviews(ids) : [],
         seesGrowth ? loadGrowth(academy.id) : [],
         seesGrowth ? loadPlayDowns(ids) : [],
         access.head ? loadProspects(academy.id) : null,
+        access.head ? loadVisits(academy.id) : [],
         access.officer ? loadConcerns(academy.id) : null,
         academy.checkins_enabled && (access.coach || access.physio || access.officer) ? loadCheckins(academy.id) : [],
         (async () => {
@@ -41,17 +43,17 @@ function OverviewBody({ academy, access }: AcademyContext) {
         access.coach ? loadFutures(ids) : [],
         access.coach ? loadFixtures(teamIds, today, addDays(today, 21)) : [],
       ]);
-      return { players, reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures, fixtures };
+      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures };
     },
   });
 
   return (
     <Loaded read={read}>
-      {({ players, reviews, growth, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures, fixtures }) => {
+      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures }) => {
         const open = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
         const state = (id: string) => reviewState(open.get(id), today);
         const measured = new Set(growth.filter((row) => row.measured_on >= quarterStart(today)).map((row) => row.player_id));
-        const items = thingsToDo({ academy, access, userId: user?.id ?? '', today, players, reviews, playDowns, prospects, concerns, checkins, sore, leavers, season, actions, futures });
+        const items = thingsToDo({ academy, access, userId: user?.id ?? '', today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures });
         const seesReviews = access.coach || access.physio;
         const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
         const total = items.length;

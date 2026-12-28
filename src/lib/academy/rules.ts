@@ -23,10 +23,9 @@ export const cornerLabel: Record<Corner, string> = {
 export const audienceLabel: Record<NoteAudience, string> = { family: 'Player and family', staff: 'Staff only', medical: 'Physio only' };
 export const stageLabel = { seen: 'Seen', watching: 'Watching', trial: 'On trial', signed: 'Signed', not_now: 'Not now' } as const;
 export type Stage = keyof typeof stageLabel;
-export const prospectAges = Array.from({ length: 11 }, (_, i) => `U${i + 9}`);
 export const adviceLabel = { trial: 'Offer a trial', watch_again: 'Watch again', not_now: 'Not now' } as const;
 export type Advice = keyof typeof adviceLabel;
-/** All four are needed before a trial starts. The database checks too. */
+/** Needed before every trial, in any nation. Rulebooks add to them (`checksFor`), and the database checks too. */
 export const trialChecks = [
   { key: 'registration_checked_on', label: 'Not registered or pre-registered with another academy' },
   { key: 'parents_agreed_on', label: 'Parents agreed to the trial' },
@@ -43,16 +42,13 @@ export const academySwitches = [
   { key: 'practice_enabled', label: 'Time on the ball', detail: 'Families log practice outside the club, and coaches log training' },
   { key: 'school_enabled', label: 'Exams and school notes', detail: 'Families add exam dates, which coaches see. School notes stay with the education officer, the head of academy and the wellbeing officers' },
   { key: 'mind_enabled', label: 'Mind skills', detail: 'A coach or sport psychologist sets one skill at a time, and the player says how it went' },
+  { key: 'early_years_enabled', label: 'Early years names', detail: 'Keep the names of children too young to register, when a parent wants to bring them back to open sessions. No trials, no marks' },
 ] as const;
 /** Roles that can be held for some squads and not others. */
 export const SQUAD_ROLES = ['academy_coach', 'physio', 'analyst', 'academy_staff', 'education_officer', 'psychologist'];
-export const levelLabel = {
-  elite: 'Elite',
-  performance_progressive: 'Performance (Progressive)',
-  performance: 'Performance',
-  advanced_youth: 'Advanced Youth',
-} as const;
-export type Level = keyof typeof levelLabel;
+/** The levels a rulebook has, best first, and the name of one of them. Empty for a nation whose levels haven't been added. */
+export const levelsOf = (book: { levels: unknown }): { value: string; label: string }[] => book.levels as { value: string; label: string }[];
+export const levelName = (book: { levels: unknown }, level: string | null): string | null => levelsOf(book).find((entry) => entry.value === level)?.label ?? null;
 export const roleLabel: Record<string, string> = {
   head_of_academy: 'Head of academy',
   academy_admin: 'Academy administrator',
@@ -124,18 +120,18 @@ export const areaLabel: Record<Area, string> = {
 
 /** The areas someone can open. The database decides what they then see; this only spares them empty screens. */
 export function areasFor(access: AcademyAccess): Area[] {
-  const { head, coach, physio, officer, education, psychologist } = access;
+  const { head, coach, physio, officer, education, psychologist, analyst } = access;
   const open: Record<Area, boolean> = {
     overview: true,
     meeting: coach || physio || officer || education || psychologist,
     players: coach || physio || officer,
-    playing: coach || physio,
-    video: coach,
+    playing: coach || physio || analyst,
+    video: coach || analyst,
     mind: coach || psychologist,
     school: coach || officer || education,
-    growth: coach || physio,
+    growth: coach || physio || analyst,
     late: coach,
-    tests: coach || physio,
+    tests: coach || physio || analyst,
     injuries: physio,
     food: coach || physio || officer || access.nutritionist,
     season: access.leads,
@@ -155,7 +151,7 @@ export function accessFrom(roles: string[], coachesASquad: boolean, globalAdmin:
   return {
     head,
     leads: has('head_of_academy', 'academy_admin'),
-    coach: head || coachesASquad || has('academy_coach', 'academy_staff', 'analyst'),
+    coach: head || coachesASquad || has('academy_coach', 'academy_staff'),
     physio: has('physio'),
     officer: has('academy_welfare_officer', 'welfare_officer'),
     scout: has('scout'),
@@ -199,6 +195,8 @@ export function seasonOf(day: string): { from: string; to: string; label: string
 
 const PROBLEMS: Record<string, string> = {
   not_allowed: "You don't have access to do that.",
+  level_unknown: "That level isn't one of this association's.",
+  no_play_down_rule: "No rule on playing down has been added for this association, so there is nothing to record. Ask the league first.",
   change_not_yours: 'Only the person who set this change, or the physio, can end it.',
   no_officer: 'Name a wellbeing officer first. Without one, nobody would receive a concern.',
   concerns_off: "This academy isn't taking concerns through the app yet. Speak to its wellbeing officer directly.",
@@ -208,9 +206,35 @@ const PROBLEMS: Record<string, string> = {
   trial_checks_missing: 'Finish all four checks before the trial starts.',
   trial_limit: 'They have played every trial match allowed. Decide before they play again.',
   not_on_trial: 'Start the trial before adding a match.',
+  trial_plan_missing: "Choose the trial's last day and name one person who looks after the family.",
+  registered_with_needed: 'Say where the player is registered first.',
+  rulebook_needed: 'Choose which rules the academy follows.',
+  rulebook_in_use: 'You are following players under the current rules. Sign, or delete, each of them before changing rules.',
+  rules_not_ready: "Recruitment isn't open for this nation yet, because its rules haven't been added.",
+  academy_consent_first: 'Their academy has to agree in writing first. Record the day and who agreed.',
+  club_notice_first: 'Their club needs its full notice in writing before the trial starts.',
+  school_notice_first: 'Their school needs its full notice in writing before the trial starts.',
+  travel_first: 'Check how far they would travel first.',
+  league_first: 'The league has to confirm the trial first.',
+  trial_this_season: 'They have already had a trial with you this season.',
+  trial_too_long: "That's longer than the rules allow for a trial. Choose an earlier last day, or record the league's extension.",
+  registered_elsewhere: "They are registered with another academy, so nobody may contact them or their family.",
+  club_agreement_first: "Their club comes first. Record the day it agreed and who agreed.",
+  feedback_first: 'Give the family feedback first. Write it down, with the day you told them.',
+  tell_family_first: 'Tell the family what you keep about their child before keeping it for longer than a year.',
+  academy_prospects_look_again: "That's after this record is deleted. Choose an earlier day, or keep the record for longer first.",
+  early_years_off: 'Names of children this young are switched off. The head of academy can switch them on in Settings.',
+  early_parent_first: "A parent or carer needs to agree before a young child's name is kept.",
+  early_no_trial: 'Children this young can come to open sessions. There are no trials or signings at this age.',
+  early_no_judging: 'At this age, write what you saw in words. No marks and no trials.',
+  scout_not_cleared: 'This scout has checks missing or out of date. Finish them in Scouts first.',
+  not_a_scout: 'Give them the scout role in Settings first.',
+  check_in_future: "A check can't be dated in the future.",
+  academy_open_sessions_counts: "The numbers don't add up. Check how many came.",
+  academy_open_sessions_ages: 'The oldest age needs to be the same as or above the youngest.',
   squad_not_in_club: 'That team belongs to another club.',
   already_has_academy: 'This club already has an academy.',
-  reference_needed: 'Add the COMET reference first.',
+  reference_needed: 'Add the reference first.',
   no_account: 'Nobody has an account with that email. Ask them to sign up first, then add them here.',
   name_needed: 'Give the academy a name.',
   concussion_14_days: 'After a concussion, full training needs 14 days with no symptoms at rest. Record the first day without symptoms.',

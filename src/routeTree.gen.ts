@@ -34,6 +34,7 @@ import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
 import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as VideoNumbersRouteImport } from './routes/video-numbers'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdminPlayStylesRouteImport } from './routes/admin/play-styles'
 import { Route as ClubsIndexRouteImport } from './routes/clubs/index'
@@ -94,6 +95,8 @@ import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
 import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/match-report'
 import { Route as ApiPublicMatchTimerRouteImport } from './routes/api/public/match-timer'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
+import { Route as ApiPublicMediaSummaryRouteImport } from './routes/api/public/media-summary'
 import { Route as ApiPublicPlayStylesRouteImport } from './routes/api/public/play-styles'
 import { Route as ApiPublicPlayerCardRouteImport } from './routes/api/public/player-card'
 import { Route as ApiPublicPlayerDevelopmentRouteImport } from './routes/api/public/player-development'
@@ -249,6 +252,11 @@ const TrainingRoute = TrainingRouteImport.update({
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VideoNumbersRoute = VideoNumbersRouteImport.update({
+  id: '/video-numbers',
+  path: '/video-numbers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -553,6 +561,16 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   path: '/api/public/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMediaRoute = ApiPublicMediaRouteImport.update({
+  id: '/api/public/media',
+  path: '/api/public/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMediaSummaryRoute = ApiPublicMediaSummaryRouteImport.update({
+  id: '/api/public/media-summary',
+  path: '/api/public/media-summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPlayStylesRoute = ApiPublicPlayStylesRouteImport.update({
   id: '/api/public/play-styles',
   path: '/api/public/play-styles',
@@ -734,6 +752,7 @@ export interface FileRoutesByFullPath {
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
+  '/video-numbers': typeof VideoNumbersRoute
   '/welcome': typeof WelcomeRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
@@ -793,6 +812,8 @@ export interface FileRoutesByFullPath {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/media-summary': typeof ApiPublicMediaSummaryRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -851,6 +872,7 @@ export interface FileRoutesByTo {
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
+  '/video-numbers': typeof VideoNumbersRoute
   '/welcome': typeof WelcomeRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
@@ -910,6 +932,8 @@ export interface FileRoutesByTo {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/media-summary': typeof ApiPublicMediaSummaryRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -969,6 +993,7 @@ export interface FileRoutesById {
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
+  '/video-numbers': typeof VideoNumbersRoute
   '/welcome': typeof WelcomeRoute
   '/admin/play-styles': typeof AdminPlayStylesRoute
   '/clubs/$id': typeof ClubsIdRoute
@@ -1028,6 +1053,8 @@ export interface FileRoutesById {
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
+  '/api/public/media-summary': typeof ApiPublicMediaSummaryRoute
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
@@ -1088,6 +1115,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/training'
     | '/users'
+    | '/video-numbers'
     | '/welcome'
     | '/admin/play-styles'
     | '/clubs/$id'
@@ -1147,6 +1175,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
+    | '/api/public/media-summary'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1205,6 +1235,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/training'
     | '/users'
+    | '/video-numbers'
     | '/welcome'
     | '/admin/play-styles'
     | '/clubs/$id'
@@ -1264,6 +1295,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
+    | '/api/public/media-summary'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1322,6 +1355,7 @@ export interface FileRouteTypes {
     | '/teams'
     | '/training'
     | '/users'
+    | '/video-numbers'
     | '/welcome'
     | '/admin/play-styles'
     | '/clubs/$id'
@@ -1381,6 +1415,8 @@ export interface FileRouteTypes {
     | '/api/public/match-report'
     | '/api/public/match-timer'
     | '/api/public/me'
+    | '/api/public/media'
+    | '/api/public/media-summary'
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
@@ -1440,6 +1476,7 @@ export interface RootRouteChildren {
   TeamsRoute: typeof TeamsRoute
   TrainingRoute: typeof TrainingRoute
   UsersRoute: typeof UsersRoute
+  VideoNumbersRoute: typeof VideoNumbersRoute
   WelcomeRoute: typeof WelcomeRoute
   AdminPlayStylesRoute: typeof AdminPlayStylesRoute
   ClubsIdRoute: typeof ClubsIdRoute
@@ -1499,6 +1536,8 @@ export interface RootRouteChildren {
   ApiPublicMatchReportRoute: typeof ApiPublicMatchReportRoute
   ApiPublicMatchTimerRoute: typeof ApiPublicMatchTimerRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicMediaRoute: typeof ApiPublicMediaRoute
+  ApiPublicMediaSummaryRoute: typeof ApiPublicMediaSummaryRoute
   ApiPublicPlayStylesRoute: typeof ApiPublicPlayStylesRoute
   ApiPublicPlayerCardRoute: typeof ApiPublicPlayerCardRoute
   ApiPublicPlayerDevelopmentRoute: typeof ApiPublicPlayerDevelopmentRoute
@@ -1704,6 +1743,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/video-numbers': {
+      id: '/video-numbers'
+      path: '/video-numbers'
+      fullPath: '/video-numbers'
+      preLoaderRoute: typeof VideoNumbersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -2126,6 +2172,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/media': {
+      id: '/api/public/media'
+      path: '/api/public/media'
+      fullPath: '/api/public/media'
+      preLoaderRoute: typeof ApiPublicMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/media-summary': {
+      id: '/api/public/media-summary'
+      path: '/api/public/media-summary'
+      fullPath: '/api/public/media-summary'
+      preLoaderRoute: typeof ApiPublicMediaSummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/play-styles': {
       id: '/api/public/play-styles'
       path: '/api/public/play-styles'
@@ -2399,6 +2459,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamsRoute: TeamsRoute,
   TrainingRoute: TrainingRoute,
   UsersRoute: UsersRoute,
+  VideoNumbersRoute: VideoNumbersRoute,
   WelcomeRoute: WelcomeRoute,
   AdminPlayStylesRoute: AdminPlayStylesRoute,
   ClubsIdRoute: ClubsIdRoute,
@@ -2458,6 +2519,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMatchReportRoute: ApiPublicMatchReportRoute,
   ApiPublicMatchTimerRoute: ApiPublicMatchTimerRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicMediaRoute: ApiPublicMediaRoute,
+  ApiPublicMediaSummaryRoute: ApiPublicMediaSummaryRoute,
   ApiPublicPlayStylesRoute: ApiPublicPlayStylesRoute,
   ApiPublicPlayerCardRoute: ApiPublicPlayerCardRoute,
   ApiPublicPlayerDevelopmentRoute: ApiPublicPlayerDevelopmentRoute,

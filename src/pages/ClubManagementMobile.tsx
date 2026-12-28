@@ -86,7 +86,8 @@ export default function ClubManagementMobile() {
         reference_number: clubData.referenceNumber as string | null,
         subscription_type: clubData.subscriptionType || 'free',
         user_group_tier: clubData.userGroupTier || 'grassroots_junior',
-        logo_url: clubData.logoUrl as string | null
+        logo_url: clubData.logoUrl as string | null,
+        nation: clubData.nation ?? null
       }]);
 
       if (error) throw error;

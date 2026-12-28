@@ -11,6 +11,10 @@ import { YearGroup } from '@/types/index';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Info } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { localDay } from '@/lib/academy/rules';
+import { associationLabel, formatFor, nationOf } from '@/lib/nations';
+import { squadAge } from '@/lib/session-care';
 import { supabase } from '@/integrations/supabase/client';
 import { teamsService } from '@/services/teamsService';
 import { toast } from 'sonner';
@@ -28,6 +32,7 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
   onSave,
   isSaving
 }) => {
+  const { clubs } = useAuth();
   const [yearGroup, setYearGroup] = useState<{ [K in keyof YearGroup]: YearGroup[K] | null } | null>(null);
   const [isClubTeam, setIsClubTeam] = useState(!!team.clubId);
 
@@ -159,6 +164,8 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
     }
   };
 
+  const nation = nationOf(clubs.find((club) => club.id === team.clubId)?.nation);
+  const suggestedFormat = formatFor(nation, squadAge(formData.ageGroup, localDay(), nation));
   const gameFormats = ['3-a-side', '4-a-side', '5-a-side', '7-a-side', '9-a-side', '11-a-side'];
 
   return (
@@ -222,6 +229,9 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
                   ))}
                 </SelectContent>
               </Select>
+              {suggestedFormat && suggestedFormat !== formData.gameFormat ? (
+                <p className="mt-1 text-sm text-muted-foreground">{associationLabel[nation!]} plays {suggestedFormat} at this age in 2026/27. Cups and some leagues differ.</p>
+              ) : null}
             </div>
 
             <div>

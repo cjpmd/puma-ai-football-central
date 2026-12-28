@@ -69,10 +69,13 @@ export function quarterStart(day: string): string {
   return `${day.slice(0, 4)}-${String(month).padStart(2, '0')}-01`;
 }
 
-/** Scottish FA play-down windows open in January, April, July and October. */
-export function nextWindow(day: string): { month: string; open: boolean } {
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** Whether players may play down, and who says so, for one rulebook on one day. */
+export function playDownText(book: { nation: string; play_down_by: string | null; play_down_opens: number[] | null }, day: string): string {
+  if (!book.play_down_by) return `We haven't found a rule for ${book.nation} on playing down, so approvals can't be recorded here. Ask the league before a player plays below their age group.`;
   const month = Number(day.slice(5, 7));
-  const names: Record<number, string> = { 1: 'January', 4: 'April', 7: 'July', 10: 'October', 13: 'January' };
-  if (names[month]) return { month: names[month]!, open: true };
-  return { month: names[[4, 7, 10, 13].find((start) => start > month)!]!, open: false };
+  const opens = [...(book.play_down_opens ?? [])].sort((a, b) => a - b);
+  const next = opens.find((start) => start >= month) ?? opens[0];
+  const window = !next ? '' : next === month ? `The ${MONTHS[next - 1]} window is open. ` : `The next window is ${MONTHS[next - 1]}. `;
+  return `${window}${book.play_down_by} approves each player for three months. Without an approval they can't play down.`;
 }

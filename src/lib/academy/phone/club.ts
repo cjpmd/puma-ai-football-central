@@ -4,7 +4,8 @@ import { nextSeason, planLabel, type SeasonPlan } from '../care';
 import type { Aftercare, AftercareCall } from '../db/care';
 import type { StaffMember } from '../db/growing';
 import { coachLogKinds, coachLogLabel, milestoneKinds, milestoneLabel, type CoachLogKind, type MilestoneKind } from '../growing';
-import { academySwitches, addDays, adviceLabel, dayText, levelLabel, prospectAges, roleLabel, ROLES_TO_GIVE, seasonOf, SQUAD_ROLES, stageLabel, trialChecks, type Advice, type Level, type Stage } from '../rules';
+import { academySwitches, addDays, dayText, levelName, levelsOf, roleLabel, ROLES_TO_GIVE, seasonOf, SQUAD_ROLES } from '../rules';
+import { bookLabel, caseSystem, standardsMissing } from '../scouting';
 import { standardRows, standardsCsv, stateText } from '../standards';
 import { act, count, dayAsked, id, ids, inSquad, nameIn, oneOf, people, perhaps, perhapsAmount, perhapsDay, refuse, said, ticked, type Act, type Phone } from './kit';
 import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, words, type Screen, type ScreenName, type Section } from './screen';
@@ -98,68 +99,6 @@ async function steps(phone: Phone): Promise<Screen> {
   });
 }
 
-// Recruitment ---------------------------------------------------------------
-const under = (age: string) => age.replace('U', 'Under ');
-async function recruitment(phone: Phone): Promise<Screen> {
-  const { academy, access, db, today } = phone;
-  const { prospects, reports, matches } = await db.loadProspects(academy.id);
-  const shown = (stages: Stage[]) => prospects.filter((entry) => stages.includes(entry.stage as Stage)).map((entry) => {
-    const played = matches.filter((match) => match.prospect_id === entry.id).length;
-    const limited = entry.age_group !== 'U11';
-    return row(entry.id, entry.name, {
-      lines: [words(under(entry.age_group), entry.position, entry.current_club), count(reports.filter((report) => report.prospect_id === entry.id).length, 'report', 'reports'), entry.decision_on && `Decide by ${dayText(entry.decision_on)}`],
-      tags: [entry.stage === 'trial' ? tag(`Trial, ${played}${limited ? ` of ${academy.trial_match_limit}` : ''} matches`, limited && played >= academy.trial_match_limit - 1 ? 'warn' : 'plain') : tag(stageLabel[entry.stage as Stage])], buttons: [go('Open', 'prospect', entry.id)],
-    });
-  });
-  const known = prospects.filter((entry) => entry.birth_date);
-  const quarters = ['January to March', 'April to June', 'July to September', 'October to December'].map((label, at) => ({ label, players: known.filter((entry) => Math.floor((Number(entry.birth_date!.slice(5, 7)) - 1) / 3) === at).length }));
-  return screen('Recruitment', [
-    section(null, shown(['trial', 'watching', 'seen', 'signed']), { empty: 'Nobody here yet.' }),
-    prospects.some((entry) => entry.stage === 'not_now') && section('Not now', shown(['not_now'])),
-    access.head && section('Are we missing late birthdays?', known.length < 8 ? [] : quarters.map((quarter) => row(quarter.label, quarter.label, { lines: [count(quarter.players, 'player', 'players')], bar: { share: quarter.players / Math.max(1, ...quarters.map((entry) => entry.players)), mark: null } })), {
-      empty: `This needs dates of birth for at least eight players. You have ${known.length}.`, note: known.length < 8 ? null : `${quarters[0]!.players + quarters[1]!.players} of the ${known.length} were born in the first half of the year.`,
-    }),
-  ], {
-    detail: access.head ? 'Clubs may not approach a player registered with another academy.' : 'You see the players you added or reported on.',
-    buttons: [form('Add a player', 'add_prospect', 'Add a player to follow', [
-      ask('text', 'name', 'Name', { max: 120 }), pick('age', 'Age group', prospectAges.map((value) => ({ value, label: under(value) }))), maybe('date', 'birth', 'Date of birth, if known'), maybe('text', 'position', 'Position', { max: 80 }), maybe('text', 'club', 'Current club', { max: 120 }),
-    ], { note: 'Kept for 12 months, then deleted unless they sign or you keep them longer.', submit: 'Add player', tone: 'main' })],
-  });
-}
-
-async function prospect(phone: Phone, prospectId: string | null): Promise<Screen> {
-  const { academy, access, db, today } = phone;
-  const all = await db.loadProspects(academy.id);
-  const found = all.prospects.find((entry) => entry.id === prospectId);
-  if (!found) throw refuse("You can't open this player, or they have been deleted.");
-  const reports = all.reports.filter((report) => report.prospect_id === found.id);
-  const matches = all.matches.filter((match) => match.prospect_id === found.id);
-  const ready = trialChecks.every((check) => found[check.key]);
-  const noLimit = found.age_group === 'U11';
-  const left = noLimit || matches.length < academy.trial_match_limit;
-  const head = access.head;
-  return screen(found.name, [
-    head && section('Next step', [row('stage', stageLabel[found.stage as Stage], { lines: [found.next_step, found.decision_on && `Decide by ${dayText(found.decision_on)}`] })], {
-      buttons: [form('Change', 'change_prospect', found.name, [
-        pick('stage', 'Stage', from(stageLabel).filter((entry) => entry.value !== 'trial' || ready || found.stage === 'trial'), { value: found.stage, hint: ready ? null : 'A trial can start once all four checks are done.' }), maybe('text', 'step', 'Next step', { max: 300, value: found.next_step ?? '' }), maybe('date', 'decision', 'Decide by', { value: found.decision_on ?? '' }),
-      ], { fixed: { id: found.id } })],
-    }),
-    head && section('Before a trial', trialChecks.map((check) => row(check.key, check.label, {
-      tags: [found[check.key] ? tag(`Done ${dayText(found[check.key])}`, 'good') : tag('To do', 'warn')],
-      buttons: [found.stage !== 'trial' && press(found[check.key] ? 'Undo' : 'Mark as done', 'prospect_check', { id: found.id, check: check.key, ...(found[check.key] ? {} : { done: 'yes' }) })],
-    }))),
-    head && found.stage === 'trial' && section(`Trial matches: ${matches.length}${noLimit ? '' : ` of ${academy.trial_match_limit}`}`, matches.map((match) => row(match.id, dayText(match.played_on), { lines: [match.opponent && `v ${match.opponent}`] })), {
-      empty: 'None yet.', note: left ? null : 'Every trial match is used. Decide before they play again.', buttons: [left && form("Add today's match", 'add_trial_match', 'Trial match', [maybe('text', 'opponent', 'Opponent', { max: 120 })], { fixed: { id: found.id } })],
-    }),
-    section('Reports', reports.map((report) => row(report.id, report.body, { lines: [`${report.author_name}, ${dayText(report.seen_on)}`], tags: [tag(adviceLabel[report.advice as Advice])] })), {
-      empty: 'None yet.', buttons: [form('Add a report', 'add_report', `Report on ${found.name}`, [ask('long', 'body', 'What did you see?', { max: 4000 }), ask('date', 'seen', 'Seen on', { value: today }), pick('advice', 'Advice', from(adviceLabel), { value: 'watch_again' })], { fixed: { id: found.id }, tone: 'main' })],
-    }),
-    head && section('Keeping this record', [], { empty: found.stage === 'signed' ? 'Signed players are kept.' : `Deleted on ${dayText(found.delete_after, true)}.`, buttons: [
-      found.stage !== 'signed' && press('Keep for a year from today', 'keep_prospect', { id: found.id }), press('Delete this player', 'remove_prospect', { id: found.id }, { confirm: `Delete ${found.name} and every report for good?`, tone: 'danger' }),
-    ] }),
-  ], { detail: words(under(found.age_group), found.position, found.current_club) });
-}
-
 // Wellbeing -----------------------------------------------------------------
 async function wellbeing(phone: Phone): Promise<Screen> {
   const { academy, access, db, today } = phone;
@@ -167,6 +106,7 @@ async function wellbeing(phone: Phone): Promise<Screen> {
   const [checkins, players, concerns, left] = await Promise.all([sees ? db.loadCheckins(academy.id) : [], sees ? phone.players() : [], academy.concerns_enabled && access.officer ? db.loadConcerns(academy.id) : null, access.officer ? db.loadAftercare(academy.id) : null]);
   const nameOf = nameIn(players);
   const recent = [...new Map(checkins.filter((entry) => entry.sleep !== null && entry.day >= addDays(today, -1)).reverse().map((entry) => [entry.player_id, entry])).values()];
+  const system = caseSystem(academy.book);
   const lowest = (entry: (typeof recent)[number]) => Math.min(entry.sleep ?? 5, entry.energy ?? 5, entry.body ?? 5, entry.mood ?? 5);
   return screen('Wellbeing', [
     sees && section('Would like a word with you', checkins.filter((entry) => entry.talk_to && !entry.seen_at).map((entry) => row(entry.id, nameOf(entry.player_id), { lines: [`Asked on ${dayText(entry.day)}`], buttons: [press("I'll speak to them", 'saw_checkin', { id: entry.id }, { tone: 'main' })] })), { empty: 'Nobody has asked.' }),
@@ -174,9 +114,9 @@ async function wellbeing(phone: Phone): Promise<Screen> {
       lines: [`Sleep ${entry.sleep}, energy ${entry.energy}, body ${entry.body}, mood ${entry.mood}, each out of 5`], tags: [lowest(entry) <= 2 && tag('Low today', 'warn')],
     })), { empty: 'No check-ins since yesterday.', note: "Answers run from 1, the hardest, to 5. They start a conversation. They don't predict injury and shouldn't decide who is picked." }),
     concerns && section('Concerns', concerns.concerns.map((entry) => row(entry.id, `Concern ${entry.number}`, {
-      lines: [`Reported ${dayText(entry.reported_at, true)}`, entry.received_by_name && `First opened by ${entry.received_by_name}`, entry.comet_reference && `COMET reference ${entry.comet_reference}`],
-      tags: [entry.recorded_at ? tag('In COMET', 'good') : entry.received_at ? tag('Not in COMET yet', 'warn') : tag('New', 'bad')],
-      buttons: [press('Read it', 'open_concern', { id: entry.id }, { confirm: 'Opening a concern is recorded with your name and the time.' }), !entry.recorded_at && !!entry.received_at && form('Mark as recorded in COMET', 'concern_recorded', `Concern ${entry.number}`, [ask('text', 'reference', 'COMET reference', { max: 80 })], { fixed: { id: entry.id }, note: 'Keep the case notes in COMET. This only marks the concern as recorded there.', submit: 'Mark as recorded' })],
+      lines: [`Reported ${dayText(entry.reported_at, true)}`, entry.received_by_name && `First opened by ${entry.received_by_name}`, entry.comet_reference && `${system} reference ${entry.comet_reference}`],
+      tags: [entry.recorded_at ? tag('Case notes kept', 'good') : entry.received_at ? tag('No case notes yet', 'warn') : tag('New', 'bad')],
+      buttons: [press('Read it', 'open_concern', { id: entry.id }, { confirm: 'Opening a concern is recorded with your name and the time.' }), !entry.recorded_at && !!entry.received_at && form(`Mark as recorded in ${system}`, 'concern_recorded', `Concern ${entry.number}`, [ask('text', 'reference', `${system} reference`, { max: 80 })], { fixed: { id: entry.id }, note: `Keep the case notes in ${system}. This only marks the concern as recorded there.`, submit: 'Mark as recorded' })],
     })), { empty: 'None have been reported.' }),
     concerns && section('Who has opened them', concerns.openings.map((entry, at) => row(`o${at}`, `Concern ${entry.number}`, { lines: [entry.opened_by_name, `${dayText(entry.opened_at, true)}, ${new Date(entry.opened_at).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })}`] })), { empty: 'Nobody yet.' }),
     academy.concerns_enabled
@@ -246,8 +186,8 @@ async function readStandards(phone: Phone) {
 }
 async function standards(phone: Phone): Promise<Screen> {
   const { academy } = phone;
-  if (academy.framework !== 'cas' || !academy.level) {
-    return screen('Standards', [section(null, [], { empty: academy.framework === 'cas' ? "Choose the academy's Club Academy Scotland level to see its standards." : 'The EPPP standards have not been added yet.', buttons: [go('Go to Settings', 'settings')] })]);
+  if (!academy.level || !academy.book.standards_from) {
+    return screen('Standards', [section(null, [], { empty: standardsMissing(academy.book), buttons: [go('Go to Settings', 'settings')] })]);
   }
   const rows = await readStandards(phone);
   const needing = rows.filter((entry) => entry.state === 'action' || entry.state === 'none').length;
@@ -257,19 +197,19 @@ async function standards(phone: Phone): Promise<Screen> {
       buttons: [form(written ? 'Change' : 'Add evidence', 'save_evidence', standard.title, [
         ask('long', 'summary', 'Evidence', { max: 1000, value: written?.summary ?? '', hint: 'What shows this is met, and where the document is kept' }), maybe('text', 'owner', 'Who looks after it', { max: 120, value: written?.owner_name ?? '' }), maybe('date', 'until', 'Good until', { value: written?.current_until ?? '' }),
       ], { fixed: { id: standard.id } })],
-    })), { empty: 'No standards are listed for this level and season yet.', note: `Written in our own words from the Scottish FA's ${academy.standards_season} minimum criteria, and not every criterion is here. Check the published document before a submission.` }),
-  ], { detail: `${levelLabel[academy.level as Level]}, ${academy.standards_season} criteria`, buttons: [rows.length > 0 && press('Send the evidence as a table', 'share_standards', {})] });
+    })), { empty: 'No standards are listed for this level and season yet.', note: `Written in our own words from ${academy.book.standards_from}, and not every one is here. Check the published document before a submission.` }),
+  ], { detail: `${levelName(academy.book, academy.level)}, ${academy.book.season}`, buttons: [rows.length > 0 && press('Send the evidence as a table', 'share_standards', {})] });
 }
 
 // Settings ------------------------------------------------------------------
 async function settings(phone: Phone): Promise<Screen> {
   const { academy, db } = phone;
-  const { people: staff, squadIds, teams } = await db.loadSettings(academy);
+  const [{ people: staff, squadIds, teams }, books] = await Promise.all([db.loadSettings(academy), db.loadRulebooks()]);
   const signed = academy.dpia_signed_on !== null && !!academy.dpia_signed_by;
   const squads = teams.filter((team) => squadIds.includes(team.id));
   return screen('Settings', [
-    section('Academy', [row('academy', academy.name, { lines: [academy.level ? levelLabel[academy.level as Level] : 'No Club Academy Scotland level chosen'] })], { buttons: [form('Change', 'change_academy', 'Academy', [
-      ask('text', 'name', 'Name', { max: 120, value: academy.name }), pick('level', 'Club Academy Scotland level', [{ value: '', label: 'Not chosen' }, ...from(levelLabel)], { value: academy.level ?? '', needed: false, hint: 'Sets which standards are shown' }),
+    section('Academy', [row('academy', academy.name, { lines: [academy.book.name, levelsOf(academy.book).length > 0 && (levelName(academy.book, academy.level) ?? 'No level chosen')] })], { buttons: [form('Change', 'change_academy', 'Academy', [
+      ask('text', 'name', 'Name', { max: 120, value: academy.name }), pick('framework', 'Rules it follows', books.map((book) => ({ value: book.framework, label: bookLabel(book) })), { value: academy.framework, hint: 'By association, not address: a Welsh club in the English leagues follows the English rules.' }), ...books.filter((book) => levelsOf(book).length > 0).map((book) => pick(`level_${book.framework}`, book.level_label!, [{ value: '', label: 'Not chosen' }, ...levelsOf(book)], { value: book.framework === academy.framework ? academy.level ?? '' : '', needed: false, hint: 'Sets which standards are shown', when: { key: 'framework', is: [book.framework] } })),
     ])] }),
     section('Data protection', [
       row('signed', signed ? 'Assessment signed' : 'No signed assessment yet', { lines: [signed && `By ${academy.dpia_signed_by}, ${dayText(academy.dpia_signed_on, true)}`], tags: [signed ? tag('Recorded', 'good') : tag('Needed first', 'warn')], buttons: [form(signed ? 'Change' : 'Record assessment', 'record_assessment', 'Data protection assessment', [
@@ -293,9 +233,8 @@ async function settings(phone: Phone): Promise<Screen> {
   ]);
 }
 
-export const clubScreens: Screens = { season, leaver, steps, recruitment, prospect, wellbeing, coaches, coach, standards, settings };
+export const clubScreens: Screens = { season, leaver, steps, wellbeing, coaches, coach, standards, settings };
 
-const checkKeys = trialChecks.map((check) => check.key) as [(typeof trialChecks)[number]['key'], ...(typeof trialChecks)[number]['key'][]];
 const switchKeys = academySwitches.map((entry) => entry.key) as [(typeof academySwitches)[number]['key'], ...(typeof academySwitches)[number]['key'][]];
 const choices = <T extends string>(labels: Record<T, string>) => Object.keys(labels) as [T, ...T[]];
 export const clubActs = {
@@ -322,23 +261,13 @@ export const clubActs = {
     return 'Step added';
   }),
   remove_step: act(z.object({ id }), async ({ db }, input) => { await db.removeMilestone(input.id); return 'Removed'; }),
-  add_prospect: act(z.object({ name: said(120), age: oneOf(prospectAges as [string, ...string[]]), birth: perhapsDay, position: perhaps(80), club: perhaps(120) }), async ({ academy, db }, input) => {
-    await db.addProspect({ academy_id: academy.id, name: input.name, age_group: input.age, birth_date: input.birth, position: input.position, current_club: input.club });
-    return 'Player added';
-  }),
-  change_prospect: act(z.object({ id, stage: oneOf(choices(stageLabel)), step: perhaps(300), decision: perhapsDay }), async ({ db }, input) => { await db.changeProspect(input.id, { stage: input.stage, next_step: input.step, decision_on: input.decision }); return 'Saved'; }),
-  prospect_check: act(z.object({ id, check: oneOf(checkKeys), done: ticked }), async ({ db, today }, input) => { await db.changeProspect(input.id, { [input.check]: input.done ? today : null }); return 'Check saved'; }),
-  add_trial_match: act(z.object({ id, opponent: perhaps(120) }), async ({ db, today }, input) => { await db.addTrialMatch(input.id, today, input.opponent); return 'Match added'; }),
-  add_report: act(z.object({ id, body: said(4000), seen: dayAsked, advice: oneOf(choices(adviceLabel)) }), async ({ db }, input) => { await db.addReport({ prospect_id: input.id, seen_on: input.seen, body: input.body, advice: input.advice }); return 'Report saved'; }),
-  keep_prospect: act(z.object({ id }), async ({ db, today }, input) => { await db.changeProspect(input.id, { delete_after: addDays(today, 365) }); return 'Kept for another year'; }),
-  remove_prospect: act(z.object({ id }), async ({ db }, input) => { await db.removeProspect(input.id); return { message: 'Player deleted', go: { screen: 'recruitment' as const, id: '' } }; }),
   saw_checkin: act(z.object({ id }), async ({ db }, input) => { await db.sawCheckin(input.id); return 'They can see that you know'; }),
   open_concern: act(z.object({ id }), async (phone, input) => {
     // Opening is recorded, so this only ever runs on a press.
     const found = await phone.db.openConcern(input.id);
     return { message: 'Your opening of this has been recorded', show: { title: 'Concern', lines: [`About ${found.player_name ? formatPlayerName(found.player_name) : found.about ?? 'somebody not named'}`, `Reported by ${found.reporter_name}, ${dayText(found.reported_at, true)}`], body: found.body } };
   }),
-  concern_recorded: act(z.object({ id, reference: said(80) }), async ({ db }, input) => { await db.markRecorded(input.id, input.reference); return 'Marked as recorded in COMET'; }),
+  concern_recorded: act(z.object({ id, reference: said(80) }), async ({ db }, input) => { await db.markRecorded(input.id, input.reference); return 'Marked as recorded'; }),
   save_coach_plan: act(z.object({ person: id, working: said(2000), support: perhaps(1000), review: perhapsDay }), async ({ academy, db, today }, input) => {
     await db.saveCoachPlan(academy.id, input.person, seasonOf(today).label, { workingOn: input.working, support: input.support ?? '', reviewOn: input.review ?? '' });
     return 'Plan saved';
@@ -356,7 +285,11 @@ export const clubActs = {
     if (!phone.access.head) throw new Error('not_allowed');
     return { message: 'Ready to send', table: { title: `Academy standards ${phone.today}`, csv: standardsCsv(await readStandards(phone)) } };
   }),
-  change_academy: act(z.object({ name: said(120), level: z.string().default('') }), async ({ academy, db }, input) => { await db.changeAcademy(academy.id, { name: input.name, level: input.level in levelLabel ? input.level : null }); return 'Saved'; }),
+  change_academy: act(z.object({ name: said(120), framework: z.string().max(20).default('') }).catchall(z.string()), async ({ academy, db }, input) => {
+    const framework = input.framework || academy.framework;
+    await db.changeAcademy(academy.id, { name: input.name, ...(framework !== academy.framework ? { framework } : {}), level: input[`level_${framework}`] || null });
+    return 'Saved';
+  }),
   record_assessment: act(z.object({ by: said(120), on: dayAsked }), async ({ academy, db }, input) => { await db.changeAcademy(academy.id, { dpia_signed_by: input.by, dpia_signed_on: input.on }); return 'Assessment recorded'; }),
   switch_feature: act(z.object({ key: oneOf(switchKeys), on: ticked }), async ({ academy, db }, input) => {
     await db.changeAcademy(academy.id, { [input.key]: input.on });

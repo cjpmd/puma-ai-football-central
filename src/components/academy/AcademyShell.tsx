@@ -5,7 +5,7 @@ import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { useMobileDetection } from '@/hooks/useMobileDetection';
-import { areaGroups, areaLabel, areasFor, levelLabel, type AcademyAccess, type Area, type Level } from '@/lib/academy/rules';
+import { areaGroups, areaLabel, areasFor, levelName, type AcademyAccess, type Area } from '@/lib/academy/rules';
 import { Link, useParams } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 import { loadAcademy, loadAccess, type Academy } from '@/services/academyService';
@@ -48,8 +48,8 @@ export function AcademyShell({ area, children }: { area: Area; children: (contex
             <div>
               <p className="text-sm font-semibold">{context.academy.name}</p>
               <p className="text-xs text-muted-foreground">
-                {context.academy.framework === 'cas' ? 'Club Academy Scotland' : 'EPPP'}
-                {context.academy.level ? `, ${levelLabel[context.academy.level as Level]}` : ''}
+                {context.academy.book.name}
+                {context.academy.level ? `, ${levelName(context.academy.book, context.academy.level)}` : ''}
               </p>
               <nav aria-label="Academy" className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1">
                 {groups.map((group) => (

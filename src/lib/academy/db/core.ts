@@ -2,12 +2,13 @@ import { everyRow } from '@/lib/every-row';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { alertOfficers } from '@/lib/academy/alert';
-import { accessFrom, localDay, type AcademyAccess, type Corner, type GoalStatus, type Level, type NoteAudience, type Stage } from '@/lib/academy/rules';
+import { accessFrom, localDay, type AcademyAccess, type Corner, type GoalStatus, type NoteAudience, type Stage } from '@/lib/academy/rules';
 import type { Measurement } from '@/lib/academy/growth';
 
 /** Every read and write for the academy. Each one throws when the database says no, so no screen can show a failure as empty or saved. */
 
-export type Academy = Tables<'academies'>;
+/** With the rulebook it follows. */
+export type Academy = Tables<'academies'> & { book: Tables<'academy_rulebooks'> };
 export type Goal = Tables<'academy_goals'>;
 export type Note = Tables<'academy_notes'>;
 export type Review = Tables<'academy_reviews'>;
@@ -84,7 +85,7 @@ export interface FamilyPlan {
 /** Everything, asked as whoever the client is signed in as. The website passes its own client and the phone's operations pass the caller's. */
 export function coreDb(supabase: SupabaseClient<Database>) {
   async function loadAcademy(id: string): Promise<Academy> {
-    const row = must(await supabase.from('academies').select('*').eq('id', id).maybeSingle());
+    const row = must(await supabase.from('academies').select('*, book:academy_rulebooks(*)').eq('id', id).maybeSingle());
     if (!row) throw new Error('not_allowed');
     return row;
   }
@@ -218,7 +219,7 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     ]);
     return { prospects, reports: must(reports) as ScoutReport[], matches: must(matches) as TrialMatch[] };
   }
-  async function addProspect(row: Pick<TablesInsert<'academy_prospects'>, 'academy_id' | 'name' | 'age_group' | 'birth_date' | 'position' | 'current_club'>): Promise<void> {
+  async function addProspect(row: Pick<TablesInsert<'academy_prospects'>, 'academy_id' | 'name' | 'age_group' | 'birth_date' | 'position' | 'current_club' | 'registered_with' | 'found_through' | 'club_agreed_on' | 'club_agreed_by' | 'parents_agreed_on'>): Promise<void> {
     mustChange(await supabase.from('academy_prospects').insert(row).select('id'));
   }
   async function changeProspect(id: string, patch: Omit<TablesUpdate<'academy_prospects'>, 'stage'> & { stage?: Stage }): Promise<void> {
@@ -227,11 +228,11 @@ export function coreDb(supabase: SupabaseClient<Database>) {
   async function removeProspect(id: string): Promise<void> {
     mustChange(await supabase.from('academy_prospects').delete().eq('id', id).select('id'));
   }
-  async function addReport(row: Pick<TablesInsert<'academy_scout_reports'>, 'prospect_id' | 'seen_on' | 'body' | 'advice'>): Promise<void> {
+  async function addReport(row: Pick<TablesInsert<'academy_scout_reports'>, 'prospect_id' | 'seen_on' | 'body' | 'advice' | 'seen_how' | 'minutes_watched' | 'played_as' | 'size_beside' | 'on_ball' | 'decisions' | 'movement' | 'response' | 'with_others'>): Promise<void> {
     mustChange(await supabase.from('academy_scout_reports').insert(row).select('id'));
   }
-  async function addTrialMatch(prospectId: string, playedOn: string, opponent: string | null): Promise<void> {
-    mustChange(await supabase.from('academy_trial_matches').insert({ prospect_id: prospectId, played_on: playedOn, opponent }).select('id'));
+  async function addTrialMatch(row: Pick<TablesInsert<'academy_trial_matches'>, 'prospect_id' | 'played_on' | 'opponent' | 'kind' | 'note'>): Promise<void> {
+    mustChange(await supabase.from('academy_trial_matches').insert(row).select('id'));
   }
   /** Saves the concern, then emails the officer that one is waiting. The report is safe even if the email fails, and the reporter is told which. */
   async function reportConcern(academyId: string, playerId: string | null, about: string, body: string): Promise<ConcernAlert> {
@@ -252,7 +253,7 @@ export function coreDb(supabase: SupabaseClient<Database>) {
   }
   async function loadStandards(academy: Academy) {
     const [standards, evidence] = await Promise.all([
-      supabase.from('academy_standards').select('*').eq('framework', academy.framework).eq('level', academy.level ?? '').eq('season', academy.standards_season).order('sort'),
+      supabase.from('academy_standards').select('*').eq('framework', academy.framework).eq('level', academy.level ?? '').eq('season', academy.book.season).order('sort'),
       supabase.from('academy_evidence').select('*').eq('academy_id', academy.id),
     ]);
     return { standards: must(standards), evidence: must(evidence) };
@@ -260,8 +261,11 @@ export function coreDb(supabase: SupabaseClient<Database>) {
   async function saveEvidence(row: Pick<TablesInsert<'academy_evidence'>, 'academy_id' | 'standard_id' | 'summary' | 'owner_name' | 'current_until'>, by: string): Promise<void> {
     mustChange(await supabase.from('academy_evidence').upsert({ ...row, updated_by_name: by, updated_at: new Date().toISOString() }).select('standard_id'));
   }
-  async function createAcademy(clubId: string, name: string, level: Level): Promise<string> {
-    return must(await supabase.rpc('create_academy', { p_club: clubId, p_name: name, p_level: level }));
+  async function createAcademy(clubId: string, name: string, framework: string, level: string | null): Promise<string> {
+    return must(await supabase.rpc('create_academy', { p_club: clubId, p_name: name, p_framework: framework, p_level: level as unknown as string }));
+  }
+  async function loadRulebooks(): Promise<Tables<'academy_rulebooks'>[]> {
+    return must(await supabase.from('academy_rulebooks').select('*').order('nation'));
   }
   async function changeAcademy(id: string, patch: TablesUpdate<'academies'>): Promise<void> {
     mustChange(await supabase.from('academies').update(patch).eq('id', id).select('id'));
@@ -345,6 +349,7 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     loadStandards,
     saveEvidence,
     createAcademy,
+    loadRulebooks,
     changeAcademy,
     loadSettings,
     setSquad,
