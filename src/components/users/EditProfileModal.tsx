@@ -7,6 +7,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { User, Camera } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useToast } from '@/hooks/use-toast';
@@ -39,6 +40,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
   });
   
   // User roles state
+  const [rolesFailed, setRolesFailed] = useState(false);
   const [userRoles, setUserRoles] = useState<UserRoleData>({ teamRoles: [], clubRoles: [] });
   
   // Avatar state
@@ -75,20 +77,15 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
       const fetchRoles = async () => {
         if (!profile?.id) return;
         
-        const { data: teamRoles } = await supabase
-          .from('user_teams')
-          .select('role, teams(name)')
-          .eq('user_id', profile.id);
-          
-        const { data: clubRoles } = await supabase
-          .from('user_clubs')
-          .select('role, clubs(name)')
-          .eq('user_id', profile.id);
-          
-        setUserRoles({ 
-          teamRoles: (teamRoles || []) as any, 
-          clubRoles: (clubRoles || []) as any 
-        });
+        // Both tables have two links in the live database, so each has to be named.
+        const [teamRoles, clubRoles] = await Promise.all([
+          supabase.from('user_teams').select('role, teams!fk_user_teams_team_id(name)').eq('user_id', profile.id),
+          supabase.from('user_clubs').select('role, clubs!user_clubs_club_id_fkey(name)').eq('user_id', profile.id),
+        ]);
+        const error = teamRoles.error ?? clubRoles.error;
+        if (error) logger.error('Roles not loaded:', error);
+        setRolesFailed(!!error);
+        setUserRoles({ teamRoles: teamRoles.data ?? [], clubRoles: clubRoles.data ?? [] });
       };
 
       fetchRoles();
@@ -408,7 +405,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
                       </div>
                     )}
                     
-                    {userRoles.teamRoles.length === 0 && userRoles.clubRoles.length === 0 && (!profile?.roles || profile.roles.length === 0) && (
+                    {rolesFailed && (
+                      <p role="alert" className="text-sm text-destructive">Your team and club roles couldn't be loaded. Close this and try again.</p>
+                    )}
+                    {!rolesFailed && userRoles.teamRoles.length === 0 && userRoles.clubRoles.length === 0 && (!profile?.roles || profile.roles.length === 0) && (
                       <p className="text-sm text-muted-foreground">No roles assigned</p>
                     )}
                     
