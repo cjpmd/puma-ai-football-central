@@ -40,6 +40,7 @@ export const Route = createFileRoute("/api/public/drills")({
             .select(
               "id, name, description, duration_minutes, difficulty_level, age_group, practice_design, how_to_play, coach_tips, player_tips, variations, equipment, board, drill_tag_assignments(drill_tags(id, name)), drill_media(id, file_type)",
             )
+            .is("archived_at", null)
             .order("name")
             .limit(500);
           if (found.error) throw found.error;
@@ -63,7 +64,9 @@ export const Route = createFileRoute("/api/public/drills")({
               hasVideo: (drill.drill_media ?? []).length > 0,
               drawing: board ? JSON.stringify(board) : null,
               };
-            }),
+            })
+              // Drills with a drawing first: they are the ones that can be watched.
+              .sort((a, b) => Number(!!b.drawing) - Number(!!a.drawing)),
           };
         },
       }),

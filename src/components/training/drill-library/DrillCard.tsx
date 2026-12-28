@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { pressable } from '@/lib/pressable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Package, Video } from 'lucide-react';
-import { DrillStill } from '@/components/training/drill-board/DrillStill';
+import { DrillPreview } from '@/components/training/drill-board/DrillPreview';
+import { movesAllowed } from '@/components/training/drill-board/usePlayback';
 import { DrillTagPill } from './DrillTagPill';
+import { drillFacts, factLine } from './DrillWords';
 import type { DrillWithRelations } from './types';
 
 interface DrillCardProps {
@@ -11,17 +14,22 @@ interface DrillCardProps {
 }
 
 export function DrillCard({ drill, onClick }: DrillCardProps) {
-  const equipmentCount = drill.equipment?.length ?? 0;
+  const [over, setOver] = useState(false);
+  const facts = drillFacts(drill);
+  const bring = (drill.equipment ?? []).join(' · ');
   const hasVideo = (drill.drill_media?.length ?? 0) > 0;
 
   return (
     <Card
       {...pressable(onClick)}
+      onPointerEnter={(event) => setOver(event.pointerType === 'mouse' && movesAllowed())}
+      onPointerLeave={() => setOver(false)}
       className="cursor-pointer overflow-hidden hover:bg-white/[0.09] transition-colors"
     >
-      {drill.board ? <DrillStill board={drill.board} className="block aspect-[8/5] w-full bg-[#2a7340]" /> : null}
+      {drill.board ? <DrillPreview board={drill.board} over={over} /> : null}
       <CardHeader className="pb-2">
         <CardTitle className="text-base">{drill.name}</CardTitle>
+        {facts.length > 0 ? <p className="text-sm text-white/85">{factLine(facts)}</p> : null}
         {drill.description && (
           <p className="text-sm text-white/70 line-clamp-2">{drill.description}</p>
         )}
@@ -34,18 +42,18 @@ export function DrillCard({ drill, onClick }: DrillCardProps) {
             ))}
           </div>
         )}
-        <div className="flex items-center gap-3 text-xs text-white/60">
-          <span className="flex items-center gap-1">
-            <Package className="w-3 h-3" />
-            {equipmentCount} equipment
-          </span>
-          {hasVideo && (
-            <span className="flex items-center gap-1">
-              <Video className="w-3 h-3" />
-              Video
-            </span>
-          )}
-        </div>
+        {bring ? (
+          <p className="flex gap-1.5 text-sm text-white/70">
+            <Package className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="line-clamp-2"><span className="sr-only">You need: </span>{bring}</span>
+          </p>
+        ) : null}
+        {hasVideo ? (
+          <p className="flex items-center gap-1.5 text-sm text-white/70">
+            <Video className="h-4 w-4" aria-hidden="true" />
+            Video
+          </p>
+        ) : null}
       </CardContent>
     </Card>
   );

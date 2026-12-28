@@ -17,6 +17,10 @@ export interface DrillWithRelations {
   id: string;
   name: string;
   description: string | null;
+  duration_minutes: number | null;
+  difficulty_level: string | null;
+  age_group: string | null;
+  external_url: string | null;
   practice_design: string | null;
   how_to_play: string | null;
   coach_tips: string[] | null;
