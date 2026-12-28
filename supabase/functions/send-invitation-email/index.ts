@@ -20,7 +20,7 @@ const reply = (status: number, body: Record<string, unknown>): Response =>
 // puma-ai.co.uk still serves an older site without these pages, so a setting that names it is passed over.
 const appUrl = (): string => {
   const set = (Deno.env.get("APP_URL") ?? "").replace(/\/+$/, "");
-  return set && !/\/\/(www\.)?puma-ai\.co\.uk$/i.test(set) ? set : "https://puma-ai-football-central.lovable.app";
+  return set && !/\/\/(www\.)?puma-ai\.co\.uk$/i.test(set) ? set : "https://sports.originoverthrow.com";
 };
 const plain = (text: string): string => text.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`);
 const ROLES: Record<string, string> = {
