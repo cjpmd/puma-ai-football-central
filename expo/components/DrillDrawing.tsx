@@ -47,8 +47,11 @@ const Marks = memo(function Marks({ marks }: { marks: Mark[] }) {
 const Mover = memo(function Mover({ board, camera, item, x, y }: { board: DrillBoard; camera: Camera; item: BoardItem; x: number; y: number }) {
   const { w, h } = board.pitch;
   const marks = useMemo(() => itemMarks(board, camera, item, { x: w / 2, y: h / 2 }), [board, camera, item, w, h]);
+  const from = camera.at(w / 2, h / 2);
+  const to = camera.at(x, y);
+  // In 3D, whoever is nearer is bigger.
   return (
-    <G transform={`translate(${(x - w / 2).toFixed(2)},${(y - h / 2).toFixed(2)})`}>
+    <G transform={`translate(${to.x.toFixed(2)},${to.y.toFixed(2)}) scale(${(to.scale / from.scale).toFixed(4)}) translate(${(-from.x).toFixed(2)},${(-from.y).toFixed(2)})`}>
       <Marks marks={marks} />
     </G>
   );
@@ -74,12 +77,12 @@ function Things({ board, camera, spots }: { board: DrillBoard; camera: Camera; s
   );
 }
 
-function useDrawing(board: DrillBoard) {
+function useDrawing(board: DrillBoard, leaning = false) {
   return useMemo(() => {
-    const camera = cameraFor(board, 0);
+    const camera = cameraFor(board, leaning ? 1 : 0);
     const { x, y, w, h } = camera.box;
     return { camera, viewBox: `${x} ${y} ${w} ${h}`, shape: w / h, pitch: pitchMarks(board, camera), paths: board.steps.map((_, index) => pathMarks(board, camera, pathsOf(board, index))) };
-  }, [board]);
+  }, [board, leaning]);
 }
 
 /** A small picture of a drill for a list. Decoration to a screen reader: the row beside it says the name. */
@@ -97,9 +100,15 @@ export const DrillStill = memo(function DrillStill({ board, width = 76 }: { boar
   );
 });
 
-/** A drill to watch: play it, go to any move, or slow it down. `autoPlay` starts it straight away, unless the phone is set to reduce motion. */
+/** A drill to watch: play it, go to any move, slow it down, or see it in 3D. `autoPlay` starts it straight away, unless the phone is set to reduce motion. */
 export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; autoPlay?: boolean }) {
-  const { camera, viewBox, shape, pitch, paths } = useDrawing(board);
+  const [leaning, setLeaning] = useState(false);
+  const { camera, viewBox, pitch, paths } = useDrawing(board, leaning);
+  // The picture keeps its shape in 3D, so the buttons don't move under a finger.
+  const shape = useMemo(() => {
+    const { w, h } = cameraFor(board, 0).box;
+    return w / h;
+  }, [board]);
   const length = playingTime(board);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -141,15 +150,21 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
     clock.current = board.steps.slice(0, index).reduce((sum, one) => sum + one.seconds, 0);
     setTime(clock.current);
   };
+  const view = (
+    <Button variant="tinted" className="flex-1" accessibilityState={{ selected: leaning }} onPress={() => setLeaning(!leaning)}>
+      {leaning ? "From above" : "3D view"}
+    </Button>
+  );
   return (
     <View className="overflow-hidden rounded-card bg-card">
-      <View accessible accessibilityRole="image" accessibilityLabel={`Drill with ${playerCount(board)} players and ${board.steps.length} moves`} style={{ aspectRatio: Math.max(0.8, shape), backgroundColor: "#2a7340" }}>
+      <View accessible accessibilityRole="image" accessibilityLabel={`Drill with ${playerCount(board)} players and ${board.steps.length} moves`} style={{ aspectRatio: Math.max(0.8, shape), backgroundColor: leaning ? "#14281b" : "#2a7340" }}>
         <Svg width="100%" height="100%" viewBox={viewBox} pointerEvents="none">
           <Marks marks={pitch} />
           {paths[step] ? <Marks marks={paths[step]} /> : null}
           <Things board={board} camera={camera} spots={spots} />
         </Svg>
       </View>
+      {length > 0 ? null : <View className="p-item">{view}</View>}
       {length > 0 ? (
         <View className="gap-stack p-item">
           {/* Two lines are kept free, so the buttons stay put as the words change. */}
@@ -160,9 +175,7 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
             <Button className="flex-1" onPress={() => setPlaying(!playing)}>
               {playing ? "Pause" : "Play"}
             </Button>
-            <Button variant="tinted" className="flex-1" accessibilityState={{ selected: slow }} onPress={() => setSlow(!slow)}>
-              {slow ? "Normal speed" : "Slow down"}
-            </Button>
+            {view}
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {board.steps.map((one, index) => (
@@ -178,6 +191,9 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
               </Pressable>
             ))}
           </ScrollView>
+          <Button variant="tinted" accessibilityState={{ selected: slow }} onPress={() => setSlow(!slow)}>
+            {slow ? "Normal speed" : "Slow down"}
+          </Button>
         </View>
       ) : null}
     </View>

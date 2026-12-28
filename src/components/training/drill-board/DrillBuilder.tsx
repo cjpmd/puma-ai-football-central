@@ -1,11 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 
 import { DrillBoardEditor } from '@/components/training/drill-board/DrillBoardEditor';
 import { StarterPicker } from '@/components/training/drill-board/StarterPicker';
 import { useBoardHistory } from '@/components/training/drill-board/useBoardHistory';
+import { useFreeScreen, usePhone } from '@/components/training/drill-board/usePhone';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -45,9 +47,11 @@ interface DrillBuilderProps {
   leaveTo: string;
   /** What the save button says for a drill of the coach's own. */
   saveAs?: string;
+  /** Already in a dialog, which has to keep hold of what is in it. */
+  inDialog?: boolean;
 }
 
-function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, saveAs = 'Save' }: Omit<DrillBuilderProps, 'drillId'> & { drill: Saved | null; first: DrillBoard; starter?: StarterDrill | null }) {
+function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, saveAs = 'Save', inDialog = false }: Omit<DrillBuilderProps, 'drillId'> & { drill: Saved | null; first: DrillBoard; starter?: StarterDrill | null }) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   // Only the person who made a drill can change it; anyone else saves their own copy.
@@ -69,6 +73,9 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const phone = usePhone();
+  const free = useFreeScreen(phone);
+  const [page, setPage] = useState<'draw' | 'words'>('draw');
   const unsaved = touched || history.canUndo;
   const top = useRef<HTMLDivElement>(null);
   // The list of drills it was picked from can be long, and whatever scrolls stays where it was.
@@ -95,7 +102,9 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
   const save = async () => {
     if (!name.trim()) {
       toast.error('Give the drill a name first.');
-      document.getElementById('drill-name')?.focus();
+      // On a phone the name is with the words.
+      setPage('words');
+      setTimeout(() => document.getElementById('drill-name')?.focus());
       return;
     }
     if (!user) return;
@@ -138,24 +147,21 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
     }
   };
 
-  return (
-    <div ref={top} className="scroll-mt-24 space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <Button variant="ghost" className="h-11 px-3" onClick={() => (unsaved ? setLeaving(true) : onLeave())}>
-          <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
-          {leaveTo}
-        </Button>
-        <label className="min-w-52 flex-1 space-y-1 text-sm text-white/80">
-          <span>Drill name</span>
-          <Input id="drill-name" className="h-11 text-base font-semibold" value={name} maxLength={120} placeholder="Name this drill" onChange={(event) => { setName(event.target.value); setTouched(true); }} />
-        </label>
-        <Button className="h-11 px-6" disabled={saving} onClick={() => void save()}>
-          {saving ? 'Saving…' : mine || !drill ? saveAs : 'Save my copy'}
-        </Button>
-      </div>
-
-      <DrillBoardEditor board={board} onChange={history.change} undo={history.undo} redo={history.redo} canUndo={history.canUndo} canRedo={history.canRedo} />
-
+  const leave = () => (unsaved ? setLeaving(true) : onLeave());
+  const saveWord = saving ? 'Saving…' : mine || !drill ? saveAs : 'Save my copy';
+  const before = (
+    <>
+      <Button variant="ghost" className="h-11 w-10 shrink-0 p-0" aria-label={`Back to ${leaveTo.toLowerCase()}`} onClick={leave}><ArrowLeft className="h-5 w-5" aria-hidden="true" /></Button>
+      {([['draw', 'Draw'], ['words', 'Words']] as const).map(([key, title]) => (
+        <button key={key} type="button" aria-pressed={page === key} onClick={() => setPage(key)} className={`h-11 min-w-0 flex-1 rounded-lg px-1 text-sm font-semibold text-white ${page === key ? 'bg-white/20' : 'bg-white/[0.06]'}`}>{title}</button>
+      ))}
+    </>
+  );
+  const after = <Button className="ml-1 h-11 shrink-0 px-4" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : mine || !drill ? 'Save' : 'Save copy'}</Button>;
+  const drawing = (
+      <DrillBoardEditor board={board} onChange={history.change} undo={history.undo} redo={history.redo} canUndo={history.canUndo} canRedo={history.canRedo} before={before} after={after} />
+  );
+  const inWords = (
       <section className="space-y-4 rounded-xl border border-white/10 bg-white/[0.06] p-4">
         <h2 className="font-semibold text-white">In words</h2>
         <p className="text-sm text-white/75">Everyone with a team on Origin can find this drill, so use shirt numbers and never children's names.</p>
@@ -184,7 +190,8 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
           </div>
         ) : null}
       </section>
-
+  );
+  const question = (
       <Dialog open={leaving} onOpenChange={setLeaving}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
@@ -197,6 +204,56 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
           </div>
         </DialogContent>
       </Dialog>
+  );
+
+  // On a phone the drawing has the whole screen, and the words are a page of their own.
+  if (phone) {
+    const screen = (
+      <div className="fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-[#120b1f] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]" style={free}>
+        <div className="min-h-0 flex-1">
+          {page === 'draw' ? (
+            drawing
+          ) : (
+            <div className="flex h-full flex-col">
+              <div className="flex shrink-0 items-center gap-1 px-2 py-2">{before}{after}</div>
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+                <label className="block space-y-1.5 text-sm text-white/80">
+                  <span>Drill name</span>
+                  <Input id="drill-name" className="h-11 text-base font-semibold" value={name} maxLength={120} placeholder="Name this drill" onChange={(event) => { setName(event.target.value); setTouched(true); }} />
+                </label>
+                {inWords}
+              </div>
+            </div>
+          )}
+        </div>
+        {question}
+      </div>
+    );
+    // At the end of the page it covers the app's own menu, and its questions still open over it.
+    return inDialog ? screen : createPortal(screen, document.body);
+  }
+
+  return (
+    <div ref={top} className="scroll-mt-24 space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <Button variant="ghost" className="h-11 px-3" onClick={leave}>
+          <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
+          {leaveTo}
+        </Button>
+        <label className="min-w-52 flex-1 space-y-1 text-sm text-white/80">
+          <span>Drill name</span>
+          <Input id="drill-name" className="h-11 text-base font-semibold" value={name} maxLength={120} placeholder="Name this drill" onChange={(event) => { setName(event.target.value); setTouched(true); }} />
+        </label>
+        <Button className="h-11 px-6" disabled={saving} onClick={() => void save()}>
+          {saveWord}
+        </Button>
+      </div>
+
+      {drawing}
+
+      {inWords}
+
+      {question}
     </div>
   );
 }

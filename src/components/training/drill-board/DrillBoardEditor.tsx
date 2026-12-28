@@ -1,4 +1,4 @@
-import { Box, Copy, Minus, Pause, Play, Plus, Redo2, RotateCw, Trash2, Undo2 } from 'lucide-react';
+import { Box, Copy, Minus, Pause, Pencil, Play, Plus, Redo2, RotateCw, Settings2, Trash2, Undo2, X } from 'lucide-react';
 import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,7 @@ import {
 import { cameraFor } from '@/lib/drill-scene';
 import { readableOn } from '@/lib/shirt';
 import { Items, LineHandle, Paths, Pitch } from './BoardScene';
+import { usePhone, useSize } from './usePhone';
 import { usePlayback, useTilt } from './usePlayback';
 
 interface EditorProps {
@@ -45,6 +46,9 @@ interface EditorProps {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  /** On a phone there is one bar above the pitch. What goes before undo and redo in it, and after. */
+  before?: ReactNode;
+  after?: ReactNode;
 }
 
 type Tool = 'team0' | 'team1' | 'team2' | 'team3' | 'ball' | 'cone' | 'area' | 'line' | 'goal' | 'mannequin' | 'pole' | 'ladder' | 'coach';
@@ -73,8 +77,8 @@ const nameOf = (item: BoardItem) =>
 
 const half = (n: number) => Math.round(n * 2) / 2;
 
-/** `fresh` is a line still being drawn: a tap with no drag gives one down the pitch. */
-type Drag = { what: 'item' | 'corner' | 'bend' | 'start' | 'end'; id: string; from: DrillBoard; grab: Vec; fresh?: boolean };
+/** `fresh` is a line still being drawn: a tap with no drag gives one down the pitch. `tap` is where a finger went down, until it has moved far enough to be a drag. */
+type Drag = { what: 'item' | 'corner' | 'bend' | 'start' | 'end'; id: string; from: DrillBoard; grab: Vec; fresh?: boolean; tap?: Vec | undefined };
 
 function Stepper({ label, value, step = 1, min, max, unit = '', onChange }: { label: string; value: number; step?: number; min: number; max: number; unit?: string; onChange: (value: number) => void }) {
   const set = (to: number) => onChange(Math.min(max, Math.max(min, Math.round(to * 10) / 10)));
@@ -118,11 +122,22 @@ const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
   </section>
 );
 
+/** Lines across and down the pitch through whatever a finger is covering, so a coach can see where it will land. */
+function Aim({ board, camera, at, size }: { board: DrillBoard; camera: ReturnType<typeof cameraFor>; at: Vec; size: number }) {
+  const { w, h } = board.pitch;
+  const lines = [[camera.at(0, at.y), camera.at(w, at.y)], [camera.at(at.x, 0), camera.at(at.x, h)]] as const;
+  return (
+    <g stroke="#fff" strokeOpacity={0.7} strokeWidth={size * 0.04} pointerEvents="none">
+      {lines.map(([from, to], index) => <line key={index} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}
+    </g>
+  );
+}
+
 /**
  * Draws a drill and sets it moving. There is no timeline: a coach sets the drill up, then adds moves, and in each move
  * drags people to where they finish. A ball dropped on a player is a pass to them, and a player who has it takes it along.
  */
-export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, canRedo }: EditorProps) {
+export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, canRedo, before, after }: EditorProps) {
   const [draft, setDraft] = useState<DrillBoard | null>(null);
   const [chosenStage, setStage] = useState(0);
   const [tool, setTool] = useState<Tool | null>(null);
@@ -131,13 +146,21 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
   const [pick, setPick] = useState<null | (typeof PITCHES)[number]>(null);
   const drag = useRef<Drag | null>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const phone = usePhone();
+  const room = useSize(frame, phone);
+  const [sheet, setSheet] = useState<null | 'item' | 'move' | 'pitch'>(null);
+  const [touching, setTouching] = useState(false);
+  const chips = useRef<HTMLDivElement>(null);
 
   const board = draft ?? saved;
   const stage = Math.min(chosenStage, board.steps.length);
   const length = playingTime(board);
   const { playing, setPlaying, time, seek } = usePlayback(length);
   const tilt = useTilt(leaning);
-  const camera = useMemo(() => cameraFor(board, tilt), [board, tilt]);
+  // Whichever way round the pitch comes out bigger.
+  const turned = !!room && Math.min(room.w / board.pitch.h, room.h / board.pitch.w) > Math.min(room.w / board.pitch.w, room.h / board.pitch.h) * 1.05;
+  const camera = useMemo(() => cameraFor(board, tilt, turned), [board, tilt, turned]);
   const moment = playing ? spotsAt(board, time) : null;
   const spots = moment?.spots ?? spotsAfter(board, stage);
   const showing = moment ? moment.step + 1 : stage;
@@ -152,10 +175,32 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
     setPlaying(false);
     seek(0);
   };
+  const start = () => {
+    setTool(null);
+    setSelected(null);
+    setSheet(null);
+    seek(0);
+    setPlaying(true);
+  };
   const go = (to: number) => {
     stop();
     setStage(to);
   };
+
+  // A quick drag is a flick to the browser, which then swallows the next tap to stop the scrolling. React's own listener can't refuse it.
+  useEffect(() => {
+    const element = svg.current;
+    const refuse = (event: TouchEvent) => event.cancelable && event.preventDefault();
+    element?.addEventListener('touchmove', refuse, { passive: false });
+    return () => element?.removeEventListener('touchmove', refuse);
+  }, [phone]);
+
+  // A long drill has more moves than fit across a phone: keep the one on show in sight.
+  useEffect(() => {
+    const row = chips.current;
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && chip) row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.clientWidth) / 2;
+  }, [showing, phone]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -171,6 +216,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
       } else if (event.key === 'Escape') {
         setTool(null);
         setSelected(null);
+        setSheet(null);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -208,9 +254,36 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
     if (!REPEATS.includes(what)) setTool(null);
   };
 
-  const down = (event: PointerEvent<SVGElement>, what?: Drag['what'], key?: string) => {
+  /** What a finger most likely meant. It covers more than a shirt, so the closest thing wins, and small things reach further than their size. */
+  const nearest = (event: { clientX: number; clientY: number }): { what: Drag['what']; key: string } | null => {
+    const matrix = svg.current?.getScreenCTM();
+    if (!matrix) return null;
+    const near: { what: Drag['what']; key: string; score: number }[] = [];
+    const consider = (what: Drag['what'], key: string, at: Vec, reach: number) => {
+      const seen = camera.at(at.x, at.y);
+      const on = new DOMPoint(seen.x, seen.y).matrixTransform(matrix);
+      const score = Math.hypot(on.x - event.clientX, on.y - event.clientY) / reach;
+      if (score < 1) near.push({ what, key, score: key === selected ? score * 0.7 : score });
+    };
+    for (const one of board.items) if (one.kind !== 'area' && one.kind !== 'line') consider('item', one.id, spots[one.id]!, one.kind === 'ball' ? 24 : one.kind === 'cone' ? 22 : 30);
+    if (item?.kind === 'area') consider('corner', item.id, { x: item.x + item.w, y: item.y + item.h }, 30);
+    if (item?.kind === 'line') {
+      consider('start', item.id, item, 30);
+      consider('end', item.id, { x: item.x + item.dx, y: item.y + item.dy }, 30);
+    }
+    for (const one of stage > 0 ? paths : []) consider('bend', one.item, one.middle, 22);
+    return near.sort((a, b) => a.score - b.score)[0] ?? null;
+  };
+
+  const down = (event: PointerEvent<SVGElement>, target?: Drag['what'], held?: string) => {
     if (event.button !== 0) return;
     if (playing) return stop();
+    // A second finger is not a second drag.
+    if (!event.isPrimary) return event.stopPropagation();
+    const finger = event.pointerType === 'touch';
+    const close = finger && !tool ? nearest(event) : null;
+    const what = close?.what ?? target;
+    const key = close?.key ?? held;
     const at = placeOf(event);
     if (tool && (!what || what === 'item')) {
       event.stopPropagation();
@@ -229,14 +302,19 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
     if (!what || !key) return setSelected(null);
     event.stopPropagation();
     const spot = spots[key]!;
-    drag.current = { what, id: key, from: saved, grab: { x: spot.x - at.x, y: spot.y - at.y } };
+    drag.current = { what, id: key, from: saved, grab: { x: spot.x - at.x, y: spot.y - at.y }, tap: finger ? { x: event.clientX, y: event.clientY } : undefined };
     svg.current?.setPointerCapture(event.pointerId);
     setSelected(key);
   };
 
   const move = (event: PointerEvent<SVGElement>) => {
     const held = drag.current;
-    if (!held) return;
+    if (!held || !event.isPrimary) return;
+    if (held.tap) {
+      if (distance(held.tap, { x: event.clientX, y: event.clientY }) < 6) return;
+      held.tap = undefined;
+      setTouching(true);
+    }
     const at = placeOf(event);
     const { from, id } = held;
     if (held.what === 'item') {
@@ -270,16 +348,19 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
     }
     drag.current = null;
     setDraft(null);
+    setTouching(false);
   };
   const drop = () => {
     drag.current = null;
     setDraft(null);
+    setTouching(false);
   };
 
   const change = (key: string, to: Partial<BoardItem>) => onChange({ ...saved, items: saved.items.map((one) => (one.id === key ? ({ ...one, ...to } as BoardItem) : one)) });
   const remove = (key: string) => {
     onChange(removeItem(saved, key));
     setSelected(null);
+    setSheet(null);
   };
   const setStep = (to: Partial<{ seconds: number; note: string }>, run: string) => onChange({ ...saved, steps: saved.steps.map((one, index) => (index === stage - 1 ? { ...one, ...to } : one)) }, run);
   const addMove = () => {
@@ -311,10 +392,10 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
               ? `${path.kind === 'pass' ? 'Pass' : path.kind === 'dribble' ? 'Dribble' : 'Run'} of about ${Math.round(distance(spotsAfter(board, stage - 1)[path.item]!, spotsAfter(board, stage)[path.item]!))} m. Drag the yellow dot to curve it.`
               : 'Drag a yellow dot to curve a run or a pass.';
 
-  return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#14281b]">
-        <div className="flex gap-2 overflow-x-auto bg-black/40 p-2 lg:flex-wrap" role="toolbar" aria-label="Add to the pitch">
+  const held = item && touching && drag.current?.what === 'item' && item.kind !== 'area' && item.kind !== 'line' ? spots[item.id] : undefined;
+
+  const tools = (
+    <>
           {TEAM_NAMES.map((name, team) => {
             const what = `team${team}` as Tool;
             return (
@@ -329,12 +410,28 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
               {one.name}
             </button>
           ))}
-        </div>
-
+    </>
+  );
+  const moves = (
+    <>
+              {['Set-up', ...board.steps.map((_, index) => String(index + 1))].map((name, index) => (
+                <button key={index} type="button" aria-label={index ? `Move ${index}` : 'Set-up'} aria-pressed={showing === index} onClick={() => go(index)} className={`min-h-11 min-w-11 shrink-0 rounded-lg border px-3 text-sm font-semibold text-white ${showing === index ? 'border-white bg-white/25' : 'border-white/15 bg-white/[0.06] hover:bg-white/15'}`}>
+                  {name}
+                </button>
+              ))}
+              <Button type="button" variant="outline" className="h-11 shrink-0" disabled={board.steps.length >= MAX_STEPS || board.items.length === 0} onClick={addMove}>
+                <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+                Add move
+              </Button>
+    </>
+  );
+  const pitch = (
         <svg
           ref={svg}
           viewBox={`${x} ${y} ${w} ${h}`}
-          className={`block max-h-[64vh] w-full select-none ${tool ? 'cursor-crosshair' : ''}`}
+          className={`block w-full select-none ${phone ? 'h-full' : 'max-h-[64vh]'} ${tool ? 'cursor-crosshair' : ''}`}
+          // Holding a finger still must not bring up the phone's own menu.
+          onContextMenu={(event) => phone && event.preventDefault()}
           style={{ touchAction: 'none' }}
           role="group"
           aria-label="The pitch"
@@ -351,6 +448,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
                 return <circle key={one.item} cx={at.x} cy={at.y} r={size * 0.3 * at.scale} fill="#000" fillOpacity={0.18} stroke="#fff" strokeOpacity={0.55} strokeWidth={size * 0.03} strokeDasharray={`${size * 0.1} ${size * 0.08}`} />;
               })
             : null}
+          {touching && held ? <Aim camera={camera} board={board} at={held} size={size} /> : null}
           <Paths board={board} camera={camera} paths={paths} />
           <Items
             board={board}
@@ -416,45 +514,14 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
                 return (
                   <g key={one.item} className="cursor-pointer" onPointerDown={(event) => down(event, 'bend', one.item)}>
                     <circle cx={at.x} cy={at.y} r={size * 0.36} fill="transparent" />
-                    <circle cx={at.x} cy={at.y} r={size * 0.13} fill="#fde047" stroke="#111827" strokeWidth={size * 0.035} />
+                    <circle cx={at.x} cy={at.y} r={size * (phone ? 0.2 : 0.13)} fill="#fde047" stroke="#111827" strokeWidth={size * 0.035} />
                   </g>
                 );
               })
             : null}
         </svg>
-
-        <div className="space-y-3 bg-black/40 p-3">
-          <p className="min-h-10 text-sm text-white" aria-live={playing ? 'off' : 'polite'}>{hint}</p>
-          <div className="flex items-center gap-2">
-            <Button type="button" className="h-11 shrink-0" disabled={length === 0} onClick={() => { setTool(null); setSelected(null); if (playing) stop(); else { seek(0); setPlaying(true); } }}>
-              {playing ? <Pause className="mr-2 h-4 w-4" aria-hidden="true" /> : <Play className="mr-2 h-4 w-4" aria-hidden="true" />}
-              {playing ? 'Stop' : 'Play'}
-            </Button>
-            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label="Moves">
-              {['Set-up', ...board.steps.map((_, index) => String(index + 1))].map((name, index) => (
-                <button key={index} type="button" aria-label={index ? `Move ${index}` : 'Set-up'} aria-pressed={showing === index} onClick={() => go(index)} className={`min-h-11 min-w-11 shrink-0 rounded-lg border px-3 text-sm font-semibold text-white ${showing === index ? 'border-white bg-white/25' : 'border-white/15 bg-white/[0.06] hover:bg-white/15'}`}>
-                  {name}
-                </button>
-              ))}
-              <Button type="button" variant="outline" className="h-11 shrink-0" disabled={board.steps.length >= MAX_STEPS || board.items.length === 0} onClick={addMove}>
-                <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
-                Add move
-              </Button>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="ghost" className="h-11 w-11 p-0" aria-label="Undo" disabled={!canUndo} onClick={() => { stop(); undo(); }}><Undo2 className="h-5 w-5" aria-hidden="true" /></Button>
-            <Button type="button" variant="ghost" className="h-11 w-11 p-0" aria-label="Redo" disabled={!canRedo} onClick={() => { stop(); redo(); }}><Redo2 className="h-5 w-5" aria-hidden="true" /></Button>
-            <Button type="button" variant="ghost" className="ml-auto h-11" aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
-              <Box className="mr-2 h-4 w-4" aria-hidden="true" />
-              {leaning ? 'From above' : 'From the touchline'}
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        {step ? (
+  );
+  const movePanel = step ? (
           <Panel title={`Move ${stage}`}>
             <label className="block space-y-1.5 text-sm text-white/80">
               <span>What happens</span>
@@ -466,9 +533,8 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
               Delete this move
             </Button>
           </Panel>
-        ) : null}
-
-        {item ? (
+        ) : null;
+  const itemPanel = item ? (
           <Panel title={nameOf(item)}>
             {item.kind === 'player' ? (
               <>
@@ -526,8 +592,9 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
               </Button>
             </div>
           </Panel>
-        ) : null}
-
+        ) : null;
+  const pitchPanels = (
+    <>
         <Panel title="Pitch">
           <div className="grid grid-cols-3 gap-2">
             {PITCHES.map((one) => <Choice key={one.name} on={board.pitch.lines === one.lines} onClick={() => (board.pitch.lines === one.lines ? undefined : saved.items.length ? setPick(one) : resizeTo(one))}>{one.name}</Choice>)}
@@ -558,6 +625,106 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
         <Panel title="What to bring">
           <p className="text-sm text-white/85">{kit.length ? kit.join(', ') : 'Counted from the drawing as you add equipment.'}</p>
         </Panel>
+    </>
+  );
+
+  if (phone) {
+    const open = sheet === 'move' ? movePanel : sheet === 'item' ? itemPanel : sheet === 'pitch' ? pitchPanels : null;
+    return (
+      <div className="relative flex h-full min-h-0 flex-col">
+        <div className="flex shrink-0 items-center gap-1 px-2 py-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1">{before}</div>
+          <Button type="button" variant="ghost" className="h-11 w-10 shrink-0 p-0" aria-label="Undo" disabled={!canUndo} onClick={() => { stop(); undo(); }}><Undo2 className="h-5 w-5" aria-hidden="true" /></Button>
+          <Button type="button" variant="ghost" className="h-11 w-10 shrink-0 p-0" aria-label="Redo" disabled={!canRedo} onClick={() => { stop(); redo(); }}><Redo2 className="h-5 w-5" aria-hidden="true" /></Button>
+          {after}
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col landscape:flex-row">
+        <div ref={frame} className="relative min-h-0 min-w-0 flex-1 bg-[#14281b]">
+          {pitch}
+        </div>
+        <div className="shrink-0 space-y-2 bg-[#120b1f] px-3 py-2 landscape:w-72 landscape:overflow-y-auto">
+          <div className="flex min-h-11 items-center gap-2">
+            <p className="line-clamp-2 min-w-0 flex-1 text-sm text-white" aria-live={playing ? 'off' : 'polite'}>{(!item && !tool && step?.note) || hint}</p>
+            {step && !playing ? (
+              <Button type="button" variant="outline" className="h-11 shrink-0 px-3" aria-label={`Edit move ${stage}`} onClick={() => setSheet('move')}>
+                <Pencil className="mr-2 h-4 w-4" aria-hidden="true" />
+                Edit
+              </Button>
+            ) : null}
+            <Button type="button" variant="ghost" className={`h-11 w-11 shrink-0 p-0 ${leaning ? 'bg-white/20' : ''}`} aria-label="3D view" aria-pressed={leaning} onClick={() => setLeaning(!leaning)}><Box className="h-5 w-5" aria-hidden="true" /></Button>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button type="button" className="h-11 w-11 shrink-0 p-0" aria-label={playing ? 'Stop' : 'Play'} disabled={length === 0} onClick={playing ? stop : start}>
+              {playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
+            </Button>
+            <div ref={chips} className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label="Moves">{moves}</div>
+          </div>
+          {item && !tool ? (
+            <div className="flex h-11 items-center gap-2">
+              <p className="min-w-0 flex-1 text-sm font-semibold leading-tight text-white">{nameOf(item)}</p>
+              <Button type="button" variant="outline" className="h-11 shrink-0 px-3" onClick={() => setSheet('item')}>
+                <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                Change
+              </Button>
+              <Button type="button" variant="outline" className="h-11 w-11 shrink-0 p-0 text-red-300" aria-label={`Remove ${nameOf(item)}`} onClick={() => remove(item.id)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
+              <Button type="button" variant="ghost" className="h-11 shrink-0 px-3" onClick={() => setSelected(null)}>Done</Button>
+            </div>
+          ) : (
+            <div className="flex h-11 gap-2 overflow-x-auto landscape:h-auto landscape:flex-wrap" role="toolbar" aria-label="Add to the pitch">
+              {tool ? <Button type="button" className="sticky left-0 z-10 h-11 shrink-0 px-4" onClick={() => { setTool(null); setSelected(null); }}>Done</Button> : null}
+              {tools}
+              <button type="button" onClick={() => { setTool(null); setSheet('pitch'); }} className="min-h-11 shrink-0 rounded-lg border border-white/15 bg-white/[0.06] px-3 text-sm font-medium text-white">Pitch and shirts</button>
+            </div>
+          )}
+        </div>
+        </div>
+        {open ? (
+          <div className="absolute inset-0 z-20 flex flex-col justify-end" role="dialog" aria-label="Options">
+            <button type="button" aria-label="Close options" className="min-h-0 flex-1" onClick={() => setSheet(null)} />
+            <div className="max-h-[75%] space-y-3 overflow-y-auto overscroll-contain rounded-t-2xl border-t border-white/20 bg-[#1b1329] p-3 landscape:max-h-full">
+              <div className="flex justify-end">
+                <Button type="button" variant="ghost" className="h-11" onClick={() => setSheet(null)}><X className="mr-2 h-4 w-4" aria-hidden="true" />Close</Button>
+              </div>
+              {open}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#14281b]">
+        <div className="flex gap-2 overflow-x-auto bg-black/40 p-2 lg:flex-wrap" role="toolbar" aria-label="Add to the pitch">{tools}</div>
+        {pitch}
+
+        <div className="space-y-3 bg-black/40 p-3">
+          <p className="min-h-10 text-sm text-white" aria-live={playing ? 'off' : 'polite'}>{hint}</p>
+          <div className="flex items-center gap-2">
+            <Button type="button" className="h-11 shrink-0" disabled={length === 0} onClick={playing ? stop : start}>
+              {playing ? <Pause className="mr-2 h-4 w-4" aria-hidden="true" /> : <Play className="mr-2 h-4 w-4" aria-hidden="true" />}
+              {playing ? 'Stop' : 'Play'}
+            </Button>
+            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="group" aria-label="Moves">
+              {moves}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="ghost" className="h-11 w-11 p-0" aria-label="Undo" disabled={!canUndo} onClick={() => { stop(); undo(); }}><Undo2 className="h-5 w-5" aria-hidden="true" /></Button>
+            <Button type="button" variant="ghost" className="h-11 w-11 p-0" aria-label="Redo" disabled={!canRedo} onClick={() => { stop(); redo(); }}><Redo2 className="h-5 w-5" aria-hidden="true" /></Button>
+            <Button type="button" variant="ghost" className={`ml-auto h-11 ${leaning ? 'bg-white/20' : ''}`} aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
+              <Box className="mr-2 h-4 w-4" aria-hidden="true" />
+              3D view
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {movePanel}
+        {itemPanel}
+        {pitchPanels}
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ export function DrillBuilderDialog({ drillId, onSaved, onClose }: DrillBuilderDi
         <DialogTitle className="sr-only">Drill builder</DialogTitle>
         <DialogDescription className="sr-only">Draw a drill for this session.</DialogDescription>
         <Suspense fallback={<LoadingSpinner size="md" message="Opening the builder..." />}>
-          <DrillBuilder drillId={drillId} leaveTo="Session plan" saveAs="Save and use" onSaved={onSaved} onLeave={onClose} />
+          <DrillBuilder drillId={drillId} leaveTo="Session plan" saveAs="Save and use" inDialog onSaved={onSaved} onLeave={onClose} />
         </Suspense>
       </DialogContent>
     </Dialog>

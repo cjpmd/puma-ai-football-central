@@ -142,3 +142,24 @@ describe("the drill board", () => {
     }
   });
 });
+
+describe("a pitch standing on end, for a phone", () => {
+  const board = { ...emptyBoard(30, 20) };
+  it.each([0, 0.4, 1])("reads a tap back to the same place, tilted %s", (tilt) => {
+    for (const turned of [false, true]) {
+      const camera = cameraFor(board, tilt, turned);
+      for (const [x, y] of [[0, 0], [30, 20], [7, 13], [22.5, 4]] as const) {
+        const back = camera.ground(camera.at(x, y));
+        expect(back.x).toBeCloseTo(x, 6);
+        expect(back.y).toBeCloseTo(y, 6);
+      }
+    }
+  });
+
+  it("is taller than it is wide, with the right-hand end at the top", () => {
+    const camera = cameraFor(board, 0, true);
+    expect(camera.box.h).toBeGreaterThan(camera.box.w);
+    expect(camera.at(30, 10).y).toBeLessThan(camera.at(0, 10).y);
+    expect(camera.at(15, 20).x).toBeGreaterThan(camera.at(15, 0).x);
+  });
+});
