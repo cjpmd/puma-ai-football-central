@@ -54,3 +54,8 @@ sql -1 -f "$migrations/20270107100000_analyst_access.sql"
 sql -At -f "$here/analyst.sql" | grep -v "^$"
 sql -1 -f "$migrations/20270109120000_academy_keeps_an_admin.sql"
 sql -At -f "$here/last_admin.sql" | grep -v "^$"
+sql -f "$here/photos_before.sql"
+# Before the change somebody signed out could list the photos. If this stops working, the checks after it prove nothing.
+sql -At -c "SELECT t.gives(0, 'SELECT count(*)::text FROM storage.objects', '3', 'the gap was there')" | grep -v "^$" || true
+sql -1 -f "$migrations/20270108090000_photos_not_listed.sql"
+sql -At -f "$here/photos.sql" | grep -v "^$"

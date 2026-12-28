@@ -81,3 +81,18 @@ test("own training opens at once, for the family and the coach", async () => {
   }
   for (const one of [id, hidden.body[0].id]) await direct("parent", `individual_training_plans?id=eq.${one}`, { method: "DELETE" });
 });
+
+test("a parent or a player changes nothing that belongs to the team, however they ask", async () => {
+  const tables = ["events", "event_teams", "event_selections", "event_player_stats", "match_events", "training_sessions", "training_session_drills", "training_groups", "team_equipment", "team_kit_items", "team_kit_issues", "performance_categories", "facility_availability", "team_staff", "team_privacy_settings", "teams", "clubs"];
+  const all = async () => Object.fromEntries(await Promise.all(tables.map(async (table) => [table, (await direct("coach", `${table}?select=*`)).body])));
+  const before = await all(), taken: string[] = [];
+  for (const who of ["parent", "player", "stranger"]) for (const table of tables) {
+    const gone = await direct(who, `${table}?created_at=not.is.null`, { method: "DELETE" });
+    if (Array.isArray(gone.body) && gone.body.length) taken.push(`${who} removed ${table}`);
+  }
+  expect(taken).toEqual([]);
+  const team_id = kept.get("team");
+  for (const who of ["parent", "player", "stranger"]) for (const [table, row] of [["team_staff", { team_id, name: "Me", email: "me@example.com", role: "team_coach" }], ["training_sessions", { team_id, event_id: kept.get("training") }], ["team_equipment", { team_id, name: "Ball", quantity: 1 }], ["performance_categories", { team_id, name: "Mine" }]] as const)
+    expect((await direct(who, table, { method: "POST", body: row })).status, `${who} added to ${table}`).toBe(403);
+  expect(await all()).toEqual(before);
+});

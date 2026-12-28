@@ -269,7 +269,7 @@ h3{font-size:25px;line-height:1.15}p{margin:0;max-width:62ch}a{color:inherit}svg
     <ul class="facts" style="margin-top:30px">
       <li><b>Search and watch drills</b><span>Find them by name or subject, watch them move, then add them to the plan.</span></li>
       <li><b>Plans for one player</b><span>Two to eight weeks of sessions for home or the pitch, shared with their family.</span></li>
-      <li><b>Heading practice by age</b><span>A warning shows when a session goes past Scottish FA guidance for the age group.</span></li>
+      <li><b>Heading practice by age</b><span>A warning shows when a session goes past your own association's guidance for the age group.</span></li>
       <li><b>Warm-ups counted</b><span>Tick off FIFA's 11+, the 11+ Kids or your own, and see how often it's done.</span></li>
     </ul>
   </div>
@@ -379,7 +379,7 @@ h3{font-size:25px;line-height:1.15}p{margin:0;max-width:62ch}a{color:inherit}svg
 </style>
 <section class="band" id="academies"><div class="in">
   <h2>For academies, the whole player</h2>
-  <p class="lead">Football, growth, school and wellbeing in one development record. Built around Club Academy Scotland, for every member of academy staff and every family.</p>
+  <p class="lead">Football, growth, school and wellbeing in one development record. Built for academies in Scotland and England, for every member of academy staff and every family.</p>
 
   <div class="rec">
     <div class="sheet" id="record"></div>
@@ -477,7 +477,7 @@ dialog{width:min(440px,calc(100vw - 32px));border:1px solid #54427a;border-radiu
 </section>
 </main>
 
-<footer><div class="in"><a class="logo" href="#top">Origin Sports</a><a data-go="signIn" href="#">Sign in</a><a data-go="signUp" href="#">Sign up</a><a data-go="privacy" href="#">Privacy policy</a></div></footer>
+<footer><div class="in"><a class="logo" href="#top">Origin Sports</a><a data-go="signIn" href="#">Sign in</a><a data-go="signUp" href="#">Sign up</a><a data-go="privacy" href="#">Privacy policy</a><a data-go="deleteAccount" href="#">Delete your account</a></div></footer>
 
 <dialog id="soon" aria-labelledby="soonT"><h2 id="soonT">Not in the store yet</h2><p id="soonP"></p><div class="row"><a class="btn pri" data-go="signUp" href="#">Sign up on the web</a><button class="btn sec" id="shut">Close</button></div></dialog>
 
@@ -488,6 +488,7 @@ const LINKS = {
   signIn: "/auth",
   signUp: "/auth?view=sign-up",
   privacy: "/privacy",
+  deleteAccount: "/delete-account",
   appStore: "",
   googlePlay: "",
 };
@@ -873,9 +874,9 @@ $("areas").innerHTML = [
   ["Today", [["Overview","Matches in the next three weeks, changed training and what needs doing."],["Staff meeting","One page per player for the whole staff, ending in actions with an owner and a date."]]],
   ["Development", [["Playing time","Each player's share of the squad's minutes, and the positions they've played."],["Video","Linked clips tagged by position and moment, tied to a goal, with a question for the player."],["Mind skills","One at a time, such as resetting after a mistake or speaking up. The player says whether it helped."],["School and life","Exams, attendance, how school is going, and workshops from online safety to life after football."]]],
   ["Body", [["Growth and load","Measurements, growth stage and fast growth, and training compared with the player's own usual week."],["Late developers","Birth months across the squad, mixed-age groups, and a staff-only list of players worth waiting for."],["Fitness tests","Results beside players at the same growth stage as well as the same age."],["Injuries","Six steps from rest to full training, with a plan the physio can share with the family."],["Food","Guides for normal days, before training, after matches and more."]]],
-  ["Pathway", [["Recruitment","Follow players from first seen to signed, with scouts' reports, trial matches and four checks before any trial."],["Next season","Each player's decision, the date to tell the family by, and what they need before then."],["First-team steps","Training up, loans, first-team days and debuts."],["Player passport","A printable record to take with them, without injuries, growth or staff-only notes."]]],
-  ["Wellbeing", [["Concerns","Only the wellbeing officer opens them, and every opening is logged. Case notes stay in COMET."],["Support after leaving","Reminders to get in touch at two weeks, three months, six months, then every year."]]],
-  ["Club", [["Coaches","Each coach's own plan, with observations, courses, visits and mentoring."],["Standards","Evidence for your Club Academy Scotland level and season, with an owner and an expiry date, ready to download."],["Playing down","Applications tracked, with a warning if someone is picked before approval."],["Roles and squads","Eleven staff roles, from head of academy to scout, and the squads each one works with."]]],
+  ["Pathway", [["Recruitment","Follow players from first seen to signed, with scouts' reports, trials, and the checks your association asks for before one starts."],["Next season","Each player's decision, the date to tell the family by, and what they need before then."],["First-team steps","Training up, loans, first-team days and debuts."],["Player passport","A printable record to take with them, without injuries, growth or staff-only notes."]]],
+  ["Wellbeing", [["Concerns","Only the wellbeing officer opens them, and every opening is logged. Case notes stay in your own system."],["Support after leaving","Reminders to get in touch at two weeks, three months, six months, then every year."]]],
+  ["Club", [["Coaches","Each coach's own plan, with observations, courses, visits and mentoring."],["Standards","Evidence for your Club Academy Scotland level or English category, with an owner and an expiry date, ready to download."],["Playing down","For Scottish academies: applications tracked, with a warning if someone is picked before approval."],["Roles and squads","Eleven staff roles, from head of academy to scout, and the squads each one works with."]]],
 ].map(([g, list]) => `<div><h3>${g}</h3><ul>${list.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ul></div>`).join("");
 $("see").innerHTML = [["Physio-only notes","The physio"],["Recovery plan and check-in answers","The physio and the family. Coaches see only changed training, or that a player asked for a word"],["School notes","Education officer, wellbeing officer, head of academy and administrator"],["Exam dates","The family, and staff who work with the player"],["Fitness results","Staff. Families see only their own child's"],["Next season's decisions","Head of academy and administrator"],["Reported concerns","The wellbeing officer"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
 
@@ -905,7 +906,7 @@ const HOW = {
     ["Start your club","Sign up, choose <b>Start a club</b>, then give its name and level. Pick <b>Amateur or professional</b> if you want an academy."],
     ["Bring your teams in","Give each team manager the club's serial number. They enter it in <b>Team Settings</b>, under <b>Club Association</b>."],
     ["Add your places","Add pitches, halls and rooms under <b>Facilities</b> so teams can book them."],
-    ["Create an academy","On the club's page, choose <b>Create an academy</b> and set your Club Academy Scotland level."],
+    ["Create an academy","On the club's page, choose <b>Create an academy</b> then choose whose rules it follows and its level."],
     ["Add academy staff","In the academy's <b>Settings</b>, add people by email, then choose their role and squads. They need an Origin Sports account first."],
     ["Switch on sensitive areas","Record your signed data protection assessment in <b>Settings</b>. Growth, check-ins and concerns stay off until you do."]],
   "Put it on your phone": [

@@ -853,6 +853,23 @@
           "canManage": {
             "type": "boolean"
           },
+          "nation": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "scotland",
+                  "england",
+                  "wales",
+                  "northern_ireland"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "totals": {
             "type": "object",
             "properties": {
@@ -1030,6 +1047,7 @@
           "referenceNumber",
           "plan",
           "canManage",
+          "nation",
           "totals",
           "teams",
           "members",
@@ -3555,6 +3573,9 @@
                 "setBy": {
                   "type": "string"
                 },
+                "canChange": {
+                  "type": "boolean"
+                },
                 "status": {
                   "type": "string"
                 },
@@ -3717,6 +3738,7 @@
                 "title",
                 "objective",
                 "setBy",
+                "canChange",
                 "status",
                 "startDate",
                 "endDate",
@@ -7487,6 +7509,23 @@
           "canManage": {
             "type": "boolean"
           },
+          "nation": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "scotland",
+                  "england",
+                  "wales",
+                  "northern_ireland"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "totals": {
             "type": "object",
             "properties": {
@@ -7664,6 +7703,7 @@
           "referenceNumber",
           "plan",
           "canManage",
+          "nation",
           "totals",
           "teams",
           "members",
@@ -16419,6 +16459,9 @@
                 "setBy": {
                   "type": "string"
                 },
+                "canChange": {
+                  "type": "boolean"
+                },
                 "status": {
                   "type": "string"
                 },
@@ -16581,6 +16624,7 @@
                 "title",
                 "objective",
                 "setBy",
+                "canChange",
                 "status",
                 "startDate",
                 "endDate",
@@ -17718,7 +17762,7 @@
       "method": "POST",
       "path": "/api/public/clubs",
       "file": "src/routes/api/public/clubs.ts",
-      "summary": "Creates a club, whose creator becomes its admin, or changes a club's name, level or reference number",
+      "summary": "Creates a club, whose creator becomes its admin, or changes a club's name, level, nation or reference number",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -17744,6 +17788,15 @@
           "referenceNumber": {
             "type": "string",
             "maxLength": 60
+          },
+          "nation": {
+            "type": "string",
+            "enum": [
+              "scotland",
+              "england",
+              "wales",
+              "northern_ireland"
+            ]
           }
         },
         "required": [
@@ -20784,7 +20837,7 @@
     "src/lib/academy/phone/scouting.ts": "sha256:e4e65908d7a19bb90840495f260a866fd115a31fb5f25d9cee3e10b473e71b27",
     "src/lib/academy/phone/screen.ts": "sha256:e3dbcf4c7a16bfaa90fa87005cdef83684b01289f961d13f26000aca774a94df",
     "src/lib/academy/playDown.ts": "sha256:2701c5b6bb1267f64b1b82766c16dafa0c09c9adc52c01e636d287d91454d933",
-    "src/lib/academy/rules.ts": "sha256:8314d02d91f57cc083f1e47390c4299f87d0fd6010167bb0b30a639e37540028",
+    "src/lib/academy/rules.ts": "sha256:8d683822513ad2556a9b663769e7cfbef80d48b27b9abda924bc6be8c239b2b8",
     "src/lib/academy/scouting.ts": "sha256:f5eb52c1b2ddcdbd9113e5b821361c5ca081eafc028a8f8a6b117818b2736a9d",
     "src/lib/academy/standards.ts": "sha256:e7bf861f0e799eb9833acb6427bb5a2899c14d034b38f9e76492a02058da3f5c",
     "src/lib/academy/today.ts": "sha256:7fb9621d9ae00667739e56c722d398ac191a4039364a3cf4cb5c0282309c14d6",
@@ -20811,7 +20864,7 @@
     "src/lib/phone-rules.ts": "sha256:6de28f77cc7f0dae25bbc01040185fd59dadaa5b280550896fd2447b2c94fb20",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
-    "src/lib/privacy-policy.ts": "sha256:3c9395f20e3849086530535f12d2f35de45c51e3a14f0ae42007e3bd499116f1",
+    "src/lib/privacy-policy.ts": "sha256:1da76ab398b3397959fbe04532f87f056d494de309b58c784c95f89a3f6768f3",
     "src/lib/session-care.ts": "sha256:794e02a1754ef383fb4a67056d6b06589940cb4f954581056d0df88dbf4fad8e",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -20831,8 +20884,8 @@
     "src/routes/api/public/calendar.ts": "sha256:b6537826b2a21e098816f5f107d08914559f44ba89b86cc2f8f2ecf9fc9a39f7",
     "src/routes/api/public/club-report.ts": "sha256:c4e4bfdd8e270824085d0a48b5fc508aa8ce15d18554b3d59026aab8dd6f90c7",
     "src/routes/api/public/club-setup.ts": "sha256:6631cf80574ca1902e9850128ca961ce23d89ce935440ebbcb53b5b19ce5856b",
-    "src/routes/api/public/clubs.$id.ts": "sha256:602f863495f3d36c7b1e51147226f593294804b0af8f0ad16ff356ccdddd3385",
-    "src/routes/api/public/clubs.ts": "sha256:efc564b00396b093fcbebfad31a7f1f2353230927854af6161a96957ac82532b",
+    "src/routes/api/public/clubs.$id.ts": "sha256:8709392f2add465e6b9122a41d9fe8d11a95876d4c9539ce3bff80214900c801",
+    "src/routes/api/public/clubs.ts": "sha256:aa1200a9185e7a486a55bca232f822dcff8e79206382f4af79fde9eccaf29c73",
     "src/routes/api/public/code.ts": "sha256:e2eed13ba37faf5527ba12090944810b0e4c9407e45e57335745396e49485120",
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:6da6b69c05e303782a437b920f52251e073d87af05f94912adac70579dba9a95",
@@ -20861,7 +20914,7 @@
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
     "src/routes/api/public/selection.ts": "sha256:352019994e1b0bd0318b9af532e8349cee04ae2dfbc3d27cb89428d6ed96bbf9",
-    "src/routes/api/public/session-care.ts": "sha256:3f094cf942d3038b2d68c51db29492da77b664ad2b01a2f27d06b25b332c4fc6",
+    "src/routes/api/public/session-care.ts": "sha256:73437332253306e9ba988404e224aae22028d0db55be95fbe36e695e108d0a3a",
     "src/routes/api/public/session-plan.ts": "sha256:a2ed1b2c6673e6161184a2348c21c04a6cac039354dba004c06793ddb4cfeaf1",
     "src/routes/api/public/squad.ts": "sha256:0b4bdd36772feead335bfcf40421e3f8260053941c28aede0dea44b1c2c70f9f",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
@@ -20869,7 +20922,7 @@
     "src/routes/api/public/team-setup.ts": "sha256:03aea8e24754f7b8ffd11e81f6a461efaba837db7107e201526c3b5d6670fd53",
     "src/routes/api/public/team-split.ts": "sha256:d02e6bf8d4e25048fd252d983814aa9a5e2e01ae2254b199cc4e49aaa5b7f635",
     "src/routes/api/public/teams.ts": "sha256:70ccaaa0f540fcc710f04fca6f261eae22dd7cef8b260f55cb47b2c2fc88c505",
-    "src/routes/api/public/training-plans.ts": "sha256:41444610ab0b82b785f7e76fdd90a0e6e7e4efab320da7fd058e1c5bb0303f5e",
+    "src/routes/api/public/training-plans.ts": "sha256:69b01b91e57a644e9917b81897b7a36664c0ed952eb445ec9e3803b3bc93b944",
     "src/routes/api/public/trip.ts": "sha256:25bd0ae8817e77819f019710416ae553efbba79251ce9623e9e3bd82070f5b33",
     "src/routes/api/public/trips.ts": "sha256:8a3f3af3db9c40c02df34a912ad8a9c707789d2b0b87e3403fe2a8f9b83cd196",
     "src/routes/api/public/users.ts": "sha256:129714e06d8831831a71268b5c231188c49f5876beeae315c8aa2e50445c2593",

@@ -63,7 +63,9 @@
 - [x] Apply `supabase/migrations/20261231090000_private_ratings.sql` to the live database and publish straight after, for the same reason as the line below
 - [x] Apply `supabase/migrations/20261230090000_player_details.sql` to the live database and publish straight after: the version before it asks for every column of a player and is refused
 - [x] Delete the `import-hudl-clip` edge function from the live backend if it is still there: it wrote to players' records without checking who was calling. Its code is gone from here
-- [ ] Before the pilot: check the heading limits against the Scottish FA's current page
+- [x] Heading limits checked against each association's own documents (27 December 2026)
+- [ ] Apply `supabase/migrations/20270108090000_photos_not_listed.sql` to the live database: it stops anyone listing children's photos and needs no new code
+- [ ] Terms of service: a page at `/terms`, once the owner has approved wording
 - [ ] Try the academy staff screens on a real iPhone and Android phone (so far only in the browser version of the app)
 - [ ] Trips: the club's data protection assessment must cover the health and contact details families send, before the first real trip
 - [x] Apply `supabase/migrations/20261223110000_create_and_join_teams.sql` to the live database — before publishing: the website and the phone's join and start-a-team steps call the functions it adds
@@ -72,5 +74,5 @@
 - [ ] Publish the project so store builds reach the new operations and the website gets /privacy and the two-children fix — waits on the owner checking the upgraded web app first
 - [ ] Alerts sent by the club (new event, availability request) reaching the new phone app — waits on: the Apple push key (APNS_KEY_ID, APNS_TEAM_ID, APNS_AUTH_KEY) stored in the backend, the push capability switched on in the iPhone build (expo-notifications plugin in expo/app.json, needs a paid Apple developer team), and for Android a Firebase project (google-services.json in the app, FIREBASE_SERVICE_ACCOUNT in the backend). Also: the 15-minute job (process-scheduled-notifications) calls the backend without a key, so its reminders are refused
 - [ ] Privacy policy wording — waits on the owner: the organisation's legal name, a contact address for privacy requests, and a review of the text
-- [ ] Store listing and submission — needs paid Apple and Google developer accounts; Google Play also asks for a public page where people can request account deletion
+- [ ] Store listing and submission — needs paid Apple and Google developer accounts; the public page Google Play asks for is `/delete-account`
 - [x] `20270103110000_only_their_own.sql` and the `enhanced-notification-scheduler` function are live (27 December 2026)

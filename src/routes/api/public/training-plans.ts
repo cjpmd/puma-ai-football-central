@@ -20,6 +20,8 @@ const Plans = z.object({
       objective: z.string().nullable(),
       // "coach" when the team's staff set it, "self" when the player or family did.
       setBy: z.string(),
+      // Whether the caller may add sessions, mark them or put it away: the coach who set it, the player and their family. Older apps don't read it.
+      canChange: z.boolean(),
       status: z.string(),
       startDate: z.string(),
       endDate: z.string(),
@@ -53,15 +55,15 @@ async function loadPlayerFor(supabase: Db, userId: string, playerId: string) {
   const caller = await loadCaller(supabase, userId);
   const asCoach = caller.isAdmin || isTeamStaff(caller, player.data.team_id);
   if (!asCoach && !caller.players.some((linked) => linked.id === playerId)) throw apiError(403, "This player's training is not shared with you");
-  return { player: player.data, asCoach };
+  return { player: player.data, asCoach, changesAll: caller.isAdmin || caller.players.some((linked) => linked.id === playerId) };
 }
 
 async function readPlans(supabase: Db, userId: string, playerId: string): Promise<z.input<typeof Plans>> {
-  const { player, asCoach } = await loadPlayerFor(supabase, userId, playerId);
+  const { player, asCoach, changesAll } = await loadPlayerFor(supabase, userId, playerId);
   const shown = await playerNames(supabase, [player.team_id]);
   const plans = await supabase
     .from("individual_training_plans")
-    .select("id, title, objective_text, plan_type, status, start_date, end_date, weekly_sessions")
+    .select("id, title, objective_text, plan_type, coach_id, status, start_date, end_date, weekly_sessions")
     .eq("player_id", playerId)
     .neq("status", "archived")
     .order("start_date", { ascending: false })
@@ -124,6 +126,7 @@ async function readPlans(supabase: Db, userId: string, playerId: string): Promis
         title: plan.title,
         objective: plan.objective_text?.trim() || null,
         setBy: plan.plan_type,
+        canChange: changesAll || plan.coach_id === userId,
         status: plan.status,
         startDate: plan.start_date,
         endDate: plan.end_date,

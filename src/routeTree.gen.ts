@@ -17,7 +17,7 @@ import { Route as AvailabilityConfirmationRouteImport } from './routes/availabil
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChildProgressRouteImport } from './routes/child-progress'
 import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as DataRecoveryRouteImport } from './routes/data-recovery'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DrillBuilderRouteImport } from './routes/drill-builder'
 import { Route as EmailTestRouteImport } from './routes/email-test'
 import { Route as FamilyTeamsRouteImport } from './routes/family-teams'
@@ -169,9 +169,9 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DataRecoveryRoute = DataRecoveryRouteImport.update({
-  id: '/data-recovery',
-  path: '/data-recovery',
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DrillBuilderRoute = DrillBuilderRouteImport.update({
@@ -735,7 +735,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
-  '/data-recovery': typeof DataRecoveryRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
@@ -855,7 +855,7 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
-  '/data-recovery': typeof DataRecoveryRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
@@ -976,7 +976,7 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/child-progress': typeof ChildProgressRoute
   '/dashboard': typeof DashboardRoute
-  '/data-recovery': typeof DataRecoveryRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/drill-builder': typeof DrillBuilderRoute
   '/email-test': typeof EmailTestRoute
   '/family-teams': typeof FamilyTeamsRoute
@@ -1098,7 +1098,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/child-progress'
     | '/dashboard'
-    | '/data-recovery'
+    | '/delete-account'
     | '/drill-builder'
     | '/email-test'
     | '/family-teams'
@@ -1218,7 +1218,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/child-progress'
     | '/dashboard'
-    | '/data-recovery'
+    | '/delete-account'
     | '/drill-builder'
     | '/email-test'
     | '/family-teams'
@@ -1338,7 +1338,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/child-progress'
     | '/dashboard'
-    | '/data-recovery'
+    | '/delete-account'
     | '/drill-builder'
     | '/email-test'
     | '/family-teams'
@@ -1459,7 +1459,7 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   ChildProgressRoute: typeof ChildProgressRoute
   DashboardRoute: typeof DashboardRoute
-  DataRecoveryRoute: typeof DataRecoveryRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   DrillBuilderRoute: typeof DrillBuilderRoute
   EmailTestRoute: typeof EmailTestRoute
   FamilyTeamsRoute: typeof FamilyTeamsRoute
@@ -1626,11 +1626,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/data-recovery': {
-      id: '/data-recovery'
-      path: '/data-recovery'
-      fullPath: '/data-recovery'
-      preLoaderRoute: typeof DataRecoveryRouteImport
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/drill-builder': {
@@ -2442,7 +2442,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   ChildProgressRoute: ChildProgressRoute,
   DashboardRoute: DashboardRoute,
-  DataRecoveryRoute: DataRecoveryRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   DrillBuilderRoute: DrillBuilderRoute,
   EmailTestRoute: EmailTestRoute,
   FamilyTeamsRoute: FamilyTeamsRoute,

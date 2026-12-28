@@ -18,5 +18,10 @@ describe("Front page", () => {
   it("links into this site, whatever its address", () => {
     expect(page).toContain('signIn: "/auth"');
     expect(page).toContain('signUp: "/auth?view=sign-up"');
+    expect(page).toContain('deleteAccount: "/delete-account"');
+  });
+
+  it("doesn't speak as if every club were in Scotland", () => {
+    expect(page).not.toMatch(/past Scottish FA|Built around Club Academy Scotland|stay in COMET/);
   });
 });

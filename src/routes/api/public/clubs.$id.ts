@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { clubPeople } from "@/lib/phone-club.server";
+import { nationOf, nations } from "@/lib/nations";
 import { loadCaller } from "@/lib/phone-data.server";
 import { canManageClub, CLUB_ROLE_CHOICES, clubRoleWord } from "@/lib/phone-rules";
 import { everyAnswer } from "@/lib/every-row";
@@ -19,6 +20,8 @@ const Club = z.object({
   // The plan the club is on, as a word: "free", "basic" and so on.
   plan: z.string(),
   canManage: z.boolean(),
+  // Null until the club has said.
+  nation: z.enum(nations).nullable().default(null),
   totals: z.object({ teams: z.number(), players: z.number(), staff: z.number() }),
   teams: z.array(z.object({ id: z.uuid(), name: z.string(), ageGroup: z.string().nullable(), players: z.number(), staff: z.number() })),
   members: z.array(z.object({ id: z.uuid(), name: z.string(), email: z.string().nullable(), role: z.string(), roleLabel: z.string(), you: z.boolean() })),
@@ -29,7 +32,7 @@ const Club = z.object({
 async function readClub(supabase: Db, userId: string, clubId: string): Promise<z.input<typeof Club>> {
   const caller = await loadCaller(supabase, userId);
   const [club, mine] = await Promise.all([
-    supabase.from("clubs").select("id, name, user_group_tier, serial_number, reference_number, subscription_type").eq("id", clubId).maybeSingle(),
+    supabase.from("clubs").select("id, name, user_group_tier, serial_number, reference_number, subscription_type, nation").eq("id", clubId).maybeSingle(),
     supabase.from("user_clubs").select("role").eq("user_id", userId).eq("club_id", clubId),
   ]);
   if (club.error) throw club.error;
@@ -77,6 +80,7 @@ async function readClub(supabase: Db, userId: string, clubId: string): Promise<z
     referenceNumber: club.data.reference_number,
     plan: club.data.subscription_type ?? "free",
     canManage,
+    nation: nationOf(club.data.nation),
     totals: { teams: list.length, players: active.length, staff: (staff.data ?? []).length },
     teams: list,
     members: members.data

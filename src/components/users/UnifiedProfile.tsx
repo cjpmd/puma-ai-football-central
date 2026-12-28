@@ -326,13 +326,11 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
       </Card>
 
       {/* Role-Specific Content */}
-      <Tabs value="overview" className="w-full">
-        <TabsList className={`grid w-full ${viewMode === 'admin' ? 'grid-cols-5' : 'grid-cols-4'}`}>
+      <Tabs defaultValue="overview" className="w-full">
+        <TabsList className={`grid w-full ${viewMode === 'admin' ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="calendar">Calendar</TabsTrigger>
-          <TabsTrigger value="stats">Statistics</TabsTrigger>
           {viewMode === 'admin' && <TabsTrigger value="associations">Associations</TabsTrigger>}
-          <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
@@ -418,17 +416,6 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
           />
         </TabsContent>
 
-        <TabsContent value="stats">
-          <Card>
-            <CardHeader>
-              <CardTitle>Statistics</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Statistics coming soon...</p>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
         {viewMode === 'admin' && effectiveUserId && (
           <TabsContent value="associations">
             <AdminAssociationManager 
@@ -437,26 +424,6 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
             />
           </TabsContent>
         )}
-
-        <TabsContent value="settings">
-          <div className="space-y-6">
-            {/* Coaching Kit for staff */}
-            {userRoles.some(r => r.type === 'staff') && effectiveUserId && (
-              <StaffKitSection 
-                userId={effectiveUserId}
-                onUpdate={loadProfileData}
-              />
-            )}
-            <Card>
-              <CardHeader>
-                <CardTitle>Settings</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">Settings coming soon...</p>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
       </Tabs>
 
       {/* Modals */}

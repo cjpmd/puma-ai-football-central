@@ -81,7 +81,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     heading: "Deleting your account",
     paragraphs: [
-      "You can delete your account in the phone app: open Me, then Delete account. This removes your sign-in, your profile, your team and club memberships, your links to players, your own availability replies as staff and your notification settings.",
+      "You can delete your account on the website, at /delete-account, or in the phone app: open Me, then Delete account. This removes your sign-in, your profile, your team and club memberships, your links to players, your own availability replies as staff and your notification settings.",
       "Records that belong to the club stay with the club: players, events, match records and the replies saved for a player. They no longer name you.",
       "To have a player's record removed, ask the staff of that player's team.",
     ],
