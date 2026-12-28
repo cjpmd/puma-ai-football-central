@@ -133,6 +133,7 @@ const BRING: Record<string, string[]> = {
   "Back four: slide together": ["Spare balls"],
   "Build from the keeper, 7-a-side": ["6 cones: 4 for the corners, 2 for the line", "Spare balls for the keeper"],
   "Build-up from a goal kick, 11-a-side": ["2 cones for the line to reach", "Spare balls for the keeper"],
+  "Double passing circuit": ["Spare balls at both starts"],
   "Win it and go, 4 v 4": ["6 cones: 4 for the corners, 2 for halfway", "Spare balls"],
   "Press the full back": ["Spare balls for the keeper"],
   "3 v 3 with four goals": ["4 cones for the corners", "Spare balls"],
@@ -362,6 +363,22 @@ export const STARTER_DRILLS: StarterDrill[] = [
       ["Find 5 running over the dotted line.", "a5>32,7 o1>a5"],
     ],
   }, ["Playing out from the back calmly, with the keeper as an extra player.", "40 × 30 m with a goal at one end and a dotted line to reach. A keeper and four against three.", "The keeper starts every time.\nGet the ball over the dotted line under control for a point.\nIf the three win it, they can shoot.", ["Split wide straight away, side-on to the pitch.", "The keeper is always a safe pass.", "If the short pass isn't on, go longer. That's fine too."], ["Easier: only two press.", "Harder: a fourth presser, or eight seconds to get out.", "Next step: attack a goal at the far end."]]),
+
+  // The passing pattern is one Chris asked for from a coaching book (SoccerTutor, De Zerbi practices, no. 15). Drawing and words are ours.
+  drill("Double passing circuit", "Building up", [13, 99], ["9-a-side", "11-a-side"], 15, {
+    size: [48, 34], a: "1:31,31 2:33,18 3:46.6,14 4:37,1 5:29,14 6:28,33 7:17,3 8:15,16 9:1.4,20 10:11,33 11:19,20 12:20,1", balls: "a1 a7", gear: ["cone red 33.8,31.8", "cone yellow 14.2,2.2", "cone red 30.4,18.6", "cone yellow 17.6,15.4", "cone red 37.6,4.2", "cone yellow 10.4,29.8", "cone red 32,14.6", "cone yellow 16,19.4", "mannequin 43.6,15", "mannequin 4.4,19"],
+    steps: [
+      ["1 and 7 pass to the middle player, who checks away first, then comes to meet it.", "a2>31,21 o1>a2 a8>17,13 o2>a8"],
+      ["Straight back, first time, as 1 and 7 move off at an angle.", "a1>35.5,27 o1>a1 a7>12.5,7 o2>a7"],
+      ["Out to the wide player, who comes short of the mannequin.", "a3>45,18 o1>a3 a9>3,16 o2>a9"],
+      ["Inside again to the middle player, who has turned to help.", "a2>36.5,18 o1>a2 a8>11.5,16 o2>a8"],
+      ["Round the outside of the mannequin to get it back.", "a3>40.8,10.4~-2.4 a1>33,18 o1>a3 a9>7.2,23.6~-2.4 a7>15,16 o2>a9"],
+      ["On to the player at the far end.", "a4>34.5,3 a2>42,19 o1>a4 a10>13.5,31 a8>6,15 o2>a10"],
+      ["Set it inside to the last player in the box.", "a5>31,12 a3>39.5,6 a2>46.6,14 a6>31,31 o1>a5 a11>17,22 a9>8.5,28 a8>1.4,20 a12>17,3 o2>a11"],
+      ["Across to the other start, where the next player is waiting.", "a5>24.5,6 a4>32,7.5 a3>37,1 o1>a12 a11>23.5,28 a10>16,26.5 a9>11,33 o2>a6"],
+      ["Everyone has moved on one place. Go again.", "a5>20,1 a4>29,14 a11>28,33 a10>19,20"],
+    ],
+  }, ["Quick one-touch passing through a box of four midfielders, with everyone moving at once.", "48 × 34 m. The same five stations on each side, turned to face each other: a start, two in the middle, one out wide by a mannequin and one at the far end.\n12 players: one on each station and a spare at both starts. One ball on each side.", "Start both balls together.\nPlay a one-two with the middle player, then pass wide.\nThe wide player plays inside, runs round the mannequin and gets it back.\nPass to the far end, inside to the last player, then across to the other start.\nMove on one station after your part. The last player joins the line at the other start.", ["Check away from the ball first, then come to meet it.", "Be side-on, so you can see the next pass before the ball comes.", "One touch, along the ground, to the foot they'll play with next.", "Keep both balls at the same speed. If one side is ahead, wait at the start."], ["Easier: two touches, or only one ball until the pattern is learned.", "Harder: weaker foot only, or race the other side to three laps.", "Game-like: replace the mannequins with defenders who can step in.", "Smaller group: 6 players on one side, with the last pass going back to the start."]]),
 
   drill("Build-up from a goal kick, 11-a-side", "Building up", [14, 99], ["11-a-side"], 18, {
     size: [50, 64], half: true, a: "4:41,22 5:41,42 6:32,32 2:33,6 3:33,58 8:22,20", b: "9:36,27 10:26,36 7:29,14 11:29,50", k: "1:47,32", balls: "k1", gear: ["goal full 180 50,32", "line 12,64 12,0"],

@@ -6,8 +6,8 @@ import { suitsAge } from "@/lib/drill-ages";
 import { AGE_BANDS, FORMATS, STARTER_DRILLS, TOPICS } from "@/lib/drill-starters";
 
 describe("the ready-made drills", () => {
-  it("has thirty, each with its own name", () => {
-    expect(new Set(STARTER_DRILLS.map((drill) => drill.name)).size).toBe(30);
+  it("has thirty-one, each with its own name", () => {
+    expect(new Set(STARTER_DRILLS.map((drill) => drill.name)).size).toBe(31);
   });
 
   it("has something for every age, game and subject", () => {
