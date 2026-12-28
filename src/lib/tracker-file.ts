@@ -12,6 +12,18 @@ export interface Column { index: number; unit: string }
 export interface Layout { name: number | null; surname: number | null; columns: Partial<Record<Measure, Column>> }
 export interface Row { name: string; values: Partial<Record<Measure, number>>; problems: string[] }
 
+/** The words in a file. Excel also saves UTF-16 and, for a CSV on Windows, an older alphabet that would spoil a name like Seán. */
+export function readText(bytes: ArrayBuffer): string {
+  const [first, second] = new Uint8Array(bytes);
+  if (first === 0xff && second === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  if (first === 0xfe && second === 0xff) return new TextDecoder('utf-16be').decode(bytes);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 /** Comma, semicolon or tab, with quoted cells. Lines above the headings are kept: `headingLine` finds the headings. */
 export function readTable(text: string): string[][] {
   const clean = text.replace(/^\uFEFF/, '');
@@ -49,7 +61,7 @@ const patterns: [Measure, RegExp][] = [
   ['highSpeed', /^(total )?high ?(speed|intensity)( run(ning)?)?( dist(ance)?)?( (m|km|yd|yds|mi|miles|metres|meters))?$|^hs[rd]( dist(ance)?)?( (m|km|yd|yds|mi|miles|metres|meters))?$/],
   ['topSpeed', /(top|max(imum)?|peak) (speed|vel)/],
   ['distance', /^(total |overall )?distance( total| covered)?( (m|km|yd|yds|mi|miles|metres|meters))?$/],
-  ['minutes', /^(total )?(duration|minutes|mins|time on pitch|playing time|total time|session time)( |$)/],
+  ['minutes', /^(total )?(duration|minutes|mins|time on pitch|playing time|total time|session time)( |$)|^time (h+:m+|mins?$|minutes$)/],
 ];
 const unitIn = (measure: Measure, heading: string): string => {
   const text = heading.toLowerCase();

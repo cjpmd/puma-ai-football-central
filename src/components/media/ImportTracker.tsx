@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { dayText, localDay } from '@/lib/academy/rules';
 import { importTracker, type TeamMedia } from '@/lib/media';
 import { formatPlayerName } from '@/utils/nameUtils';
-import { guessLayout, headingLine, measured, measureLabel, measures, readRows, readTable, sharesName, suggestPlayer, supplierLabel, suppliers, units, type Layout, type Supplier } from '@/lib/tracker-file';
+import { guessLayout, headingLine, measured, measureLabel, measures, readRows, readTable, readText, sharesName, suggestPlayer, supplierLabel, suppliers, units, type Layout, type Supplier } from '@/lib/tracker-file';
 
 const LEAVE = 'leave';
 /** The whole name and squad number, not the team's short form: the wrong choice here gives one player another's numbers. */
@@ -48,7 +48,7 @@ export function ImportTracker({ team, media, onClose }: { team: string; media: T
     if (!file) return;
     if (/\.xlsx?$/i.test(file.name)) { setProblem('Save the spreadsheet as CSV first, then choose that file.'); return; }
     if (file.size > 2_000_000) { setProblem('That file is very large. Export the summary for one session, not the raw data.'); return; }
-    const read = readTable(await file.text());
+    const read = readTable(readText(await file.arrayBuffer()));
     if (read.length < 2) { setProblem("That file doesn't have a table in it."); return; }
     if (read.length > 400) { setProblem('That file has more than 400 lines. Export the summary for one session, not the raw data.'); return; }
     const line = headingLine(read);

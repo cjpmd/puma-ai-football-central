@@ -89,7 +89,8 @@ export const QuickAvailabilityControls: React.FC<QuickAvailabilityControlsProps>
                     aria-pressed={chosen}
                     className={`${labels ? 'h-7 px-2.5 text-xs' : 'h-6 w-6 p-0 rounded-full'} ${chosen ? on : `border-muted-foreground/30 text-muted-foreground ${off}`}`}
                     onClick={() => answer(reply, status)}
-                    disabled={saving}
+                    // Not disabled, which would drop the keyboard's place on the page while a reply is saved. `answer` ignores a second press.
+                    aria-disabled={saving}
                   >
                     <Icon className={labels ? 'h-3 w-3 mr-1' : 'h-3.5 w-3.5'} />
                     {labels && label}

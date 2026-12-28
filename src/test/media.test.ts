@@ -4,7 +4,7 @@ import { askedOf, mediaProblem, owesAnswer, readStart, startText, usualRange } f
 import type { ChildMedia } from '@/lib/media';
 import { formatFor, nationOf, nations } from '@/lib/nations';
 import { headingAdvice, headingLimit, squadAge } from '@/lib/session-care';
-import { guessLayout, headingLine, readNumber, readRows, readTable, sharesName, suggestPlayer } from '@/lib/tracker-file';
+import { guessLayout, headingLine, readNumber, readRows, readTable, readText, sharesName, suggestPlayer } from '@/lib/tracker-file';
 
 describe('heading limits by nation', () => {
   it('has none up to the 11s anywhere', () => {
@@ -53,7 +53,9 @@ describe('a supplier file', () => {
     expect(rows[0]).toEqual({ name: 'Kerr, Jamie', values: { minutes: 61.5, distance: 4512.6, highSpeed: 410, sprintDistance: 95, sprints: 7, topSpeed: 27 }, problems: [] });
   });
   it('joins first and last names, and takes semicolons and decimal commas', () => {
-    expect(read('First Name;Last Name;Distance (m);Top Speed (km/h);Time (h:mm:ss)\nJamie;Kerr;4.512,6;27,1;1:01:30')[0]).toMatchObject({ name: 'Jamie Kerr', values: { distance: 4512.6, topSpeed: 27.1 } });
+    expect(read('First Name;Last Name;Distance (m);Top Speed (km/h);Time (h:mm:ss)\nJamie;Kerr;4.512,6;27,1;1:01:30')[0]).toMatchObject({ name: 'Jamie Kerr', values: { minutes: 61.5, distance: 4512.6, topSpeed: 27.1 } });
+    // A clock time isn't how long they played.
+    expect(guessLayout(['Player', 'Time', 'Distance']).columns.minutes).toBeUndefined();
   });
   it('does not take a rate or a percentage for a total', () => {
     expect(guessLayout(['Athlete', 'Distance Per Min', 'Distance', 'Sprint Distance % of total']).columns).toEqual({ distance: { index: 2, unit: 'm' } });
@@ -69,6 +71,12 @@ describe('a supplier file', () => {
   it('stops at a player listed twice, such as once for each half', () => {
     const rows = read('Player,Distance (m)\nA,2000\nA,2100\nB,3000\n');
     expect(rows.map((row) => row.problems.length)).toEqual([1, 1, 0]);
+  });
+  it("keeps an accented name, however the spreadsheet saved it", () => {
+    const text = 'Player,Distance\nSeán,3000\n';
+    const old = Uint8Array.from(text, (letter) => letter.charCodeAt(0));
+    const wide = new Uint8Array([0xff, 0xfe, ...[...text].flatMap((letter) => [letter.charCodeAt(0), 0])]);
+    for (const bytes of [new TextEncoder().encode(text), old, wide]) expect(readTable(readText(bytes.buffer as ArrayBuffer))[1]).toEqual(['Seán', '3000']);
   });
   it('reads units and times', () => {
     expect([readNumber('1.5', 'km'), readNumber('5', 'm/s'), readNumber('1:30', 'h:m:s'), readNumber('4,512', 'm'), readNumber('x', 'm')]).toEqual([1500, 18, 1.5, 4512, null]);

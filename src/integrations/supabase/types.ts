@@ -536,7 +536,7 @@ export type Database = {
           body: string
           comet_reference?: string | null
           id?: string
-          number?: never
+          number: number
           player_id?: string | null
           received_at?: string | null
           received_by_name?: string | null
@@ -552,7 +552,7 @@ export type Database = {
           body?: string
           comet_reference?: string | null
           id?: string
-          number?: never
+          number?: number
           player_id?: string | null
           received_at?: string | null
           received_by_name?: string | null
