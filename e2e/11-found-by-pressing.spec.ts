@@ -1,5 +1,16 @@
 import { expect, test } from "playwright/test";
-import { as, day, DESK, direct, kept, ok, PHONE } from "./people";
+import { as, day, DESK, direct, kept, ok, PASSWORD, PHONE, signUp } from "./people";
+
+// A player with an account of their own, joined with their own code.
+test.beforeAll(async ({ browser }) => {
+  const known = await fetch("http://localhost:54321/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: "e2e-player@example.com", password: PASSWORD }) });
+  if (known.ok) return;
+  const context = await browser.newContext(PHONE);
+  await signUp(await context.newPage(), "Test Player", "player");
+  const playerCode = /"playerCode":"([^"]+)"/.exec(JSON.stringify(await ok("coach", "GET", `players/${kept.get("player3")}`)))?.[1];
+  await ok("player", "POST", "join", { as: "player", playerCode });
+  await context.close();
+});
 
 // Faults found by pressing every button as every kind of person, kept from coming back.
 
@@ -29,7 +40,7 @@ test("only whoever runs the team is offered its Edit, Delete and Add", async ({ 
 });
 
 test("a new player's shirt name and sizes are saved with them", async ({ browser }) => {
-  const team_id = kept.get("team"), number = String(100 + (Date.now() % 800));
+  const team_id = kept.get("team"), number = String(40 + (Date.now() % 59));
   const items = await direct("manager", `team_kit_items?team_id=eq.${team_id}&select=name`);
   if (!items.body.length) await direct("manager", "team_kit_items", { method: "POST", body: { team_id, name: "Home shirt", category: "shirt", kit_type: "playing", available_sizes: ["YM", "YL"] } });
   const { page, context, problems } = await as(browser, "manager");
