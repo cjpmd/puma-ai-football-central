@@ -11,25 +11,28 @@ export interface Camera {
   box: { x: number; y: number; w: number; h: number };
   /** 0 from straight above, 1 fully tilted. */
   tilt: number;
+  /** The pitch stands on end, so what was on the right is at the top: a long pitch then fills a phone. */
+  turned: boolean;
 }
 
 const ANGLE = (50 * Math.PI) / 180;
 
 /** Straight above the pitch at 0, leaning back towards the touchline at 1. The grass is flat, so a tap can be read back to a place. */
-export function cameraFor(board: DrillBoard, tilt: number): Camera {
+export function cameraFor(board: DrillBoard, tilt: number, turned = false): Camera {
   const { w, h } = board.pitch;
   const far = Math.max(w, h) * 1.9;
   const s = Math.sin(ANGLE * tilt);
   const c = Math.cos(ANGLE * tilt);
   const at = (x: number, y: number, z = 0) => {
-    const dx = x - w / 2;
-    const dy = y - h / 2;
+    const dx = turned ? y - h / 2 : x - w / 2;
+    const dy = turned ? w / 2 - x : y - h / 2;
     const scale = far / (far - dy * s - z * c);
     return { x: dx * scale, y: (dy * c - z * s) * scale, scale };
   };
   const ground = (point: Vec) => {
     const dy = (point.y * far) / (c * far + point.y * s);
-    return { x: (point.x * (far - dy * s)) / far + w / 2, y: dy + h / 2 };
+    const dx = (point.x * (far - dy * s)) / far;
+    return turned ? { x: w / 2 - dy, y: dx + h / 2 } : { x: dx + w / 2, y: dy + h / 2 };
   };
   const edge = tokenSize(board) * 0.75;
   const corners = [at(-edge, -edge), at(w + edge, -edge), at(-edge, h + edge), at(w + edge, h + edge)];
@@ -37,7 +40,7 @@ export function cameraFor(board: DrillBoard, tilt: number): Camera {
   const right = Math.max(...corners.map((one) => one.x));
   const top = Math.min(...corners.map((one) => one.y)) - edge * tilt * 1.6;
   const bottom = Math.max(...corners.map((one) => one.y));
-  return { at, ground, box: { x: left, y: top, w: right - left, h: bottom - top }, tilt };
+  return { at, ground, box: { x: left, y: top, w: right - left, h: bottom - top }, tilt, turned };
 }
 
 export interface Paint {
@@ -231,7 +234,9 @@ export function itemMarks(board: DrillBoard, camera: Camera, item: BoardItem, sp
     case "mannequin": {
       const wide = 0.42 * unit;
       const tall = 1.8 * unit;
-      const body = up([[{ x: x - wide, y }, 0.3 * unit], [{ x: x + wide, y }, 0.3 * unit], [{ x: x + wide, y }, tall * 0.78], [{ x: x + wide * 0.4, y }, tall], [{ x: x - wide * 0.4, y }, tall], [{ x: x - wide, y }, tall * 0.78]]);
+      // It always faces whoever is looking.
+      const across = (by: number): Vec => (camera.turned ? { x, y: y + by } : { x: x + by, y });
+      const body = up([[across(-wide), 0.3 * unit], [across(wide), 0.3 * unit], [across(wide), tall * 0.78], [across(wide * 0.4), tall], [across(-wide * 0.4), tall], [across(-wide), tall * 0.78]]);
       return [
         shape(ring(camera, x, y, 0.5 * unit), { fill: "#111827", fillOpacity: 0.65 }),
         // Seen from above it is only an edge, so the outline is what gives it its colour.
@@ -258,5 +263,7 @@ export function itemMarks(board: DrillBoard, camera: Camera, item: BoardItem, sp
 const LAYER: Record<BoardItem["kind"], number> = { area: 0, line: 1, ladder: 1, cone: 2, goal: 2, pole: 2, mannequin: 2, coach: 2, player: 2, ball: 3 };
 
 /** What is on the ground first, then whatever stands furthest away, so nearer things cover it. */
-export const drawingOrder = (board: DrillBoard, spots: Spots) =>
-  [...board.items].sort((a, b) => LAYER[a.kind] - LAYER[b.kind] || (spots[a.id]?.y ?? 0) - (spots[b.id]?.y ?? 0));
+export const drawingOrder = (board: DrillBoard, spots: Spots, turned = false) => {
+  const near = (item: BoardItem) => (turned ? -(spots[item.id]?.x ?? 0) : (spots[item.id]?.y ?? 0));
+  return [...board.items].sort((a, b) => LAYER[a.kind] - LAYER[b.kind] || near(a) - near(b));
+};
