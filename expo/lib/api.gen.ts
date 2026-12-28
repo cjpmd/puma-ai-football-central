@@ -1923,16 +1923,45 @@ export interface GetFixtureOutput {
       longSleeves: boolean;
     };
   } | null;
+  kitLook: {
+    shirtColor: string;
+    sleeveColor: string;
+    stripeColor: string;
+    shortsColor: string;
+    socksColor: string;
+    collarColor: string;
+    pattern:
+      | "solid"
+      | "stripes"
+      | "hoops"
+      | "halves"
+      | "sash"
+      | "pinstripes"
+      | "band"
+      | "chevron"
+      | "shoulders"
+      | "fade"
+      | "__unknown__";
+    numberColor: string;
+    collarStyle: "crew" | "v" | "__unknown__";
+    longSleeves: boolean;
+  } | null;
+  times: {
+    label: string | null;
+    meetTime: string | null;
+    startTime: string | null;
+  }[];
   canManage: boolean;
   entered: {
     type: string;
     title: string;
+    kit: "home" | "away" | "training" | "__unknown__";
   } | null;
 }
 /** One event: the caller's replies, the line-up when they may see it, and for the team's staff who has replied */
 export function getFixture(input: GetFixtureInput): Promise<GetFixtureOutput> {
   const { id, ...rest } = input;
-  return api.get<GetFixtureOutput>(`/api/public/fixtures/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"lineupLook":{"anyOf":{"object":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}}}) as GetFixtureOutput);
+  return api.get<GetFixtureOutput>(`/api/public/fixtures/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"lineupLook":{"anyOf":{"object":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}},"kitLook":{"anyOf":{"object":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}},"entered":{"anyOf":{"object":{"props":{"kit":{"enum":["home","away","training"]}}}}}}}) as GetFixtureOutput);
 }
 
 export interface GetMatchInput {
@@ -3500,6 +3529,7 @@ export interface SaveEventInput {
   place?: string;
   home?: boolean;
   notes?: string;
+  kit?: "home" | "away" | "training";
   teams?: number;
   invite?:
     | {

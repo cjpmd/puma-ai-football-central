@@ -57,6 +57,11 @@ export function untilText(start: Date, now: Date, timed: boolean): string {
   return `in ${Math.max(1, Math.round(ms / 60_000))} min`;
 }
 
+/** How far off a fixture is, or that it is over: "now" only lasts until it ends. */
+export function whenText(fixture: Timed, now: Date): string {
+  return fixtureEnd(fixture) <= now ? "finished" : untilText(fixtureStart(fixture), now, fixture.startTime !== null);
+}
+
 export function initials(name: string): string {
   return name
     .split(" ")
