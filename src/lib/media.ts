@@ -77,6 +77,8 @@ export function mediaProblem(error: { message: string }): Error {
   const known = Object.entries(PROBLEMS).find(([code]) => error.message.includes(code));
   return known ? new Error(`said: ${known[1]}`) : new Error(error.message);
 }
+/** These database functions take nothing for some values, which the generated types leave out. */
+const orNothing = <T>(value: T | null): T => value as T;
 function must<T>(answer: { data: T; error: { message: string } | null }): T {
   if (answer.error) throw answer.error.message.includes('not_allowed') ? new Error('not_allowed') : mediaProblem(answer.error);
   return answer.data;
@@ -89,7 +91,7 @@ export const loadFamilyMedia = async (db: Db): Promise<ChildMedia[]> => FamilyMe
 export const loadClubMedia = async (db: Db, club: string): Promise<ClubMedia> => ClubMedia.parse(must(await db.rpc('open_club_media', { p_club: club })));
 
 export async function saveClubMedia(db: Db, club: string, next: ClubMedia & { nation: Nation }): Promise<void> {
-  must(await db.rpc('save_club_media', { p_club: club, p_nation: next.nation, p_video: next.videoOn, p_numbers: next.numbersOn, p_full_matches: next.fullMatchesOk, p_signed_on: next.signedOn || null, p_signed_by: next.signedBy }));
+  must(await db.rpc('save_club_media', { p_club: club, p_nation: next.nation, p_video: next.videoOn, p_numbers: next.numbersOn, p_full_matches: next.fullMatchesOk, p_signed_on: orNothing(next.signedOn || null), p_signed_by: orNothing(next.signedBy) }));
 }
 export async function saveSharing(db: Db, team: string, next: Sharing): Promise<void> {
   must(await db.rpc('save_team_sharing', { p_team: team, p_who: next.who, p_distance: next.distance, p_sprints: next.sprints, p_speed: next.speed, p_clips: next.clips, p_full_matches: next.fullMatches, p_under_eights: next.underEights }));
@@ -99,13 +101,13 @@ export async function answerPermission(db: Db, player: string, kind: PermissionK
 }
 export type VideoDraft = Pick<MatchVideo, 'eventId' | 'kind' | 'title' | 'url' | 'startsAt' | 'told' | 'families'>;
 export async function saveVideo(db: Db, team: string, id: string | null, next: VideoDraft): Promise<void> {
-  must(await db.rpc('save_match_video', { p_team: team, p_id: id, p_event: next.eventId, p_kind: next.kind, p_title: next.title, p_url: next.url.trim(), p_starts_at: next.startsAt, p_told: next.told, p_families: next.families }));
+  must(await db.rpc('save_match_video', { p_team: team, p_id: orNothing(id), p_event: orNothing(next.eventId), p_kind: next.kind, p_title: next.title, p_url: next.url.trim(), p_starts_at: orNothing(next.startsAt), p_told: next.told, p_families: next.families }));
 }
 export const keepVideo = async (db: Db, id: string): Promise<void> => void must(await db.rpc('keep_match_video', { p_id: id }));
 export const removeVideo = async (db: Db, id: string): Promise<void> => void must(await db.rpc('remove_match_video', { p_id: id }));
 export interface TrackerImport { event: string | null; day: string; label: string; supplier: Supplier; rows: ({ name: string; player: string } & Partial<Record<Measure, number>>)[] }
 export async function importTracker(db: Db, team: string, file: TrackerImport): Promise<void> {
-  must(await db.rpc('import_tracker', { p_team: team, p_event: file.event, p_day: file.day, p_label: file.label, p_supplier: file.supplier, p_rows: file.rows as unknown as Json }));
+  must(await db.rpc('import_tracker', { p_team: team, p_event: orNothing(file.event), p_day: file.day, p_label: file.label, p_supplier: file.supplier, p_rows: file.rows as unknown as Json }));
 }
 export const shareSession = async (db: Db, id: string, share: boolean): Promise<void> => void must(await db.rpc('share_tracker', { p_session: id, p_share: share }));
 export const removeSession = async (db: Db, id: string): Promise<void> => void must(await db.rpc('remove_tracker', { p_session: id }));

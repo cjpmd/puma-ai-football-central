@@ -9812,6 +9812,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      uses_drill_library: { Args: Record<PropertyKey, never>; Returns: boolean }
       validate_authentication_input: {
         Args: { action_type?: string; email?: string; password?: string }
         Returns: Json
