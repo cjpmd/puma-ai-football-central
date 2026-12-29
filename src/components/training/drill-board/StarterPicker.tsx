@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 
 import { type DrillBoard, emptyBoard, playerCount } from '@/lib/drill-board';
-import { AGE_BANDS, agesOf, FORMATS, STARTER_DRILLS, type StarterDrill, TOPICS } from '@/lib/drill-starters';
+import { AGE_BANDS, agesOf, FORMATS, STARTER_DRILLS, type StarterDrill, startersFor, TOPICS } from '@/lib/drill-starters';
 import { DrillStill } from './DrillStill';
 
 // Drawn once: thirty drawings are rebuilt every time a filter is touched otherwise.
@@ -26,8 +26,8 @@ export function StarterPicker({ onPick }: { onPick: (board: DrillBoard, drill: S
   const [topic, setTopic] = useState('');
   const [age, setAge] = useState('');
   const [format, setFormat] = useState('');
-  const band = AGE_BANDS.find((one) => one.name === age);
-  const shown = library().filter(({ drill }) => (!topic || drill.topic === topic) && (!format || (drill.formats as string[]).includes(format)) && (!band || (drill.ages[0] <= band.to && drill.ages[1] >= band.from)));
+  const fits = new Set(startersFor({ age, format, topic }));
+  const shown = library().filter(({ drill }) => fits.has(drill));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3">

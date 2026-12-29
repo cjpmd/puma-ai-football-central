@@ -5,6 +5,7 @@ import { Alert, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollVi
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DrillEditor } from "@/components/DrillEditor";
+import { DrillStarters } from "@/components/DrillStarters";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -12,6 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { saveDrill } from "@/lib/api.gen";
 import { type DrillBoard, emptyBoard, extrasOf } from "@/lib/drill-board";
 import { useBoardHistory } from "@/lib/drill-history";
+import { agesOf, type StarterDrill } from "@/lib/drill-starters";
 import { type Drill, loadDrills } from "@/lib/drills";
 import { success } from "@/lib/haptics";
 import { reasonOrSignal } from "@/lib/problem";
@@ -41,7 +43,7 @@ function IconButton({ name, label, disabled = false, onPress }: { name: string; 
   );
 }
 
-function Drawing({ drill, first, subjects }: { drill: Drill | null; first: DrillBoard; subjects: { id: string; name: string }[] }) {
+function Drawing({ drill, starter = null, first, subjects, onLeave }: { drill: Drill | null; starter?: StarterDrill | null; first: DrillBoard; subjects: { id: string; name: string }[]; onLeave: () => void }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
@@ -49,15 +51,15 @@ function Drawing({ drill, first, subjects }: { drill: Drill | null; first: Drill
   const mine = !!drill?.mine;
   const { board, change, undo, redo, canUndo, canRedo } = useBoardHistory(first);
   const [page, setPage] = useState<"draw" | "words">("draw");
-  const [name, setName] = useState(drill ? (mine ? drill.name : `${drill.name} (copy)`) : "");
-  const [minutes, setMinutes] = useState(drill?.minutes?.toString() ?? "");
+  const [name, setName] = useState(drill ? (mine ? drill.name : `${drill.name} (copy)`) : (starter?.name ?? ""));
+  const [minutes, setMinutes] = useState((drill?.minutes ?? starter?.minutes)?.toString() ?? "");
   const [words, setWords] = useState<Words>({
-    description: drill?.description ?? "",
-    practiceDesign: drill?.practiceDesign ?? "",
-    howToPlay: drill?.howToPlay ?? "",
-    coachTips: (drill?.coachTips ?? []).join("\n"),
-    variations: (drill?.variations ?? []).join("\n"),
-    bring: extrasOf(drill?.equipment ?? [], drill?.board ?? null).join("\n"),
+    description: drill?.description ?? starter?.words.description ?? "",
+    practiceDesign: drill?.practiceDesign ?? starter?.words.practice_design ?? "",
+    howToPlay: drill?.howToPlay ?? starter?.words.how_to_play ?? "",
+    coachTips: (drill?.coachTips ?? starter?.words.coach_tips ?? []).join("\n"),
+    variations: (drill?.variations ?? starter?.words.variations ?? []).join("\n"),
+    bring: (drill ? extrasOf(drill.equipment, drill.board) : (starter?.bring ?? [])).join("\n"),
   });
   const [tags, setTags] = useState<string[]>(drill?.tags.map((tag) => tag.id) ?? []);
   const [touched, setTouched] = useState(false);
@@ -66,10 +68,9 @@ function Drawing({ drill, first, subjects }: { drill: Drill | null; first: Drill
   const unsaved = touched || canUndo;
 
   const leave = () => {
-    const go = () => (router.canGoBack() ? router.back() : router.replace("/drills"));
-    if (!unsaved) return go();
-    if (Platform.OS === "web") return void (confirm("Leave without saving? Your changes to this drill will be lost.") && go());
-    Alert.alert("Leave without saving?", "Your changes to this drill will be lost.", [{ text: "Keep drawing", style: "cancel" }, { text: "Leave", style: "destructive", onPress: go }]);
+    if (!unsaved) return onLeave();
+    if (Platform.OS === "web") return void (confirm("Leave without saving? Your changes to this drill will be lost.") && onLeave());
+    Alert.alert("Leave without saving?", "Your changes to this drill will be lost.", [{ text: "Keep drawing", style: "cancel" }, { text: "Leave", style: "destructive", onPress: onLeave }]);
   };
   // Android's own back button asks first as well.
   const onBack = useRef(leave);
@@ -102,6 +103,7 @@ function Drawing({ drill, first, subjects }: { drill: Drill | null; first: Drill
         variations: lines(words.variations),
         bring: lines(words.bring),
         tagIds: tags,
+        ageGroup: starter ? agesOf(starter) : null,
         drawing: JSON.stringify(board),
       });
       success();
@@ -206,11 +208,12 @@ function Drawing({ drill, first, subjects }: { drill: Drill | null; first: Drill
   );
 }
 
-/** Draw a drill: a new one, or one from the library to change. */
+/** Draw a drill: from an empty area, from a ready-made one, or one from the library to change. */
 export default function DrawScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [started, setStarted] = useState<{ board: DrillBoard; starter: StarterDrill | null } | null>(null);
   const [library, setLibrary] = useState<Drill[] | "failed" | null>(null);
 
   useEffect(() => {
@@ -242,5 +245,19 @@ export default function DrawScreen() {
     );
   }
   const subjects = [...new Map(drills.flatMap((one) => one.tags).map((tag) => [tag.id, tag])).values()].sort((a, b) => a.name.localeCompare(b.name));
-  return <Drawing key={id ?? "new"} drill={drill} first={drill?.board ?? emptyBoard()} subjects={subjects} />;
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/drills"));
+  if (id) return <Drawing key={id} drill={drill} first={drill?.board ?? emptyBoard()} subjects={subjects} onLeave={back} />;
+  // The list stays underneath, so coming back to it finds the same filters and the same place.
+  return (
+    <View className="flex-1">
+      <View className="flex-1" aria-hidden={!!started} accessibilityElementsHidden={!!started} importantForAccessibility={started ? "no-hide-descendants" : "auto"}>
+        <DrillStarters onPick={(board, starter) => setStarted({ board, starter })} onLeave={back} />
+      </View>
+      {started ? (
+        <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
+          <Drawing drill={null} starter={started.starter} first={started.board} subjects={subjects} onLeave={() => setStarted(null)} />
+        </View>
+      ) : null}
+    </View>
+  );
 }
