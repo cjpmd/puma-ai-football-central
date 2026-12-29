@@ -27,6 +27,9 @@ export interface DrillWithRelations {
   player_tips: string[] | null;
   variations: string[] | null;
   equipment: string[] | null;
+  created_by: string | null;
+  /** Saved by the person looking. */
+  mine: boolean;
   /** The drill drawn on the pitch, when a coach has made one. */
   board: DrillBoard | null;
   tags: DrillTag[];

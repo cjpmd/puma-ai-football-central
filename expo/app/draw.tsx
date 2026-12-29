@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
-import { Alert, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DrillEditor } from "@/components/DrillEditor";
@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { saveDrill } from "@/lib/api.gen";
 import { type DrillBoard, emptyBoard, extrasOf } from "@/lib/drill-board";
 import { useBoardHistory } from "@/lib/drill-history";
-import { agesOf, type StarterDrill } from "@/lib/drill-starters";
+import { agesOf, nameTaken, type StarterDrill, takenMessage } from "@/lib/drill-starters";
 import { type Drill, loadDrills } from "@/lib/drills";
 import { success } from "@/lib/haptics";
 import { reasonOrSignal } from "@/lib/problem";
@@ -43,7 +43,7 @@ function IconButton({ name, label, disabled = false, onPress }: { name: string; 
   );
 }
 
-function Drawing({ drill, starter = null, first, subjects, onLeave }: { drill: Drill | null; starter?: StarterDrill | null; first: DrillBoard; subjects: { id: string; name: string }[]; onLeave: () => void }) {
+function Drawing({ drill, starter = null, starterTags = [], first, subjects, onLeave }: { drill: Drill | null; starter?: StarterDrill | null; starterTags?: string[]; first: DrillBoard; subjects: { id: string; name: string }[]; onLeave: () => void }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast();
@@ -51,7 +51,7 @@ function Drawing({ drill, starter = null, first, subjects, onLeave }: { drill: D
   const mine = !!drill?.mine;
   const { board, change, undo, redo, canUndo, canRedo } = useBoardHistory(first);
   const [page, setPage] = useState<"draw" | "words">("draw");
-  const [name, setName] = useState(drill ? (mine ? drill.name : `${drill.name} (copy)`) : (starter?.name ?? ""));
+  const [name, setName] = useState(drill?.name ?? starter?.name ?? "");
   const [minutes, setMinutes] = useState((drill?.minutes ?? starter?.minutes)?.toString() ?? "");
   const [words, setWords] = useState<Words>({
     description: drill?.description ?? starter?.words.description ?? "",
@@ -61,10 +61,11 @@ function Drawing({ drill, starter = null, first, subjects, onLeave }: { drill: D
     variations: (drill?.variations ?? starter?.words.variations ?? []).join("\n"),
     bring: (drill ? extrasOf(drill.equipment, drill.board) : (starter?.bring ?? [])).join("\n"),
   });
-  const [tags, setTags] = useState<string[]>(drill?.tags.map((tag) => tag.id) ?? []);
+  const [tags, setTags] = useState<string[]>(drill?.tags.map((tag) => tag.id) ?? starterTags);
   const [touched, setTouched] = useState(false);
-  const [nameless, setNameless] = useState(false);
+  const [nameProblem, setNameProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const wordsPage = useRef<ScrollViewInstance>(null);
   const unsaved = touched || canUndo;
 
   const leave = () => {
@@ -84,9 +85,13 @@ function Drawing({ drill, starter = null, first, subjects, onLeave }: { drill: D
   }, []);
 
   const save = async () => {
-    if (!name.trim()) {
-      setNameless(true);
+    // What it was made from stays in the library as it is, so this one needs a name of its own.
+    const taken = nameTaken(name, drill);
+    const problem = !name.trim() ? "Give the drill a name, then save it." : taken ? takenMessage(taken) : null;
+    setNameProblem(problem);
+    if (problem) {
       setPage("words");
+      wordsPage.current?.scrollTo({ y: 0, animated: true });
       return;
     }
     setSaving(true);
@@ -138,19 +143,21 @@ function Drawing({ drill, starter = null, first, subjects, onLeave }: { drill: D
         <DrillEditor board={board} onChange={change} />
       ) : (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 20, paddingHorizontal: space.margin, paddingTop: space.stack, paddingBottom: space.group }}>
+          <ScrollView ref={wordsPage} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 20, paddingHorizontal: space.margin, paddingTop: space.stack, paddingBottom: space.group }}>
             <Field
               label="Drill name"
               value={name}
               maxLength={120}
               placeholder="Name this drill"
-              autoFocus={nameless}
-              problem={nameless && !name.trim() ? "Give the drill a name, then save it." : null}
+              autoFocus={!!nameProblem}
+              problem={nameProblem}
               onChangeText={(text) => {
                 setName(text);
+                setNameProblem(null);
                 setTouched(true);
               }}
             />
+            {(drill && !mine) || starter ? <Text className="text-[15px] leading-[20px] text-foreground">You are making your own version, so give it a new name. The original stays in the library.</Text> : null}
             <Text className="text-[15px] leading-[20px] text-muted-foreground">Everyone with a team on Origin can find this drill, so use shirt numbers and never children's names.</Text>
             {WORDS.map((word) => (
               <Field
@@ -255,7 +262,7 @@ export default function DrawScreen() {
       </View>
       {started ? (
         <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
-          <Drawing drill={null} starter={started.starter} first={started.board} subjects={subjects} onLeave={() => setStarted(null)} />
+          <Drawing drill={null} starter={started.starter} starterTags={drills.find((one) => !one.mine && one.name === started.starter?.name)?.tags.map((tag) => tag.id) ?? []} first={started.board} subjects={subjects} onLeave={() => setStarted(null)} />
         </View>
       ) : null}
     </View>

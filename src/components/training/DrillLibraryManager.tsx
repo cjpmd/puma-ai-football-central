@@ -31,8 +31,7 @@ import {
   Tag,
   ExternalLink,
   ChevronRight,
-  Link,
-} from 'lucide-react';
+  Link, User } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -89,6 +88,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
   const [selectedAgeGroup, setSelectedAgeGroup] = useState<string>('all');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [mineOnly, setMineOnly] = useState(false);
   const [showCreateDrill, setShowCreateDrill] = useState(false);
   const [editingDrill, setEditingDrill] = useState<Drill | null>(null);
   const [detailDrill, setDetailDrill] = useState<Drill | null>(null);
@@ -105,7 +105,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
     },
   });
 
-  const { data: drills = [], isLoading } = useQuery({
+  const { data: found = [], isLoading } = useQuery({
     queryKey: ['drills', searchTerm, selectedDifficulty, selectedAgeGroup, selectedTags],
     queryFn: async () => {
       let query = supabase
@@ -137,6 +137,8 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
       })).sort((a, b) => Number(!!b.board) - Number(!!a.board));
     },
   });
+
+  const drills = mineOnly ? found.filter((drill) => !!user && drill.created_by === user.id) : found;
 
   const deleteDrillMutation = useMutation({
     mutationFn: async (drillId: string) => {
@@ -192,6 +194,11 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
               className="pl-10"
             />
           </div>
+
+          <Button variant="outline" aria-pressed={mineOnly} className={`w-full sm:w-auto ${mineOnly ? 'border-white bg-white/25' : ''}`} onClick={() => setMineOnly(!mineOnly)}>
+            <User className="mr-2 h-4 w-4" aria-hidden="true" />
+            My drills
+          </Button>
 
           <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
             <SelectTrigger className="w-full sm:w-44">
@@ -279,7 +286,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
             <Play className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
             <h3 className="font-semibold mb-2">No Drills Found</h3>
             <p className="text-muted-foreground mb-4">
-              {searchTerm || selectedDifficulty !== 'all' || selectedAgeGroup !== 'all' || selectedTags.length > 0
+              {mineOnly || searchTerm || selectedDifficulty !== 'all' || selectedAgeGroup !== 'all' || selectedTags.length > 0
                 ? 'No drills match your current filters.'
                 : 'Start building your drill library by creating your first drill.'}
             </p>
@@ -309,6 +316,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                       <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{drill.description}</p>
                     )}
                     <div className="flex flex-wrap gap-1.5 items-center">
+                      {user && drill.created_by === user.id ? <Badge className="text-xs">My drill</Badge> : null}
                       {drill.duration_minutes && (
                         <Badge variant="outline" className="flex items-center gap-1 text-xs">
                           <Clock className="w-3 h-3" />{drill.duration_minutes}min
