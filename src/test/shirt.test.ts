@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { drawShirt, type ShirtDesign, shirtNumber } from "@/lib/shirt";
-import { KIT_PATTERNS } from "@/lib/phone-rules";
+import { designedKit, KIT_PATTERNS } from "@/lib/phone-rules";
 
 const design: ShirtDesign = {
   shirtColor: "#f97316",
@@ -43,5 +43,12 @@ describe("the shirt drawing", () => {
   it("fits one, two and three figures, and none", () => {
     expect([7, 10, 100, null].map((n) => shirtNumber(n).length)).toEqual([1, 2, 3, 0]);
     expect(shirtNumber(100)[0]!.scale).toBeLessThan(shirtNumber(10)[0]!.scale);
+  });
+});
+
+describe("the kit a phone opens with", () => {
+  it("is the team's home kit, and nothing where nobody has designed one", () => {
+    expect(designedKit({ home: { shirtColor: "#dc2626" } })?.shirtColor).toBe("#dc2626");
+    for (const none of [null, undefined, "", {}, { away: { shirtColor: "#dc2626" } }, { home: null }]) expect(designedKit(none)).toBeNull();
   });
 });

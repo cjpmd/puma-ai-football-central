@@ -2039,6 +2039,29 @@ export interface GetMeOutput {
     logoUrl: string | null;
     role: string;
     isStaff: boolean;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    } | null;
   }[];
   players: {
     id: string;
@@ -2054,7 +2077,7 @@ export interface GetMeOutput {
 }
 /** The signed-in person, their teams and the players linked to their account */
 export function getMe(): Promise<GetMeOutput> {
-  return api.get<GetMeOutput>(`/api/public/me`);
+  return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"teams":{"items":{"props":{"kit":{"anyOf":{"object":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}}}}) as GetMeOutput);
 }
 
 export interface GetMediaScreenInput {

@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { KitDesign } from "@/lib/api-schemas/phone";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { loadCaller } from "@/lib/phone-data.server";
-import { isStaffRole, teamRoleLabel } from "@/lib/phone-rules";
+import { designedKit, isStaffRole, teamRoleLabel } from "@/lib/phone-rules";
 
 const Me = z.object({
   id: z.uuid(),
@@ -11,7 +12,7 @@ const Me = z.object({
   email: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   teams: z.array(
-    z.object({ id: z.uuid(), name: z.string(), logoUrl: z.string().nullable(), role: z.string(), isStaff: z.boolean() }),
+    z.object({ id: z.uuid(), name: z.string(), logoUrl: z.string().nullable(), role: z.string(), isStaff: z.boolean(), kit: KitDesign.nullable().default(null) }),
   ),
   players: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), teamId: z.uuid(), photoUrl: z.string().nullable() })),
   // Teams whose staff have not answered the person's request to join them yet.
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/api/public/me")({
           const asked = requests.data.map((request) => request.team_id);
 
           // Admins with access to every team see them all; everyone else sees the teams they belong to.
-          const query = supabase.from("teams").select("id, name, logo_url").order("name").limit(200);
+          const query = supabase.from("teams").select("id, name, logo_url, kit_designs").order("name").limit(200);
           const [teams, waiting] = await Promise.all([
             // Being linked to a player opens their team too: some parents have the link and no membership.
             caller.isAdmin ? query : query.in("id", [...new Set([...caller.teamRoles.keys(), ...caller.players.map((player) => player.teamId)])]),
@@ -59,6 +60,8 @@ export const Route = createFileRoute("/api/public/me")({
                 logoUrl: team.logo_url,
                 role: roles.length > 0 ? teamRoleLabel(roles) : "Admin",
                 isStaff: caller.isAdmin || roles.some(isStaffRole),
+                // What the app opens with on match day, so it is kept on the phone.
+                kit: designedKit(team.kit_designs),
               };
             }),
             players: caller.players.map(({ id, name, squadNumber, teamId, photoUrl }) => ({ id, name, squadNumber, teamId, photoUrl })),
