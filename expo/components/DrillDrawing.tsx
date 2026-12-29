@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { type BoardItem, canMove, type DrillBoard, pathsOf, playerCount, playingTime, type Spots, spotsAfter, spotsAt } from "@/lib/drill-board";
 import { type Camera, cameraFor, drawingOrder, itemMarks, type Look, type Mark, pathMarks, pitchMarks, WALK } from "@/lib/drill-scene";
 import { type DrillTalk, linesFor } from "@/lib/drill-voice";
-import { say } from "@/lib/speech";
+import { sayerFor } from "@/lib/speech";
 import { useThemeColors } from "@/lib/theme";
 import { useNarration } from "@/lib/use-narration";
 
@@ -229,6 +229,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
     setTime(to);
   };
   const lines = useMemo(() => linesFor(board, talk), [board, talk]);
+  const say = useMemo(() => sayerFor(lines), [lines]);
   const { line, said, start, stop, next } = useNarration(
     lines,
     say,
