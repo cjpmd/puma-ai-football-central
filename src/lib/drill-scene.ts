@@ -3,6 +3,9 @@
 import { type BoardItem, type DrillBoard, GOALS, type Path, type Spots, tokenSize, type Vec } from "./drill-board";
 import { drawShirt, MIRROR, readableOn, shirtNumber } from "./shirt";
 
+/** All that how a thing looks depends on, besides the thing itself. */
+export type Look = Pick<DrillBoard, "pitch" | "teams">;
+
 export interface Camera {
   /** A place on the grass, or `z` metres above it, on the drawing. */
   at: (x: number, y: number, z?: number) => Vec & { scale: number };
@@ -18,7 +21,7 @@ export interface Camera {
 const ANGLE = (50 * Math.PI) / 180;
 
 /** Straight above the pitch at 0, leaning back towards the touchline at 1. The grass is flat, so a tap can be read back to a place. */
-export function cameraFor(board: DrillBoard, tilt: number, turned = false): Camera {
+export function cameraFor(board: Pick<DrillBoard, "pitch">, tilt: number, turned = false): Camera {
   const { w, h } = board.pitch;
   const far = Math.max(w, h) * 1.9;
   const s = Math.sin(ANGLE * tilt);
@@ -76,7 +79,7 @@ const ring = (camera: Camera, x: number, y: number, radius: number, z = 0) =>
   list(Array.from({ length: 18 }, (_, i) => camera.at(x + Math.cos((i * Math.PI) / 9) * radius, y + Math.sin((i * Math.PI) / 9) * radius, z)));
 
 /** The grass, its lines and the grid. */
-export function pitchMarks(board: DrillBoard, camera: Camera): Mark[] {
+export function pitchMarks(board: Pick<DrillBoard, "pitch">, camera: Camera): Mark[] {
   const { w, h, lines, grid } = board.pitch;
   const edge = tokenSize(board) * 0.75;
   const strips = Math.max(6, Math.round(w / 5));
@@ -149,7 +152,7 @@ function coneMarks(camera: Camera, x: number, y: number, unit: number, colour: s
 }
 
 /** One thing on the pitch, standing at `spot`. */
-export function itemMarks(board: DrillBoard, camera: Camera, item: BoardItem, spot: Vec): Mark[] {
+export function itemMarks(board: Look, camera: Camera, item: BoardItem, spot: Vec): Mark[] {
   const size = tokenSize(board);
   // Equipment is drawn at its true size on a small area and grows with the shirts on a big one.
   const unit = Math.max(1, size / 1.8);

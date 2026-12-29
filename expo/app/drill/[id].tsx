@@ -1,6 +1,6 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,6 +9,7 @@ import { DrillPlayer } from "@/components/DrillDrawing";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { getDrillVideo } from "@/lib/api.gen";
+import { useClub } from "@/lib/club";
 import { factsOf } from "@/lib/drill-board";
 import { type Drill, loadDrills } from "@/lib/drills";
 import { readable } from "@/lib/layout";
@@ -37,10 +38,12 @@ export default function DrillScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const { team } = useClub();
   const [drill, setDrill] = useState<Drill | null | undefined>(undefined);
   const [opening, setOpening] = useState(false);
 
-  useEffect(() => {
+  // Read again on the way back from changing it.
+  useFocusEffect(useCallback(() => {
     let live = true;
     loadDrills()
       .then((drills) => {
@@ -52,7 +55,7 @@ export default function DrillScreen() {
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id]));
 
   const play = async () => {
     setOpening(true);
@@ -88,7 +91,7 @@ export default function DrillScreen() {
       </Text>
       {drill.board ? (
         <View className="mt-inset">
-          <DrillPlayer key={drill.id} board={drill.board} autoPlay />
+          <DrillPlayer key={drill.drawing} board={drill.board} autoPlay />
         </View>
       ) : null}
       {drill.hasVideo ? (
@@ -103,6 +106,11 @@ export default function DrillScreen() {
       <Part title="COACHING POINTS" lines={drill.coachTips} />
       <Part title="FOR PLAYERS" lines={drill.playerTips} />
       <Part title="EASIER AND HARDER" lines={drill.variations} />
+      {team?.isStaff ? (
+        <Button variant="tinted" className="mt-group min-h-[52px]" onPress={() => router.push({ pathname: "/draw", params: { id: drill.id } })}>
+          {!drill.board ? "Draw this drill" : drill.mine ? "Change this drill" : "Make my own version"}
+        </Button>
+      ) : null}
     </ScrollView>
   );
 }

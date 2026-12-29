@@ -72,7 +72,7 @@ export const emptyBoard = (w = 30, h = 20): DrillBoard => ({
 });
 
 /** How big a shirt is drawn, in metres. Bigger on a bigger area, or nobody could see or touch it. */
-export const tokenSize = (board: DrillBoard) => Math.max(board.pitch.w, board.pitch.h) * 0.066;
+export const tokenSize = (board: Pick<DrillBoard, "pitch">) => Math.max(board.pitch.w, board.pitch.h) * 0.066;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 export const inside = (board: DrillBoard, at: Vec): Vec => ({

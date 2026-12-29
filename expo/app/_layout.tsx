@@ -132,6 +132,8 @@ function Screens() {
         <Stack.Screen name="analytics" options={pushed("Squad")} />
         <Stack.Screen name="drills" options={pushed("Back")} />
         <Stack.Screen name="drill/[id]" options={pushed("Back")} />
+        {/* Dragging a player from the edge of the pitch must not swipe the drawing away. */}
+        <Stack.Screen name="draw" options={{ gestureEnabled: false }} />
         <Stack.Screen name="session-plan/[id]" options={pushed("Back")} />
         <Stack.Screen name="training/[playerId]" options={pushed("Back")} />
         <Stack.Screen name="training/plan" options={pushed("Back")} />
