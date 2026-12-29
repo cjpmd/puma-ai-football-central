@@ -3547,6 +3547,7 @@ export interface SaveDrillInput {
    * @maxItems 20
    */
   tagIds: string[];
+  ageGroup: string | null;
   drawing: string;
 }
 export interface SaveDrillOutput {

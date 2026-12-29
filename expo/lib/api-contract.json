@@ -18129,6 +18129,17 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
             }
           },
+          "ageGroup": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "drawing": {
             "type": "string",
             "maxLength": 300000
@@ -18145,6 +18156,7 @@
           "variations",
           "bring",
           "tagIds",
+          "ageGroup",
           "drawing"
         ]
       },
@@ -21245,7 +21257,7 @@
     "src/routes/api/public/code.ts": "sha256:e2eed13ba37faf5527ba12090944810b0e4c9407e45e57335745396e49485120",
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:6da6b69c05e303782a437b920f52251e073d87af05f94912adac70579dba9a95",
-    "src/routes/api/public/drills.ts": "sha256:97a09a4d83f55cefd506aa368d8b11f6b4ef9360154533d713ab5eb20e04a865",
+    "src/routes/api/public/drills.ts": "sha256:166b77a6540e1cdcf6f123069d5a75c40500ac0e8c2e7b90ef0ff0de3366db35",
     "src/routes/api/public/events.ts": "sha256:22f461c5123d40c601c26e7e27b81074e30bc0e670e6fe5732c231069a95b258",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/family.ts": "sha256:1b356096b0f5d9439e981336f77a9be473c0ae619190e308988212985aa2f9fb",

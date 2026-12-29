@@ -1,6 +1,8 @@
 // Ready-made drills to start from in the builder. Written for Origin, not taken from anyone's library: the ideas are the
 // common ones coaches share, the drawings and the words are ours. No heading anywhere, because young players' heading
 // practice is limited. A qualified coach should read them before a club relies on them.
+// The website and the phone app offer the same ones: src/lib/drill-starters.ts and expo/lib/drill-starters.ts are the same
+// file, and a test fails when they differ.
 import { type BoardItem, COLOURS, distance, type DrillBoard, emptyBoard, type Move, spotsAfter, STARTERS } from "./drill-board";
 
 export const TOPICS = ["Ball skills", "Warm-up", "1 v 1 and 2 v 1", "Keeping the ball", "Finishing", "Defending", "Building up", "Winning it back", "Small games", "Keepers", "Set pieces"] as const;
@@ -25,6 +27,18 @@ export interface StarterDrill {
   /** What to bring besides what is counted from the drawing, such as cones for the corners of the area. */
   bring: string[];
   board: () => DrillBoard;
+}
+
+export interface StarterFilter {
+  age: string | null;
+  format: string | null;
+  topic: string | null;
+}
+
+/** The ready-made drills that fit everything chosen; what isn't chosen doesn't matter. */
+export function startersFor({ age, format, topic }: StarterFilter): StarterDrill[] {
+  const band = AGE_BANDS.find((one) => one.name === age);
+  return STARTER_DRILLS.filter((drill) => (!topic || drill.topic === topic) && (!format || (drill.formats as string[]).includes(format)) && (!band || (drill.ages[0] <= band.to && drill.ages[1] >= band.from)));
 }
 
 export const agesOf = ({ ages: [from, to] }: Pick<StarterDrill, "ages">) => (to >= 99 ? `Ages ${from} to adult` : `Ages ${from} to ${to}`);

@@ -93,6 +93,8 @@ export const Route = createFileRoute("/api/public/drills")({
           // What to bring that isn't in the drawing; the rest is counted from it.
           bring: Lines,
           tagIds: z.array(z.uuid()).max(20),
+          // Who a new drill suits, when it was started from a ready-made one. A copy keeps its drill's own.
+          ageGroup: z.string().trim().max(40).nullable(),
           drawing: z.string().max(300_000),
         }),
         output: z.object({ id: z.uuid() }),
@@ -123,7 +125,7 @@ export const Route = createFileRoute("/api/public/drills")({
           };
           const wrote = own
             ? await supabase.from("drills").update(row).eq("id", before.id).select("id").single()
-            : await supabase.from("drills").insert({ ...row, created_by: userId, ...(before ? { age_group: before.age_group, difficulty_level: before.difficulty_level, player_tips: before.player_tips } : {}) }).select("id").single();
+            : await supabase.from("drills").insert({ ...row, created_by: userId, ...(before ? { age_group: before.age_group, difficulty_level: before.difficulty_level, player_tips: before.player_tips } : { age_group: input.ageGroup || null }) }).select("id").single();
           if (wrote.error) throw wrote.error;
           const id = wrote.data.id;
           const had = own ? before.drill_tag_assignments.map((one) => one.tag_id) : [];

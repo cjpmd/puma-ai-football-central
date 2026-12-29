@@ -19,7 +19,7 @@ const two = (): DrillBoard => ({
 describe("the drill board", () => {
   it("is the same file on the website and the phone", () => {
     const read = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
-    for (const file of ["drill-board.ts", "drill-scene.ts", "drill-edit.ts"]) expect(read(`expo/lib/${file}`), file).toBe(read(`src/lib/${file}`));
+    for (const file of ["drill-board.ts", "drill-scene.ts", "drill-edit.ts", "drill-starters.ts"]) expect(read(`expo/lib/${file}`), file).toBe(read(`src/lib/${file}`));
   });
 
   it("brings enough of everything for the drill that needs most, not for all of them at once", () => {
