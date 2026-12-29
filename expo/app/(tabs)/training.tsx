@@ -160,6 +160,11 @@ export default function TrainingScreen() {
 
       <Heading>DRILLS</Heading>
       <Row title="Drill library" detail="Search by name or subject, and watch" to="/drills" />
+      {team?.isStaff ? (
+        <Button className="mt-item min-h-[52px]" onPress={() => router.push("/draw")}>
+          Draw your own drill
+        </Button>
+      ) : null}
     </ScrollView>
   );
 }

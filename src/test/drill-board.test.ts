@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { addStep, bendMove, bendTo, type BoardItem, clearMove, distance, type DrillBoard, emptyBoard, equipmentOf, extrasOf, pathsOf, kitFor, playingTime, put, removeItem, resize, spotsAfter, spotsAt, spotsDuring, STARTERS, along } from "@/lib/drill-board";
 import { readBoard } from "@/lib/drill-board-schema";
+import { addThing, dragTo, finishLine, flatThingAt, nearest, startLine } from "@/lib/drill-edit";
 import { cameraFor } from "@/lib/drill-scene";
 
 const two = (): DrillBoard => ({
@@ -18,7 +19,7 @@ const two = (): DrillBoard => ({
 describe("the drill board", () => {
   it("is the same file on the website and the phone", () => {
     const read = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
-    for (const file of ["drill-board.ts", "drill-scene.ts"]) expect(read(`expo/lib/${file}`), file).toBe(read(`src/lib/${file}`));
+    for (const file of ["drill-board.ts", "drill-scene.ts", "drill-edit.ts"]) expect(read(`expo/lib/${file}`), file).toBe(read(`src/lib/${file}`));
   });
 
   it("brings enough of everything for the drill that needs most, not for all of them at once", () => {
@@ -161,5 +162,42 @@ describe("a pitch standing on end, for a phone", () => {
     expect(camera.box.h).toBeGreaterThan(camera.box.w);
     expect(camera.at(30, 10).y).toBeLessThan(camera.at(0, 10).y);
     expect(camera.at(15, 20).x).toBeGreaterThan(camera.at(15, 0).x);
+  });
+});
+
+describe("what a coach's hand does", () => {
+  const start = addThing(addThing(emptyBoard(), "team0", { x: 5, y: 10 })!.board, "team0", { x: 20, y: 6 })!.board;
+  const [one, other] = start.items.map((item) => item.id) as [string, string];
+  const withBall = addThing(start, "ball", { x: 5.3, y: 10.2 })!;
+
+  it("numbers players and gives a ball to whoever it is put on", () => {
+    expect(start.items.map((item) => item.kind === "player" && item.number)).toEqual([1, 2]);
+    expect(withBall.board.items.find((item) => item.id === withBall.id)).toMatchObject({ kind: "ball", on: one });
+  });
+
+  it("drags a pass onto a player, and keeps the grip it had", () => {
+    const moved = addStep(withBall.board, 0);
+    const passed = dragTo(moved, { what: "item", id: withBall.id, grab: { x: 0, y: 0 } }, 1, { x: 20.4, y: 6.2 });
+    expect(passed.steps[0]!.moves[withBall.id]).toMatchObject({ on: other });
+    const run = dragTo(moved, { what: "item", id: one, grab: { x: 1, y: -1 } }, 1, { x: 9, y: 9 });
+    expect(run.steps[0]!.moves[one]).toMatchObject({ x: 10, y: 8 });
+  });
+
+  it("picks the closest thing to a finger, and nothing when it is far from everything", () => {
+    const look = { board: withBall.board, spots: spotsAfter(withBall.board, 0), paths: [], stage: 0, selected: null, seen: (at: { x: number; y: number }) => ({ x: at.x * 13, y: at.y * 13 }) };
+    const ball = look.spots[withBall.id]!;
+    expect(nearest(look, { x: ball.x * 13 + 4, y: ball.y * 13 + 4 })).toMatchObject({ what: "item", key: withBall.id });
+    expect(nearest(look, { x: 20 * 13 - 12, y: 6 * 13 })).toMatchObject({ what: "item", key: other });
+    expect(nearest(look, { x: 13 * 13, y: 18 * 13 })).toBeNull();
+  });
+
+  it("draws a line right across when it was only tapped, and finds areas and lines under a finger", () => {
+    const line = startLine(emptyBoard(), { x: 12, y: 7 })!;
+    const across = finishLine(line.board, line.id);
+    expect(across.items[0]).toMatchObject({ x: 12, y: 0, dx: 0, dy: 20 });
+    expect(flatThingAt(across, { x: 12.3, y: 15 }, 0.8)).toBe(line.id);
+    expect(flatThingAt(across, { x: 15, y: 15 }, 0.8)).toBeNull();
+    const area = addThing(across, "area", { x: 22, y: 10 })!;
+    expect(flatThingAt(area.board, { x: 22, y: 10 }, 0.8)).toBe(area.id);
   });
 });

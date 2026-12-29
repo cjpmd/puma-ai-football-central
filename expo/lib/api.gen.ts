@@ -3041,6 +3041,7 @@ export interface ListDrillsOutput {
       name: string;
     }[];
     hasVideo: boolean;
+    mine: boolean;
     drawing: string | null;
   }[];
 }
@@ -3521,6 +3522,39 @@ export interface SaveClubOutput {
 /** Creates a club, whose creator becomes its admin, or changes a club's name, level, nation or reference number */
 export function saveClub(input: SaveClubInput): Promise<SaveClubOutput> {
   return api.post<SaveClubOutput>(`/api/public/clubs`, input);
+}
+
+export interface SaveDrillInput {
+  id: string | null;
+  name: string;
+  minutes: number | null;
+  description: string;
+  practiceDesign: string;
+  howToPlay: string;
+  /**
+   * @maxItems 40
+   */
+  coachTips: string[];
+  /**
+   * @maxItems 40
+   */
+  variations: string[];
+  /**
+   * @maxItems 40
+   */
+  bring: string[];
+  /**
+   * @maxItems 20
+   */
+  tagIds: string[];
+  drawing: string;
+}
+export interface SaveDrillOutput {
+  id: string;
+}
+/** Saves a drawn drill: a new one, a change to the caller's own, or their copy of someone else's */
+export function saveDrill(input: SaveDrillInput): Promise<SaveDrillOutput> {
+  return api.post<SaveDrillOutput>(`/api/public/drills`, input);
 }
 
 export interface SaveEventInput {

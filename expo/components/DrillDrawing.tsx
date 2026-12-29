@@ -4,10 +4,10 @@ import Svg, { Circle, G, Path, Polygon, Polyline, Text as Letter } from "react-n
 
 import { Button } from "@/components/ui/Button";
 import { type BoardItem, canMove, type DrillBoard, pathsOf, playerCount, playingTime, type Spots, spotsAfter, spotsAt } from "@/lib/drill-board";
-import { type Camera, cameraFor, drawingOrder, itemMarks, type Mark, pathMarks, pitchMarks } from "@/lib/drill-scene";
+import { type Camera, cameraFor, drawingOrder, itemMarks, type Look, type Mark, pathMarks, pitchMarks } from "@/lib/drill-scene";
 import { useThemeColors } from "@/lib/theme";
 
-const Marks = memo(function Marks({ marks }: { marks: Mark[] }) {
+export const Marks = memo(function Marks({ marks }: { marks: Mark[] }) {
   return marks.map((mark, index) => {
     const paint = {
       fill: mark.fill ?? "none",
@@ -45,7 +45,7 @@ const Marks = memo(function Marks({ marks }: { marks: Mark[] }) {
 });
 
 /** A player, coach or ball is drawn once, in the middle, and then only slid about: redrawing every shirt sixty times a second would stutter. */
-const Mover = memo(function Mover({ board, camera, item, x, y }: { board: DrillBoard; camera: Camera; item: BoardItem; x: number; y: number }) {
+export const Mover = memo(function Mover({ board, camera, item, x, y }: { board: Look; camera: Camera; item: BoardItem; x: number; y: number }) {
   const { w, h } = board.pitch;
   const marks = useMemo(() => itemMarks(board, camera, item, { x: w / 2, y: h / 2 }), [board, camera, item, w, h]);
   const from = camera.at(w / 2, h / 2);
@@ -102,6 +102,15 @@ export const DrillStill = memo(function DrillStill({ board, width = 76 }: { boar
 });
 
 const CUBE = ["M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z", "m3.3 7 8.7 5 8.7-5", "M12 22V12"];
+
+/** The sign for the 3D view, the same as on the website. */
+export const Cube = ({ colour }: { colour: string }) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" pointerEvents="none">
+    {CUBE.map((d) => (
+      <Path key={d} d={d} fill="none" stroke={colour} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    ))}
+  </Svg>
+);
 
 /** A drill to watch: play it, go to any move, slow it down, or see it in 3D. `autoPlay` starts it straight away, unless the phone is set to reduce motion. */
 export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; autoPlay?: boolean }) {
@@ -162,12 +171,7 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
       onPress={() => setLeaning(!leaning)}
       className={`min-h-[44px] w-[52px] items-center justify-center rounded-control ${leaning ? "bg-primary" : "bg-primary/15 active:bg-primary/20"}`}
     >
-      {/* The same cube as on the website. */}
-      <Svg width={24} height={24} viewBox="0 0 24 24" pointerEvents="none">
-        {CUBE.map((d) => (
-          <Path key={d} d={d} fill="none" stroke={leaning ? c.primaryForeground : c.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        ))}
-      </Svg>
+      <Cube colour={leaning ? c.primaryForeground : c.primary} />
     </Pressable>
   );
   return (

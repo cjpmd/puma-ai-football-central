@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   addStep,
-  bendMove,
-  bendTo,
   type BoardItem,
   canMove,
   clearMove,
@@ -15,7 +13,6 @@ import {
   type DrillBoard,
   equipmentOf,
   GOALS,
-  inside,
   MAX_ITEMS,
   MAX_STEPS,
   newId,
@@ -32,6 +29,7 @@ import {
   tokenSize,
   type Vec,
 } from '@/lib/drill-board';
+import { addThing, dragTo, finishLine, GEAR, half, type Held, hintFor, nameOf, nearest, PITCHES, REPEATS, startLine, type Tool } from '@/lib/drill-edit';
 import { cameraFor } from '@/lib/drill-scene';
 import { readableOn } from '@/lib/shirt';
 import { Items, LineHandle, Paths, Pitch } from './BoardScene';
@@ -51,34 +49,8 @@ interface EditorProps {
   after?: ReactNode;
 }
 
-type Tool = 'team0' | 'team1' | 'team2' | 'team3' | 'ball' | 'cone' | 'area' | 'line' | 'goal' | 'mannequin' | 'pole' | 'ladder' | 'coach';
-const GEAR: { tool: Tool; name: string }[] = [
-  { tool: 'ball', name: 'Ball' },
-  { tool: 'cone', name: 'Cone' },
-  { tool: 'area', name: 'Marked area' },
-  { tool: 'line', name: 'Line' },
-  { tool: 'goal', name: 'Goal' },
-  { tool: 'mannequin', name: 'Mannequin' },
-  { tool: 'pole', name: 'Pole' },
-  { tool: 'ladder', name: 'Ladder' },
-  { tool: 'coach', name: 'Coach' },
-];
-/** These stay picked up, so eight players take eight taps. */
-const REPEATS: Tool[] = ['team0', 'team1', 'team2', 'cone', 'mannequin', 'pole'];
-
-const PITCHES = [
-  { name: 'Area', lines: 'none', w: 30, h: 20 },
-  { name: 'Half pitch', lines: 'half', w: 50, h: 64 },
-  { name: 'Full pitch', lines: 'full', w: 100, h: 64 },
-] as const;
-
-const nameOf = (item: BoardItem) =>
-  item.kind === 'player' ? `${TEAM_NAMES[item.team]!.replace(/s$/, '')} number ${item.number}` : item.kind === 'area' ? 'Marked area' : item.kind === 'goal' ? `${GOALS[item.size].name} goal` : item.kind[0]!.toUpperCase() + item.kind.slice(1);
-
-const half = (n: number) => Math.round(n * 2) / 2;
-
-/** `fresh` is a line still being drawn: a tap with no drag gives one down the pitch. `tap` is where a finger went down, until it has moved far enough to be a drag. */
-type Drag = { what: 'item' | 'corner' | 'bend' | 'start' | 'end'; id: string; from: DrillBoard; grab: Vec; fresh?: boolean; tap?: Vec | undefined };
+/** `tap` is where a finger went down, until it has moved far enough to be a drag. */
+type Drag = Held & { from: DrillBoard; tap?: Vec | undefined };
 
 function Stepper({ label, value, step = 1, min, max, unit = '', onChange }: { label: string; value: number; step?: number; min: number; max: number; unit?: string; onChange: (value: number) => void }) {
   const set = (to: number) => onChange(Math.min(max, Math.max(min, Math.round(to * 10) / 10)));
@@ -230,49 +202,22 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
     return camera.ground(at);
   };
 
-  /** A dotted line straight through a place, from one side of the pitch to the other. */
-  const downThePitch = (spot: Vec & { id: string }): BoardItem => ({ ...spot, kind: 'line', y: 0, dx: 0, dy: saved.pitch.h, colour: '#ffffff', dotted: true });
-
   const add = (what: Tool, at: Vec) => {
-    if (saved.items.length >= MAX_ITEMS) return;
-    const spot = { id: newId(), x: half(at.x), y: half(at.y) };
-    const team = what.startsWith('team') ? Number(what.slice(4)) : 0;
-    let made: BoardItem;
-    if (what.startsWith('team')) made = { ...spot, kind: 'player', team, number: nextNumber(saved, team) };
-    else if (what === 'cone') made = { ...spot, kind: 'cone', colour: COLOURS[4] };
-    else if (what === 'area') {
-      const wide = Math.max(2, half(saved.pitch.w * 0.4));
-      const high = Math.max(2, half(saved.pitch.h * 0.5));
-      made = { ...spot, kind: 'area', x: spot.x - wide / 2, y: spot.y - high / 2, w: wide, h: high, colour: COLOURS[4], cones: true };
-    } else if (what === 'goal') made = { ...spot, kind: 'goal', size: saved.pitch.lines === 'none' ? 'small' : 'full', turn: at.x > saved.pitch.w / 2 ? 180 : 0 };
-    else if (what === 'ladder') made = { ...spot, kind: 'ladder', turn: 0 };
-    else if (what === 'line') made = downThePitch(spot);
-    else made = { ...spot, kind: what as 'mannequin' | 'pole' | 'coach' | 'ball' };
-    // Putting it down where it was made keeps it inside, and gives a ball to the player under it.
-    onChange(put({ ...saved, items: [...saved.items, made] }, made.id, 0, { x: Math.max(0, made.x), y: Math.max(0, made.y) }));
+    const made = addThing(saved, what, at);
+    if (!made) return;
+    onChange(made.board);
     setSelected(made.id);
     if (!REPEATS.includes(what)) setTool(null);
   };
 
-  /** What a finger most likely meant. It covers more than a shirt, so the closest thing wins, and small things reach further than their size. */
-  const nearest = (event: { clientX: number; clientY: number }): { what: Drag['what']; key: string } | null => {
+  const closest = (event: { clientX: number; clientY: number }) => {
     const matrix = svg.current?.getScreenCTM();
     if (!matrix) return null;
-    const near: { what: Drag['what']; key: string; score: number }[] = [];
-    const consider = (what: Drag['what'], key: string, at: Vec, reach: number) => {
-      const seen = camera.at(at.x, at.y);
-      const on = new DOMPoint(seen.x, seen.y).matrixTransform(matrix);
-      const score = Math.hypot(on.x - event.clientX, on.y - event.clientY) / reach;
-      if (score < 1) near.push({ what, key, score: key === selected ? score * 0.7 : score });
+    const seen = (at: Vec) => {
+      const drawn = camera.at(at.x, at.y);
+      return new DOMPoint(drawn.x, drawn.y).matrixTransform(matrix);
     };
-    for (const one of board.items) if (one.kind !== 'area' && one.kind !== 'line') consider('item', one.id, spots[one.id]!, one.kind === 'ball' ? 24 : one.kind === 'cone' ? 22 : 30);
-    if (item?.kind === 'area') consider('corner', item.id, { x: item.x + item.w, y: item.y + item.h }, 30);
-    if (item?.kind === 'line') {
-      consider('start', item.id, item, 30);
-      consider('end', item.id, { x: item.x + item.dx, y: item.y + item.dy }, 30);
-    }
-    for (const one of stage > 0 ? paths : []) consider('bend', one.item, one.middle, 22);
-    return near.sort((a, b) => a.score - b.score)[0] ?? null;
+    return nearest({ board, spots, paths, stage, selected, seen }, { x: event.clientX, y: event.clientY });
   };
 
   const down = (event: PointerEvent<SVGElement>, target?: Drag['what'], held?: string) => {
@@ -281,21 +226,19 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
     // A second finger is not a second drag.
     if (!event.isPrimary) return event.stopPropagation();
     const finger = event.pointerType === 'touch';
-    const close = finger && !tool ? nearest(event) : null;
+    const close = finger && !tool ? closest(event) : null;
     const what = close?.what ?? target;
     const key = close?.key ?? held;
     const at = placeOf(event);
     if (tool && (!what || what === 'item')) {
       event.stopPropagation();
       if (stage > 0) setStage(0);
-      if (tool === 'line' && saved.items.length < MAX_ITEMS) {
-        const from = inside(saved, { x: half(at.x), y: half(at.y) });
-        const made: BoardItem = { ...from, id: newId(), kind: 'line', dx: 0, dy: 0, colour: '#ffffff', dotted: true };
-        const next = { ...saved, items: [...saved.items, made] };
-        drag.current = { what: 'end', id: made.id, from: next, grab: { x: 0, y: 0 }, fresh: true };
+      const line = tool === 'line' ? startLine(saved, at) : null;
+      if (line) {
+        drag.current = { what: 'end', id: line.id, from: line.board, grab: { x: 0, y: 0 }, fresh: true };
         svg.current?.setPointerCapture(event.pointerId);
-        setSelected(made.id);
-        return setDraft(next);
+        setSelected(line.id);
+        return setDraft(line.board);
       }
       return add(tool, at);
     }
@@ -315,35 +258,13 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
       held.tap = undefined;
       setTouching(true);
     }
-    const at = placeOf(event);
-    const { from, id } = held;
-    if (held.what === 'item') {
-      setDraft(put(from, id, stage, { x: half(at.x + held.grab.x), y: half(at.y + held.grab.y) }));
-    } else if (held.what === 'corner') {
-      setDraft({
-        ...from,
-        items: from.items.map((one) => (one.id === id && one.kind === 'area' ? { ...one, w: Math.max(1, Math.min(from.pitch.w - one.x, half(at.x - one.x))), h: Math.max(1, Math.min(from.pitch.h - one.y, half(at.y - one.y))) } : one)),
-      });
-    } else if (held.what === 'start' || held.what === 'end') {
-      const to = inside(from, { x: half(at.x), y: half(at.y) });
-      setDraft({
-        ...from,
-        items: from.items.map((one) => {
-          if (one.id !== id || one.kind !== 'line') return one;
-          const moved = held.what === 'end' ? { ...one, dx: to.x - one.x, dy: to.y - one.y } : { ...one, ...to, dx: one.x + one.dx - to.x, dy: one.y + one.dy - to.y };
-          return !held.fresh && Math.hypot(moved.dx, moved.dy) < 1 ? one : moved;
-        }),
-      });
-    } else {
-      setDraft(bendMove(from, id, stage, bendTo(spotsAfter(from, stage - 1)[id]!, spotsAfter(from, stage)[id]!, at)));
-    }
+    setDraft(dragTo(held.from, held, stage, placeOf(event)));
   };
 
   const up = () => {
     const held = drag.current;
     if (held && draft) {
-      const short = held.fresh && draft.items.some((one) => one.id === held.id && one.kind === 'line' && Math.hypot(one.dx, one.dy) < 1);
-      onChange(short ? { ...draft, items: draft.items.map((one) => (one.id === held.id ? downThePitch({ id: one.id, x: one.x, y: 0 }) : one)) } : draft);
+      onChange(held.fresh ? finishLine(draft, held.id) : draft);
       if (held.fresh) setTool(null);
     }
     drag.current = null;
@@ -374,23 +295,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
   };
 
   const kit = equipmentOf(board);
-  const hint = playing
-    ? (board.steps[showing - 1]?.note ?? '')
-    : tool
-      ? tool === 'line'
-        ? 'Press and drag to draw the line. A tap draws one right across.'
-        : 'Tap the pitch to put it down.'
-      : board.items.length === 0
-        ? 'Choose a player or some equipment, then tap the pitch.'
-        : stage === 0
-          ? board.steps.length === 0
-            ? 'Set the drill up, then add a move.'
-            : 'The set-up: where everyone starts.'
-          : paths.length === 0
-            ? 'Drag players to where they finish. Drop the ball on a player to pass to them.'
-            : path
-              ? `${path.kind === 'pass' ? 'Pass' : path.kind === 'dribble' ? 'Dribble' : 'Run'} of about ${Math.round(distance(spotsAfter(board, stage - 1)[path.item]!, spotsAfter(board, stage)[path.item]!))} m. Drag the yellow dot to curve it.`
-              : 'Drag a yellow dot to curve a run or a pass.';
+  const hint = playing ? (board.steps[showing - 1]?.note ?? '') : hintFor({ board, stage, tool, paths, selected });
 
   const held = item && touching && drag.current?.what === 'item' && item.kind !== 'area' && item.kind !== 'line' ? spots[item.id] : undefined;
 

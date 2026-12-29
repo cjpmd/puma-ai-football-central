@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DrillStill } from "@/components/DrillDrawing";
 import { DrillFinder, drillLine } from "@/components/DrillFinder";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
+import { Button } from "@/components/ui/Button";
+import { useClub } from "@/lib/club";
 import { type Drill, filterDrills, loadDrills } from "@/lib/drills";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -17,6 +19,7 @@ import { space, useThemeColors } from "@/lib/theme";
 export default function DrillsScreen() {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
+  const { team } = useClub();
   const [drills, setDrills] = useState<Drill[] | null>(null);
   const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
   const [search, setSearch] = useState("");
@@ -50,6 +53,11 @@ export default function DrillsScreen() {
             <Text accessibilityRole="header" className="mb-inset px-margin font-display text-[40px] leading-[46px] text-foreground">
               DRILL LIBRARY
             </Text>
+            {drills && team?.isStaff ? (
+              <Button variant="tinted" className="mx-margin mb-item" onPress={() => router.push("/draw")}>
+                Draw your own drill
+              </Button>
+            ) : null}
             {drills ? (
               <DrillFinder drills={drills} search={search} onSearch={setSearch} tag={tag} onTag={setTag} />
             ) : failed ? (
@@ -62,7 +70,7 @@ export default function DrillsScreen() {
         ListEmptyComponent={
           drills ? (
             <Text className="px-margin text-[17px] leading-[22px] text-muted-foreground">
-              {drills.length === 0 ? "The drill library is empty. Drills added on the website appear here." : "No drill matches that search."}
+              {drills.length === 0 ? "The drill library is empty. Drills that coaches save appear here." : "No drill matches that search."}
             </Text>
           ) : undefined
         }

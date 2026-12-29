@@ -23,6 +23,7 @@ const material: Partial<Record<string, AndroidSymbol>> = {
   "arrow.clockwise": "refresh",
   "arrow.counterclockwise": "history",
   "arrow.uturn.backward": "undo",
+  "arrow.uturn.forward": "redo",
   "arrow.up.arrow.down": "swap_vert",
   "arrow.triangle.2.circlepath": "sync",
   ellipsis: "more_horiz",
