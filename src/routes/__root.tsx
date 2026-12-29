@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState, type ReactNode } from "react";
+import { lazy, useEffect, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   PersistQueryClientProvider,
@@ -28,7 +28,7 @@ import { PageSkeleton } from "@/components/routing/PageSkeleton";
 import { Page } from "@/components/routing/Page";
 import { PWAInstallPrompt } from "@/components/pwa/PWAInstallPrompt";
 import { PWAUpdatePrompt } from "@/components/pwa/PWAUpdatePrompt";
-import { SplashScreen } from "@/components/pwa/SplashScreen";
+import { Greeting } from "@/components/pwa/Greeting";
 import { persistOptions } from "@/lib/queryPersister";
 import { usePrefetch } from "@/hooks/usePrefetch";
 import { usePerformanceMonitor, logBundleLoadTime } from "@/lib/performanceMonitor";
@@ -196,17 +196,12 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function AppContent() {
-  const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem("splashShown"));
-  const handleSplashComplete = () => {
-    sessionStorage.setItem("splashShown", "true");
-    setShowSplash(false);
-  };
   usePrefetch();
   usePerformanceMonitor();
 
   return (
     <>
-      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      <Greeting />
       <Outlet />
       <PWAInstallPrompt />
       <PWAUpdatePrompt />
