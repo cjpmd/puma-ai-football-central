@@ -234,19 +234,29 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
     lines,
     say,
     ({ move }) => {
-      hold.current = move < 0 ? 0 : (starts[move + 1] ?? length);
-      seek(move < 0 ? 0 : (starts[move] ?? length));
+      const from = starts[move];
+      if (from !== undefined) {
+        // A move plays as it is described, and waits at its end for the voice.
+        hold.current = starts[move + 1] ?? length;
+        seek(from);
+      } else if (still) {
+        hold.current = move < 0 ? 0 : length;
+        seek(hold.current);
+      } else {
+        // The set-up and the coaching points aren't about one move, so the whole drill keeps going round.
+        hold.current = null;
+      }
       setPlaying(true);
     },
     () => {
       hold.current = null;
-      setPlaying(false);
+      setPlaying(!still);
     },
   );
   const reading = line !== null;
   // On to the next line once this one has been said and its move has played.
   useEffect(() => {
-    if (reading && said && time >= (hold.current ?? 0) - 0.01) next();
+    if (reading && said && (hold.current === null || time >= hold.current - 0.01)) next();
   }, [reading, said, time, next]);
   const quiet = () => {
     hold.current = null;
@@ -255,7 +265,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   const read = () => {
     if (reading) {
       quiet();
-      setPlaying(false);
+      setPlaying(!still);
       return;
     }
     if (!leaning && !still) lean(true);
@@ -267,9 +277,8 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   useFocusEffect(useCallback(() => () => hush.current(), []));
 
   const { spots, step } = length > 0 ? spotsAt(board, time) : { spots: spotsAfter(board, 0), step: 0 };
-  const showing = line ? Math.max(0, Math.min(board.steps.length - 1, line.move)) : step;
-  const between = line !== null && (line.move < 0 || line.move >= board.steps.length);
-  const paths = useMemo(() => (between || length <= 0 ? [] : pathMarks(board, camera, pathsOf(board, showing))), [between, length, board, camera, showing]);
+  const showing = line && board.steps[line.move] ? line.move : step;
+  const paths = useMemo(() => (length <= 0 ? [] : pathMarks(board, camera, pathsOf(board, showing))), [length, board, camera, showing]);
   const go = (index: number) => {
     if (reading) quiet();
     setPlaying(false);
