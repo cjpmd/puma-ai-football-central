@@ -408,7 +408,7 @@ export function createDrill3D(board: DrillBoard) {
       if (!long || !dash) continue;
       const nx = (-(b.y - a.y) / long) * (wide / 2);
       const ny = ((b.x - a.x) / long) * (wide / 2);
-      const shown = gone % (dash[0] + dash[1]) < dash[0];
+      const shown = (gone + 1e-6) % (dash[0] + dash[1]) < dash[0];
       gone += long;
       if (!shown) continue;
       const at = places.length / 3;
@@ -505,8 +505,8 @@ export function createDrill3D(board: DrillBoard) {
       }
       case "line": {
         const long = Math.hypot(item.dx, item.dy);
-        const count = Math.max(2, Math.round(long / (item.dotted ? thick * 2.2 : 1)));
-        const line = ribbon(Array.from({ length: count + 1 }, (_, i) => ({ x: item.x + (item.dx * i) / count, y: item.y + (item.dy * i) / count })), thick, flat(item.colour, 0.9), item.dotted ? [long / count / 2, long / count] : undefined);
+        const count = item.dotted ? Math.max(2, Math.round(long / (thick * 2.4))) * 2 : 1;
+        const line = ribbon(Array.from({ length: count + 1 }, (_, i) => ({ x: item.x + (item.dx * i) / count, y: item.y + (item.dy * i) / count })), thick, flat(item.colour, 0.9), item.dotted ? [long / count, long / count] : undefined);
         bin.push(line.geometry);
         scene.add(line);
         break;
@@ -776,13 +776,17 @@ export function createDrill3D(board: DrillBoard) {
     }
     // Close enough to see their legs move: about a dozen metres across an upright screen at life size.
     const across = (tall ? 12 : Math.max(17, 9.5 * wide)) * grown;
-    const range = view === "round" ? whole : Math.min(whole, across / (2 * Math.tan(fov / 2) * wide));
+    const beside = Math.min(whole, across / (2 * Math.tan(fov / 2) * wide));
+    // Flying round, it is near enough to feel in among them; the corners furthest from the ball may slip out of the picture.
+    const range = view === "round" ? Math.min(whole, Math.max(beside * 1.12, whole * 0.6)) : beside;
     // It goes after the ball, but never so far that most of the picture is empty grass.
     const halfWide = range * Math.tan(fov / 2) * wide;
     const halfDeep = (range * Math.tan(fov / 2)) / Math.sin(slope);
     const free = (size: number, half: number) => Math.max(0, size / 2 + 4.2 * grown - half);
-    const [freeX, freeY] = tall ? [free(w, halfDeep), free(h, halfWide)] : [free(w, halfWide), free(h, halfDeep)];
-    const chase = (at: number, size: number, room: number) => size / 2 + (view === "round" ? 0 : THREE.MathUtils.clamp(at - size / 2, -room, room));
+    // Which way is across changes as it flies round, so there it drifts part of the way to the ball in any direction.
+    const drift = (size: number) => (1 - range / whole) * size * 0.75;
+    const [freeX, freeY] = view === "round" ? [drift(w), drift(h)] : tall ? [free(w, halfDeep), free(h, halfWide)] : [free(w, halfWide), free(h, halfDeep)];
+    const chase = (at: number, size: number, room: number) => size / 2 + THREE.MathUtils.clamp(at - size / 2, -room, room);
     aim.set(chase(read(eye.x, n), w, freeX), grown * 0.5, chase(read(eye.y, n), h, freeY));
     away.multiplyScalar(range);
     camera.position.copy(aim).add(away);
