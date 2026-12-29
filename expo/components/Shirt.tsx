@@ -1,6 +1,7 @@
 import { memo, useId } from "react";
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
 
+import { drawnLetters } from "@/lib/shirt-letters";
 import {
   BODY_FOLDS,
   drawShirt,
@@ -26,14 +27,17 @@ interface ShirtProps {
   side?: ShirtSide;
   /** Worn on the back. */
   number?: number | null;
+  /** Across the shoulders, in capitals. */
+  name?: string;
 }
 
 /** One of the team's shirts. Decoration to a screen reader: whatever holds it says whose it is. */
-export const Shirt = memo(function Shirt({ design, width, side = "back", number }: ShirtProps) {
+export const Shirt = memo(function Shirt({ design, width, side = "back", number, name = "" }: ShirtProps) {
   // On the web every drawing shares one page, so each needs names of its own.
   const id = useId().replace(/\W/g, "");
   const shirt = drawShirt(design, side);
   const figures = side === "back" ? shirtNumber(number) : [];
+  const letters = side === "back" ? drawnLetters(name) : [];
   const sleeve = (
     <>
       <Path d={shirt.sleeve} fill={design.sleeveColor} />
@@ -97,6 +101,14 @@ export const Shirt = memo(function Shirt({ design, width, side = "back", number 
         : null}
       {figures.map((figure, index) => (
         <Path key={index} d={figure.d} transform={figure.transform} fill={shirt.numberColor} />
+      ))}
+      {shirt.numberOutline
+        ? letters.map((letter, index) => (
+            <Path key={`l${index}`} d={letter.d} transform={letter.transform} fill={shirt.numberOutline!} stroke={shirt.numberOutline!} strokeWidth={5 / letter.scale} strokeLinejoin="round" />
+          ))
+        : null}
+      {letters.map((letter, index) => (
+        <Path key={`n${index}`} d={letter.d} transform={letter.transform} fill={shirt.numberColor} />
       ))}
     </Svg>
   );

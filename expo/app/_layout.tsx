@@ -22,6 +22,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { useOpeningReady } from "@/lib/opening-memory";
 import { ClubProvider, useClub } from "../lib/club";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -178,6 +179,7 @@ function Screens() {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const openingReady = useOpeningReady();
   const [fontsLoaded, fontsError] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold });
 
   useLayoutEffect(() => {
@@ -192,8 +194,8 @@ export default function RootLayout() {
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
 
-  // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  // A few milliseconds, while storage answers which screens have had their entrance and when the app was last used.
+  if (!entranceReady || !openingReady) return null;
   // The scoreboard face arrives with the app; if it fails, the screens still open in the system face.
   if (!fontsLoaded && !fontsError) return null;
 

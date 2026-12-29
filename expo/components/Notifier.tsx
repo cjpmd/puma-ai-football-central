@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/Toast";
 import { getFixture, setAvailability } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { useNotificationPermission } from "@/lib/os/notifications";
+import { skipOpening } from "@/lib/opening-memory";
 import { eventIdFromAlert, pushCapable, registerThisPhone, reminders, tripIdFromAlert } from "@/lib/push";
 import { planReminders, replyMeant } from "@/lib/reminders";
 
@@ -36,6 +37,7 @@ export function Notifier() {
   /** Opens the event, saving the reply first when one of the buttons was pressed. */
   const open = useCallback(
     async (id: string, going: boolean | null = null) => {
+      skipOpening();
       if (!signedIn) {
         waiting.current = { id, going };
         return;
@@ -62,6 +64,7 @@ export function Notifier() {
   const waitingTrip = useRef<string | null>(null);
   const openTrip = useCallback(
     (id: string) => {
+      skipOpening();
       waitingTrip.current = signedIn ? null : id;
       if (signedIn) router.push({ pathname: "/trip/[id]", params: { id } });
     },

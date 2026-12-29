@@ -10189,6 +10189,85 @@
                 },
                 "isStaff": {
                   "type": "boolean"
+                },
+                "kit": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shirtColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "sleeveColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "stripeColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "shortsColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "socksColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "collarColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "pattern": {
+                          "type": "string",
+                          "enum": [
+                            "solid",
+                            "stripes",
+                            "hoops",
+                            "halves",
+                            "sash",
+                            "pinstripes",
+                            "band",
+                            "chevron",
+                            "shoulders",
+                            "fade"
+                          ]
+                        },
+                        "numberColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "collarStyle": {
+                          "type": "string",
+                          "enum": [
+                            "crew",
+                            "v"
+                          ]
+                        },
+                        "longSleeves": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "shirtColor",
+                        "sleeveColor",
+                        "stripeColor",
+                        "shortsColor",
+                        "socksColor",
+                        "collarColor",
+                        "pattern",
+                        "numberColor",
+                        "collarStyle",
+                        "longSleeves"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -10196,7 +10275,8 @@
                 "name",
                 "logoUrl",
                 "role",
-                "isStaff"
+                "isStaff",
+                "kit"
               ],
               "additionalProperties": false
             }
@@ -21228,7 +21308,7 @@
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
     "src/lib/phone-data.server.ts": "sha256:a0f61ccbeb22c57ac89291972885f412b3c2b1a8a4a49f6cfcf83fd13611b9ed",
     "src/lib/phone-match.server.ts": "sha256:349cf8f1950584ee80e8fd1611fcb6dc38bac6214d6f321fb3b4ad50298fd648",
-    "src/lib/phone-rules.ts": "sha256:9806a4a157cc8fa01542877f20296738ad4b1e00ed636a1a9889e96ff95f6c86",
+    "src/lib/phone-rules.ts": "sha256:384869dc93b87f4f5e9d1c0662ee84431ea235e89ac8119431cfdc6cc15a95c0",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
     "src/lib/privacy-policy.ts": "sha256:1da76ab398b3397959fbe04532f87f056d494de309b58c784c95f89a3f6768f3",
@@ -21270,7 +21350,7 @@
     "src/routes/api/public/match-report.ts": "sha256:c5b76e3a26f0103ea4695e86bb6ba477dd54b15f38ae4f54c70697c5f4879db4",
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
     "src/routes/api/public/match.ts": "sha256:d67eafb4f54319a7f1e3312f34563e93b3ecc734a797535ce548083e5fb1bd55",
-    "src/routes/api/public/me.ts": "sha256:02c4d272bc19214ac7a908d013c797ffd6e986a7ac845e94c21053d28007e223",
+    "src/routes/api/public/me.ts": "sha256:b0f954d2359348570c542bad7b356a1f10d11aa5d97a2e0493810e879af110ec",
     "src/routes/api/public/media-summary.ts": "sha256:f14fd3db335ffc8e6a36d585e9a41178dc41319d834b24ed076469ef9a87ec3b",
     "src/routes/api/public/media.ts": "sha256:3de6db0fe205acacd1d619115892656b53db4e45516426dff15e5371378e54d6",
     "src/routes/api/public/play-styles.ts": "sha256:3c4a0dd273a719c9056333289fd2faec8bceec92be9047078eab591185b5d38b",

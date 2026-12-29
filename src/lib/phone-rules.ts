@@ -622,6 +622,12 @@ export function lineupKits(stored: unknown, chosen: string | null): { kit: KitDe
   return { kit: kitDesignOf(designs[which], which), keeperKit: kitDesignOf(designs["goalkeeper"], "goalkeeper") };
 }
 
+/** A team's home kit, or null where nobody has designed one: a made-up blue shirt isn't theirs. */
+export function designedKit(stored: unknown): KitDesignShape | null {
+  const home = stored && typeof stored === "object" ? (stored as Record<string, unknown>)["home"] : null;
+  return home && typeof home === "object" ? kitDesignOf(home, "home") : null;
+}
+
 /** What is stored for a design: the website still reads `hasStripes` on older screens. */
 export function kitDesignToStore(design: KitDesignShape) {
   return { ...design, hasStripes: design.pattern === "stripes" };

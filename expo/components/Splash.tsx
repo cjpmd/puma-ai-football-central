@@ -1,109 +1,144 @@
-import { useEffect, useLayoutEffect, useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import Animated, { cancelAnimation, Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Defs, G, Line, LinearGradient as Metal, Rect, Stop } from "react-native-svg";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, { Easing, ReduceMotion, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
+import { KICK_OFF, KickOff } from "@/components/opening/KickOff";
+import { LIGHTS_ON, LightsOn } from "@/components/opening/LightsOn";
+import { TOP_CORNER, TopCorner } from "@/components/opening/TopCorner";
+import { storedDay } from "@/lib/academy";
 import { useClub } from "@/lib/club";
+import { impact } from "@/lib/haptics";
 import { useReduceMotion } from "@/lib/motion";
+import { beenAway, type HungShirt, nextOpening, type Opening, shirtToHang } from "@/lib/opening";
+import { onSkipOpening, recall, remember, useOpeningReady } from "@/lib/opening-memory";
 
-const Ring = Animated.createAnimatedComponent(Circle);
-const Hand = Animated.createAnimatedComponent(Line);
-const AROUND = 2 * Math.PI * 76;
-/** From the first frame to the last: long enough to see the hand reach the top, short enough not to wait for. */
-const SHOWN = 1250;
-const FADE = 250;
+const TIMES = { kickoff: KICK_OFF, lights: LIGHTS_ON, corner: TOP_CORNER } as const;
+const FADE = 220;
+/** The longest to wait for what the phone saved about the person, before greeting them without it. */
+const PATIENCE = 300;
 
-// Once each time the app is opened, or someone signs in.
-let shownFor: string | null = null;
-
-/** The stopwatch that greets someone as the app opens, over the screen loading behind it. A tap skips it. */
-export function Splash() {
-  const { signedIn, sessionLoading, me } = useClub();
-  const key = signedIn ? "in" : null;
-  const [showing, setShowing] = useState(false);
-  // Before anything is painted, so the screen behind never shows first.
-  useLayoutEffect(() => {
-    if (sessionLoading) return;
-    if (key && shownFor !== key) setShowing(true);
-    shownFor = key;
-  }, [key, sessionLoading]);
-  if (!showing || !signedIn) return null;
-  return <Greeting name={me && !me.name.includes("@") ? me.name.split(" ")[0]! : null} onDone={() => setShowing(false)} />;
+interface Chosen {
+  opening: Opening;
+  shirt: HungShirt | null;
 }
 
-function Greeting({ name, onDone }: { name: string | null; onDone: () => void }) {
-  const still = useReduceMotion();
-  const ring = useSharedValue(still ? 1 : 0);
-  const hand = useSharedValue(still ? 1 : 0);
-  const words = useSharedValue(still ? 1 : 0);
-  const ground = useSharedValue(1);
+/**
+ * Greets someone who signs in or comes back after a good while away, over the screen loading behind. Three openings take
+ * turns, and match day is for the shirt. A tap skips it, and pressing an alert goes straight to its event.
+ */
+export function Splash() {
+  const { signedIn, sessionLoading } = useClub();
+  const ready = useOpeningReady();
+  const [showing, setShowing] = useState(false);
+  const was = useRef<boolean | null>(null);
 
+  // Before anything is painted, so the screen behind never shows first.
+  useLayoutEffect(() => {
+    if (sessionLoading || !ready) return;
+    const before = was.current;
+    was.current = signedIn;
+    if (!signedIn) return setShowing(false);
+    if (before === false || (before === null && beenAway(recall().usedAt, Date.now()))) setShowing(true);
+    remember({ usedAt: Date.now() });
+  }, [signedIn, sessionLoading, ready]);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    // The minute counts as well as the leaving: a phone can stop an app without telling it.
+    const using = setInterval(() => AppState.currentState === "active" && remember({ usedAt: Date.now() }), 60_000);
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active" && beenAway(recall().usedAt, Date.now())) setShowing(true);
+      if (state !== "inactive") remember({ usedAt: Date.now() });
+    });
+    return () => {
+      clearInterval(using);
+      sub.remove();
+    };
+  }, [signedIn]);
+  useEffect(() => onSkipOpening(() => setShowing(false)), []);
+
+  return showing && signedIn ? <Greeting onDone={() => setShowing(false)} /> : null;
+}
+
+function Greeting({ onDone }: { onDone: () => void }) {
+  const { me, team, everyone } = useClub();
+  const [chosen, setChosen] = useState<Chosen | null>(null);
+  const [waited, setWaited] = useState(false);
+
+  useEffect(() => {
+    const wait = setTimeout(() => setWaited(true), PATIENCE);
+    return () => clearTimeout(wait);
+  }, []);
+  // Chosen once: what loads later doesn't change the greeting half way through.
+  useEffect(() => {
+    if (chosen || (!me && !waited)) return;
+    const { last, turn } = recall();
+    const { shirt, playing } = shirtToHang(me, everyone, storedDay(new Date()), turn, team?.id ?? null);
+    const opening = nextOpening(last, shirt, playing);
+    remember({ last: opening, ...(opening === "lights" ? { turn: turn + 1 } : {}) });
+    setChosen({ opening, shirt });
+  }, [chosen, me, team, everyone, waited]);
+
+  if (!chosen) return <View style={[StyleSheet.absoluteFill, { zIndex: 100, backgroundColor: "#0b0614" }]} />;
+  return <Playing {...chosen} name={me && !me.name.includes("@") ? (me.name.trim().split(/\s+/)[0] ?? null) : null} onDone={onDone} />;
+}
+
+function Playing({ opening, shirt, name, onDone }: Chosen & { name: string | null; onDone: () => void }) {
+  const { width, height } = useWindowDimensions();
+  const still = useReduceMotion();
+  const { length, still: pose, knocks } = TIMES[opening];
+  const t = useSharedValue(still ? pose : 0);
+  const cover = useSharedValue(1);
+  const done = useRef(false);
+
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onDone();
+  };
   const leave = () => {
-    ground.value = withTiming(0, { duration: FADE }, (finished) => {
+    cover.value = withTiming(0, { duration: FADE, reduceMotion: ReduceMotion.Never }, (finished) => {
       "worklet";
-      if (finished) scheduleOnRN(onDone);
+      if (finished) scheduleOnRN(finish);
     });
   };
   useEffect(() => {
-    if (!still) {
-      ring.value = withTiming(1, { duration: 450, easing: Easing.out(Easing.quad) });
-      hand.value = withDelay(250, withTiming(1, { duration: 650, easing: Easing.inOut(Easing.cubic) }));
-      words.value = withDelay(350, withTiming(1, { duration: 300 }));
+    // One picture, held long enough to read, where someone has asked for less movement.
+    if (still) {
+      const wait = setTimeout(leave, 900);
+      return () => clearTimeout(wait);
     }
-    // A clock of its own: with Reduce Motion on, an animation's delay is skipped along with its movement.
-    const wait = setTimeout(leave, still ? 700 : SHOWN);
-    return () => {
-      clearTimeout(wait);
-      cancelAnimation(ground);
-    };
+    t.value = withTiming(length, { duration: length * 1000, easing: Easing.linear }, (finished) => {
+      "worklet";
+      if (finished) scheduleOnRN(finish);
+    });
+    // Whatever happens to the animation, nobody is left behind it.
+    const stuck = setTimeout(finish, length * 1000 + 1500);
+    return () => clearTimeout(stuck);
     // Played once, from the state it opened in.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Felt as it is seen: the watch reaching twelve and the kick, each floodlight, the shot and the net.
+  useAnimatedReaction(
+    () => knocks.filter((at) => t.value >= at).length,
+    (now, before) => {
+      if (before !== null && now > before && !still) scheduleOnRN(impact);
+    },
+  );
+  const fade = useAnimatedStyle(() => ({ opacity: cover.value }));
 
-  const drawn = useAnimatedProps(() => ({ strokeDashoffset: AROUND * (1 - ring.value) }));
-  // The hand sweeps the last quarter, from nine o'clock to twelve.
-  const swept = useAnimatedProps(() => {
-    const angle = Math.PI * (1 - hand.value * 0.5);
-    return { x2: 110 + 60 * Math.cos(angle), y2: 124 - 60 * Math.sin(angle) };
-  });
-  const said = useAnimatedStyle(() => ({ opacity: words.value, transform: [{ translateY: 12 * (1 - words.value) }] }));
-  const fade = useAnimatedStyle(() => ({ opacity: ground.value }));
-
+  const said = opening === "lights" && shirt ? `${shirt.name} ${shirt.number ?? ""}`.trim() : name;
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { zIndex: 100 }, fade]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={name ? `Welcome, ${name}` : "Welcome"}
-        accessibilityHint="Goes straight to the app"
-        onPress={leave}
-        style={{ flex: 1 }}
-      >
-        <LinearGradient colors={["#0b0614", "#3b2160"]} style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Svg width={160} height={160} viewBox="0 0 220 220">
-            <Defs>
-              <Metal id="splash" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset={0} stopColor="#d9c2f6" />
-                <Stop offset={1} stopColor="#8b5bd1" />
-              </Metal>
-            </Defs>
-            <G fill="url(#splash)">
-              <Rect x={98} y={20} width={24} height={14} rx={4} />
-              <Rect x={103} y={10} width={14} height={12} rx={2} />
-              <Rect x={108} y={58} width={4} height={12} rx={1.5} />
-              <Rect x={164} y={122} width={12} height={4} rx={1.5} />
-              <Rect x={108} y={178} width={4} height={12} rx={1.5} />
-              <Rect x={44} y={122} width={12} height={4} rx={1.5} />
-            </G>
-            <Ring cx={110} cy={124} r={76} stroke="url(#splash)" strokeWidth={12} fill="none" strokeDasharray={AROUND} animatedProps={drawn} />
-            <Hand x1={110} y1={124} stroke="#ffffff" strokeWidth={6} strokeLinecap="round" animatedProps={swept} />
-            <Circle cx={110} cy={124} r={8} fill="#ffffff" />
-          </Svg>
-          <Animated.View style={[{ marginTop: 32, minHeight: 44 }, said]}>
-            <Text className="text-center font-display text-[34px] leading-[40px] text-foreground">{name ? `WELCOME, ${name.toUpperCase()}` : "WELCOME"}</Text>
-          </Animated.View>
-        </LinearGradient>
+      <Pressable accessibilityRole="button" accessibilityLabel={said ? `Welcome, ${said}` : "Welcome"} accessibilityHint="Goes straight to the app" onPress={leave} style={{ flex: 1 }}>
+        {opening === "lights" && shirt ? (
+          <LightsOn t={t} width={width} height={height} shirt={shirt} />
+        ) : opening === "corner" ? (
+          <TopCorner t={t} width={width} height={height} name={name} />
+        ) : (
+          <KickOff t={t} width={width} height={height} name={name} />
+        )}
       </Pressable>
     </Animated.View>
   );
