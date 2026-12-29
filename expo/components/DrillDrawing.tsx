@@ -3,9 +3,11 @@ import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState
 import { AccessibilityInfo, PanResponder, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle, G, Path, Polygon, Polyline, Text as Letter } from "react-native-svg";
 
+import DrillFilm, { type Cue } from "@/components/DrillFilm";
 import { Button } from "@/components/ui/Button";
 import { type BoardItem, canMove, type DrillBoard, pathsOf, playerCount, playingTime, type Spots, spotsAfter, spotsAt } from "@/lib/drill-board";
 import { type Camera, cameraFor, drawingOrder, itemMarks, type Look, type Mark, pathMarks, pitchMarks, WALK } from "@/lib/drill-scene";
+import type { View as View3D } from "@/lib/drill-3d";
 import { type DrillTalk, linesFor } from "@/lib/drill-voice";
 import { sayerFor } from "@/lib/speech";
 import { useThemeColors } from "@/lib/theme";
@@ -120,6 +122,11 @@ export const Cube = ({ colour }: { colour: string }) => (
 
 const SOUND = ["M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z", "M16 9a5 5 0 0 1 0 6", "M19.364 18.364a9 9 0 0 0 0-12.728"];
 
+const ORBIT = ["M20.341 6.484A10 10 0 0 1 10.266 21.85", "M3.659 17.516A10 10 0 0 1 13.74 2.152", "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6", "M19 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4", "M5 17a2 2 0 1 0 0 4a2 2 0 1 0 0-4"];
+
+/** The web view that draws in 3D: it never scrolls, bounces or takes a finger. */
+const FILM = { scrollEnabled: false, bounces: false, style: { flex: 1, backgroundColor: "transparent" } } as const;
+
 /** A sign on a button beside Play. */
 function Sign({ label, on, onPress, children }: { label: string; on: boolean; onPress: () => void; children: ReactNode }) {
   return (
@@ -143,6 +150,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   const [running, setRunning] = useState(0);
   const [still, setStill] = useState(true);
   const clock = useRef(0);
+  const [jump, setJump] = useState(0);
   const total = useRef(0);
   // While a drill is read out, the picture waits here for the voice.
   const hold = useRef<number | null>(null);
@@ -184,13 +192,18 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
 
   /* ---------- the camera ---------- */
 
-  const [leaning, setLeaning] = useState(false);
+  const [leaning, setLeaning] = useState(autoPlay);
+  const [view, setView] = useState<View3D>("follow");
+  // The 3D picture takes a moment to start, and some phones can't draw it: the plain drawing is there until it can, or for good.
+  const [film, setFilm] = useState<"coming" | "on" | "never">("coming");
   // Where a finger left it, and how long the drill had been playing when it last set off by itself.
   const [turned, setTurned] = useState(0);
   const [walkedFrom, setWalkedFrom] = useState(0);
   const [walks, setWalks] = useState(true);
-  const spin = leaning ? turned + (walks ? (running - walkedFrom) * WALK : 0) : 0;
-  const lean = (on: boolean) => {
+  const spin = leaning ? turned + (walks && view === "round" ? (running - walkedFrom) * WALK : 0) : 0;
+  const lean = (on: boolean, how = view) => {
+    setView(how);
+    if (!on && film === "on") setFilm("coming");
     setTurned(0);
     setWalkedFrom(running);
     setWalks(!still);
@@ -215,11 +228,16 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
       }),
     [wide],
   );
-  const { camera, drawn, viewBox, pitch } = useDrawing(board, leaning, spin);
+  const filmed = leaning && film === "on";
+  // Nothing to work out for the plain drawing while the 3D one is showing.
+  const ready = useCallback(async () => setFilm("on"), []);
+  const fails = useCallback(async () => setFilm("never"), []);
+  const { camera, drawn, viewBox, pitch } = useDrawing(board, leaning, filmed ? 0 : spin);
   // The picture keeps its shape in 3D, so the buttons don't move under a finger.
   const shape = useMemo(() => {
     const { w, h } = cameraFor(board, 0).box;
-    return w / h;
+    // Never long and low: everyone would be tiny.
+    return Math.min(0.95, Math.max(0.8, w / h));
   }, [board]);
 
   /* ---------- the voice ---------- */
@@ -227,6 +245,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   const seek = (to: number) => {
     clock.current = to;
     setTime(to);
+    setJump((was) => was + 1);
   };
   const lines = useMemo(() => linesFor(board, talk), [board, talk]);
   const say = useMemo(() => sayerFor(lines), [lines]);
@@ -284,10 +303,25 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
     setPlaying(false);
     seek(starts[index] ?? 0);
   };
-  const view = (
+  const view3D = (
     <Sign label="3D view" on={leaning} onPress={() => lean(!leaning)}>
       <Cube colour={leaning ? c.primaryForeground : c.primary} />
     </Sign>
+  );
+  const round = leaning ? (
+    <Sign label="Fly round" on={view === "round"} onPress={() => lean(true, view === "round" ? "follow" : "round")}>
+      <Svg width={24} height={24} viewBox="0 0 24 24" pointerEvents="none">
+        {ORBIT.map((d) => (
+          <Path key={d} d={d} fill="none" stroke={view === "round" ? c.primaryForeground : c.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+      </Svg>
+    </Sign>
+  ) : null;
+  // The 3D picture keeps its own clock, and is told only when something changes, or once a move so that the two never drift.
+  const cue = useMemo<Cue>(
+    () => ({ time: clock.current, playing, rate: slow ? 0.5 : 1, hold: hold.current, length, view, spin, walk: walks && view === "round" ? WALK : 0 }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [playing, slow, length, view, turned, walks, step, line, jump],
   );
   return (
     <View className="overflow-hidden rounded-card bg-card">
@@ -295,17 +329,27 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
         accessible
         accessibilityRole="image"
         accessibilityLabel={`Drill with ${playerCount(board)} players and ${board.steps.length} moves`}
-        style={{ aspectRatio: Math.max(0.8, shape), backgroundColor: leaning ? "#14281b" : "#2a7340" }}
+        style={{ aspectRatio: shape, backgroundColor: leaning ? "#14281b" : "#2a7340" }}
         onLayout={(event) => setWide(event.nativeEvent.layout.width || 320)}
         {...turning.panHandlers}
       >
-        <Svg width="100%" height="100%" viewBox={viewBox} pointerEvents="none">
-          <Marks marks={pitch} />
-          <Marks marks={paths} />
-          <Things board={board} camera={camera} drawn={drawn} spots={spots} />
-        </Svg>
+        {filmed ? null : (
+          <Svg width="100%" height="100%" viewBox={viewBox} pointerEvents="none">
+            <Marks marks={pitch} />
+            <Marks marks={paths} />
+            <Things board={board} camera={camera} drawn={drawn} spots={spots} />
+          </Svg>
+        )}
+        {leaning && film !== "never" ? (
+          <View pointerEvents="none" className="absolute inset-0" style={{ opacity: filmed ? 1 : 0 }}>
+            <DrillFilm board={board} cue={cue} onReady={ready} onFail={fails} dom={FILM} />
+          </View>
+        ) : null}
       </View>
-      {length > 0 ? null : <View className="items-end p-item">{view}</View>}
+      {length > 0 ? null : <View className="flex-row justify-end gap-stack p-item">
+          {view3D}
+          {round}
+        </View>}
       {length > 0 ? (
         <View className="gap-stack p-item">
           {/* Two lines are kept free, so the buttons stay put as the words change. */}
@@ -325,7 +369,8 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
             <Button variant="tinted" className="flex-1" accessibilityState={{ selected: slow }} onPress={() => setSlow(!slow)}>
               {slow ? "Normal" : "Slow"}
             </Button>
-            {view}
+            {view3D}
+            {round}
             <Sign label={reading ? "Stop reading" : "Read it out"} on={reading} onPress={read}>
               <Svg width={24} height={24} viewBox="0 0 24 24" pointerEvents="none">
                 {reading ? <Path d="M7 7h10v10H7z" fill={c.primaryForeground} /> : SOUND.map((d) => <Path key={d} d={d} fill="none" stroke={c.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />)}
