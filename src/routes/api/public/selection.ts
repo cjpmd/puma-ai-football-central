@@ -65,7 +65,7 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
       .order("team_number")
       .order("period_number"),
     supabase.from("performance_categories").select("id, name").eq("team_id", event.team_id).order("name"),
-    playerNames(supabase, [event.team_id]),
+    playerNames(supabase, [event.team_id], "picking"),
   ]);
   for (const result of [team, players, replies, rows, categories]) if (result.error) throw result.error;
 

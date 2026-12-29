@@ -1,5 +1,5 @@
 import { pressable } from '@/lib/pressable';
-import { shownName } from '@/lib/playerNames';
+import { wholeName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -110,7 +110,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
               type: 'player',
               id: `player_${player.id}`,
               name: 'Player',
-              context: `${shownName(player)} - ${team.name}`,
+              context: `${wholeName(player)} - ${team.name}`,
               entityId: player.id,
               entityName: player.name
             });
@@ -119,7 +119,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
               type: 'parent',
               id: `parent_${player.id}`,
               name: 'Parent',
-              context: `Parent of ${shownName(player)}`,
+              context: `Parent of ${wholeName(player)}`,
               entityId: player.id,
               entityName: player.name
             });

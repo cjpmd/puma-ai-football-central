@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import React from 'react';
 import { KitShirt } from '@/components/shared/KitShirt';
 import { KitDesign } from '@/types/team';
@@ -7,7 +7,7 @@ type PositionGroup = 'goalkeeper' | 'defender' | 'midfielder' | 'forward';
 type TokenSize = 'pitch' | 'bench';
 
 interface FPLPlayerTokenProps {
-  /** As it should read under the shirt: callers pass `shownName(player)`. */
+  /** As it should read under the shirt: callers pass `pickedName(player)`. */
   name: string;
   squadNumber?: number | string;
   positionGroup: PositionGroup;

@@ -74,7 +74,7 @@ export default function FixturesScreen() {
               <FixtureHero fixture={next} />
               <AvailabilityControls fixture={next} />
               <Button variant="ghost" className="mt-stack min-h-[44px]" onPress={() => router.push({ pathname: "/event/[id]", params: { id: next.id } })}>
-                Line-up and details
+                {next.isMatch ? "Line-up and details" : "Details"}
               </Button>
             </>
           ) : (

@@ -16,6 +16,8 @@ export const screenNames = [
   'team', 'fixture', 'callup',
   // The phone's own screen for telling a wellbeing officer.
   'concern',
+  // The phone's own screen for picking a match's team. An app from before it doesn't know the way.
+  'selection',
 ] as const;
 export type ScreenName = (typeof screenNames)[number];
 

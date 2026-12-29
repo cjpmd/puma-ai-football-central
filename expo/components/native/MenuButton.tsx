@@ -3,8 +3,10 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 
+import { AnchoredMenu } from "./AnchoredMenu";
 import type { MenuButtonProps } from "./types";
 
+/** Quick view's stand-in for the phones' own menus. It opens over the whole screen, so nothing below can cover it. */
 export function MenuButton({ label, actions }: MenuButtonProps) {
   const [open, setOpen] = useState(false);
   return (
@@ -16,7 +18,8 @@ export function MenuButton({ label, actions }: MenuButtonProps) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label}
-          onPress={() => setOpen((o) => !o)}
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen(true)}
           // react-native-web ignores hitSlop: this empty Pressable is the press area, at least 44 px and centred on the label, so the label alone sets the layout size.
           style={{
             position: "absolute",
@@ -30,24 +33,7 @@ export function MenuButton({ label, actions }: MenuButtonProps) {
           }}
         />
       </View>
-      {open ? (
-        <View className="absolute right-0 top-9 z-10 min-w-[180px] overflow-hidden rounded-card border border-border bg-card shadow-lg">
-          {actions.map((a) => (
-            <Pressable
-              key={a.label}
-              onPress={() => {
-                setOpen(false);
-                a.onPress();
-              }}
-              className="min-h-[44px] justify-center border-b border-border px-4 py-3 active:bg-muted"
-            >
-              <Text className={a.destructive ? "text-destructive" : undefined}>
-                {a.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
+      <AnchoredMenu open={open} onClose={() => setOpen(false)} items={actions} />
     </View>
   );
 }

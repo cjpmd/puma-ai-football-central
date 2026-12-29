@@ -9,6 +9,10 @@ export const SessionCare = z.object({
   headers: z.number().nullable(),
   warmUp: z.enum(warmUps).nullable(),
   warmUpDone: z.boolean(),
+  // What the team's own warm-up is, in the coach's words; the team reads it too.
+  warmUpPlan: z.string().default(""),
+  // The words from the last session that had its own warm-up, to use again. Staff only.
+  lastWarmUpPlan: z.string().nullable().default(null),
   age: z.number().nullable(),
   // The association's limit for this age in words; null when the squad's age can't be told.
   limitWords: z.string().nullable(),

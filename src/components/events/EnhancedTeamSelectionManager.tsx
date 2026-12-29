@@ -1,5 +1,5 @@
 
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,7 +30,7 @@ import { getFormationsByFormat, getPositionsForFormation, startingFormation } fr
 import { PlayDownNotice } from '@/components/academy/PlayDownNotice';
 import { EventStaffAssignmentSection } from './EventStaffAssignmentSection';
 import { AITeamBuilderDialog } from './AITeamBuilderDialog';
-import { useTeamPrivacy } from '@/hooks/useTeamPrivacy';
+import { LineupSharing, useLineupSeenBy } from './LineupSharing';
 import { useEffectiveRole } from '@/hooks/useEffectiveRole';
 
 // Helper function to create a default period with the first available formation
@@ -141,7 +141,7 @@ export const EnhancedTeamSelectionManager: React.FC<EnhancedTeamSelectionManager
   const isMobile = useMobileDetection();
   const { isRestrictedParent, isRestrictedPlayer } = useEffectiveRole();
   const teamId = propTeamId || event.team_id;
-  const { settings: privacySettings } = useTeamPrivacy(teamId);
+  const lineupSeenBy = useLineupSeenBy(event.id, teamId);
   
   // Formation tab is read-only for restricted parents/players (no staff access)
   const isFormationReadOnly = isRestrictedParent || isRestrictedPlayer;
@@ -1018,13 +1018,13 @@ const { data: teamData } = useQuery({
       teamSelections.forEach((team) => {
         const captainPlayer = team.squadPlayers.find(p => p.id === team.globalCaptainId);
         const captainText = captainPlayer 
-          ? `(Captain: ${shownName(captainPlayer)} #${captainPlayer.squadNumber})`
+          ? `(Captain: ${pickedName(captainPlayer)} #${captainPlayer.squadNumber})`
           : '';
 
         copyText += `Team ${team.teamNumber} ${captainText}\n`;
         
         team.squadPlayers.forEach((player, index) => {
-          copyText += `${index + 1}. ${shownName(player)} (#${player.squadNumber})\n`;
+          copyText += `${index + 1}. ${pickedName(player)} (#${player.squadNumber})\n`;
         });
         
         copyText += `\n`;
@@ -1253,8 +1253,8 @@ return (
           {/* Determine if Formation tab should be shown based on privacy settings */}
           {loadState === 'failed' ? null : (() => {
             const showFormationTab = !(
-              (isRestrictedParent && privacySettings.hideFormationFromParents) ||
-              (isRestrictedPlayer && privacySettings.hideFormationFromPlayers)
+              (isRestrictedParent && !lineupSeenBy.parents) ||
+              (isRestrictedPlayer && !lineupSeenBy.players)
             );
             const tabCount = showFormationTab ? 3 : 2;
             
@@ -1287,6 +1287,7 @@ return (
                   </div>
                 ) : currentTeam ? (
                   <div className="space-y-3">
+                  {!isTrainingEvent && !isFormationReadOnly ? <LineupSharing eventId={event.id} teamId={teamId} /> : null}
                   <GuestPlayers
                     event={{ occasion: { eventId: event.id }, title: eventName({ type: event.event_type, title: event.title, opponent: event.opponent ?? null }), teamId, date: event.date.slice(0, 10), type: event.event_type, startTime: event.start_time?.slice(0, 5) ?? null, endTime: event.end_time?.slice(0, 5) ?? null }}
                     onChanged={() => setGuestsVersion((version) => version + 1)}

@@ -18,13 +18,16 @@ async function read(supabase: Db, userId: string, eventId: string): Promise<z.in
   const caller = await loadCaller(supabase, userId);
   requireEventAccess(caller, { id: eventId, team_id: teamId });
   const canEdit = caller.isAdmin || isTeamStaff(caller, teamId);
-  const [mine, near, past, elsewhere] = await Promise.all([
-    supabase.from("session_care").select("headers_each, warm_up, warm_up_done").eq("event_id", eventId).maybeSingle(),
+  const [mine, near, past, elsewhere, written] = await Promise.all([
+    supabase.from("session_care").select("headers_each, warm_up, warm_up_done, warm_up_plan").eq("event_id", eventId).maybeSingle(),
     canEdit ? supabase.from("events").select("id, date, event_type, session_care(headers_each)").eq("team_id", teamId).neq("id", eventId).gte("date", shift(date, -31)).lte("date", shift(date, 31)).limit(200) : null,
     canEdit ? supabase.from("events").select("id, session_care(warm_up_done)").eq("team_id", teamId).eq("event_type", "training").lte("date", date < dayFromToday(0) ? date : dayFromToday(0)).order("date", { ascending: false }).limit(10) : null,
     canEdit ? supabase.rpc("heading_elsewhere", { p_event: eventId }) : null,
+    canEdit
+      ? supabase.from("events").select("id, session_care!inner(warm_up_plan)").eq("team_id", teamId).neq("id", eventId).lte("date", date).not("session_care.warm_up_plan", "is", null).order("date", { ascending: false }).order("id").limit(1)
+      : null,
   ]);
-  const failed = mine.error ?? near?.error ?? past?.error ?? elsewhere?.error;
+  const failed = mine.error ?? near?.error ?? past?.error ?? elsewhere?.error ?? written?.error;
   if (failed) throw failed;
   const clubId = event.data.teams?.club_id;
   const club = clubId ? await supabase.from("clubs").select("nation").eq("id", clubId).maybeSingle() : null;
@@ -50,6 +53,8 @@ async function read(supabase: Db, userId: string, eventId: string): Promise<z.in
     headers,
     warmUp: (mine.data?.warm_up ?? null) as (typeof warmUps)[number] | null,
     warmUpDone: mine.data?.warm_up_done ?? false,
+    warmUpPlan: mine.data?.warm_up === "own" ? (mine.data.warm_up_plan ?? "") : "",
+    lastWarmUpPlan: care(written?.data?.[0]?.session_care ?? null)?.warm_up_plan ?? null,
     age,
     limitWords: limit ? `${limit.words}${nation ? "" : " Your club hasn't said which nation it plays in, so these are Scotland's."}` : null,
     limitFrom: associationLabel[nation ?? "scotland"],
@@ -79,14 +84,14 @@ export const Route = createFileRoute("/api/public/session-care")({
       apiPost({
         name: "saveSessionCare",
         summary: "Saves a session's warm-up and heading practice; the team's staff only. Going over a limit is said and never refused",
-        input: z.object({ eventId: z.uuid(), headers: z.number().int().min(1).max(99).nullable(), warmUp: z.enum(warmUps).nullable(), warmUpDone: z.boolean() }),
+        input: z.object({ eventId: z.uuid(), headers: z.number().int().min(1).max(99).nullable(), warmUp: z.enum(warmUps).nullable(), warmUpDone: z.boolean(), /* Left out by an app that doesn't know it: the words stay as they are. */ warmUpPlan: z.string().trim().max(1000).optional() }),
         output: SessionCare,
         handler: async ({ input, supabase, userId }) => {
           const event = await supabase.from("events").select("team_id").eq("id", input.eventId).maybeSingle();
           if (event.error) throw event.error;
           if (!event.data) throw apiError(404, "Event not found");
           requireTeamStaff(await loadCaller(supabase, userId), event.data.team_id);
-          const saved = await supabase.from("session_care").upsert({ event_id: input.eventId, headers_each: input.headers, warm_up: input.warmUp, warm_up_done: input.warmUp !== null && input.warmUpDone });
+          const saved = await supabase.from("session_care").upsert({ event_id: input.eventId, headers_each: input.headers, warm_up: input.warmUp, warm_up_done: input.warmUp !== null && input.warmUpDone, ...(input.warmUpPlan === undefined ? {} : { warm_up_plan: input.warmUpPlan || null }) });
           if (saved.error) throw saved.error;
           return read(supabase, userId, input.eventId);
         },

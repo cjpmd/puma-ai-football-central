@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DateField, SegmentedControl } from "@/components/native";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -40,6 +41,7 @@ export default function EditPlayerScreen() {
   const [shirt, setShirt] = useState("");
   const [conditions, setConditions] = useState("");
   const [treatment, setTreatment] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -52,6 +54,7 @@ export default function EditPlayerScreen() {
         if (!player.manage) return setProblem("Only the team's manager and coaches can change a player's details.");
         setTeamId(player.manage.teamId);
         setName(player.name);
+        setPhoto(player.photoUrl);
         setNumber(String(player.squadNumber));
         setBorn(player.manage.dateOfBirth);
         setPosition(player.goalkeeper ? "goalkeeper" : "outfield");
@@ -121,6 +124,12 @@ export default function EditPlayerScreen() {
           )
         ) : (
           <>
+            {id ? (
+              <View className="mt-group flex-row items-center gap-inset">
+                <PlayerPhoto playerId={id} name={name.trim() || "Player"} photoUrl={photo} size={84} onChanged={setPhoto} />
+                <Text className="flex-1 text-[15px] leading-[20px] text-muted-foreground">Press the photo to change it. It saves straight away.</Text>
+              </View>
+            ) : null}
             <Label>NAME</Label>
             <Input accessibilityLabel="Name" value={name} onChangeText={setName} placeholder="First and last name" autoCapitalize="words" />
             <Label>SQUAD NUMBER</Label>

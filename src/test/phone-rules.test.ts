@@ -11,6 +11,7 @@ import {
   availabilityStatus,
   canManageClub,
   canSeeLineup,
+  lineupSeenBy,
   canSeePlayerStats,
   canSeeScores,
   cardToRecord,
@@ -582,5 +583,17 @@ describe("an event's words and times on the phone", () => {
     expect(teamTimes({ start_time: "10:00:00", meeting_time: null }, [row(1, "10:00:00", "09:30:00"), row(2, "10:00:00", "09:30:00")], none)).toEqual([{ label: null, meetTime: "09:30", startTime: "10:00" }]);
     expect(teamTimes({ start_time: "20:00:00", meeting_time: "19:15:00" }, [row(1, null, null)], none)).toEqual([{ label: null, meetTime: "19:15", startTime: "20:00" }]);
     expect(teamTimes({ start_time: null, meeting_time: null }, [], none)).toEqual([{ label: null, meetTime: null, startTime: null }]);
+  });
+});
+
+describe("who sees one match's line-up", () => {
+  const settings = { hide_formation_from_parents: false, hide_formation_from_players: true };
+  it("goes by what was chosen for the match before the team's settings", () => {
+    expect(lineupSeenBy(true, settings)).toEqual({ parents: true, players: true });
+    expect(lineupSeenBy(false, settings)).toEqual({ parents: false, players: false });
+  });
+  it("follows the team's settings until then, and is kept to the staff when there are none", () => {
+    expect(lineupSeenBy(null, settings)).toEqual({ parents: true, players: false });
+    expect(lineupSeenBy(null, null)).toEqual({ parents: false, players: false });
   });
 });

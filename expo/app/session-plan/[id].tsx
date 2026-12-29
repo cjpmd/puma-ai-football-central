@@ -23,6 +23,19 @@ import { serverReason } from "@/lib/problem";
 type Row = GetSessionPlanOutput["drills"][number];
 type Intensity = "none" | "low" | "medium" | "high";
 
+/** One of a drill's actions: a picture over a word, each the same width as the next. */
+function RowAction({ symbol, label, spoken, destructive, disabled, onPress }: { symbol: Parameters<typeof symbolProps>[0]; label: string; spoken: string; destructive?: boolean; disabled?: boolean; onPress: () => void }) {
+  const c = useThemeColors();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} className="min-h-[56px] flex-1 items-center justify-center gap-[2px] active:bg-border" style={{ opacity: disabled ? 0.35 : 1 }}>
+      <SymbolView {...symbolProps(symbol)} size={20} tintColor={destructive ? c.destructive : c.primary} />
+      <Text maxFontSizeMultiplier={1.3} numberOfLines={1} className={`text-[12px] font-semibold leading-[16px] ${destructive ? "text-destructive" : "text-foreground"}`}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 /** A training session's plan: what it is for and its drills in order. Staff build it; the team reads it. */
 export default function SessionPlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -145,7 +158,7 @@ export default function SessionPlanScreen() {
                   accessibilityHint={edit ? "Opens it to change its time or place" : undefined}
                   disabled={!edit && !row.drillId}
                   onPress={() => (edit ? setOpened(opened === index ? null : index) : row.drillId && router.push({ pathname: "/drill/[id]", params: { id: row.drillId } }))}
-                  className="min-h-[60px] flex-row items-center gap-item active:opacity-60"
+                  className="min-h-[60px] flex-row items-center gap-item py-stack active:opacity-60"
                 >
                   <Text className="w-[24px] font-display text-[22px] leading-[28px] text-muted-foreground">{index + 1}</Text>
                   {board ? <DrillStill board={board} /> : null}
@@ -159,32 +172,20 @@ export default function SessionPlanScreen() {
                 {edit && opened === index ? (
                   <View className="pb-item pl-[36px]">
                     <Stepper label="Minutes" value={row.minutes} min={1} max={180} step={5} onChange={(minutes) => setRows((before) => before.map((entry, at) => (at === index ? { ...entry, minutes } : entry)))} />
-                    <View className="flex-row flex-wrap gap-stack">
-                      {index > 0 ? (
-                        <Button variant="ghost" accessibilityLabel={`Move ${row.name} up`} onPress={() => move(index, -1)}>
-                          Move up
-                        </Button>
-                      ) : null}
-                      {index < rows.length - 1 ? (
-                        <Button variant="ghost" accessibilityLabel={`Move ${row.name} down`} onPress={() => move(index, 1)}>
-                          Move down
-                        </Button>
-                      ) : null}
-                      {row.drillId ? (
-                        <Button variant="ghost" accessibilityLabel={`See ${row.name}`} onPress={() => row.drillId && router.push({ pathname: "/drill/[id]", params: { id: row.drillId } })}>
-                          See the drill
-                        </Button>
-                      ) : null}
-                      <Button
-                        variant="ghost"
-                        accessibilityLabel={`Remove ${row.name}`}
+                    <View className="mt-item flex-row overflow-hidden rounded-control bg-secondary">
+                      <RowAction symbol="arrow.up" label="Up" spoken={`Move ${row.name} up`} disabled={index === 0} onPress={() => move(index, -1)} />
+                      <RowAction symbol="arrow.down" label="Down" spoken={`Move ${row.name} down`} disabled={index === rows.length - 1} onPress={() => move(index, 1)} />
+                      {row.drillId ? <RowAction symbol="eye" label="View" spoken={`See ${row.name}`} onPress={() => row.drillId && router.push({ pathname: "/drill/[id]", params: { id: row.drillId } })} /> : null}
+                      <RowAction
+                        symbol="trash"
+                        label="Remove"
+                        spoken={`Remove ${row.name}`}
+                        destructive
                         onPress={() => {
                           setOpened(null);
                           setRows((before) => before.filter((_, at) => at !== index));
                         }}
-                      >
-                        Remove
-                      </Button>
+                      />
                     </View>
                   </View>
                 ) : null}

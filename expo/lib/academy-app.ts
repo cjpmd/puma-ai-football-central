@@ -139,12 +139,16 @@ export function sure(question: string, yes: string, go: () => void): void {
   }
 }
 
-/** Opens the screen a button leads to. Wellbeing concerns keep their own screen. */
+/** Opens the screen a button leads to. Wellbeing concerns and picking a team keep their own screens. */
 export function useOpen(academyId: string) {
   const router = useRouter();
   return useCallback(
     (screen: string, id: string | null) =>
-      screen === "concern" ? router.push({ pathname: "/academy/concern", params: { academyId } }) : router.push({ pathname: "/academy/area", params: { academyId, screen, ...(id ? { id } : {}) } }),
+      screen === "concern"
+        ? router.push({ pathname: "/academy/concern", params: { academyId } })
+        : screen === "selection" && id
+        ? router.push({ pathname: "/selection/[id]", params: { id } })
+        : router.push({ pathname: "/academy/area", params: { academyId, screen, ...(id ? { id } : {}) } }),
     [academyId, router],
   );
 }

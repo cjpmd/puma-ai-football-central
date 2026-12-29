@@ -5,7 +5,7 @@ import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { Fixture, KitDesign, Lineup, LineupLook, SquadAnswer, SquadReplies, TeamTime } from "@/lib/api-schemas/phone";
 import { squadFor } from "@/lib/squad";
 import { EVENT_COLUMNS, loadCaller, loadReplies, playerNames, requireEventAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
-import { goingFromStatus, isMatchType, lineupKits, teamTimes } from "@/lib/phone-rules";
+import { goingFromStatus, isMatchType, lineupKits, lineupSeenBy, teamTimes } from "@/lib/phone-rules";
 
 interface Placed {
   x?: number;
@@ -32,6 +32,8 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           squadAnswers: z.array(SquadAnswer).default([]),
           // Empty when no team has been picked yet, or the team hides its line-up from the caller.
           lineups: z.array(Lineup).default([]),
+          // Who besides the staff sees this match's line-up now. Null for everyone but the staff, and for training.
+          lineupSeenBy: z.object({ parents: z.boolean(), players: z.boolean() }).nullable().default(null),
           // The team name, format and shirts the line-up is drawn with; null when there is no line-up to show.
           lineupLook: LineupLook.nullable().default(null),
           // The team's own shirt for this match; null for training, or when the team has never set its kits.
@@ -43,19 +45,21 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           entered: z.object({ type: z.string(), title: z.string(), kit: z.enum(["home", "away", "training"]).default("home") }).nullable().default(null),
         }),
         handler: async ({ input, supabase, userId }) => {
-          const found = await supabase.from("events").select(`${EVENT_COLUMNS}, game_format`).eq("id", input.id).maybeSingle();
+          const found = await supabase.from("events").select(`${EVENT_COLUMNS}, game_format, lineup_shared`).eq("id", input.id).maybeSingle();
           if (found.error) throw found.error;
           if (!found.data) throw apiError(404, "Event not found");
-          const event = found.data as EventRow & { game_format: string | null };
+          const event = found.data as EventRow & { game_format: string | null; lineup_shared: boolean | null };
 
           const caller = await loadCaller(supabase, userId);
           requireEventAccess(caller, event);
-          const [replies, view] = await Promise.all([loadReplies(supabase, caller, [event.id]), teamView(supabase, caller, event.team_id)]);
+          const [replies, byTeam] = await Promise.all([loadReplies(supabase, caller, [event.id]), teamView(supabase, caller, event.team_id)]);
+          // What the staff said about this match goes before the team's own setting. They always see it themselves.
+          const view = { ...byTeam, lineup: byTeam.staff || (event.lineup_shared ?? byTeam.lineup) };
 
           const needSquad = view.staff || view.lineup;
           const people = needSquad ? await squadFor(supabase, event.team_id, event.id) : null;
           const pickable = new Set(people?.pickable);
-          const [answers, squad, selections, team, shown, teamRows] = await Promise.all([
+          const [answers, squad, selections, team, shown, picked, teamRows, privacy] = await Promise.all([
             view.staff
               ? supabase.from("event_availability").select("player_id, status").eq("event_id", event.id).eq("role", "player")
               : Promise.resolve({ data: [], error: null }),
@@ -71,19 +75,24 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
                   .order("period_number")
               : Promise.resolve({ data: [], error: null }),
             supabase.from("teams").select("name, game_format, kit_designs").eq("id", event.team_id).maybeSingle(),
-            playerNames(supabase, needSquad ? [event.team_id] : []),
+            playerNames(supabase, view.staff ? [event.team_id] : []),
+            playerNames(supabase, view.lineup ? [event.team_id] : [], "picking"),
             supabase.from("event_teams").select("team_number, start_time, meeting_time").eq("event_id", event.id).eq("team_id", event.team_id),
+            view.staff && isMatchType(event.event_type)
+              ? supabase.from("team_privacy_settings").select("hide_formation_from_parents, hide_formation_from_players").eq("team_id", event.team_id).maybeSingle()
+              : null,
           ]);
           if (answers.error) throw answers.error;
           if (squad.error) throw squad.error;
           if (selections.error) throw selections.error;
           if (team.error) throw team.error;
           if (teamRows.error) throw teamRows.error;
+          if (privacy?.error) throw privacy.error;
 
           const byId = new Map(squad.data.map((player) => [player.id, player]));
           const person = (id: string | null | undefined) => {
             const player = id ? byId.get(id) : undefined;
-            return player ? { name: shown(player), squadNumber: player.squad_number, goalkeeper: player.type === "goalkeeper" } : null;
+            return player ? { name: picked(player), squadNumber: player.squad_number, goalkeeper: player.type === "goalkeeper" } : null;
           };
 
           let squadReplies: z.input<typeof SquadReplies> | null = null;
@@ -154,6 +163,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             squadReplies,
             squadAnswers,
             lineups,
+            lineupSeenBy: privacy ? lineupSeenBy(event.lineup_shared, privacy.data) : null,
             lineupLook:
               lineups.length > 0 && team.data
                 ? { teamName: team.data.name, gameFormat: event.game_format ?? team.data.game_format, ...lineupKits(team.data.kit_designs, event.kit_selection) }

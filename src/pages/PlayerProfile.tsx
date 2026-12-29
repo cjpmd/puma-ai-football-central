@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { wholeName } from '@/lib/playerNames';
 import { useParams } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
@@ -88,13 +88,13 @@ export default function PlayerProfile() {
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center shrink-0 ring-1 ring-border overflow-hidden">
             {player.photo_url ? (
-              <img src={player.photo_url} alt={shownName(player)} className="w-full h-full object-cover" />
+              <img src={player.photo_url} alt={wholeName(player)} className="w-full h-full object-cover" />
             ) : (
               <span className="text-lg font-bold text-muted-foreground">{player.name?.charAt(0).toUpperCase()}</span>
             )}
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{shownName(player)}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{wholeName(player)}</h1>
             <div className="flex items-center gap-2 mt-1">
               {player.position && <Badge variant="secondary">{player.position}</Badge>}
               {player.squad_number && <span className="text-sm text-muted-foreground">#{player.squad_number}</span>}

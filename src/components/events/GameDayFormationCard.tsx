@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { useLongPress } from '@/hooks/useLongPress';
@@ -106,7 +106,7 @@ const PitchPlayer: React.FC<PitchPlayerProps> = ({
         {/* Show replaced player name label */}
         {pos.replacedPlayerName && (
           <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-[8px] font-bold px-2 py-0.5 rounded whitespace-nowrap z-30">
-            {shownName({ id: pos.replacedPlayerId, name: pos.replacedPlayerName })}
+            {pickedName({ id: pos.replacedPlayerId, name: pos.replacedPlayerName })}
           </div>
         )}
         
@@ -116,7 +116,7 @@ const PitchPlayer: React.FC<PitchPlayerProps> = ({
           {renderPlayerBadges(pos.playerId)}
           
           <FPLPlayerToken
-            name={shownName({ id: pos.playerId, name: pos.playerName })}
+            name={pickedName({ id: pos.playerId, name: pos.playerName })}
             squadNumber={pos.squadNumber}
             positionGroup={pos.positionGroup}
             {...(pos.isCaptain !== undefined ? { isCaptain: pos.isCaptain } : {})}
@@ -223,7 +223,7 @@ export const GameDayFormationCard: React.FC<GameDayFormationCardProps> = ({
         minute: currentMinute,
         periodNumber
       });
-      toast.success(`${shownName({ id: playerOffId, name: playerOffName })} → ${shownName({ id: playerOnId, name: playerOnName })}`);
+      toast.success(`${pickedName({ id: playerOffId, name: playerOffName })} → ${pickedName({ id: playerOnId, name: playerOnName })}`);
       
       if (onSubstitution) {
         onSubstitution(playerOffId, playerOnId);

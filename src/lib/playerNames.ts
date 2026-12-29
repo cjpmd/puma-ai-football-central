@@ -4,16 +4,21 @@ import type { NameDisplayOption } from '@/types/team';
 import { DEFAULT_NAME_DISPLAY, formatPlayerName, nameDisplayOf, squadNames } from '@/utils/nameUtils';
 
 /**
- * The one way the website shows a player's name: in the form the player's own team chose in its settings.
+ * The three ways the website shows a player's name.
  *
- * AuthContext tells this module about the signed-in person's teams as they load. Screens call `shownName(player)`
- * wherever a name is read by someone, and keep `player.name` for forms that change it, searching, sorting and saving.
+ * `shownName(player)` is for nearly everything: the first name, with one more initial when two in a squad share it.
+ * `pickedName(player)` is for picking a team, its line-up and Game Day: the form the player's own team chose in its
+ * settings, which starts as first names too. `wholeName(player)` is for a player's own profile and their family's pages.
+ *
+ * AuthContext tells this module about the signed-in person's teams as they load. `player.name` itself is kept for
+ * forms that change it, searching, sorting and saving.
  */
 
 interface Entry {
   full: string;
   teamId: string;
   shown: string;
+  picked: string;
 }
 
 const options = new Map<string, NameDisplayOption>();
@@ -24,8 +29,9 @@ let viewedTeamId: string | null = null;
 const arrange = (teamId: string) => {
   const squad = squads.get(teamId);
   if (!squad) return;
-  const names = squadNames(squad, options.get(teamId) ?? DEFAULT_NAME_DISPLAY);
-  for (const { id, name } of squad) players.set(id, { full: name.trim(), teamId, shown: names.get(id)! });
+  const names = squadNames(squad, DEFAULT_NAME_DISPLAY);
+  const picked = squadNames(squad, options.get(teamId) ?? DEFAULT_NAME_DISPLAY);
+  for (const { id, name } of squad) players.set(id, { full: name.trim(), teamId, shown: names.get(id)!, picked: picked.get(id)! });
 };
 
 /** One team's choice, when it is loaded or changed in its settings. */
@@ -90,7 +96,21 @@ export const shownName = (player: NamedPlayer | null | undefined, fallback = 'Un
   if (!full) return fallback;
   const known = player?.id ? players.get(player.id) : undefined;
   // A name changed since the squads were loaded is formatted afresh.
-  if (known && known.full === full) return known.shown;
+  return known && known.full === full ? known.shown : formatPlayerName(full);
+};
+
+/** The first name and surname, for the player's own profile and for their family. */
+export const wholeName = (player: NamedPlayer | null | undefined, fallback = 'Unknown'): string => {
+  const full = player?.name?.trim();
+  return full ? formatPlayerName(full, 'fullName') : fallback;
+};
+
+/** A player's name where a team is picked, in the line-up and on Game Day: the form their team chose. */
+export const pickedName = (player: NamedPlayer | null | undefined, fallback = 'Unknown'): string => {
+  const full = player?.name?.trim();
+  if (!full) return fallback;
+  const known = player?.id ? players.get(player.id) : undefined;
+  if (known && known.full === full) return known.picked;
   const teamId = player?.team_id ?? player?.teamId ?? player?.team?.id ?? known?.teamId ?? viewedTeamId;
   return formatPlayerName(full, (teamId && options.get(teamId)) || DEFAULT_NAME_DISPLAY);
 };

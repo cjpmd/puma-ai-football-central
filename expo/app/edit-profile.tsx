@@ -1,6 +1,4 @@
 import { Image } from "expo-image";
-import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,6 +13,7 @@ import { useClub } from "@/lib/club";
 import { initials } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { type PhotoFrom, pickPhoto } from "@/lib/pick-photo";
 import { space, useThemeColors } from "@/lib/theme";
 
 function Label({ children }: { children: string }) {
@@ -64,25 +63,11 @@ export default function EditProfileScreen() {
     }
   };
 
-  const pick = async (from: "camera" | "library") => {
-    try {
-      if (from === "camera") {
-        const allowed = await ImagePicker.requestCameraPermissionsAsync();
-        if (!allowed.granted) return toast.show({ message: "Allow the camera for Origin Sports in Settings to take a photo." });
-      }
-      const options = { mediaTypes: ["images" as const], allowsEditing: true, aspect: [1, 1] as [number, number], quality: 1 };
-      const result = from === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-      const asset = result.canceled ? undefined : result.assets[0];
-      if (!asset) return;
-      // No larger than 1024 pixels, as a JPEG at 85%: sharp on any screen and small enough to send.
-      const longer = Math.max(asset.width, asset.height);
-      const resize = longer > 1024 ? [{ resize: asset.width >= asset.height ? { width: 1024 } : { height: 1024 } }] : [];
-      const small = await manipulateAsync(asset.uri, resize, { compress: 0.85, format: SaveFormat.JPEG, base64: true });
-      if (!small.base64) return toast.show({ message: "That photo couldn't be read. Try another." });
-      await send({ photoBase64: small.base64 }, "Photo updated");
-    } catch {
-      toast.show({ message: "That photo couldn't be used. Try another." });
-    }
+  const pick = async (from: PhotoFrom) => {
+    const picked = await pickPhoto(from);
+    if (!picked) return;
+    if ("problem" in picked) toast.show({ message: picked.problem });
+    else await send({ photoBase64: picked.base64 }, "Photo updated");
   };
 
   if (!profile) {

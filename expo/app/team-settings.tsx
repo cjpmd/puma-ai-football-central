@@ -161,7 +161,7 @@ export default function TeamSettingsScreen() {
         <Stepper label="Match length" value={draft.gameMinutes ?? 50} min={10} max={200} step={5} onChange={(gameMinutes) => edit({ gameMinutes })} format={(value) => `${value} min`} />
         <View style={{ zIndex: 2 }}>
           <View className="min-h-[48px] flex-row items-center justify-between">
-            <Text className="text-[17px] leading-[22px] text-foreground">Player names shown as</Text>
+            <Text className="text-[17px] leading-[22px] text-foreground">Names when picking a team</Text>
             <MenuButton label={NAMES.find((option) => option.value === nameDisplay)?.label ?? "First name"} actions={NAMES.map((option) => ({ label: option.label, onPress: () => edit({ nameDisplay: option.value }) }))} />
           </View>
         </View>

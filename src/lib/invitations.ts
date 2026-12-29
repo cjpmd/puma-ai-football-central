@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
-import { formatPlayerName, nameDisplayOf } from "@/utils/nameUtils";
+import { formatPlayerName } from "@/utils/nameUtils";
 
 type Db = SupabaseClient<Database>;
 
@@ -102,7 +102,7 @@ export async function readInvitation(db: Db, code: string): Promise<OpenInvitati
     name: row.name,
     joins,
     club: joins === row.club_name ? null : row.club_name,
-    player: row.player_name ? formatPlayerName(row.player_name, nameDisplayOf(row.name_display_option)) : null,
+    player: row.player_name ? formatPlayerName(row.player_name) : null,
   };
 }
 

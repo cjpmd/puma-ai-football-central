@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { type Href, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
@@ -6,10 +5,10 @@ import { Pressable, Text, TextInput, useWindowDimensions, View } from "react-nat
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
 import { CardArt } from "@/components/CardArt";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { StyleBadge } from "@/components/StyleBadge";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, type GetPlayerOutput, savePlayerCard } from "@/lib/api.gen";
-import { initials } from "@/lib/format";
 import { tick } from "@/lib/haptics";
 import { useReduceMotion } from "@/lib/motion";
 import { CARD_LOOKS, cardLook, RATING_NAMES, ratingFrom } from "@/lib/playerCard";
@@ -150,17 +149,9 @@ export function PlayerCard({ player, onChanged }: PlayerCardProps) {
             </Pressable>
           </View>
 
-          <View className="absolute left-0 right-0 items-center" style={{ top: 38 }} pointerEvents="none">
-            {player.photoUrl ? (
-              <Image source={{ uri: player.photoUrl }} accessibilityLabel={`Photo of ${player.shownName}`} contentFit="cover" style={{ width: face, height: face, borderRadius: face / 2, borderWidth: 3, borderColor: look.light }} />
-            ) : (
-              <View style={{ width: face, height: face, borderRadius: face / 2, borderWidth: 3, borderColor: look.light, backgroundColor: "rgba(0,0,0,0.35)" }} className="items-center justify-center">
-                <Text allowFontScaling={false} className="font-display text-[84px] leading-[92px]" style={{ color: ON_CARD }}>
-                  {initials(player.shownName)}
-                </Text>
-              </View>
-            )}
-            <View className="mt-[-13px] flex-row gap-inline">
+          <View className="absolute left-0 right-0 items-center" style={{ top: 38, zIndex: 1 }} pointerEvents="box-none">
+            <PlayerPhoto playerId={id} name={player.shownName} photoUrl={player.photoUrl} size={face} ring={look.light} onChanged={onChanged} />
+            <View className="mt-[-13px] flex-row gap-inline" pointerEvents="none">
               {totals && totals.captain > 0 ? <Mark symbol={null} count={totals.captain} label="Captain" /> : null}
               {totals && totals.playerOfTheMatch > 0 ? <Mark symbol="trophy" count={totals.playerOfTheMatch} label="Player of the match" /> : null}
             </View>

@@ -9418,6 +9418,30 @@
               "additionalProperties": false
             }
           },
+          "lineupSeenBy": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "parents": {
+                    "type": "boolean"
+                  },
+                  "players": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "parents",
+                  "players"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "lineupLook": {
             "default": null,
             "anyOf": [
@@ -9761,6 +9785,7 @@
           "squadReplies",
           "squadAnswers",
           "lineups",
+          "lineupSeenBy",
           "lineupLook",
           "kitLook",
           "times",
@@ -12965,6 +12990,21 @@
           "warmUpDone": {
             "type": "boolean"
           },
+          "warmUpPlan": {
+            "default": "",
+            "type": "string"
+          },
+          "lastWarmUpPlan": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "age": {
             "anyOf": [
               {
@@ -13061,6 +13101,8 @@
           "headers",
           "warmUp",
           "warmUpDone",
+          "warmUpPlan",
+          "lastWarmUpPlan",
           "age",
           "limitWords",
           "limitFrom",
@@ -19076,6 +19118,60 @@
       }
     },
     {
+      "name": "savePlayerPhoto",
+      "method": "POST",
+      "path": "/api/public/player-photo",
+      "file": "src/routes/api/public/player-photo.ts",
+      "summary": "Changes a player's photo or takes it away; the team's staff and the player's own family",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "photoBase64": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "playerId",
+          "photoBase64"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "photoUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "savePlayStyle",
       "method": "POST",
       "path": "/api/public/play-styles",
@@ -19919,6 +20015,10 @@
           },
           "warmUpDone": {
             "type": "boolean"
+          },
+          "warmUpPlan": {
+            "type": "string",
+            "maxLength": 1000
           }
         },
         "required": [
@@ -19962,6 +20062,21 @@
           },
           "warmUpDone": {
             "type": "boolean"
+          },
+          "warmUpPlan": {
+            "default": "",
+            "type": "string"
+          },
+          "lastWarmUpPlan": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "age": {
             "anyOf": [
@@ -20059,6 +20174,8 @@
           "headers",
           "warmUp",
           "warmUpDone",
+          "warmUpPlan",
+          "lastWarmUpPlan",
           "age",
           "limitWords",
           "limitFrom",
@@ -21008,6 +21125,49 @@
       }
     },
     {
+      "name": "shareLineup",
+      "method": "POST",
+      "path": "/api/public/lineup-sharing",
+      "file": "src/routes/api/public/lineup-sharing.ts",
+      "summary": "Shows one match's line-up to its players and parents, or keeps it to the staff, whatever the team's settings say; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "shared": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "eventId",
+          "shared"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "parents": {
+            "type": "boolean"
+          },
+          "players": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "parents",
+          "players"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "splitTeam",
       "method": "POST",
       "path": "/api/public/team-split",
@@ -21278,10 +21438,10 @@
     "src/lib/academy/phone/club.ts": "sha256:46d66c23d950c7f6b3df7b4ee908df1bb41fe390f14448f80030cb6f277dc5da",
     "src/lib/academy/phone/development.ts": "sha256:760a1885185fabba6a6772094d6dee438e69c16ccc03376bbf3f856935194f79",
     "src/lib/academy/phone/index.server.ts": "sha256:889d99f948ecc2c028e755163e090571f63d69fe3f421a206125df5ab2539aff",
-    "src/lib/academy/phone/kit.ts": "sha256:c440414d96b4503b87edaa81005382e74556f9b32e2a8c7ee908d2c12365c435",
+    "src/lib/academy/phone/kit.ts": "sha256:86949c7620011e6807ada4b8b2692bd425b386c4adaa9b0cff86d2e736621784",
     "src/lib/academy/phone/scouting.ts": "sha256:bd47f03dccaca541a134debca0c0f5d67383583e7b6f50abb52a7dcd5e338791",
-    "src/lib/academy/phone/screen.ts": "sha256:228bcbeb3b2f73c7930217c071f8d3bb5882e9dc77856b7b4e8fb6453382e136",
-    "src/lib/academy/phone/squads.ts": "sha256:a4418191fe9df7a1910bce57f3ad189731a47252e62f985a9419fa46bd65e91f",
+    "src/lib/academy/phone/screen.ts": "sha256:4d6a1b256f51507edd8cf9d8b3188b3e73c24e8b88249d646fc44d1df836043d",
+    "src/lib/academy/phone/squads.ts": "sha256:1d15c5b260c8583a1460c5c036dd3136fa3e36e665f7df4ab9a62d592a6fdc10",
     "src/lib/academy/playDown.ts": "sha256:2701c5b6bb1267f64b1b82766c16dafa0c09c9adc52c01e636d287d91454d933",
     "src/lib/academy/rules.ts": "sha256:4902a0828a8e6a06713f59a6680c7793ece68cc382c6e62d0e362ed7ae84ad43",
     "src/lib/academy/scouting.ts": "sha256:f5eb52c1b2ddcdbd9113e5b821361c5ca081eafc028a8f8a6b117818b2736a9d",
@@ -21293,7 +21453,7 @@
     "src/lib/api-schemas/family.ts": "sha256:538baddca45a0b418110661f5e50da4eed14ade0957d42254cca3f0efb3bae81",
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
     "src/lib/api-schemas/phone.ts": "sha256:303491d023e83a8a89417decaaa0d1f610b9c7ff22bf6e719a7acc060942d146",
-    "src/lib/api-schemas/session-care.ts": "sha256:6b254c4a374b34d2afb654d2256551cc00c1baa57ee05904b901d1b7040b3cad",
+    "src/lib/api-schemas/session-care.ts": "sha256:3bebb05145b5a5629ef71eceec52867c1f000deefd5570492bd32af0e4834321",
     "src/lib/drill-board-schema.ts": "sha256:e975b177c880006760a5276c706072da1c52547ecfebd5ed166c29246b6cbba5",
     "src/lib/drill-board.ts": "sha256:ad102d0d8d8874dfee30e1c9ad1967561131894a294e7c86fca4fb7e647355ff",
     "src/lib/drill-starters.ts": "sha256:1891131b7128abbfb5e1deaf5df1d53e8b7ddd16049400f0d4b1d25459aa12c1",
@@ -21301,15 +21461,15 @@
     "src/lib/event-alerts.ts": "sha256:179e96af65bdb823b38b7340b9026be5c9fe9b4210e5701d54a7260f1e6656d5",
     "src/lib/every-row.ts": "sha256:44db5c2a5c4189097c81a8c3752915e894380196d42d3938ea60aae0c912fd74",
     "src/lib/family-children.ts": "sha256:e87019792a17659659da2b6cdc9b8e9059d4182ba26991a5fed5612445d8fd7c",
-    "src/lib/invitations.ts": "sha256:fed1f0065afe81fd0ef4a5f6a2ccbcf7f1a4357337201f791e2d526f81e36493",
-    "src/lib/joining.ts": "sha256:a271e824c26a59f3ebebac949b0a633c63e4d7aaabc8489b14002e56e6cd331d",
+    "src/lib/invitations.ts": "sha256:bcecfe7358703e3f00f8b9a30ac7ec5f88f4993f328157770b14f151550123fd",
+    "src/lib/joining.ts": "sha256:e91b572bacb3767031580efbadf3f8c10b44597bb14726a161104b6554261097",
     "src/lib/media-phone.server.ts": "sha256:06c6dd562b03114c12647389803b95a4ca188dbb7877ff03539c50a4b730d805",
     "src/lib/media.ts": "sha256:3fbb018d2651e0d26a43f1cdd1d4d086e0923ded9bb61369e8cec6b9409dfe8d",
     "src/lib/nations.ts": "sha256:20b14d28e3cf58eebd6a5015dfb8145e465178c44748a37574df3609d281efc6",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
-    "src/lib/phone-data.server.ts": "sha256:a0f61ccbeb22c57ac89291972885f412b3c2b1a8a4a49f6cfcf83fd13611b9ed",
-    "src/lib/phone-match.server.ts": "sha256:349cf8f1950584ee80e8fd1611fcb6dc38bac6214d6f321fb3b4ad50298fd648",
-    "src/lib/phone-rules.ts": "sha256:384869dc93b87f4f5e9d1c0662ee84431ea235e89ac8119431cfdc6cc15a95c0",
+    "src/lib/phone-data.server.ts": "sha256:173478641d69d042ec00ed2a170a4101f5b334a1627b32540caffa80c78e01d1",
+    "src/lib/phone-match.server.ts": "sha256:d8eb7d76fe43ce6c18d4f7f26e518e3e79a16ee0f5426860fd90af7151e3c9cd",
+    "src/lib/phone-rules.ts": "sha256:8f58712ab3cf5d53af38e3a06ca1f2eb895c196c118e8512d4ef5757d9daaf54",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
     "src/lib/privacy-policy.ts": "sha256:1da76ab398b3397959fbe04532f87f056d494de309b58c784c95f89a3f6768f3",
@@ -21343,10 +21503,11 @@
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/family.ts": "sha256:1b356096b0f5d9439e981336f77a9be473c0ae619190e308988212985aa2f9fb",
     "src/routes/api/public/fixtures-past.ts": "sha256:742798f74e995e03a1791cd512e180b68ed0a3bcb9d5ae1ec2bdfaee07983da2",
-    "src/routes/api/public/fixtures.$id.ts": "sha256:e94b0b618aa3709c5922fc5b43006c0414afad233877bea1985942575052ed3b",
+    "src/routes/api/public/fixtures.$id.ts": "sha256:1872ddeff51e82b0abed1217a7f6777f04d92363f29e6945892b3ce289e4a465",
     "src/routes/api/public/fixtures.ts": "sha256:baa466848deb0fa157a98e39300c67557d63288df06f4c0631cfcf5c0e015e02",
     "src/routes/api/public/invite.ts": "sha256:078eff43d904b0b8d3c9bcbbf96775f0b5b0332943d08ad6e3bd3094f3a6ed46",
     "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",
+    "src/routes/api/public/lineup-sharing.ts": "sha256:72ddef91b3bef754df51271b1ff9e1d6fd9783e00d1f6dcce4db86ca6ec15208",
     "src/routes/api/public/links.ts": "sha256:d4b7e38674e03d44ae381958db9ba8ba660bedc0b0feb3caa9e2cec8cbd31419",
     "src/routes/api/public/match-report.ts": "sha256:c5b76e3a26f0103ea4695e86bb6ba477dd54b15f38ae4f54c70697c5f4879db4",
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
@@ -21357,13 +21518,14 @@
     "src/routes/api/public/play-styles.ts": "sha256:3c4a0dd273a719c9056333289fd2faec8bceec92be9047078eab591185b5d38b",
     "src/routes/api/public/player-card.ts": "sha256:9e24166e163725ea5f827cade7066de23c0cbd5779e918733b965c8b138f2e30",
     "src/routes/api/public/player-development.ts": "sha256:099ed30e988579347fb8c76e315699aefff4773e394555d026b55c5a1f05d3c2",
+    "src/routes/api/public/player-photo.ts": "sha256:844e90ea25c1335b882597d0d37feb20cd622a4c8a28269ab1af2682935c147f",
     "src/routes/api/public/player-play-styles.ts": "sha256:9f60207ee9eaa013a82169eb36c052da1eee33053512af1b5e88c2f48f7c7522",
-    "src/routes/api/public/players.$id.ts": "sha256:089a451486392ee27a2d7005838d471f7ff1554f034f0fcc976d61f78456b065",
+    "src/routes/api/public/players.$id.ts": "sha256:fc8b70da624ef18fb1a4fb88377eea981fce6aa5297d1320f57746cc8d453948",
     "src/routes/api/public/players.ts": "sha256:314b885453a4d28fef8c1318708d11c5aee044a96c2a2d3db1672435cca84fbe",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
-    "src/routes/api/public/profile.ts": "sha256:c3a0bbcf56ea71f54b9023326bfca4be340c0ed8dbb6f5adb300019748c296ab",
-    "src/routes/api/public/selection.ts": "sha256:3aee776c65acae665f8147c7b8e2862b4c99794e03b664117464ca824a8fd594",
-    "src/routes/api/public/session-care.ts": "sha256:88c29f669007258fcdd363996c405249bb4a47736428fc4daa9212587bf3669f",
+    "src/routes/api/public/profile.ts": "sha256:a30f7e1524f4bacc0d580b37395edc949c51fb4b5c9cc3489660dc5759c9193e",
+    "src/routes/api/public/selection.ts": "sha256:f18d0d2c9b4d0a974504f605ff878a1a31a885044134bc42f833743c3c0e926f",
+    "src/routes/api/public/session-care.ts": "sha256:ff6ad5b51ea53cb96233b7e6645b2c41ddc7517d6d6f488004bbf12bdb550d50",
     "src/routes/api/public/session-plan.ts": "sha256:98e15a2151f30f02be98c9695b0405c30f0b68355a0aa1e4cad229414c746872",
     "src/routes/api/public/squad.ts": "sha256:0b4bdd36772feead335bfcf40421e3f8260053941c28aede0dea44b1c2c70f9f",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
@@ -21379,6 +21541,6 @@
     "src/routes/api/public/weather.ts": "sha256:11e4abaf0402311fd396d610799abfe94c49c663e6d2989774f8623ad3e42902",
     "src/types/playerAttributes.ts": "sha256:eaaec205226b88f79e7d99b2b79c38bf946cae8464d391885dada3c5f6f03b45",
     "src/utils/formationUtils.ts": "sha256:f1f56bba40bd124bcb3d0dc3df3d40f2b20f6e08bf6ac40f88e56e99bc253755",
-    "src/utils/nameUtils.ts": "sha256:407d0ea0d068a38fb4d254e39304eac59c8832c62af009f7ef163a7d21cad0e3"
+    "src/utils/nameUtils.ts": "sha256:68b697a42e63fde06b02b4b51efbba11fb2ac73470fccfcd6bcbed4ebacc8b25"
   }
 }

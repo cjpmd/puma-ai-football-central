@@ -1,5 +1,5 @@
 import { pressable } from '@/lib/pressable';
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import React, { useState } from 'react';
 import { MatchEvent } from '@/types/matchEvent';
 import { Circle, HandHeart, Shield, Square } from 'lucide-react';
@@ -152,7 +152,7 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
                 {/* Tooltip */}
                 <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block z-10">
                   <div className="bg-popover text-popover-foreground text-xs rounded px-2 py-1 shadow-lg whitespace-nowrap border">
-                    <div className="font-semibold">{shownName({ ...event.players, id: event.player_id })}</div>
+                    <div className="font-semibold">{pickedName({ ...event.players, id: event.player_id })}</div>
                     <div className="text-muted-foreground">
                       {event.event_type.replace('_', ' ')} - {event.minute}'
                     </div>
@@ -189,7 +189,7 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
               <div className="flex items-center gap-1">
                 {getEventIcon(event.event_type)}
               </div>
-              <span className="font-medium">{shownName({ ...event.players, id: event.player_id })}</span>
+              <span className="font-medium">{pickedName({ ...event.players, id: event.player_id })}</span>
               <span className="text-muted-foreground capitalize">
                 {event.event_type.replace('_', ' ')}
               </span>
@@ -204,7 +204,7 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Event?</AlertDialogTitle>
             <AlertDialogDescription>
-              Delete {eventToDelete?.event_type.replace('_', ' ')} for {shownName({ ...eventToDelete?.players, id: eventToDelete?.player_id })} at {eventToDelete?.minute}'?
+              Delete {eventToDelete?.event_type.replace('_', ' ')} for {pickedName({ ...eventToDelete?.players, id: eventToDelete?.player_id })} at {eventToDelete?.minute}'?
               This will recalculate player statistics.
             </AlertDialogDescription>
           </AlertDialogHeader>

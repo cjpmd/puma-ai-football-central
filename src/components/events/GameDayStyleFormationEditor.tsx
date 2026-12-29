@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   DndContext, 
@@ -740,7 +740,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                       : 'bg-white/8 border-white/15 text-white/85'
                 }`}
               >
-                <span className="font-medium">{shownName(player)}</span>
+                <span className="font-medium">{pickedName(player)}</span>
                 <span className="text-white/55">{minutes}'</span>
               </div>
             ))}

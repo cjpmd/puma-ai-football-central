@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { wholeName } from '@/lib/playerNames';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -82,13 +82,13 @@ export const ChildSummaryCard: React.FC<ChildSummaryCardProps> = ({ child }) => 
       <CardHeader className="pb-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <Avatar className="h-16 w-16 flex-shrink-0">
-            <AvatarImage src={child.photo} alt={shownName(child)} />
+            <AvatarImage src={child.photo} alt={wholeName(child)} />
             <AvatarFallback className="text-lg font-semibold">
               {child.name.split(' ').map(n => n[0]).join('')}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 w-full sm:w-auto">
-            <CardTitle className="text-xl sm:text-2xl">{shownName(child)}</CardTitle>
+            <CardTitle className="text-xl sm:text-2xl">{wholeName(child)}</CardTitle>
             <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-1 text-sm sm:text-base text-muted-foreground">
               <span>Age {child.age}</span>
               {child.squadNumber && <span>#{child.squadNumber}</span>}

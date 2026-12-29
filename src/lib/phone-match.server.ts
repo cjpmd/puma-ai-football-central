@@ -48,7 +48,7 @@ export async function loadMatch(supabase: Db, userId: string, eventId: string) {
       .order("period_number"),
     squadFor(supabase, event.team_id, eventId).then((squad) => supabase.from("players").select("id, name, squad_number, team_id").in("id", squad.all)),
     supabase.from("match_events").select("id, player_id, event_type, minute, period_number, notes, created_at").eq("event_id", eventId).order("created_at"),
-    playerNames(supabase, [event.team_id]),
+    playerNames(supabase, [event.team_id], "picking"),
   ]);
   if (selections.error) throw selections.error;
   if (squad.error) throw squad.error;

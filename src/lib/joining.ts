@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
-import { formatPlayerName, nameDisplayOf } from "@/utils/nameUtils";
+import { formatPlayerName } from "@/utils/nameUtils";
 
 /**
  * Starting a team and joining one, for the website and the phone app alike. Everything runs as the signed-in person;
@@ -62,19 +62,6 @@ export class JoinError extends Error {
 export const tidyCode = (code: string): string =>
   code.replace(/\s/g, "").toUpperCase();
 
-const shownFor = async (
-  db: Db,
-  teamId: string,
-  name: string,
-): Promise<string> => {
-  const team = await db
-    .from("teams")
-    .select("name_display_option")
-    .eq("id", teamId)
-    .maybeSingle();
-  return formatPlayerName(name, nameDisplayOf(team.data?.name_display_option));
-};
-
 /** What this code opens, or null when it opens nothing. */
 export async function findCode(
   db: Db,
@@ -111,7 +98,7 @@ export async function findCode(
     teamId: found.team_id,
     teamName: found.team_name,
     clubName: null,
-    playerName: await shownFor(db, found.team_id, found.player_name),
+    playerName: formatPlayerName(found.player_name),
     expired: child?.is_expired ?? false,
   };
 }
@@ -135,11 +122,8 @@ export async function joinWithCode(
   }
   const row = done.data[0];
   if (!row) throw new Error("Nothing came back from joining");
-  // The name is a courtesy: failing to read it never undoes the join.
   const playerName = row.player_name
-    ? await shownFor(db, row.team_id, row.player_name).catch(() =>
-        formatPlayerName(row.player_name),
-      )
+    ? formatPlayerName(row.player_name)
     : null;
   return {
     teamId: row.team_id,

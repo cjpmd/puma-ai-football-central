@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import React from 'react';
 import { useDroppable, useDraggable } from '@dnd-kit/core';
 import { FPLPlayerToken } from './FPLPlayerToken';
@@ -45,7 +45,7 @@ const DraggableSubstitutePlayer: React.FC<{
       {...attributes}
     >
       <FPLPlayerToken
-        name={shownName(player)}
+        name={pickedName(player)}
         squadNumber={player.squadNumber}
         positionGroup={positionGroup}
         isCaptain={isCaptain}

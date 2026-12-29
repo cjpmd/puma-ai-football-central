@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod/v4';
 import type { Database } from '@/integrations/supabase/types';
 import { apiError } from '@/lib/api-route';
-import { nameDisplayOf, squadNames } from '@/utils/nameUtils';
+import { DEFAULT_NAME_DISPLAY, squadNames } from '@/utils/nameUtils';
 import { careDb } from '../db/care';
 import { coreDb, type Academy, type AcademyPlayer } from '../db/core';
 import { growingDb } from '../db/growing';
@@ -23,7 +23,7 @@ export interface Phone {
   access: AcademyAccess;
   areas: Area[];
   db: Omit<ReturnType<typeof coreDb>, 'loadPlayers'> & ReturnType<typeof careDb> & ReturnType<typeof growingDb> & ReturnType<typeof scoutingDb> & ReturnType<typeof squadsDb>;
-  /** The players this person works with, named the way their team chose. */
+  /** The players this person works with, by first name. */
   players: () => Promise<Named[]>;
   myName: () => Promise<string>;
 }
@@ -50,7 +50,7 @@ export function named(players: AcademyPlayer[]): Named[] {
   const shown = new Map<string, string>();
   for (const team of new Set(players.map((player) => player.team_id))) {
     const squad = players.filter((player) => player.team_id === team);
-    for (const [id, name] of squadNames(squad, nameDisplayOf(squad[0]!.nameDisplay))) shown.set(id, name);
+    for (const [id, name] of squadNames(squad, DEFAULT_NAME_DISPLAY)) shown.set(id, name);
   }
   return players.map((player) => ({ ...player, shown: shown.get(player.id)! }));
 }
