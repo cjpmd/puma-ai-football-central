@@ -201,3 +201,18 @@ describe("what a coach's hand does", () => {
     expect(flatThingAt(area.board, { x: 22, y: 10 }, 0.8)).toBe(area.id);
   });
 });
+
+describe("going to a move", () => {
+  it("lands in that move, not at the end of the one before", async () => {
+    const { STARTER_DRILLS } = await import("@/lib/drill-starters");
+    const { spotsAt } = await import("@/lib/drill-board");
+    for (const drill of STARTER_DRILLS) {
+      const board = drill.board();
+      let start = 0;
+      board.steps.forEach((step, index) => {
+        expect(spotsAt(board, start).step, `${drill.name}, move ${index + 1}`).toBe(index);
+        start += step.seconds;
+      });
+    }
+  });
+});

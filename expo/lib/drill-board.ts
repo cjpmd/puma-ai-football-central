@@ -163,7 +163,8 @@ export const playingTime = (board: DrillBoard) => board.steps.reduce((sum, step)
 export function spotsAt(board: DrillBoard, seconds: number): { spots: Spots; step: number } {
   let left = seconds;
   for (const [index, step] of board.steps.entries()) {
-    if (left < step.seconds) return { spots: spotsDuring(board, index, Math.max(0, left / step.seconds)), step: index };
+    // Adding up tenths of a second leaves a hair's breadth, which mustn't count as still being in the move before.
+    if (left < step.seconds - 1e-6) return { spots: spotsDuring(board, index, Math.max(0, left / step.seconds)), step: index };
     left -= step.seconds;
   }
   return { spots: spotsAfter(board, board.steps.length), step: Math.max(0, board.steps.length - 1) };
