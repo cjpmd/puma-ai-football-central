@@ -64,10 +64,14 @@ test("a coach draws a drill, saves it, and finds every part of it again", async 
 test("another coach opens it as a copy, and the first one is untouched", async ({ browser }) => {
   const { page, problems, context } = await as(browser, "manager", DESK);
   await page.goto(`/drill-builder?drill=${kept.get("drill")}`);
-  await expect(page.getByLabel("Drill name")).toHaveValue("E2E Give and go again (copy)");
+  // Their own version needs its own name.
+  await expect(page.getByLabel("Drill name")).toHaveValue("E2E Give and go again");
+  await page.getByRole("button", { name: "Save my copy" }).click();
+  await expect(page.locator("#drill-name-help")).toContainText("already in the library");
+  await page.getByLabel("Drill name").fill("E2E Give and go, my way");
   await page.getByRole("button", { name: "Save my copy" }).click();
   await expect(page).toHaveURL(/training\?view=drills/);
-  expect((await saved("E2E Give and go again (copy)")).length).toBeGreaterThan(0);
+  expect((await saved("E2E Give and go, my way")).length).toBeGreaterThan(0);
   expect((await saved("E2E Give and go again"))[0].id).toBe(kept.get("drill"));
   expect((await direct("manager", `drills?id=eq.${kept.get("drill")}`, { method: "PATCH", body: { name: "taken over" } })).body, "the database refuses it too").toEqual([]);
   expect(problems).toEqual([]);
@@ -78,7 +82,10 @@ test("a ready-made drill is made their own, on a phone", async ({ browser }) => 
   const { page, problems, context } = await as(browser, "coach", PHONE);
   await page.goto("/drill-builder");
   await page.locator("main button, button").filter({ hasText: /min/ }).first().click();
+  // The drawing has the whole screen; saving under the ready-made drill's name opens the words, to give it another.
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByLabel("Drill name")).not.toHaveValue("");
+  await expect(page.locator("#drill-name-help")).toContainText("already in the library");
   await page.getByLabel("Drill name").fill("E2E Starter");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page).toHaveURL(/training\?view=drills/);
