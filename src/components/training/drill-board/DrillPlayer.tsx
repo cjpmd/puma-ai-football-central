@@ -60,21 +60,29 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
     lines,
     say ?? silent,
     ({ move }) => {
-      // The camera keeps walking while the picture waits for the voice.
-      const from = move < 0 ? 0 : (starts[move] ?? length);
-      hold.current = move < 0 ? 0 : (starts[move + 1] ?? length);
-      seek(from);
+      const from = starts[move];
+      if (from !== undefined) {
+        // A move plays as it is described, and waits at its end for the voice.
+        hold.current = starts[move + 1] ?? length;
+        seek(from);
+      } else if (movesAllowed()) {
+        // The set-up and the coaching points aren't about one move, so the whole drill keeps going round.
+        hold.current = null;
+      } else {
+        hold.current = move < 0 ? 0 : length;
+        seek(hold.current);
+      }
       setPlaying(true);
     },
     () => {
       hold.current = null;
-      setPlaying(false);
+      setPlaying(movesAllowed());
     },
   );
   const reading = line !== null;
   // On to the next line once this one has been said and its move has played.
   useEffect(() => {
-    if (reading && said && time >= (hold.current ?? 0) - 0.01) next();
+    if (reading && said && (hold.current === null || time >= hold.current - 0.01)) next();
   }, [reading, said, time, next, hold]);
   const quiet = () => {
     hold.current = null;
@@ -83,7 +91,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   const read = () => {
     if (reading) {
       quiet();
-      setPlaying(false);
+      setPlaying(movesAllowed());
       return;
     }
     if (!leaning && movesAllowed()) lean(true);
@@ -91,8 +99,8 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   };
 
   const { spots, step } = useMemo(() => (length > 0 ? spotsAt(board, time) : { spots: spotsAfter(board, 0), step: 0 }), [board, time, length]);
-  const showing = line ? Math.max(0, Math.min(board.steps.length - 1, line.move)) : step;
-  const paths = useMemo(() => (line && (line.move < 0 || line.move >= board.steps.length) ? [] : pathsOf(board, showing)), [board, showing, line]);
+  const showing = line && board.steps[line.move] ? line.move : step;
+  const paths = useMemo(() => pathsOf(board, showing), [board, showing]);
   const { x, y, w, h } = camera.box;
   // The picture keeps one shape whichever way it is seen from, so nothing below it moves.
   const shape = useMemo(() => {
