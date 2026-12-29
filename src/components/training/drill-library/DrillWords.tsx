@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { type DrillBoard, factsOf } from '@/lib/drill-board';
+import type { DrillTalk } from '@/lib/drill-voice';
 
 export interface DrillText {
   description: string | null;
@@ -15,6 +16,9 @@ export interface DrillText {
   equipment: string[] | null;
   board: DrillBoard | null;
 }
+
+/** What is read out about a drill, besides its moves. */
+export const talkOf = (drill: Pick<DrillText, 'description' | 'practice_design' | 'coach_tips'>): DrillTalk => ({ about: drill.description, setUp: drill.practice_design, points: drill.coach_tips });
 
 const LEVELS: Record<string, string> = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 

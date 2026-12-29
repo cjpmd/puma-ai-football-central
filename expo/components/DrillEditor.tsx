@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { addStep, type BoardItem, canMove, clearMove, COLOURS, distance, type DrillBoard, equipmentOf, GOALS, MAX_ITEMS, MAX_STEPS, newId, nextNumber, pathsOf, playingTime, put, removeItem, resize, spotsAfter, spotsAt, TEAM_NAMES, tokenSize, type Vec } from "@/lib/drill-board";
 import { addThing, dragTo, finishLine, flatThingAt, GEAR, half, type Held, hintFor, nameOf, nearest, PITCHES, REPEATS, startLine, type Tool } from "@/lib/drill-edit";
-import { type Camera, cameraFor, drawingOrder, itemMarks, type Look, pathMarks, pitchMarks } from "@/lib/drill-scene";
+import { type Camera, cameraFor, drawingOrder, itemMarks, type Look, ON_END, pathMarks, pitchMarks } from "@/lib/drill-scene";
 import { tick } from "@/lib/haptics";
 import { readableOn } from "@/lib/shirt";
 import { symbolProps } from "@/lib/symbols";
@@ -98,7 +98,7 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
   const stage = Math.min(chosenStage, board.steps.length);
   const length = playingTime(board);
   const turned = room.h > 0 && Math.min(room.w / pitch.h, room.h / pitch.w) > Math.min(room.w / pitch.w, room.h / pitch.h) * 1.05;
-  const camera = useMemo(() => cameraFor(look, leaning ? 1 : 0, turned), [look, leaning, turned]);
+  const camera = useMemo(() => cameraFor(look, leaning ? 1 : 0, turned ? ON_END : 0), [look, leaning, turned]);
   const grass = useMemo(() => pitchMarks(look, camera), [look, camera]);
   const moment = playing ? spotsAt(board, time) : null;
   const spots = moment?.spots ?? spotsAfter(board, stage);
@@ -279,7 +279,7 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
               : null}
             <Marks marks={pathMarks(board, camera, paths)} />
             {ring ? <Circle cx={ring.x} cy={ring.y} r={size * (item?.kind === "ball" ? 0.34 : item?.kind === "goal" ? 0.9 : 0.62) * ring.scale} fill="#ffffff" fillOpacity={0.16} stroke="#ffffff" strokeWidth={size * 0.05} /> : null}
-            {drawingOrder(board, spots, turned).map((one) => {
+            {drawingOrder(board, spots, camera.spin).map((one) => {
               const spot = spots[one.id];
               if (!spot) return null;
               return canMove(one) ? <Mover key={one.id} board={look} camera={camera} item={one} x={spot.x} y={spot.y} /> : <Fixed key={one.id} look={look} camera={camera} item={one} />;

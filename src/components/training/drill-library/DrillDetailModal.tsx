@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { drillVideoUrl } from '@/lib/drill-video';
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DrillPlayer } from '@/components/training/drill-board/DrillPlayer';
 import { useNavigate } from '@/lib/router-compat';
 import { DrillTagPill } from './DrillTagPill';
-import { DrillWords } from './DrillWords';
+import { DrillWords, talkOf } from './DrillWords';
 import type { DrillWithRelations } from './types';
 
 interface DrillDetailModalProps {
@@ -29,6 +30,8 @@ export function DrillDetailModal({ drill, open, onOpenChange, canBuild = false }
     queryFn: () => drillVideoUrl(supabase, media!.file_url),
   });
 
+  const talk = useMemo(() => (drill ? talkOf(drill) : undefined), [drill]);
+
   if (!drill) return null;
 
   return (
@@ -46,7 +49,7 @@ export function DrillDetailModal({ drill, open, onOpenChange, canBuild = false }
         </DialogHeader>
 
         <div className="space-y-5 pt-2">
-          {drill.board ? <DrillPlayer key={drill.id} board={drill.board} autoPlay /> : null}
+          {drill.board ? <DrillPlayer key={drill.id} board={drill.board} autoPlay talk={talk} /> : null}
           {media && !videoError && (
             <div className="rounded-lg overflow-hidden bg-black/40 aspect-video flex items-center justify-center">
               {videoLoading || !videoUrl ? (

@@ -167,6 +167,17 @@ const BRING: Record<string, string[]> = {
   "End-zone game, 5 v 5": ["8 cones: 4 for the corners, 4 for the end zones", "Spare balls"],
   "Keeper: set, save, throw": ["Spare balls for the server"],
   "Short corner": ["Spare balls at the corner"],
+  "Give-and-go lane": ["A ball for each pair"],
+  "Break out and finish": ["4 cones for the corners", "Spare balls by the square"],
+  "Free player in the middle, 4 v 4 + 3": ["4 cones for the corners", "Spare balls at both ends"],
+  "Low cross, three runs": ["Spare balls for the passer"],
+  "Lay it off, 4 v 4 with target players": ["4 cones for the corners", "Spare balls in both goals"],
+  "Attack the box with outside help": ["6 cones: 4 for the corners, 2 for the line", "Spare balls at the start"],
+  "Waves, end to end": ["6 cones: 4 for the corners, 2 for halfway", "Spare balls in both goals"],
+  "Winner stays on": ["4 cones for the corners", "Spare balls beside each goal"],
+  "Keeper starts the counter": ["4 cones for the corners", "Spare balls for the server"],
+  "Throw-in: lose your marker": ["Spare balls on the touchline"],
+  "Wide free kick: down the side": ["Spare balls at the free kick"],
 };
 
 const drill = (name: string, topic: StarterDrill["topic"], ages: [number, number], formats: Format[], minutes: number, sketch: Sketch | (() => DrillBoard), [description, practice_design, how_to_play, coach_tips, variations]: Words): StarterDrill => ({
@@ -239,6 +250,19 @@ export const STARTER_DRILLS: StarterDrill[] = [
       ["Two touches at most, then finish.", "o1>25.5,6.6 k1>23,7.8"],
     ],
   }, ["Raises the pulse and ends with a shot.", "A ladder, a server with the balls, and a goal with a keeper. No ladder? Use eight flat cones.", "Go through the ladder, run on to the pass and finish.\nThe shooter becomes the server, and the server joins the line.\nSwap sides halfway.", ["Light and quick through the ladder, with arms working.", "First touch out of your feet, towards goal.", "Pick your corner, then watch the ball."], ["Easier: no keeper.", "Harder: finish first time.", "Competitive: two lines race to the same ball."]]),
+
+  drill("Give-and-go lane", "Warm-up", [9, 99], ["5-a-side", "7-a-side", "9-a-side", "11-a-side"], 8, {
+    size: [28, 14], a: "1:2.5,4 2:2.5,11", balls: "a1", gear: ["mannequin 10,5", "mannequin 17,9.5", "cone blue 1,4", "cone blue 1,11", "cone blue 27,4", "cone blue 27,11"],
+    steps: [
+      ["1 dribbles at the first mannequin while 2 keeps level.", "a1>6.5,4.5 a2>7.5,10.5"],
+      ["Give it to 2...", "o1>a2"],
+      ["...and go round the back to get it again.", "a1>13.5,4.6~-1.6 o1>a1 a2>11,11"],
+      ["Now 2 gives and goes. First, 1 plays it over.", "o1>a2 a2>13,10"],
+      ["Quick pass inside, and 2 runs round the outside.", "a1>17,4 o1>a1 a2>15.5,12.6"],
+      ["Return it into 2's run.", "a2>21,10.5 o1>a2 a1>21,4"],
+      ["Out over the line, and the next pair are already going.", "a1>25.5,4 a2>25.5,10.8"],
+    ],
+  }, ["Give-and-go passes at a jog, then at match speed.", "A 28 × 14 m lane with two mannequins. Pairs wait at one end with a ball. Set up two lanes for a full squad.", "Work up the lane as a pair, with a give-and-go round each mannequin.\nJog back down the outside and swap sides.\nTwo minutes gently, then build up to full speed.", ["Pass, then move straight away. Don't watch it.", "Return the ball in front of your partner.", "Go close to the mannequin, so a real defender couldn't turn."], ["Easier: two or three touches, and walk the first go.", "Harder: one touch for every return pass.", "Livelier: two lanes race, best of five."]]),
 
   /* ---------- 1 v 1 and 2 v 1 ---------- */
   drill("1 v 1 to two gates", "1 v 1 and 2 v 1", [7, 13], ["4-a-side", "5-a-side", "7-a-side"], 12, {
@@ -323,6 +347,30 @@ export const STARTER_DRILLS: StarterDrill[] = [
     ],
   }, ["Spotting where the space is and moving the ball there quickly.", "36 × 26 m with a small goal in each corner. 4 v 4, no keepers.", "Each team attacks the two goals at one end.\nIf one side is blocked, switch to the other.\nA goal straight after a switch counts double.", ["Check your shoulder before you receive.", "Two or three quick passes beat one slow one.", "Stay wide on the far side, even when the ball isn't there."], ["Easier: add a neutral who plays for the team with the ball.", "Harder: score within 10 seconds of a switch.", "For 5-a-side: 3 v 3 on 28 × 20 m."]]),
 
+  drill("Break out and finish", "Keeping the ball", [11, 99], ["7-a-side", "9-a-side", "11-a-side"], 16, {
+    size: [44, 26], a: "2:3,13 6:10,6 8:17,13 3:10,20 9:28,10", b: "4:8.5,11.5 5:12,15 6:31,13", k: "1:41,13", balls: "a2", gear: ["area orange 14x14 cones 3,6", "goal youth 180 43.5,13"],
+    steps: [
+      ["Keep it in the square, four against two.", "o1>a6 b4>8.8,9.2 b5>11.5,13"],
+      ["After four passes, the way out is open.", "o1>a8 b5>13.8,14.5"],
+      ["Out to the striker, and two players break with it.", "a9>27,9 o1>a9 a8>23,15 a6>20,4 b6>29.6,11.2"],
+      ["Set it back to a runner.", "a8>28,18 o1>a8 a6>30,6 b6>31,13.5"],
+      ["Drive at the last defender.", "a8>34,18.5 b6>32.8,15.6 a6>35,8"],
+      ["Slide it across to the free player.", "a6>38,9.5 o1>a6 k1>41,14.6"],
+      ["Tap it in, and start again in the square.", "o1>43.5,11 k1>41.2,13"],
+    ],
+  }, ["Keeping the ball under pressure, then breaking forward together at the right moment.", "44 × 26 m. A 14 m square at one end, with four against two. A striker and a defender wait outside it, and there's a goal with a keeper.", "Make four passes in the square, then find the striker.\nTwo of the four break out to join in: three against one.\nIf the two win the ball, they dribble out of the square for a point.\nSwap the defenders after three goes.", ["Know where the striker is before the fourth pass.", "Break as the ball travels, one each side.", "Striker: come off the defender, then set it softly."], ["Easier: three passes, or a bigger square.", "Harder: one of the two in the square chases back.", "Next step: six seconds to score once the ball leaves the square."]]),
+
+  drill("Free player in the middle, 4 v 4 + 3", "Keeping the ball", [13, 99], ["9-a-side", "11-a-side"], 18, {
+    size: [34, 28], a: "3:9,3 2:9,25 11:25,3 7:25,25", b: "4:12,10 6:12,18 8:22,10 10:22,18", n: "4:2,14 6:17,14 9:32,14", balls: "n4",
+    steps: [
+      ["Yellow 4 starts it, out to one side.", "o1>a3 b4>9.4,7.4 b6>11,14 b8>20.5,9"],
+      ["Yellow 6 slips into the gap behind the press.", "n6>15.5,10.8 o1>n6"],
+      ["Turn, and out to the far side.", "o1>a7 b10>23,16"],
+      ["Up to the far end. One point.", "o1>n9 b10>25,20.5 b8>25.5,11"],
+      ["Keep it, and come back the other way.", "a11>26,4 o1>a11 n6>17,14 b10>23,17"],
+    ],
+  }, ["Using a spare player between the lines to get from one end to the other.", "34 × 28 m. Blue play down the sides, red play inside. Three yellows play for whoever has the ball: one at each end and one in the middle.", "Move the ball from one end yellow to the other for a point.\nGo through the middle yellow on the way and it's worth two.\nIf red win it, the teams swap jobs straight away: red spread to the sides, blue come inside.", ["Middle player: look over your shoulder, then move where they can't see you.", "Stay wide, so the middle stays open.", "When it's lost, the nearest player presses at once."], ["Easier: make it wider, or give the middle player as many touches as they like.", "Harder: two touches, and one for the yellows.", "Next step: put a goal and keeper at each end."]]),
+
   /* ---------- finishing ---------- */
   drill("Shoot, turn, shoot again", "Finishing", [8, 13], ["5-a-side", "7-a-side", "9-a-side"], 10, {
     size: [24, 18], a: "1:7,9 2:11,15.5", k: "1:20.8,9", balls: "a1 a2", gear: ["goal youth 180 23.5,9"],
@@ -347,6 +395,37 @@ export const STARTER_DRILLS: StarterDrill[] = [
   }, ["Getting to the byline and finding the player arriving late.", "Half a pitch. A wide player, a passer, two runners, two defenders and a keeper. Scale it down for 9-a-side.", "Play the wide player in behind.\nOne runner attacks the near post, the other stops near the edge of the box.\nThe wide player pulls it back along the ground.\nSwap sides every five goes.", ["Wide player: look up before the last touch.", "Runners: go late and at different speeds.", "The second runner stops when the defenders keep going."], ["Easier: defenders walk, or start without them.", "Harder: a third defender tracks the late runner.", "Mix it up: play it across the six-yard box instead."]]),
 
   drill("3 v 2 to goal", "Finishing", [12, 99], ["9-a-side", "11-a-side"], 15, from("3 v 2 to goal"), ["Attacking quickly with an extra player.", "Half a pitch, three attackers, two defenders and a keeper. Groups wait at the halfway line.", "The three attack at speed and must finish within 10 seconds.\nNormal offside.\nIf the defenders win it, they pass into a target on halfway.", ["Run at a defender to pin them.", "Wide players: hold your width until the pass.", "Pass early enough for a first-time shot."], ["Easier: 3 v 1.", "Harder: a third defender chases back.", "Next step: the defenders counter-attack to goals on halfway."]]),
+
+  drill("Low cross, three runs", "Finishing", [11, 99], ["7-a-side", "9-a-side", "11-a-side"], 15, {
+    size: [50, 64], half: true, a: "2:16,52 7:26,58 9:27,36 10:24,25 11:28,12", b: "5:40,34", k: "1:47,32", balls: "a2", gear: ["goal full 180 50,32"],
+    steps: [
+      ["2 plays it down the side for 7.", "a7>36,59 o1>a7 a9>33,37"],
+      ["Three runs: near post, far post and the edge of the box.", "a7>43,56.5 a9>42.5,37 a11>42,21 a10>34,30 b5>42.5,32.6 k1>48.4,34.4"],
+      ["Low and hard across the goal. 9 lets it run.", "a11>45.5,26 o1>a11 b5>43,31"],
+      ["11 arrives on time and side-foots it in.", "o1>50,29.6 k1>48,32"],
+    ],
+  }, ["Filling the box with three different runs, and a low cross that reaches them.", "Half a pitch. A passer and a winger on one side, three runners in the middle, one defender and a keeper. Scale it down for smaller games.", "The winger crosses along the ground, first or second touch.\nOne runner goes near post, one far post, one stops at the edge of the box.\nSwap runs every go, and swap sides halfway.", ["Runners: wait, then sprint. Too early is worse than too late.", "Winger: look up before your last touch, then pick a gap, not a player.", "Everyone expects it to reach them."], ["Easier: no defender, or stop the ball before you shoot.", "Harder: a second defender, and one-touch finishes only.", "Mix it up: any goal from the edge of the box counts double."]]),
+
+  drill("Lay it off, 4 v 4 with target players", "Finishing", [11, 99], ["7-a-side", "9-a-side", "11-a-side"], 16, {
+    size: [36, 26], a: "6:9,8 8:12,18 7:19,5 10:20,20", b: "5:16,12 4:24,12 6:22.5,8 8:17,23", n: "1:28.5,9 2:7.5,14", k: "1:1.8,13 12:34.2,13", balls: "a6", gear: ["goal youth 0 0.5,13", "goal youth 180 35.5,13"],
+    steps: [
+      ["Move it until there's a way in to the target.", "o1>a8 b5>14.5,14.8 b4>25.5,14.5"],
+      ["In to the target, who has one touch.", "o1>n1 a7>22.5,4 a10>24,19"],
+      ["Set it for a runner, not back to the passer.", "a7>27.5,5 o1>a7 b6>25,8"],
+      ["Finish first time.", "o1>35.5,11 k12>34,13"],
+    ],
+  }, ["Playing into a target player and arriving for the lay-off.", "36 × 26 m with a goal and keeper at each end. 4 v 4, and a target player near each goal who can't be tackled.", "Each team attacks one goal.\nPlay in to your target, who sets the ball first time.\nA goal from a lay-off is worth two.\nChange the target players every three minutes.", ["Start your run as the ball goes in, not after the lay-off.", "Pass in firmly, to the foot nearer the goal.", "Arrive from the side, so you can see the ball and the goal."], ["Easier: the target has two touches.", "Harder: the passer can't be the one who shoots.", "Next step: a defender marks each target from behind."]]),
+
+  drill("Attack the box with outside help", "Finishing", [12, 99], ["9-a-side", "11-a-side"], 18, {
+    size: [40, 40], a: "6:8,20 10:18,13 9:28,22 11:20,29", b: "8:13,15 6:20,20 4:31,18 5:31,26", n: "2:26,2 3:26,38", k: "1:37.5,20", balls: "a6", gear: ["goal full 180 39.5,20", "line 24,40 24,0"],
+    steps: [
+      ["6 draws the first defender in.", "a6>10,22 b8>12.6,19"],
+      ["Out to the helper, who can't be tackled.", "o1>n3 a9>29,20.5 b5>30,29.5"],
+      ["Now attack the box: near, far and middle.", "a9>34,24 a10>28,11 a11>24,30 b4>34,19.2 b5>32,33 b6>27,21"],
+      ["A low cross, pulled back to the far side.", "a10>32,13 o1>a10 k1>37.8,18.8"],
+      ["Finish first time.", "o1>39.5,17 k1>37.8,18.3"],
+    ],
+  }, ["Making and using an extra player out wide to get shots in the box.", "40 × 40 m with one goal and a keeper. 4 v 4 inside, with a yellow helper on each side who plays for the attacking team. A dotted line shows where the final third starts.", "The attacking team builds up and tries to score.\nThe helpers have two touches and stay outside.\nIf the defenders win it, they score by dribbling over the end line opposite the goal.\nTwo-minute turns, then swap.", ["Pull them to one side, then attack from the other.", "Get at least two players in the box before the cross.", "Defenders: see the ball and your player at the same time."], ["Easier: a helper can come inside to make it 5 v 4.", "Harder: score within 10 seconds of crossing the dotted line.", "Next step: attackers have to react to a second ball as soon as the first is dead."]]),
 
   /* ---------- defending ---------- */
   drill("Guard the castle", "Defending", [5, 8], ["4-a-side", "5-a-side"], 8, {
@@ -441,6 +520,19 @@ export const STARTER_DRILLS: StarterDrill[] = [
     ],
   }, ["Pressing together on a signal, not one at a time.", "Half a pitch. A keeper, back four and midfielder try to play out against four pressers.", "The keeper starts.\nThe pressers wait, and go together when the ball is played to a full back.\nWin it and score within eight seconds.\nThe other team scores by reaching halfway under control.", ["The striker's run cuts the pitch in half.", "Winger: arrive as the ball arrives.", "Everyone else moves up, or there's a hole in the middle."], ["Easier: walk through the first few.", "Harder: add a second midfielder for the team building up.", "Other signals to try: a bad touch, or a slow back pass."]]),
 
+  drill("Waves, end to end", "Winning it back", [12, 99], ["9-a-side", "11-a-side"], 16, {
+    size: [50, 32], a: "7:16,7 9:17,16 11:16,25 4:7,11 5:7,21", b: "4:34,12 5:34,20 9:44,29", k: "1:2,16 12:48,16", balls: "a9", gear: ["goal youth 0 0.5,16", "goal youth 180 49.5,16", "line 25,32 25,0"],
+    steps: [
+      ["Blue break, three against two.", "a9>26,16 a7>28,6 a11>28,26 b4>35,13.5 b5>35.5,19"],
+      ["Draw a defender, then slide it wide.", "a11>37,26 o1>a11 b5>39.5,20 b4>38.5,15 a9>33,14 a7>37,6"],
+      ["Shoot early. This time the keeper has it.", "k12>48,17.5 o1>k12"],
+      ["Straight out to the fresh red, and it's on the other way.", "b9>36,30 o1>b9 b4>30,9.5 b5>31,20 a4>10,12 a5>11,21"],
+      ["Red have three, and only the two who were waiting can stop them.", "b9>22,26 b5>20,17 b4>21,7 a4>12.5,12 a5>14,22 a9>33,2 a7>38,2 a11>40,29.5"],
+      ["A quick finish, and the next blue wave goes.", "o1>b5 a5>15.5,20.5 b9>15,28 b4>14,6"],
+      ["Three seconds to breathe. Then blue again.", "o1>0.5,14.2 k1>2,16.5"],
+    ],
+  }, ["Attacking and defending at speed, and switching between them the moment the ball changes hands.", "50 × 32 m with a goal and keeper at each end. Blue start with three, red with two. More of each wait beside their own goal.", "Three attack two.\nWhen the ball is saved, won or goes out, the two defenders and one fresh teammate attack the other way.\nTwo waiting blues defend. The first three jog off round the outside.\nKeep going in waves for four minutes, then rest.", ["First look is forward.", "Attack in three lanes, so two can't cover you.", "Defenders: slow them down and wait for help."], ["Easier: start with 3 v 1.", "Harder: eight seconds for every attack, or one attacker chases back.", "For fewer players: 2 v 1 waves on 36 × 24 m."]]),
+
   /* ---------- small games ---------- */
   drill("3 v 3 with four goals", "Small games", [5, 9], ["4-a-side", "5-a-side"], 14, {
     size: [24, 18], a: "1:6,9 2:8,4 3:8,14", b: "1:13,9 2:15,5 3:15,13", balls: "a1", gear: ["goal small 0 0.5,4", "goal small 0 0.5,14", "goal small 180 23.5,4", "goal small 180 23.5,14"],
@@ -461,6 +553,16 @@ export const STARTER_DRILLS: StarterDrill[] = [
     ],
   }, ["Passing forward into space, and timing the run to meet it.", "40 × 26 m with a 6 m zone at each end. 5 v 5.", "Score by passing to a teammate running into the end zone.\nNobody can wait in there: arrive with the ball.\nAfter a point, the other team starts from their own zone.", ["Look for the furthest pass first.", "Run when the passer looks up.", "Weight the pass so they don't have to stop."], ["Easier: dribbling into the zone counts too.", "Harder: three touches at most.", "For 4-a-side: 3 v 3 on 28 × 20 m."]]),
 
+  drill("Winner stays on", "Small games", [8, 15], ["4-a-side", "5-a-side", "7-a-side", "9-a-side"], 14, {
+    size: [24, 20], a: "1:6,6 2:6,14", b: "1:15,8 2:17,14", n: "1:21.5,2 2:21.5,18", balls: "a1 22.8,4.5", gear: ["goal small 0 0.5,10", "goal small 180 23.5,10"],
+    steps: [
+      ["1 takes on the first defender.", "a1>11,6 b1>13.4,7 a2>12,15 b2>16,12.4"],
+      ["Pass, before the cover gets across.", "a2>17,16 o1>a2 b2>17.4,12.4"],
+      ["Goal! Blue stay on.", "o1>23.5,10"],
+      ["Red run off. Yellow come straight on with a new ball.", "b1>10.5,18.8 b2>15,18.8 n1>18.5,6 o2>n1 n2>19.5,13.5 a1>8,7 a2>8,13"],
+    ],
+  }, ["Fast 2 v 2 games where every goal matters.", "24 × 20 m with a small goal at each end. Teams of two. Waiting pairs stand beside the goal they'll defend, with spare balls.", "First goal wins and the winners stay on.\nThe next pair come on straight away with a new ball. No waiting.\nOne point for every game you win. After three in a row, take a rest and keep your points.", ["Be first to react when the new ball comes in.", "One goes at the defender, the other finds a space.", "Lost it? Win it back before you run back."], ["Easier: bigger goals, or a neutral who helps whoever has the ball.", "Harder: 30 seconds a game. If nobody scores, both pairs go off.", "For older players: 3 v 3 on 30 × 24 m."]]),
+
   /* ---------- keepers and set pieces ---------- */
   drill("Keeper: set, save, throw", "Keepers", [9, 99], ["5-a-side", "7-a-side", "9-a-side", "11-a-side"], 10, {
     size: [20, 16], a: "1:7,8 2:4,14", k: "1:16,8", balls: "a1", gear: ["goal youth 180 19.5,8", "cone yellow 16,4.5", "cone yellow 16,11.5"],
@@ -472,6 +574,18 @@ export const STARTER_DRILLS: StarterDrill[] = [
     ],
   }, ["The keeper's whole job in one go: move, set, save, start the attack.", "A goal, two cones to shuffle between, a server and a target player out wide.", "Shuffle to a cone and back, then face a shot from about 9 m.\nThrow or roll the ball to the target.\nSix goes, then rest or swap keepers.", ["Stop moving just before the shot.", "Hands behind the ball, body behind the hands.", "Step towards the target as you throw."], ["Easier: shots straight at the keeper, along the ground.", "Harder: a second shot straight after the first.", "Game-like: the target moves, and the keeper picks the moment."]]),
 
+  drill("Keeper starts the counter", "Keepers", [11, 99], ["7-a-side", "9-a-side", "11-a-side"], 14, {
+    size: [44, 28], a: "7:20,3 10:20,12", b: "4:30,9", n: "11:20,25", k: "1:3,14", balls: "n11", gear: ["goal youth 0 0.5,14", "goal small 180 43.5,6", "goal small 180 43.5,22"],
+    steps: [
+      ["The server lifts one in. The keeper comes and claims it.", "k1>6,15.5 o1>k1"],
+      ["Run to the edge of the area. Head up: who's free?", "k1>10,13 a7>26,3.5 a10>21,14.5 b4>29.5,8.5"],
+      ["Throw it low, in front of the runner.", "a7>32,4 o1>a7 b4>33.6,8.4 a10>27,16.5"],
+      ["Two against one, going forward fast.", "a7>35.5,4.6 a10>33,18 b4>34,8.6"],
+      ["Across to the free player.", "a10>37,20 o1>a10 b4>34,10"],
+      ["Into the open goal. How long did that take?", "o1>43.5,22"],
+    ],
+  }, ["A keeper's first pass after a catch, and turning a save into an attack.", "44 × 28 m. A goal and keeper at one end, two small goals at the other. A server out wide with the balls, two attackers and one defender.", "The server lifts a ball into the area and the keeper catches it.\nThe keeper throws or rolls it out within four seconds.\nThe two attackers have eight seconds to score.\nIf the defender wins it, they can shoot at the keeper.", ["Catch first, then look. Don't throw to where someone was.", "Step towards your target and follow through.", "Roll it if it's near, throw it if it's far."], ["Easier: serve it along the ground, and no defender.", "Harder: a second defender, or the keeper has only three seconds.", "With two keepers: they take turns, and count goals from their throws."]]),
+
   drill("Short corner", "Set pieces", [12, 99], ["9-a-side", "11-a-side"], 12, {
     size: [50, 64], half: true, a: "7:49,62.5 8:41,57 9:36,27 10:33,38 11:36,18", b: "2:42,50 4:43,35 5:43,25", k: "1:47.6,32", balls: "a7", gear: ["goal full 180 50,32"],
     steps: [
@@ -482,4 +596,25 @@ export const STARTER_DRILLS: StarterDrill[] = [
       ["First-time finish.", "o1>50,29.2"],
     ],
   }, ["A corner kept on the ground that creates a 2 v 1.", "Half a pitch, a corner taker, a helper, three runners, three defenders and a keeper.", "Play it short, then give it straight back.\nCarry it into the box and pull it back along the ground.\nIf nobody comes out to the short pass, drive straight in.", ["The helper comes short late, so defenders react late.", "Runners wait for the second pass before going.", "Keep one or two players back in case it breaks down."], ["Easier: walk it through without defenders.", "Harder: a fourth defender on the edge.", "Mix it up: have two routines and a signal for each."]]),
+
+  drill("Throw-in: lose your marker", "Set pieces", [8, 14], ["5-a-side", "7-a-side", "9-a-side"], 8, {
+    size: [24, 18], a: "2:8,17.5 7:12,12 10:5,9", b: "3:14,13.5 6:7.5,8.5", balls: "a2", gear: ["line 24,17 0,17"],
+    steps: [
+      ["7 runs away from the ball, and the marker follows.", "a7>15.5,7.5 b3>15,10.2"],
+      ["Then turns and comes back short. Throw to feet.", "a7>11.5,13.5 o1>a7 b3>13.6,11.2"],
+      ["First time back to the thrower, who has stepped on.", "a2>7.5,15.5 o1>a2 b6>6.8,11.6"],
+      ["10 has gone the other way. Off you go.", "a10>14,4 o1>a10 b3>14,9"],
+    ],
+  }, ["Keeping the ball from a throw-in, with one run to make space and one to use it.", "24 × 18 m beside a touchline. A thrower and two teammates against two markers. Small-sided teams who play kick-ins can use a pass instead.", "7 runs away, then comes back for the ball.\nGive it straight back to the thrower, who looks for 10.\nThree passes in a row is a point.\nSwap roles after every two throws.", ["Run away as if you mean it. Then change direction sharply.", "Throw to the foot furthest from the marker.", "Thrower: you're free, so step on and ask for it."], ["Easier: only one marker.", "Harder: a third marker stands in front of the thrower.", "In a game: every throw-in has to use one of these runs."]]),
+
+  drill("Wide free kick: down the side", "Set pieces", [12, 99], ["9-a-side", "11-a-side"], 10, {
+    size: [50, 64], half: true, a: "10:36,52 7:32,57 9:40,40 5:39,32 4:40,24 8:32,34", b: "6:44,49 5:43.5,36.4 3:43.5,27.6", k: "1:47.5,33", balls: "a10", gear: ["goal full 180 50,32"],
+    steps: [
+      ["7 runs past the ball while everyone looks at 10.", "a7>41,57.5"],
+      ["10 rolls it down the side instead of crossing.", "a7>45,57 o1>a7 b6>45.6,52.4"],
+      ["Three run in and take the defenders with them. 8 waits.", "a9>42.8,41.6 a5>44,28.6 a4>44.5,21 b5>45,37.9 b3>46.8,26 a8>37.5,34 k1>47.5,34.5"],
+      ["Low, back to 8 on the edge of the box.", "o1>a8"],
+      ["8 shoots early, through the gap.", "o1>50,30 k1>48,33"],
+    ],
+  }, ["A wide free kick that pulls defenders towards goal and leaves someone free on the edge.", "Half a pitch. Two players at the ball, three runners, one waiting at the edge of the box. Three defenders and a keeper to start with.", "Walk it through twice, then do it at speed.\n7 runs over the ball, and 10 plays it into their path.\nThree attack the goal and 8 stays back for the pass.\nMirror it from the other side.", ["Everyone sells the cross. Look at the far post.", "8: don't move early, or they'll follow you.", "Agree a signal, and use it once a game."], ["Easier: no defenders in the box.", "Harder: add defenders until the numbers are level.", "Plan B: if nobody follows 7, 7 crosses low."]]),
 ];

@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -41,6 +41,7 @@ export default function DrillScreen() {
   const { team } = useClub();
   const [drill, setDrill] = useState<Drill | null | undefined>(undefined);
   const [opening, setOpening] = useState(false);
+  const talk = useMemo(() => (drill ? { about: drill.description, setUp: drill.practiceDesign, points: drill.coachTips } : undefined), [drill]);
 
   // Read again on the way back from changing it.
   useFocusEffect(useCallback(() => {
@@ -91,7 +92,7 @@ export default function DrillScreen() {
       </Text>
       {drill.board ? (
         <View className="mt-inset">
-          <DrillPlayer key={drill.drawing} board={drill.board} autoPlay />
+          <DrillPlayer key={drill.drawing} board={drill.board} autoPlay {...(talk ? { talk } : {})} />
         </View>
       ) : null}
       {drill.hasVideo ? (
