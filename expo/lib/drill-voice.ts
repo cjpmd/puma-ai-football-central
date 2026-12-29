@@ -56,7 +56,7 @@ export const saysFor = (text: string) => 1.2 + spoken(text).split(" ").length / 
 /* ---------- the recorded voice ---------- */
 
 /** The voice the ready-made drills are recorded in. A new voice gets a new folder, so nobody keeps hearing the old one. */
-export const VOICE = "bf_emma";
+export const VOICE = "bm_fable";
 
 /** The short name of a recording: worked out from what it says, so a line that is reworded stops matching until it is recorded again. */
 export function clipOf(text: string): string {
