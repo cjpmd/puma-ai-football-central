@@ -5,10 +5,15 @@ import { Button } from '@/components/ui/button';
 import { type DrillBoard, pathsOf, playerCount, playingTime, spotsAfter, spotsAt } from '@/lib/drill-board';
 import { cameraFor, WALK } from '@/lib/drill-scene';
 import { type DrillTalk, linesFor } from '@/lib/drill-voice';
-import { canSpeak, say } from '@/lib/speech';
-import { useNarration } from '@/lib/use-narration';
+import { sayerFor } from '@/lib/speech';
+import { type Say, useNarration } from '@/lib/use-narration';
 import { Items, Paths, Pitch } from './BoardScene';
 import { movesAllowed, usePlayback, useTilt } from './usePlayback';
+
+const silent: Say = (_, done) => {
+  done();
+  return () => {};
+};
 
 /**
  * A drill to watch: play it, go to any move, slow it down, or have it read out. In 3D the camera walks round while it plays,
@@ -50,9 +55,10 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   /* ---------- the voice ---------- */
 
   const lines = useMemo(() => linesFor(board, talk), [board, talk]);
+  const say = useMemo(() => (typeof window === 'undefined' ? null : sayerFor(lines)), [lines]);
   const { line, said, start, stop, next } = useNarration(
     lines,
-    say,
+    say ?? silent,
     ({ move }) => {
       // The camera keeps walking while the picture waits for the voice.
       const from = move < 0 ? 0 : (starts[move] ?? length);
@@ -121,7 +127,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
           <Button variant="outline" className={`h-11 w-11 p-0 ${leaning ? 'border-white bg-white/20' : ''}`} aria-label="3D view" title="3D view" aria-pressed={leaning} onClick={() => lean(!leaning)}>
             <Box className="h-5 w-5" aria-hidden="true" />
           </Button>
-          {length > 0 && canSpeak() ? (
+          {length > 0 && say ? (
             <Button variant="outline" className={`h-11 w-11 p-0 ${reading ? 'border-white bg-white/20' : ''}`} aria-label={reading ? 'Stop reading' : 'Read it out'} title={reading ? 'Stop reading' : 'Read it out'} onClick={read}>
               {reading ? <Square className="h-4 w-4 fill-current" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}
             </Button>

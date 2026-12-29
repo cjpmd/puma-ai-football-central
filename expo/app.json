@@ -37,6 +37,14 @@
           "cameraPermission": "Origin Sports uses the camera to take your profile picture or a player's photo.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
       ]
     ],
     "android": {
