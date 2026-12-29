@@ -1,4 +1,5 @@
 import { pressable } from '@/lib/pressable';
+import { nameTaken, takenMessage } from '@/lib/drill-starters';
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -135,6 +136,8 @@ export function DrillCreator({ open, onOpenChange }: DrillCreatorProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) { toast.error('Drill name is required'); return; }
+    const taken = nameTaken(formData.name);
+    if (taken) { toast.error(takenMessage(taken)); return; }
     setIsSubmitting(true);
     createDrillMutation.mutate({ ...formData, selectedTags, mediaFiles });
   };

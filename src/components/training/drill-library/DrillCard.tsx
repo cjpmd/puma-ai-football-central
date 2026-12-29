@@ -35,8 +35,9 @@ export function DrillCard({ drill, onClick }: DrillCardProps) {
         )}
       </CardHeader>
       <CardContent className="space-y-3">
-        {drill.tags.length > 0 && (
+        {(drill.mine || drill.tags.length > 0) && (
           <div className="flex flex-wrap gap-1.5">
+            {drill.mine ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">My drill</span> : null}
             {drill.tags.map((t) => (
               <DrillTagPill key={t.id} name={t.name} color={t.color} />
             ))}

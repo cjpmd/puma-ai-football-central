@@ -30,6 +30,7 @@ export function DrillPicker({ open, onClose, picked, onToggle, onOwn }: DrillPic
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState<string | null>(null);
+  const [mineOnly, setMineOnly] = useState(false);
 
   const load = () => {
     setFailed(false);
@@ -41,10 +42,11 @@ export function DrillPicker({ open, onClose, picked, onToggle, onOwn }: DrillPic
     if (!open) return;
     setSearch("");
     setTag(null);
+    setMineOnly(false);
     load();
   }, [open]);
 
-  const shown = drills ? filterDrills(drills, search, tag) : [];
+  const shown = drills ? filterDrills(drills, search, tag, mineOnly) : [];
   const own = search.trim();
   return (
     <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -69,7 +71,7 @@ export function DrillPicker({ open, onClose, picked, onToggle, onOwn }: DrillPic
             keyExtractor={(drill) => drill.id}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingBottom: insets.bottom + space.group }}
-            ListHeaderComponent={<DrillFinder drills={drills} search={search} onSearch={setSearch} tag={tag} onTag={setTag} />}
+            ListHeaderComponent={<DrillFinder drills={drills} search={search} onSearch={setSearch} tag={tag} onTag={setTag} mine={drills.some((drill) => drill.mine) ? { on: mineOnly, onChange: setMineOnly } : undefined} />}
             ListEmptyComponent={own && onOwn ? <View /> : <Text className="px-margin text-[17px] leading-[22px] text-muted-foreground">{drills.length === 0 ? "The drill library is empty." : "No drill matches that search."}</Text>}
             ListFooterComponent={
               own && onOwn ? (

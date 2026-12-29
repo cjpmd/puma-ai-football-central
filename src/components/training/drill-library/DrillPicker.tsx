@@ -20,7 +20,8 @@ export function DrillPicker({ open, onOpenChange, picked, onPicked }: DrillPicke
   const { data: drills = [], isLoading, isError } = useDrillLibrary(open);
   const [search, setSearch] = useState('');
   const [subject, setSubject] = useState<string | null>(null);
-  const shown = findDrills(drills, search, subject);
+  const [mineOnly, setMineOnly] = useState(false);
+  const shown = findDrills(drills, search, subject, mineOnly);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] max-w-lg flex-col">
@@ -28,7 +29,7 @@ export function DrillPicker({ open, onOpenChange, picked, onPicked }: DrillPicke
           <DialogTitle>Add drills</DialogTitle>
           <DialogDescription>{picked.length === 0 ? 'Choose from the library.' : `${picked.length} chosen.`}</DialogDescription>
         </DialogHeader>
-        <DrillFinder subjects={subjectsOf(drills)} search={search} onSearch={setSearch} subject={subject} onSubject={setSubject} />
+        <DrillFinder subjects={subjectsOf(drills)} search={search} onSearch={setSearch} subject={subject} onSubject={setSubject} mine={drills.some((drill) => drill.mine) ? { on: mineOnly, onChange: setMineOnly } : undefined} />
         <div className="-mx-2 min-h-[12rem] flex-1 overflow-y-auto">
           {isLoading ? <LoadingSpinner size="md" message="Loading drills..." /> : null}
           {!isLoading && shown.length === 0 ? <p className="px-2 py-6 text-white/70">{isError ? "The drills couldn't be loaded. Close this and try again." : 'No drill matches that search.'}</p> : null}
@@ -46,7 +47,7 @@ export function DrillPicker({ open, onOpenChange, picked, onPicked }: DrillPicke
                 {drill.board ? <DrillStill board={drill.board} className="h-12 w-[4.5rem] shrink-0 rounded bg-[#2a7340]" /> : null}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-white">{drill.name}</span>
-                  <span className="block truncate text-sm text-white/65">{drill.tags.map((tag) => tag.name).join(', ')}</span>
+                  <span className="block truncate text-sm text-white/65">{[...(drill.mine ? ['My drill'] : []), ...drill.tags.map((tag) => tag.name)].join(', ')}</span>
                 </span>
                 {on ? <Check className="h-5 w-5 shrink-0 text-green-400" aria-hidden="true" /> : <Plus className="h-5 w-5 shrink-0 text-white/60" aria-hidden="true" />}
               </button>

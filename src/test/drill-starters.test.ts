@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { distance, spotsAfter, tokenSize } from "@/lib/drill-board";
 import { readBoard } from "@/lib/drill-board-schema";
 import { suitsAge } from "@/lib/drill-ages";
-import { AGE_BANDS, FORMATS, STARTER_DRILLS, TOPICS } from "@/lib/drill-starters";
+import { nameTaken, AGE_BANDS, FORMATS, STARTER_DRILLS, TOPICS } from "@/lib/drill-starters";
 
 describe("the ready-made drills", () => {
   it("has thirty-one, each with its own name", () => {
@@ -56,5 +56,19 @@ describe("the ready-made drills", () => {
     expect(["U8", "U9", "U13", "U14", "Senior"].map((group) => suitsAge("Ages 8 to 12", group))).toEqual([false, true, true, false, false]);
     expect(["U11", "U12", "Senior"].map((group) => suitsAge("Ages 11 to adult", group))).toEqual([false, true, true]);
     expect([suitsAge(null, "U9"), suitsAge("U9", "U9"), suitsAge("U9", "U10"), suitsAge("All Ages", "U10")]).toEqual([false, true, false, true]);
+  });
+});
+
+describe("the name of a coach's own version", () => {
+  it("can't be the original's, whatever the capitals and spaces", () => {
+    expect(nameTaken("3 v 2 to goal")).toBe("3 v 2 to goal");
+    expect(nameTaken("  3 V 2  to Goal ")).toBe("3 v 2 to goal");
+    expect(nameTaken("Our own warm-up", { name: "Our own warm-up", mine: false })).toBe("Our own warm-up");
+  });
+
+  it("is free when it is new, or already theirs", () => {
+    expect(nameTaken("3 v 2 to goal, U13s")).toBeNull();
+    expect(nameTaken("Our own warm-up", { name: "Our own warm-up", mine: true })).toBeNull();
+    expect(nameTaken("Rondo, 5 v 2", { name: "Our own warm-up", mine: true })).toBe("Rondo, 5 v 2");
   });
 });

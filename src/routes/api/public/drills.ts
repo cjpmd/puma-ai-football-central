@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import type { Json } from "@/integrations/supabase/types";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { equipmentOf } from "@/lib/drill-board";
+import { nameTaken, takenMessage } from "@/lib/drill-starters";
 import { readBoard } from "@/lib/drill-board-schema";
 
 const lines = (value: string[] | null) => (value ?? []).map((line) => line.trim()).filter(Boolean);
@@ -107,11 +108,14 @@ export const Route = createFileRoute("/api/public/drills")({
           }
           const board = readBoard(drawn);
           if (!board) throw apiError(400, "The drawing couldn't be read");
-          const was = input.id ? await supabase.from("drills").select("id, created_by, age_group, difficulty_level, player_tips, drill_tag_assignments(tag_id)").eq("id", input.id).maybeSingle() : null;
+          const was = input.id ? await supabase.from("drills").select("id, name, created_by, age_group, difficulty_level, player_tips, drill_tag_assignments(tag_id)").eq("id", input.id).maybeSingle() : null;
           if (was?.error) throw was.error;
           if (input.id && !was?.data) throw apiError(404, "That drill can't be found. It may have been removed.");
           const before = was?.data ?? null;
           const own = !!before && before.created_by === userId;
+          // The drill it came from stays in the library, so a version of it can't go by the same name.
+          const taken = nameTaken(input.name, before ? { name: before.name, mine: own } : null);
+          if (taken) throw apiError(400, takenMessage(taken));
           const row = {
             name: input.name,
             duration_minutes: input.minutes,

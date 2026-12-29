@@ -24,6 +24,8 @@ export default function DrillsScreen() {
   const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState<string | null>(null);
+  const [mineOnly, setMineOnly] = useState(false);
+  const some = !!drills?.some((drill) => drill.mine);
 
   const load = useCallback(async (fresh = false) => {
     setFailed(null);
@@ -45,7 +47,7 @@ export default function DrillsScreen() {
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
-        data={drills ? filterDrills(drills, search, tag) : []}
+        data={drills ? filterDrills(drills, search, tag, mineOnly) : []}
         keyExtractor={(drill) => drill.id}
         contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group }]}
         ListHeaderComponent={
@@ -59,7 +61,7 @@ export default function DrillsScreen() {
               </Button>
             ) : null}
             {drills ? (
-              <DrillFinder drills={drills} search={search} onSearch={setSearch} tag={tag} onTag={setTag} />
+              <DrillFinder drills={drills} search={search} onSearch={setSearch} tag={tag} onTag={setTag} mine={team?.isStaff || some ? { on: mineOnly, onChange: setMineOnly } : undefined} />
             ) : failed ? (
               <LoadFailed what="the drill library" unavailable={failed === "unavailable"} onRetry={() => void load(true)} />
             ) : (
@@ -70,7 +72,7 @@ export default function DrillsScreen() {
         ListEmptyComponent={
           drills ? (
             <Text className="px-margin text-[17px] leading-[22px] text-muted-foreground">
-              {drills.length === 0 ? "The drill library is empty. Drills that coaches save appear here." : "No drill matches that search."}
+              {drills.length === 0 ? "The drill library is empty. Drills that coaches save appear here." : mineOnly && !some ? "You haven't saved any drills yet. Open one and make your own version, or draw a new one." : "No drill matches that search."}
             </Text>
           ) : undefined
         }
