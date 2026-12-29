@@ -1,14 +1,18 @@
-import { Box, Pause, Play, Square, Volume2 } from 'lucide-react';
-import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Orbit, Pause, Play, Square, Volume2 } from 'lucide-react';
+import { lazy, type PointerEvent, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { type DrillBoard, pathsOf, playerCount, playingTime, spotsAfter, spotsAt } from '@/lib/drill-board';
 import { cameraFor, WALK } from '@/lib/drill-scene';
+import type { View } from '@/lib/drill-3d';
 import { type DrillTalk, linesFor } from '@/lib/drill-voice';
 import { sayerFor } from '@/lib/speech';
 import { type Say, useNarration } from '@/lib/use-narration';
 import { Items, Paths, Pitch } from './BoardScene';
 import { movesAllowed, usePlayback, useTilt } from './usePlayback';
+
+// The 3D drawing code is big, so it only comes when someone watches a drill in 3D.
+const Drill3D = lazy(() => import('./Drill3D'));
 
 const silent: Say = (_, done) => {
   done();
@@ -16,13 +20,14 @@ const silent: Say = (_, done) => {
 };
 
 /**
- * A drill to watch: play it, go to any move, slow it down, or have it read out. In 3D the camera walks round while it plays,
- * and can be dragged round by hand. `autoPlay` starts it straight away; `talk` is what is read out besides the moves.
+ * A drill to watch: play it, go to any move, slow it down, or have it read out. In 3D it is played by footballers, with a camera
+ * that follows the ball or walks round, and can be dragged round by hand. `autoPlay` starts it straight away, in 3D; `talk` is
+ * what is read out besides the moves.
  */
 export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoard; autoPlay?: boolean; talk?: DrillTalk | undefined }) {
   const length = playingTime(board);
   const { playing, setPlaying, time, running, seek, speed, setSpeed, hold } = usePlayback(length, autoPlay && movesAllowed());
-  const [leaning, setLeaning] = useState(false);
+  const [leaning, setLeaning] = useState(autoPlay);
   const tilt = useTilt(leaning);
   const starts = useMemo(() => board.steps.map((_, index) => board.steps.slice(0, index).reduce((sum, one) => sum + one.seconds, 0)), [board]);
 
@@ -33,21 +38,23 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   const [walkedFrom, setWalkedFrom] = useState(0);
   const [walks, setWalks] = useState(true);
   const grip = useRef<{ x: number; from: number } | null>(null);
-  const spin = turned + (leaning && walks ? (running - walkedFrom) * WALK : 0);
-  const lean = (on: boolean) => {
+  const [view, setView] = useState<View>('follow');
+  const spin = turned + (leaning && walks && view === 'round' ? (running - walkedFrom) * WALK : 0);
+  const lean = (on: boolean, how = view) => {
+    setView(how);
     setTurned(0);
     setWalkedFrom(running);
     setWalks(movesAllowed());
     setLeaning(on);
   };
-  const grab = (event: PointerEvent<SVGSVGElement>) => {
+  const grab = (event: PointerEvent<HTMLDivElement>) => {
     if (!leaning || event.button !== 0 || !event.isPrimary) return;
     grip.current = { x: event.clientX, from: spin };
     event.currentTarget.setPointerCapture(event.pointerId);
-    setTurned(spin);
+    if (view === 'round') setTurned(spin);
     setWalks(false);
   };
-  const drag = (event: PointerEvent<SVGSVGElement>) => {
+  const drag = (event: PointerEvent<HTMLDivElement>) => {
     if (grip.current && event.isPrimary) setTurned(grip.current.from - ((event.clientX - grip.current.x) / event.currentTarget.clientWidth) * Math.PI);
   };
   const camera = useMemo(() => cameraFor(board, tilt, spin), [board, tilt, spin]);
@@ -105,25 +112,39 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   // The picture keeps one shape whichever way it is seen from, so nothing below it moves.
   const shape = useMemo(() => {
     const flat = cameraFor(board, 0).box;
-    return flat.w / flat.h;
+    // On a phone a long, low picture would leave everyone tiny.
+    return Math.min(flat.w / flat.h, typeof window !== 'undefined' && window.innerWidth < 640 ? 0.95 : 1.7);
   }, [board]);
+  const label = `Drill with ${playerCount(board)} players and ${board.steps.length} moves`;
+  // A device that can't draw it gets the plain drawing, leaning back.
+  const [failed, setFailed] = useState(false);
+  const giveUp = useCallback(() => setFailed(true), []);
+  const moment = useRef({ time, spin, view, waiting: false });
+  moment.current = { time, spin, view, waiting: reading && hold.current !== null && time >= hold.current - 0.01 };
+  const show = useCallback(() => moment.current, []);
+  const drawing = (
+    <svg viewBox={`${x} ${y} ${w} ${h}`} role="img" aria-label={label} className="block h-full w-full">
+      <Pitch board={board} camera={camera} />
+      <Paths board={board} camera={camera} paths={paths} />
+      <Items board={board} camera={camera} spots={spots} />
+    </svg>
+  );
   return (
     <div className="overflow-hidden rounded-xl bg-[#14281b]">
-      <svg
-        viewBox={`${x} ${y} ${w} ${h}`}
-        role="img"
-        aria-label={`Drill with ${playerCount(board)} players and ${board.steps.length} moves`}
-        className={`block max-h-[60vh] w-full select-none ${leaning ? 'cursor-grab active:cursor-grabbing' : ''}`}
+      <div
+        className={`max-h-[60vh] w-full select-none ${leaning ? 'cursor-grab active:cursor-grabbing' : ''}`}
         style={{ aspectRatio: shape, touchAction: leaning ? 'pan-y' : undefined }}
         onPointerDown={grab}
         onPointerMove={drag}
         onPointerUp={() => { grip.current = null; }}
         onPointerCancel={() => { grip.current = null; }}
       >
-        <Pitch board={board} camera={camera} />
-        <Paths board={board} camera={camera} paths={paths} />
-        <Items board={board} camera={camera} spots={spots} />
-      </svg>
+        {leaning && !failed ? (
+          <Suspense fallback={drawing}>
+            <Drill3D board={board} show={show} label={label} onFail={giveUp} />
+          </Suspense>
+        ) : drawing}
+      </div>
       <div className="space-y-2 bg-black/40 p-3">
         {length > 0 ? <p className="min-h-10 text-sm text-white" aria-live={playing ? 'off' : 'polite'}>{line ? line.text : board.steps[step]?.note}</p> : null}
         <div className="flex flex-wrap items-center gap-2">
@@ -135,6 +156,11 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
           <Button variant="outline" className={`h-11 w-11 p-0 ${leaning ? 'border-white bg-white/20' : ''}`} aria-label="3D view" title="3D view" aria-pressed={leaning} onClick={() => lean(!leaning)}>
             <Box className="h-5 w-5" aria-hidden="true" />
           </Button>
+          {leaning ? (
+            <Button variant="outline" className={`h-11 w-11 p-0 ${view === 'round' ? 'border-white bg-white/20' : ''}`} aria-label="Fly round" title="Fly round" aria-pressed={view === 'round'} onClick={() => lean(true, view === 'round' ? 'follow' : 'round')}>
+              <Orbit className="h-5 w-5" aria-hidden="true" />
+            </Button>
+          ) : null}
           {length > 0 && say ? (
             <Button variant="outline" className={`h-11 w-11 p-0 ${reading ? 'border-white bg-white/20' : ''}`} aria-label={reading ? 'Stop reading' : 'Read it out'} title={reading ? 'Stop reading' : 'Read it out'} onClick={read}>
               {reading ? <Square className="h-4 w-4 fill-current" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}
