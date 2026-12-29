@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { playerNames } from "@/lib/phone-data.server";
+import { formatPlayerName } from "@/utils/nameUtils";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
 
@@ -45,7 +45,6 @@ async function readProfile(supabase: Db, userId: string): Promise<z.input<typeof
   const playerIds = (playerLinks.data ?? []).map((link) => link.player_id);
   const players = playerIds.length > 0 ? await supabase.from("players").select("id, name, team_id, teams(name)").in("id", playerIds) : { data: [], error: null };
   if (players.error) throw players.error;
-  const shown = await playerNames(supabase, [...new Set(players.data.map((player) => player.team_id))]);
 
   return {
     name: profile.data?.name?.trim() ?? "",
@@ -68,7 +67,7 @@ async function readProfile(supabase: Db, userId: string): Promise<z.input<typeof
     }),
     links: players.data.map((player) => ({
       playerId: player.id,
-      name: shown(player),
+      name: formatPlayerName(player.name, "fullName"),
       teamName: player.teams?.name ?? "Team",
       relationship: (playerLinks.data ?? []).find((link) => link.player_id === player.id)?.relationship ?? "parent",
     })),

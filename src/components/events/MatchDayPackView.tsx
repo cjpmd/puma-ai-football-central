@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -439,11 +439,11 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
       .map((sub: any) => {
         if (typeof sub === 'string') {
           const player = squadPlayers.find(p => p.id === sub);
-          return player ? `#${player.squad_number} ${shownName(player)}` : '';
+          return player ? `#${player.squad_number} ${pickedName(player)}` : '';
         } else if (sub.playerId || sub.player_id) {
           const playerId = sub.playerId || sub.player_id;
           const player = squadPlayers.find(p => p.id === playerId);
-          return player ? `#${player.squad_number} ${shownName(player)}` : '';
+          return player ? `#${player.squad_number} ${pickedName(player)}` : '';
         }
         return '';
       })
@@ -508,7 +508,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
                         
                         {/* Player name */}
                         <div className="text-[9px] font-medium text-center leading-none mt-0.5">
-                          {shownName(player, 'Unknown')}
+                          {pickedName(player, 'Unknown')}
                         </div>
                         
                         {/* Squad number below */}
@@ -679,7 +679,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
                     {player.photo_url ? (
                       <img 
                         src={player.photo_url} 
-                        alt={shownName(player)}
+                        alt={pickedName(player)}
                         className="w-12 h-12 rounded-full object-cover"
                       />
                     ) : (
@@ -688,7 +688,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="font-bold text-base truncate">{shownName(player)}</div>
+                      <div className="font-bold text-base truncate">{pickedName(player)}</div>
                       <div className="text-gray-600 text-sm">#{player.squad_number}</div>
                       {playingTime[player.id] && (
                         <div className="text-xs text-blue-600">
@@ -743,7 +743,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
                       const player = squadPlayers.find(p => p.id === playerId);
                       return player ? (
                         <div key={playerId} className="flex justify-between p-2 border rounded text-xs">
-                          <span className="truncate">#{player.squad_number} {shownName(player)}</span>
+                          <span className="truncate">#{player.squad_number} {pickedName(player)}</span>
                           <span className="font-bold ml-2">{minutes}m</span>
                         </div>
                       ) : null;
@@ -778,7 +778,7 @@ export const MatchDayPackView: React.FC<MatchDayPackViewProps> = ({
                               const player = squadPlayers.find(p => p.id === playerId);
                               return player ? (
                                 <div key={playerId} className="flex justify-between p-2 border rounded text-xs">
-                                  <span className="truncate">#{player.squad_number} {shownName(player)}</span>
+                                  <span className="truncate">#{player.squad_number} {pickedName(player)}</span>
                                   <span className="font-bold ml-2">{minutes}m</span>
                                 </div>
                               ) : null;

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { type EventReply, loadEventReplies, saveEventReply } from '@/lib/event-replies';
 import { logger } from '@/lib/logger';
-import { shownName } from '@/lib/playerNames';
+import { wholeName } from '@/lib/playerNames';
 import { formatPlayerName } from '@/utils/nameUtils';
 
 interface QuickAvailabilityControlsProps {
@@ -56,7 +56,7 @@ export const QuickAvailabilityControls: React.FC<QuickAvailabilityControlsProps>
 
   const nameOf = (reply: EventReply) =>
     reply.role === 'player'
-      ? shownName(reply.name ? { id: reply.playerId ?? undefined, name: reply.name } : null, 'Player')
+      ? wholeName(reply.name ? { id: reply.playerId ?? undefined, name: reply.name } : null, 'Player')
       : formatPlayerName(profile?.name || 'Coach', 'firstName');
 
   if (replies.length === 0) return null;

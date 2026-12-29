@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { problemText } from '@/lib/academy/rules';
 import type { SessionCare } from '@/lib/api-schemas/session-care';
@@ -17,7 +18,7 @@ export function SessionCarePanel({ eventId }: { eventId: string }) {
   const [saving, setSaving] = useState(false);
   if (isError) return <div className="ios-card flex items-center justify-between gap-3 p-3 text-sm text-white"><span>The warm-up and heading practice couldn't be loaded.</span><Button size="sm" variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
   if (!care?.canEdit) return null;
-  const change = async (next: Partial<Pick<SessionCare, 'headers' | 'warmUp' | 'warmUpDone'>>) => {
+  const change = async (next: Partial<Pick<SessionCare, 'headers' | 'warmUp' | 'warmUpDone' | 'warmUpPlan'>>) => {
     const wanted = { headers: care.headers, warmUp: care.warmUp, warmUpDone: care.warmUpDone, ...next };
     setSaving(true);
     try {
@@ -38,8 +39,15 @@ export function SessionCarePanel({ eventId }: { eventId: string }) {
             <Button key={option ?? 'none'} size="sm" className="min-h-11" variant={care.warmUp === option ? 'default' : 'outline'} aria-pressed={care.warmUp === option} disabled={saving} onClick={() => void change({ warmUp: option, ...(option ? {} : { warmUpDone: false }) })}>{option ? warmUpLabel[option] : 'None'}</Button>
           ))}
         </div>
+        {care.warmUp === 'own' ? (
+          <div className="space-y-2">
+            <Textarea key={care.warmUpPlan} aria-label="What your warm-up is" rows={4} maxLength={1000} className="text-base" defaultValue={care.warmUpPlan} placeholder={"What you'll do, such as:\nTag in pairs, 5 min\nRondos, 4 v 1, 5 min"} onBlur={(event) => { const words = event.target.value.trim(); if (words !== care.warmUpPlan) void change({ warmUpPlan: words }); }} />
+            {!care.warmUpPlan && care.lastWarmUpPlan ? <Button size="sm" variant="outline" className="min-h-11" disabled={saving} onClick={() => void change({ warmUpPlan: care.lastWarmUpPlan! })}>Use last time's warm-up</Button> : null}
+            <p className="text-xs text-white/70">The squad sees this in the phone app's session plan.</p>
+          </div>
+        ) : null}
         {care.warmUp ? <label className="flex min-h-11 items-center justify-between gap-3 text-sm">Done<Switch checked={care.warmUpDone} disabled={saving} onCheckedChange={(done) => void change({ warmUpDone: done })} /></label> : null}
-        <p className="text-xs text-white/70">{care.warmUpWords} Studies found fewer injuries in teams that did them, and more so the more often they were done. Follow FIFA's own manual.{care.warmUps.of ? ` Done at ${care.warmUps.done} of ${care.warmUps.of} recent sessions.` : ''}</p>
+        <p className="text-xs text-white/70">{care.warmUp === 'own' ? '' : `${care.warmUpWords} Studies found fewer injuries in teams that did them, and more so the more often they were done. Follow FIFA's own manual.`}{care.warmUps.of ? ` Done at ${care.warmUps.done} of ${care.warmUps.of} recent sessions.` : ''}</p>
       </div>
       <div className="space-y-2 border-t border-white/10 pt-3">
         <label className="flex min-h-11 items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wider text-white/80">Heading practice<Switch checked={care.headers !== null} disabled={saving} onCheckedChange={(on) => void change({ headers: on ? care.suggested || 5 : null })} /></label>

@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import { playerNames } from "@/lib/phone-data.server";
-import { setSquads, setTeamNameDisplay, setViewedTeam, shownName } from "@/lib/playerNames";
+import { setSquads, setTeamNameDisplay, setViewedTeam, pickedName, shownName, wholeName } from "@/lib/playerNames";
 import { formatPlayerName, nameDisplayOf, squadNames } from "@/utils/nameUtils";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
@@ -46,23 +46,33 @@ describe("names on the website", () => {
     { id: "4", name: "Jack Orr", team_id: "blues" },
   ]);
 
-  it("goes by the player's own team, whatever team is on screen", () => {
-    setViewedTeam("reds");
+  it("shows first names whatever a team chose for picking, and the whole name to family", () => {
+    setViewedTeam("blues");
     expect(shownName({ id: "1", name: "Rory Smith" })).toBe("Rory S");
-    expect(shownName({ id: "4", name: "Jack Orr" })).toBe("Orr");
-    expect(shownName({ name: "Ewan Hay", team_id: "blues" })).toBe("Hay");
+    expect(shownName({ id: "4", name: "Jack Orr" })).toBe("Jack");
+    expect(shownName({ name: "Ewan Hay", team_id: "blues" })).toBe("Ewan");
+    expect(wholeName({ id: "4", name: " Jack  Orr " })).toBe("Jack Orr");
+    expect(wholeName(null, "Player")).toBe("Player");
+  });
+
+  it("picks a team by the player's own team's choice, whatever team is on screen", () => {
+    setViewedTeam("reds");
+    expect(pickedName({ id: "1", name: "Rory Smith" })).toBe("Rory S");
+    expect(pickedName({ id: "4", name: "Jack Orr" })).toBe("Orr");
+    expect(pickedName({ name: "Ewan Hay", team_id: "blues" })).toBe("Hay");
   });
 
   it("goes by the team on screen when the player has no team with them, and by first names when nothing is known", () => {
     setViewedTeam("blues");
-    expect(shownName({ name: "Ewan Hay" })).toBe("Hay");
+    expect(pickedName({ name: "Ewan Hay" })).toBe("Hay");
     setViewedTeam(null);
-    expect(shownName({ name: "Ewan Hay" })).toBe("Ewan");
+    expect(pickedName({ name: "Ewan Hay" })).toBe("Ewan");
   });
 
   it("changes as soon as the setting does", () => {
     setTeamNameDisplay("reds", "initials");
-    expect(shownName({ id: "1", name: "Rory Smith" })).toBe("RS");
+    expect(pickedName({ id: "1", name: "Rory Smith" })).toBe("RS");
+    expect(shownName({ id: "1", name: "Rory Smith" })).toBe("Rory S");
     setTeamNameDisplay("reds", "firstName");
   });
 
@@ -88,15 +98,18 @@ describe("names sent to the phone", () => {
   };
   const db = { from: query } as unknown as Parameters<typeof playerNames>[0];
 
-  it("follows each player's own team", async () => {
-    const shown = await playerNames(db, ["reds", "blues"]);
+  it("is by first name, except where a team is picked", async () => {
+    const read = await playerNames(db, ["reds", "blues"]);
+    expect(read({ id: "1", name: "Rory Smith", team_id: "reds" })).toBe("Rory S");
+    expect(read({ id: "4", name: "Jack Orr", team_id: "blues" })).toBe("Jack");
+    const shown = await playerNames(db, ["reds", "blues"], "picking");
     expect(shown({ id: "1", name: "Rory Smith", team_id: "reds" })).toBe("Rory S");
     expect(shown({ id: "4", name: "Jack Orr", team_id: "blues" })).toBe("Orr");
   });
 
   it("still names someone who has left", async () => {
-    const shown = await playerNames(db, ["blues"]);
-    expect(shown({ id: "9", name: "Ewan Hay" })).toBe("Hay");
+    expect((await playerNames(db, ["blues"]))({ id: "9", name: "Ewan Hay" })).toBe("Ewan");
+    expect((await playerNames(db, ["blues"], "picking"))({ id: "9", name: "Ewan Hay" })).toBe("Hay");
   });
 });
 
@@ -120,9 +133,9 @@ describe("every screen", () => {
     expect(offenders(screens, /\{(player|selectedPlayer|child|connectedPlayer|matchedPlayer)\??\.name\}/)).toEqual([]);
   });
 
-  it("on the phone gets names from playerNames, bar the form that edits one", () => {
-    // match.ts writes both players' stored names into a substitution's record.
-    const operations = files("src/routes/api/public", /\.ts$/).filter((file) => !/(players\.\$id|match)\.ts$/.test(file));
+  it("on the phone gets names from playerNames, bar the form that edits one and a family's own", () => {
+    // profile.ts lists the player's own family's links by full name. match.ts writes both players' stored names into a substitution's record.
+    const operations = files("src/routes/api/public", /\.ts$/).filter((file) => !/(players\.\$id|match|profile)\.ts$/.test(file));
     expect(offenders(operations, /\bplayer\??\.name\b/)).toEqual([]);
   });
 });

@@ -61,3 +61,5 @@ sql -f "$here/photos_before.sql"
 sql -At -c "SELECT t.gives(0, 'SELECT count(*)::text FROM storage.objects', '3', 'the gap was there')" | grep -v "^$" || true
 sql -1 -f "$migrations/20270108090000_photos_not_listed.sql"
 sql -At -f "$here/photos.sql" | grep -v "^$"
+sql -1 -f "$migrations/20270113090000_lineup_sharing_and_own_warm_up.sql"
+sql -At -f "$here/lineup_and_warm_up.sql" | grep -v "^$"

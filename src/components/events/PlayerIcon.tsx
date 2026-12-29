@@ -1,5 +1,5 @@
 
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import { useDraggable } from '@dnd-kit/core';
 import { Badge } from '@/components/ui/badge';
 import { Users } from 'lucide-react';
@@ -47,7 +47,7 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
   });
 
   const getDisplayName = () => {
-    return shownName(player);
+    return pickedName(player);
   };
 
   const getAvailabilityStyle = () => {

@@ -1,6 +1,6 @@
 import { type SFSymbol, SymbolView } from "expo-symbols";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
@@ -34,6 +34,10 @@ export function AnchoredMenu({ open, onClose, items }: AnchoredMenuProps) {
     anchor.current?.measureInWindow((x, y, width, height) => setFrame({ x, y, width, height }));
   }, [open]);
 
+  // Opens towards the side with more room, and scrolls when the list is longer than that.
+  const below = frame ? window.height - frame.y - frame.height - space.group * 2 : 0;
+  const above = frame ? frame.y - space.group * 2 : 0;
+  const up = below < Math.min(items.length * 48 + space.inset, 240) && above > below;
   const fromRight = frame ? frame.x + frame.width / 2 > window.width / 2 : false;
   return (
     <View ref={anchor} pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -43,15 +47,17 @@ export function AnchoredMenu({ open, onClose, items }: AnchoredMenuProps) {
           <View
             style={[
               styles.menu,
-              { backgroundColor: c.card, top: frame.y + frame.height + space.inline },
+              { backgroundColor: c.card, borderColor: c.border, maxHeight: Math.min(up ? above : below, 420), maxWidth: window.width - space.stack * 2 },
+              up ? { bottom: window.height - frame.y + space.inline } : { top: frame.y + frame.height + space.inline },
               fromRight ? { right: Math.max(space.stack, window.width - frame.x - frame.width) } : { left: Math.max(space.stack, frame.x) },
             ]}
           >
-            {items.map((item) => {
+            <ScrollView bounces={false} contentContainerStyle={{ paddingVertical: space.stack }}>
+            {items.map((item, at) => {
               const color = item.destructive ? c.destructive : c.foreground;
               return (
                 <Pressable
-                  key={item.label}
+                  key={`${item.label}-${at}`}
                   accessibilityRole="menuitem"
                   onPress={() => {
                     onClose();
@@ -65,6 +71,7 @@ export function AnchoredMenu({ open, onClose, items }: AnchoredMenuProps) {
                 </Pressable>
               );
             })}
+            </ScrollView>
           </View>
         ) : null}
       </Modal>
@@ -76,7 +83,8 @@ const styles = StyleSheet.create({
   menu: {
     position: "absolute",
     minWidth: 200,
-    paddingVertical: space.stack,
+    overflow: "hidden",
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.card,
     elevation: 3,
     shadowColor: "#000",
@@ -85,5 +93,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
   },
   item: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: space.item, paddingHorizontal: space.inset },
-  label: { fontSize: 16 },
+  label: { flexShrink: 1, fontSize: 16, lineHeight: 21, paddingVertical: space.stack },
 });

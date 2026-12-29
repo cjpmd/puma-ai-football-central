@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { FPLPlayerToken } from './FPLPlayerToken';
@@ -66,7 +66,7 @@ export const DraggablePitchPlayer: React.FC<DraggablePitchPlayerProps> = ({
       {...attributes}
     >
       <FPLPlayerToken
-        name={shownName(player)}
+        name={pickedName(player)}
         squadNumber={player.squadNumber}
         positionGroup={positionGroup}
         isCaptain={isCaptain}

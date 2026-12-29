@@ -59,11 +59,12 @@ export const TeamNameDisplaySettings: React.FC<TeamNameDisplaySettingsProps> = (
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="h-5 w-5" />
-            Player Name Display
+            Names when picking a team
           </CardTitle>
           <CardDescription>
-            Choose how player names are shown everywhere: squads, line-ups, match reports, training and kit. Players who
-            would look the same get an extra initial, such as Rory S. The full name stays in the form for editing a player.
+            How names read when you pick a team, in the line-up and on Game Day. Everywhere else shows first names, and a
+            player's own profile and family see the full name. Players who would look the same get an extra initial, such
+            as Rory S.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { pickedName } from '@/lib/playerNames';
 
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
@@ -370,7 +370,7 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
       const namesMap: Record<string, string> = {};
       teamPlayers.forEach(p => {
         if (captainIds.includes(p.id)) {
-          namesMap[p.id] = shownName(p);
+          namesMap[p.id] = pickedName(p);
         }
       });
       setCaptainNames(namesMap);

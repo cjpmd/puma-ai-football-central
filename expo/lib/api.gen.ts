@@ -1876,6 +1876,10 @@ export interface GetFixtureOutput {
       }[];
     }[];
   }[];
+  lineupSeenBy: {
+    parents: boolean;
+    players: boolean;
+  } | null;
   lineupLook: {
     teamName: string;
     gameFormat: string | null;
@@ -2583,6 +2587,8 @@ export interface GetSessionCareOutput {
   headers: number | null;
   warmUp: ("kids" | "plus" | "own" | "__unknown__") | null;
   warmUpDone: boolean;
+  warmUpPlan: string;
+  lastWarmUpPlan: string | null;
   age: number | null;
   limitWords: string | null;
   limitFrom: string;
@@ -3743,6 +3749,18 @@ export function savePlayerCard(input: SavePlayerCardInput): Promise<SavePlayerCa
   return api.post<SavePlayerCardOutput>(`/api/public/player-card`, input);
 }
 
+export interface SavePlayerPhotoInput {
+  playerId: string;
+  photoBase64: string | null;
+}
+export interface SavePlayerPhotoOutput {
+  photoUrl: string | null;
+}
+/** Changes a player's photo or takes it away; the team's staff and the player's own family */
+export function savePlayerPhoto(input: SavePlayerPhotoInput): Promise<SavePlayerPhotoOutput> {
+  return api.post<SavePlayerPhotoOutput>(`/api/public/player-photo`, input);
+}
+
 export interface SavePlayStyleInput {
   id?: string;
   label: string;
@@ -3930,12 +3948,15 @@ export interface SaveSessionCareInput {
   headers: number | null;
   warmUp: ("kids" | "plus" | "own") | null;
   warmUpDone: boolean;
+  warmUpPlan?: string;
 }
 export interface SaveSessionCareOutput {
   canEdit: boolean;
   headers: number | null;
   warmUp: ("kids" | "plus" | "own" | "__unknown__") | null;
   warmUpDone: boolean;
+  warmUpPlan: string;
+  lastWarmUpPlan: string | null;
   age: number | null;
   limitWords: string | null;
   limitFrom: string;
@@ -4145,6 +4166,19 @@ export interface SetPlayerPlayStylesOutput {
 /** Sets the play styles a player carries, three at most; the team's staff and the player's own family */
 export function setPlayerPlayStyles(input: SetPlayerPlayStylesInput): Promise<SetPlayerPlayStylesOutput> {
   return api.post<SetPlayerPlayStylesOutput>(`/api/public/player-play-styles`, input);
+}
+
+export interface ShareLineupInput {
+  eventId: string;
+  shared: boolean;
+}
+export interface ShareLineupOutput {
+  parents: boolean;
+  players: boolean;
+}
+/** Shows one match's line-up to its players and parents, or keeps it to the staff, whatever the team's settings say; the team's staff only */
+export function shareLineup(input: ShareLineupInput): Promise<ShareLineupOutput> {
+  return api.post<ShareLineupOutput>(`/api/public/lineup-sharing`, input);
 }
 
 export interface SplitTeamInput {

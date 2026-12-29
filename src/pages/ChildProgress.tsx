@@ -1,4 +1,4 @@
-import { shownName } from '@/lib/playerNames';
+import { wholeName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -144,7 +144,7 @@ const ChildProgress = () => {
                     <AvatarImage src={child.photo} />
                     <AvatarFallback>{child.name.charAt(0)}</AvatarFallback>
                   </Avatar>
-                  {shownName(child)}
+                  {wholeName(child)}
                 </Button>
               ))}
             </div>
@@ -302,7 +302,7 @@ const ChildProgress = () => {
               </TabsContent>
 
               <TabsContent value="academy">
-                <FamilyPlan key={selectedChild.id} player={{ id: selectedChild.id, label: shownName(selectedChild) }} />
+                <FamilyPlan key={selectedChild.id} player={{ id: selectedChild.id, label: wholeName(selectedChild) }} />
               </TabsContent>
             </Tabs>
           </>

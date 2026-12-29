@@ -3,10 +3,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
-import { formatPlayerName, nameDisplayOf, squadNames } from "@/utils/nameUtils";
+import { DEFAULT_NAME_DISPLAY, formatPlayerName, nameDisplayOf, squadNames } from "@/utils/nameUtils";
 
 import { apiError } from "./api-route";
-import { withPlayerDetails } from "./player-details";
 import { eventNotes, canSeeLineup, canSeePlayerStats, canSeeScores, goingFromStatus, isMatchType, isStaffRole, parseScores, type Score } from "./phone-rules";
 import { everyAnswer } from "@/lib/every-row";
 
@@ -14,7 +13,7 @@ type Db = SupabaseClient<Database>;
 
 export interface LinkedPlayer {
   id: string;
-  /** In the form the player's team chose. */
+  /** First name and surname: only the player's own family reads it, and a reply must never go to the wrong child. */
   name: string;
   squadNumber: number;
   photoUrl: string | null;
@@ -60,27 +59,18 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
   let players: LinkedPlayer[] = [];
   const playerIds = links.data.map((link) => link.player_id);
   if (playerIds.length > 0) {
-    const found = await supabase.from("players").select("id, name, squad_number, photo_url, team_id, status, teams(name_display_option)").in("id", playerIds);
+    const found = await supabase.from("players").select("id, name, squad_number, photo_url, team_id, status").in("id", playerIds);
     if (found.error) throw found.error;
     players = found.data
       .filter((player) => player.status !== "left")
       .map((player) => ({
         id: player.id,
-        name: formatPlayerName(player.name, nameDisplayOf(player.teams?.name_display_option)),
+        name: formatPlayerName(player.name, "fullName"),
         squadNumber: player.squad_number,
         photoUrl: player.photo_url,
         teamId: player.team_id,
         relationship: links.data.find((link) => link.player_id === player.id)?.relationship ?? "parent",
       }));
-    // Two children who read the same, such as "Kerr" and "Kerr" where surnames are shown, get their full names here:
-    // a reply or a check-in must never go to the wrong one, and this list is only for their own family.
-    const full = new Map(found.data.map((player) => [player.id, formatPlayerName(player.name, "fullName")]));
-    // One child in two teams reads the same because it is the same child.
-    const alike = players.some((player, at) => players.findIndex((other) => other.name === player.name) !== at);
-    const born = new Map((alike ? await withPlayerDetails(supabase, found.data) : []).map((player) => [player.id, player.date_of_birth]));
-    const same = (a: string, b: string) => full.get(a)?.toLowerCase() === full.get(b)?.toLowerCase() && born.get(a) === born.get(b);
-    const clashing = new Set(players.filter((player) => players.some((other) => other.name === player.name && !same(player.id, other.id))).map((player) => player.id));
-    players = players.map((player) => (clashing.has(player.id) ? { ...player, name: full.get(player.id)! } : player));
   }
 
   const callUps = others.data.flatMap((row) => ((row.event_id as string | null) ? [{ playerId: row.player_id, eventId: row.event_id, teamId: row.team_id, teamName: row.team_name }] : []));
@@ -90,18 +80,21 @@ export async function loadCaller(supabase: Db, userId: string): Promise<Caller> 
 }
 
 /**
- * How to show the players of these teams: each in the form their own team chose in its settings. Every operation that
- * sends a player's name to the phone goes through this, except the staff's form for changing the name itself.
+ * How to show the players of these teams: by first name, with one more initial when two in a squad share it. With
+ * `picking`, for picking a team, its line-up and Game Day, each is in the form their own team chose in its settings.
+ * Every operation that sends a player's name to the phone goes through this, except the staff's form for changing the
+ * name itself and what a family reads about its own child.
  */
-export async function playerNames(supabase: Db, teamIds: string[]): Promise<(player: { id: string; name: string; team_id?: string }) => string> {
+export async function playerNames(supabase: Db, teamIds: string[], use: "reading" | "picking" = "reading"): Promise<(player: { id: string; name: string; team_id?: string }) => string> {
   if (teamIds.length === 0) return (player) => formatPlayerName(player.name);
   const [teams, players] = await Promise.all([
-    supabase.from("teams").select("id, name_display_option").in("id", teamIds),
+    use === "picking" ? supabase.from("teams").select("id, name_display_option").in("id", teamIds) : { data: [], error: null },
     everyAnswer((from, to) => supabase.from("players").select("id, name, team_id, status").in("team_id", teamIds).order("id").range(from, to)),
   ]);
   if (teams.error) throw teams.error;
   if (players.error) throw players.error;
-  const options = new Map(teams.data.map((team) => [team.id, nameDisplayOf(team.name_display_option)]));
+  const chosen = new Map(teams.data.map((team) => [team.id, nameDisplayOf(team.name_display_option)]));
+  const options = new Map(teamIds.map((id) => [id, chosen.get(id) ?? DEFAULT_NAME_DISPLAY]));
   const shown = new Map<string, string>();
   for (const [teamId, option] of options) {
     const squad = players.data.filter((player) => player.team_id === teamId && player.status !== "left");

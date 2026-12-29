@@ -292,7 +292,7 @@ export default function HomeScreen() {
           {upcoming.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">Nothing yet. New matches and training appear here.</Text> : null}
           {upcoming.length > 3 ? (
             <Button variant="tinted" onPress={() => router.push("/fixtures")}>
-              All fixtures
+              Full schedule
             </Button>
           ) : null}
         </View>

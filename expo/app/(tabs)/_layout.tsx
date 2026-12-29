@@ -1,18 +1,18 @@
-import { NativeTabs } from "expo-router/native-tabs";
+import { Tabs } from "expo-router/js-tabs";
 
-import { usePlatformTabsOptions } from "@/components/native";
-import { accent, accentTint, tabs } from "@/lib/tabs";
+import { FloatingTabBar } from "@/components/floating-tab-bar";
+import { palette } from "@/lib/theme";
+import { tabs } from "@/lib/tabs";
+
+// Home is in the middle of the bar but is still where the app opens, and where Android's back button ends up.
+export const unstable_settings = { initialRouteName: "index" };
 
 export default function TabsLayout() {
-  const options = usePlatformTabsOptions();
   return (
-    <NativeTabs {...options} tintColor={accent} indicatorColor={accentTint} labelVisibilityMode="labeled">
+    <Tabs backBehavior="initialRoute" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: palette.dark.background } }} tabBar={(props) => <FloatingTabBar {...props} />}>
       {tabs.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
-          <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
-          <NativeTabs.Trigger.Label>{tab.title}</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
+        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.title }} />
       ))}
-    </NativeTabs>
+    </Tabs>
   );
 }

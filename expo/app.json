@@ -33,8 +33,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Origin Sports uses a photo you choose as your profile picture.",
-          "cameraPermission": "Origin Sports uses the camera to take your profile picture.",
+          "photosPermission": "Origin Sports uses a photo you choose as your profile picture or a player's photo.",
+          "cameraPermission": "Origin Sports uses the camera to take your profile picture or a player's photo.",
           "microphonePermission": false
         }
       ]

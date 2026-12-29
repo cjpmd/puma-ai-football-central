@@ -3823,6 +3823,7 @@ export type Database = {
           is_recurring: boolean | null
           kit_selection: string | null
           latitude: number | null
+          lineup_shared: boolean | null
           location: string | null
           longitude: number | null
           match_timer_is_running: boolean
@@ -3864,6 +3865,7 @@ export type Database = {
           is_recurring?: boolean | null
           kit_selection?: string | null
           latitude?: number | null
+          lineup_shared?: boolean | null
           location?: string | null
           longitude?: number | null
           match_timer_is_running?: boolean
@@ -3904,6 +3906,7 @@ export type Database = {
           is_recurring?: boolean | null
           kit_selection?: string | null
           latitude?: number | null
+          lineup_shared?: boolean | null
           location?: string | null
           longitude?: number | null
           match_timer_is_running?: boolean
@@ -6091,6 +6094,7 @@ export type Database = {
           updated_by_name: string
           warm_up: string | null
           warm_up_done: boolean
+          warm_up_plan: string | null
         }
         ComputedFields: never
         Insert: {
@@ -6100,6 +6104,7 @@ export type Database = {
           updated_by_name?: string
           warm_up?: string | null
           warm_up_done?: boolean
+          warm_up_plan?: string | null
         }
         Update: {
           event_id?: string
@@ -6108,6 +6113,7 @@ export type Database = {
           updated_by_name?: string
           warm_up?: string | null
           warm_up_done?: boolean
+          warm_up_plan?: string | null
         }
         Relationships: [
           {

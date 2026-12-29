@@ -1,6 +1,7 @@
 import { z } from 'zod/v4';
-import { formatPlayerName, nameDisplayOf } from '@/utils/nameUtils';
+import { formatPlayerName } from '@/utils/nameUtils';
 import type { CallUpRow, FixtureEntry, TeamRow, YearMovePlayer } from '../db/squads';
+import { everyRowFor } from '@/lib/every-row';
 import { addDays, dayText } from '../rules';
 import { AGE_GROUPS, ageOf, callUpLabel, clashesWith, eventName, fixtureKinds, GAME_FORMATS, isGame, isPlaying, kindLabel, moveWords, teamRoleLabel, TEAM_ROLES, type FixtureKind } from '../squads';
 import { act, count, dayAsked, id, oneOf, perhaps, perhapsDay, perhapsTime, refuse, said, ticked, type Act, type Phone } from './kit';
@@ -9,7 +10,7 @@ import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, wor
 /** Teams, fixtures, call-ups and the end of the year on the phone. */
 type Screens = Partial<Record<ScreenName, (phone: Phone, id: string | null) => Promise<Screen>>>;
 const listed = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
-const named = (player: { name: string; nameDisplay: string | null }) => formatPlayerName(player.name, nameDisplayOf(player.nameDisplay));
+const named = (player: { name: string }) => formatPlayerName(player.name);
 /** A way to look at one squad, when there is more than one. */
 const choose = (phone: Phone, teams: TeamRow[]) => {
   const team = teams.some((entry) => entry.id === phone.squad) ? phone.squad : '';
@@ -76,18 +77,26 @@ const fixtureFields = (event?: FixtureEntry): Field[] => {
     maybe('text', 'place', 'Where', { max: 300, value: event?.place ?? '' }), maybe('long', 'notes', 'Anything families should know', { max: 2000, value: event?.notes ?? '' }),
   ];
 };
+/** The matches whose team has been picked, in part or whole. Only the squad's own staff are told. */
+async function pickedFor(phone: Phone, events: FixtureEntry[]): Promise<Set<string>> {
+  const games = events.filter((event) => event.runs && isGame(event.type)).map((event) => event.id);
+  const rows = await everyRowFor(games, (some, from, to) => phone.supabase.from('event_selections').select('event_id, player_positions').in('event_id', some).order('id').range(from, to));
+  return new Set(rows.filter((entry) => Array.isArray(entry.player_positions) && entry.player_positions.some((spot) => !!spot && typeof spot === 'object' && !Array.isArray(spot) && !!(spot['playerId'] ?? spot['player_id']))).map((entry) => entry.event_id));
+}
+const pickTeam = (event: FixtureEntry, picked: boolean, tone: 'main' | 'plain' = 'plain') => event.runs && isGame(event.type) && go(picked ? 'Change the team' : 'Pick the team', 'selection', event.id, tone);
 async function fixtures(phone: Phone): Promise<Screen> {
   const { academy, db, today } = phone;
   const found = await db.loadTeams(academy.id);
   const { team, squads } = choose(phone, found);
   const events = (await db.loadCalendar(academy.id, today, addDays(today, 395))).filter((event) => isPlaying(event.type) && (!team || event.teamId === team));
+  const picked = await pickedFor(phone, events);
   const runs = found.filter((entry) => entry.runs);
   const months = [...new Set(events.map((event) => event.date.slice(0, 7)))];
   return screen('Fixtures', months.length === 0 ? [section(null, [], { empty: 'No matches are in the calendar yet.' })] : months.map((month) => section(
     new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
     events.filter((event) => event.date.startsWith(month)).map((event): Row => row(event.id, `${event.teamName}: ${eventName(event)}`, {
       lines: [words(when(event), event.home === null ? null : event.home ? 'home' : 'away'), event.place],
-      tags: [event.going !== null && tag(words(`${event.going} going`, event.waiting ? `${event.waiting} to answer` : null), event.waiting ? 'plain' : 'good')], buttons: [event.runs && go('Open', 'fixture', event.id)],
+      tags: [event.going !== null && tag(words(`${event.going} going`, event.waiting ? `${event.waiting} to answer` : null), event.waiting ? 'plain' : 'good'), picked.has(event.id) && tag('Team picked', 'good')], buttons: [pickTeam(event, picked.has(event.id)), event.runs && go('Open', 'fixture', event.id)],
     })),
   )), { squads, detail: "A whole season's list can be pasted in on the website.", buttons: [runs.length > 0 && form('Add a fixture', 'add_fixture', 'Add a fixture', [
     pick('team', 'Squad', runs.map((entry) => ({ value: entry.id, label: entry.name })), { value: runs.some((entry) => entry.id === team) ? team : runs.length === 1 ? runs[0]!.id : '' }), ...fixtureFields(),
@@ -101,9 +110,13 @@ async function oneFixture(phone: Phone, eventId: string | null): Promise<Fixture
 }
 async function fixture(phone: Phone, eventId: string | null): Promise<Screen> {
   const event = await oneFixture(phone, eventId);
-  const guests = await phone.db.loadCallUpsFor({ eventId: event.id });
+  const [guests, chosen] = await Promise.all([phone.db.loadCallUpsFor({ eventId: event.id }), pickedFor(phone, [event])]);
+  const picked = chosen.has(event.id);
   return screen(`${event.teamName} ${eventName(event)}`, [
     section(null, [row('about', words(dayText(event.date, true), event.startTime), { lines: [words(kindLabel[event.type], event.home === null ? null : event.home ? 'home' : 'away'), event.meetTime && `Meet at ${event.meetTime}`, event.place, event.notes], tags: [event.going !== null && tag(words(`${event.going} going`, event.waiting ? `${event.waiting} to answer` : null))] })]),
+    isGame(event.type) && section('The team', [], {
+      empty: picked ? 'Picked. You can change it up to the day, and nobody is told when you do.' : 'Not picked yet. Plan it now and change it as replies come in.', buttons: [pickTeam(event, picked, 'main')],
+    }),
     section('Players from other squads', guests.map((player) => row(player.id, `${named(player)}, ${player.teamName}`, {
       lines: [player.medical && `Medical: ${player.medical}`, player.answerNote && `"${player.answerNote}"`], tags: [tag(callUpLabel[player.status]!, player.status === 'agreed' ? 'good' : player.status === 'declined' ? 'bad' : 'warn')],
       buttons: [player.status !== 'declined' && press('Call off', 'end_call_up', { id: player.id }, { confirm: `Call off ${named(player)}?`, tone: 'danger' })],

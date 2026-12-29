@@ -3,10 +3,11 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { FIFA_PLAY_STYLES } from "@/data/fifaPlayStyles";
-import { dayFromToday, loadCaller, playerNames, teamView } from "@/lib/phone-data.server";
+import { dayFromToday, loadCaller, teamView } from "@/lib/phone-data.server";
 import { withDetails } from "@/lib/player-details";
 import { teamShowsCards } from "@/lib/player-cards";
 import { ageOn, attributesToRate, cardDesignOf, cardRatings, parentAccess, playerPlayStyles, teamAttributeGroups } from "@/lib/phone-rules";
+import { formatPlayerName } from "@/utils/nameUtils";
 import { STANDARD_PLAYER_ATTRIBUTES } from "@/types/playerAttributes";
 
 const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -25,7 +26,7 @@ const PositionMinutes = z.object({ position: z.string(), minutes: z.number() });
 
 const Player = z.object({
   id: z.uuid(),
-  // The name as it is stored, for the form that changes it; shownName is the form the team chose, for everywhere else.
+  // The name as it is stored, for the form that changes it; shownName is the same tidied up, for the top of the profile.
   name: z.string(),
   shownName: z.string(),
   squadNumber: z.number(),
@@ -130,9 +131,8 @@ export const Route = createFileRoute("/api/public/players/$id")({
           if (!view.staff && !caller.players.some((linked) => linked.id === record.id)) throw apiError(403, "This player's profile is not shared with you");
           const player = await withDetails(supabase, record);
 
-          const [teamAttributes, shown, showsCards, notes, codes] = await Promise.all([
+          const [teamAttributes, showsCards, notes, codes] = await Promise.all([
             supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle(),
-            playerNames(supabase, [player.team_id]),
             teamShowsCards(supabase, player.team_id),
             supabase.from("player_medical").select("conditions, treatment").eq("player_id", player.id).maybeSingle(),
             view.staff ? supabase.from("player_codes").select("linking_code, parent_linking_code, parent_linking_code_expires_at").eq("player_id", player.id).maybeSingle() : null,
@@ -173,7 +173,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
             id: player.id,
             academyPlan: !!plan && !plan.error && plan.data !== null,
             name: player.name,
-            shownName: shown(player),
+            shownName: formatPlayerName(player.name, "fullName"),
             squadNumber: player.squad_number,
             goalkeeper: player.type === "goalkeeper",
             photoUrl: player.photo_url,

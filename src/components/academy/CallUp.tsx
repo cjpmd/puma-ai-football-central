@@ -7,7 +7,7 @@ import { useAcademyTeams } from '@/hooks/useAcademyTeams';
 import { useRunsTeam } from '@/hooks/useRunsTeam';
 import { callUpLabel, clashesWith } from '@/lib/academy/squads';
 import { dayText } from '@/lib/academy/rules';
-import { formatPlayerName, nameDisplayOf } from '@/utils/nameUtils';
+import { formatPlayerName } from '@/utils/nameUtils';
 import { callUp, endCallUp, loadCallUpChoices, loadCallUpsFor, type CallUpChoice, type Occasion } from '@/services/academySquadsService';
 
 export interface CallUpFor {
@@ -21,7 +21,7 @@ export interface CallUpFor {
   endTime: string | null;
 }
 /** In the form their own team chose. Their squad stands beside it, so two alike are told apart. */
-export const guestName = (player: { name: string; nameDisplay: string | null }) => formatPlayerName(player.name, nameDisplayOf(player.nameDisplay));
+export const guestName = (player: { name: string }) => formatPlayerName(player.name);
 const keyOf = (occasion: Occasion) => ('eventId' in occasion ? occasion.eventId : occasion.tripId);
 
 /** Choosing players from the academy's other squads for one match, session or trip. */

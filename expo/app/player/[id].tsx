@@ -157,7 +157,7 @@ export default function PlayerScreen() {
 
   const header = (
     <View className="px-margin">
-      {player.card.shown ? <PlayerCard player={player} onChanged={() => void load()} /> : <PlainProfile player={player} />}
+      {player.card.shown ? <PlayerCard player={player} onChanged={() => void load()} /> : <PlainProfile player={player} onChanged={() => void load()} />}
       {fitness ? <Text className={`mt-item text-[17px] font-semibold leading-[22px] text-destructive ${player.card.shown ? "text-center" : ""}`}>{fitness}</Text> : null}
 
       {totals ? (

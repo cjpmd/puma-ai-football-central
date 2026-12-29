@@ -1,6 +1,6 @@
 import { NameDisplayOption } from '@/types/team';
 
-/** What a team that has never chosen shows: first names only, as its settings say on the phone and the website. */
+/** How players read everywhere, and what a team that has never chosen shows when picking a team: first names only. */
 export const DEFAULT_NAME_DISPLAY: NameDisplayOption = 'firstName';
 
 const NAME_DISPLAYS: readonly NameDisplayOption[] = ['firstName', 'surname', 'fullName', 'initials'];

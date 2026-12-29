@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AvailabilityControls } from "@/components/AvailabilityControl";
 import { EventHeader } from "@/components/EventHeader";
+import { LineupSharing } from "@/components/LineupSharing";
 import { EmptyState } from "@/components/native";
 import { Bench, Pitch } from "@/components/Pitch";
 import { ListSkeleton } from "@/components/ScreenStates";
@@ -68,7 +69,7 @@ export default function EventScreen() {
   if (!fixture) {
     return (
       <View className="flex-1 bg-background" style={{ paddingTop: space.inset }}>
-        {failed ? <EmptyState title="This fixture can't be shown" description="It may have been removed, or your connection dropped." /> : <ListSkeleton />}
+        {failed ? <EmptyState title="This event can't be shown" description="It may have been removed, or your connection dropped." /> : <ListSkeleton />}
       </View>
     );
   }
@@ -163,6 +164,7 @@ export default function EventScreen() {
           <Text accessibilityRole="header" className="mb-stack mt-pause font-display text-[22px] leading-[28px] text-foreground">
             LINE-UP
           </Text>
+          {detail?.lineupSeenBy ? <LineupSharing eventId={id} seenBy={detail.lineupSeenBy} onChange={(lineupSeenBy) => setDetail((before) => (before ? { ...before, lineupSeenBy } : before))} /> : null}
           {lineups.length > 1 ? (
             <View className="mb-stack flex-row flex-wrap gap-stack">
               {lineups.map((option, index) =>
@@ -224,15 +226,13 @@ export default function EventScreen() {
         </>
       ) : null}
 
-      {!fixture.isMatch ? (
-        <Button variant="tinted" className="mt-group min-h-[52px]" onPress={() => router.push({ pathname: "/session-plan/[id]", params: { id } })}>
-          Session plan
-        </Button>
-      ) : null}
-
-      {detail?.canManage ? (
-        <View className="mt-pause gap-stack">
-          {fixture.isMatch ? (
+      <View className="mt-pause gap-stack">
+        {fixture.isMatch ? null : (
+          <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/session-plan/[id]", params: { id } })}>
+            Session plan
+          </Button>
+        )}
+        {detail?.canManage && fixture.isMatch ? (
             <>
               <Button className="min-h-[52px]" onPress={() => router.push({ pathname: "/match/[id]", params: { id } })}>
                 Game Day
@@ -240,11 +240,13 @@ export default function EventScreen() {
               <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/match/report", params: { id } })}>
                 Match report
               </Button>
+              <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/selection/[id]", params: { id } })}>
+                Pick the team
+              </Button>
             </>
-          ) : null}
-          <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/selection/[id]", params: { id } })}>
-            Pick the team
-          </Button>
+        ) : null}
+        {detail?.canManage ? (
+          <>
           <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/event/edit", params: { id } })}>
             Edit event
           </Button>
@@ -275,8 +277,9 @@ export default function EventScreen() {
               <Text className="text-[17px] text-destructive">Remove event</Text>
             </Pressable>
           )}
-        </View>
-      ) : null}
+          </>
+        ) : null}
+      </View>
     </ScrollView>
   );
 }

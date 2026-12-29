@@ -94,6 +94,7 @@ import { Route as ApiPublicFixturesRouteImport } from './routes/api/public/fixtu
 import { Route as ApiPublicFixturesPastRouteImport } from './routes/api/public/fixtures-past'
 import { Route as ApiPublicInviteRouteImport } from './routes/api/public/invite'
 import { Route as ApiPublicJoinRouteImport } from './routes/api/public/join'
+import { Route as ApiPublicLineupSharingRouteImport } from './routes/api/public/lineup-sharing'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
 import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/match-report'
@@ -104,6 +105,7 @@ import { Route as ApiPublicMediaSummaryRouteImport } from './routes/api/public/m
 import { Route as ApiPublicPlayStylesRouteImport } from './routes/api/public/play-styles'
 import { Route as ApiPublicPlayerCardRouteImport } from './routes/api/public/player-card'
 import { Route as ApiPublicPlayerDevelopmentRouteImport } from './routes/api/public/player-development'
+import { Route as ApiPublicPlayerPhotoRouteImport } from './routes/api/public/player-photo'
 import { Route as ApiPublicPlayerPlayStylesRouteImport } from './routes/api/public/player-play-styles'
 import { Route as ApiPublicPlayersRouteImport } from './routes/api/public/players'
 import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privacy'
@@ -560,6 +562,11 @@ const ApiPublicJoinRoute = ApiPublicJoinRouteImport.update({
   path: '/api/public/join',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLineupSharingRoute = ApiPublicLineupSharingRouteImport.update({
+  id: '/api/public/lineup-sharing',
+  path: '/api/public/lineup-sharing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
   id: '/api/public/links',
   path: '/api/public/links',
@@ -611,6 +618,11 @@ const ApiPublicPlayerDevelopmentRoute =
     path: '/api/public/player-development',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPlayerPhotoRoute = ApiPublicPlayerPhotoRouteImport.update({
+  id: '/api/public/player-photo',
+  path: '/api/public/player-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPlayerPlayStylesRoute =
   ApiPublicPlayerPlayStylesRouteImport.update({
     id: '/api/public/player-play-styles',
@@ -835,6 +847,7 @@ export interface FileRoutesByFullPath {
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/invite': typeof ApiPublicInviteRoute
   '/api/public/join': typeof ApiPublicJoinRoute
+  '/api/public/lineup-sharing': typeof ApiPublicLineupSharingRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
@@ -845,6 +858,7 @@ export interface FileRoutesByFullPath {
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
+  '/api/public/player-photo': typeof ApiPublicPlayerPhotoRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
@@ -959,6 +973,7 @@ export interface FileRoutesByTo {
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/invite': typeof ApiPublicInviteRoute
   '/api/public/join': typeof ApiPublicJoinRoute
+  '/api/public/lineup-sharing': typeof ApiPublicLineupSharingRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
@@ -969,6 +984,7 @@ export interface FileRoutesByTo {
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
+  '/api/public/player-photo': typeof ApiPublicPlayerPhotoRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
@@ -1084,6 +1100,7 @@ export interface FileRoutesById {
   '/api/public/fixtures-past': typeof ApiPublicFixturesPastRoute
   '/api/public/invite': typeof ApiPublicInviteRoute
   '/api/public/join': typeof ApiPublicJoinRoute
+  '/api/public/lineup-sharing': typeof ApiPublicLineupSharingRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
@@ -1094,6 +1111,7 @@ export interface FileRoutesById {
   '/api/public/play-styles': typeof ApiPublicPlayStylesRoute
   '/api/public/player-card': typeof ApiPublicPlayerCardRoute
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
+  '/api/public/player-photo': typeof ApiPublicPlayerPhotoRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
@@ -1210,6 +1228,7 @@ export interface FileRouteTypes {
     | '/api/public/fixtures-past'
     | '/api/public/invite'
     | '/api/public/join'
+    | '/api/public/lineup-sharing'
     | '/api/public/links'
     | '/api/public/match'
     | '/api/public/match-report'
@@ -1220,6 +1239,7 @@ export interface FileRouteTypes {
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
+    | '/api/public/player-photo'
     | '/api/public/player-play-styles'
     | '/api/public/players'
     | '/api/public/privacy'
@@ -1334,6 +1354,7 @@ export interface FileRouteTypes {
     | '/api/public/fixtures-past'
     | '/api/public/invite'
     | '/api/public/join'
+    | '/api/public/lineup-sharing'
     | '/api/public/links'
     | '/api/public/match'
     | '/api/public/match-report'
@@ -1344,6 +1365,7 @@ export interface FileRouteTypes {
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
+    | '/api/public/player-photo'
     | '/api/public/player-play-styles'
     | '/api/public/players'
     | '/api/public/privacy'
@@ -1458,6 +1480,7 @@ export interface FileRouteTypes {
     | '/api/public/fixtures-past'
     | '/api/public/invite'
     | '/api/public/join'
+    | '/api/public/lineup-sharing'
     | '/api/public/links'
     | '/api/public/match'
     | '/api/public/match-report'
@@ -1468,6 +1491,7 @@ export interface FileRouteTypes {
     | '/api/public/play-styles'
     | '/api/public/player-card'
     | '/api/public/player-development'
+    | '/api/public/player-photo'
     | '/api/public/player-play-styles'
     | '/api/public/players'
     | '/api/public/privacy'
@@ -1583,6 +1607,7 @@ export interface RootRouteChildren {
   ApiPublicFixturesPastRoute: typeof ApiPublicFixturesPastRoute
   ApiPublicInviteRoute: typeof ApiPublicInviteRoute
   ApiPublicJoinRoute: typeof ApiPublicJoinRoute
+  ApiPublicLineupSharingRoute: typeof ApiPublicLineupSharingRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMatchRoute: typeof ApiPublicMatchRoute
   ApiPublicMatchReportRoute: typeof ApiPublicMatchReportRoute
@@ -1593,6 +1618,7 @@ export interface RootRouteChildren {
   ApiPublicPlayStylesRoute: typeof ApiPublicPlayStylesRoute
   ApiPublicPlayerCardRoute: typeof ApiPublicPlayerCardRoute
   ApiPublicPlayerDevelopmentRoute: typeof ApiPublicPlayerDevelopmentRoute
+  ApiPublicPlayerPhotoRoute: typeof ApiPublicPlayerPhotoRoute
   ApiPublicPlayerPlayStylesRoute: typeof ApiPublicPlayerPlayStylesRoute
   ApiPublicPlayersRoute: typeof ApiPublicPlayersRouteWithChildren
   ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
@@ -2217,6 +2243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/lineup-sharing': {
+      id: '/api/public/lineup-sharing'
+      path: '/api/public/lineup-sharing'
+      fullPath: '/api/public/lineup-sharing'
+      preLoaderRoute: typeof ApiPublicLineupSharingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/links': {
       id: '/api/public/links'
       path: '/api/public/links'
@@ -2285,6 +2318,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/player-development'
       fullPath: '/api/public/player-development'
       preLoaderRoute: typeof ApiPublicPlayerDevelopmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/player-photo': {
+      id: '/api/public/player-photo'
+      path: '/api/public/player-photo'
+      fullPath: '/api/public/player-photo'
+      preLoaderRoute: typeof ApiPublicPlayerPhotoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/player-play-styles': {
@@ -2598,6 +2638,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFixturesPastRoute: ApiPublicFixturesPastRoute,
   ApiPublicInviteRoute: ApiPublicInviteRoute,
   ApiPublicJoinRoute: ApiPublicJoinRoute,
+  ApiPublicLineupSharingRoute: ApiPublicLineupSharingRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMatchRoute: ApiPublicMatchRoute,
   ApiPublicMatchReportRoute: ApiPublicMatchReportRoute,
@@ -2608,6 +2649,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPlayStylesRoute: ApiPublicPlayStylesRoute,
   ApiPublicPlayerCardRoute: ApiPublicPlayerCardRoute,
   ApiPublicPlayerDevelopmentRoute: ApiPublicPlayerDevelopmentRoute,
+  ApiPublicPlayerPhotoRoute: ApiPublicPlayerPhotoRoute,
   ApiPublicPlayerPlayStylesRoute: ApiPublicPlayerPlayStylesRoute,
   ApiPublicPlayersRoute: ApiPublicPlayersRouteWithChildren,
   ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,

@@ -158,6 +158,11 @@ export function canSeeLineup(viewer: ScoreViewer, privacy: LineupPrivacy): boole
   return viewer.parent || viewer.player;
 }
 
+/** Who besides the staff sees one match's line-up: what the staff chose for that match, or else the team's settings. Hidden when nobody has said. */
+export function lineupSeenBy(shared: boolean | null, privacy: { hide_formation_from_parents: boolean | null; hide_formation_from_players: boolean | null } | null): { parents: boolean; players: boolean } {
+  return { parents: shared ?? !(privacy?.hide_formation_from_parents ?? true), players: shared ?? !(privacy?.hide_formation_from_players ?? true) };
+}
+
 export interface PlayerStatsPrivacy {
   showPlayerStatsToParents: boolean;
   showPlayerStatsToPlayers: boolean;
