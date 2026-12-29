@@ -131,6 +131,8 @@ function tracksOf(board: DrillBoard, grown: number) {
         want = Math.atan2(track.x[ahead]! - track.x[behind]!, track.y[ahead]! - track.y[behind]!);
       } else if (holds && facing !== null) want = facing;
       if (kicking) want = kicking.towards;
+      // Nobody turns round in the middle of a dive.
+      if (facing !== null && dives.some((dive) => dive.by === one.id && n / RATE > dive.at - 0.3 && n / RATE < dive.at + 1.3)) want = facing;
       const now: number = facing === null ? want : facing + turnBetween(facing, want) * (kicking ? 0.3 : 0.16);
       facing = now;
       track.facing[n] = now;

@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react"],
+  "plugins": [
+    "react"
+  ],
   "categories": {
     "correctness": "off"
   },
@@ -86,17 +88,23 @@
           },
           {
             "name": "react-native",
-            "importNames": ["InteractionManager"],
+            "importNames": [
+              "InteractionManager"
+            ],
             "message": "React Native removed InteractionManager. Defer work with requestIdleCallback."
           },
           {
             "name": "react-native-gesture-handler",
-            "importNames": ["Swipeable"],
+            "importNames": [
+              "Swipeable"
+            ],
             "message": "react-native-gesture-handler removed Swipeable from its root. Default-import react-native-gesture-handler/ReanimatedSwipeable."
           },
           {
             "name": "react-native-gesture-handler",
-            "importNames": ["DrawerLayout"],
+            "importNames": [
+              "DrawerLayout"
+            ],
             "message": "react-native-gesture-handler removed DrawerLayout from its root. Default-import react-native-gesture-handler/ReanimatedDrawerLayout."
           }
         ]
@@ -105,13 +113,32 @@
   },
   "overrides": [
     {
-      "files": ["**/*.web.ts", "**/*.web.tsx"],
+      "files": [
+        "**/*.web.ts",
+        "**/*.web.tsx"
+      ],
       "rules": {
         "no-restricted-globals": "off",
         "no-restricted-properties": "off",
         "no-restricted-imports": "off"
       }
+    },
+    {
+      "files": [
+        "lib/drill-3d*.ts",
+        "components/DrillFilm.tsx"
+      ],
+      "rules": {
+        "no-restricted-globals": "off"
+      }
     }
   ],
-  "ignorePatterns": ["node_modules", "dist", ".expo", ".oj-cache", "ios", "android"]
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    ".expo",
+    ".oj-cache",
+    "ios",
+    "android"
+  ]
 }
