@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import type { BuiltDrill } from './DrillBuilder';
 
-// The builder and its thirty drills load only when someone draws, not with every session plan.
+// The builder and its ready-made drills load only when someone draws, not with every session plan.
 const DrillBuilder = lazy(() => import('./DrillBuilder').then((module) => ({ default: module.DrillBuilder })));
 
 interface DrillBuilderDialogProps {

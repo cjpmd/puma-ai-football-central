@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { addStep, bendMove, bendTo, type BoardItem, clearMove, distance, type DrillBoard, emptyBoard, equipmentOf, extrasOf, pathsOf, kitFor, playingTime, put, removeItem, resize, spotsAfter, spotsAt, spotsDuring, STARTERS, along } from "@/lib/drill-board";
 import { readBoard } from "@/lib/drill-board-schema";
 import { addThing, dragTo, finishLine, flatThingAt, nearest, startLine } from "@/lib/drill-edit";
-import { cameraFor } from "@/lib/drill-scene";
+import { cameraFor, ON_END } from "@/lib/drill-scene";
 
 const two = (): DrillBoard => ({
   ...emptyBoard(),
@@ -19,7 +19,7 @@ const two = (): DrillBoard => ({
 describe("the drill board", () => {
   it("is the same file on the website and the phone", () => {
     const read = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
-    for (const file of ["drill-board.ts", "drill-scene.ts", "drill-edit.ts", "drill-starters.ts"]) expect(read(`expo/lib/${file}`), file).toBe(read(`src/lib/${file}`));
+    for (const file of ["drill-board.ts", "drill-scene.ts", "drill-edit.ts", "drill-starters.ts", "drill-voice.ts", "use-narration.ts"]) expect(read(`expo/lib/${file}`), file).toBe(read(`src/lib/${file}`));
   });
 
   it("brings enough of everything for the drill that needs most, not for all of them at once", () => {
@@ -147,8 +147,8 @@ describe("the drill board", () => {
 describe("a pitch standing on end, for a phone", () => {
   const board = { ...emptyBoard(30, 20) };
   it.each([0, 0.4, 1])("reads a tap back to the same place, tilted %s", (tilt) => {
-    for (const turned of [false, true]) {
-      const camera = cameraFor(board, tilt, turned);
+    for (const spin of [0, ON_END, 0.8, -2.4]) {
+      const camera = cameraFor(board, tilt, spin);
       for (const [x, y] of [[0, 0], [30, 20], [7, 13], [22.5, 4]] as const) {
         const back = camera.ground(camera.at(x, y));
         expect(back.x).toBeCloseTo(x, 6);
@@ -158,7 +158,7 @@ describe("a pitch standing on end, for a phone", () => {
   });
 
   it("is taller than it is wide, with the right-hand end at the top", () => {
-    const camera = cameraFor(board, 0, true);
+    const camera = cameraFor(board, 0, ON_END);
     expect(camera.box.h).toBeGreaterThan(camera.box.w);
     expect(camera.at(30, 10).y).toBeLessThan(camera.at(0, 10).y);
     expect(camera.at(15, 20).x).toBeGreaterThan(camera.at(15, 0).x);

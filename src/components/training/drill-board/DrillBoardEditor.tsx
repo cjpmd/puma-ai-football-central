@@ -30,7 +30,7 @@ import {
   type Vec,
 } from '@/lib/drill-board';
 import { addThing, dragTo, finishLine, GEAR, half, type Held, hintFor, nameOf, nearest, PITCHES, REPEATS, startLine, type Tool } from '@/lib/drill-edit';
-import { cameraFor } from '@/lib/drill-scene';
+import { ON_END, cameraFor } from '@/lib/drill-scene';
 import { readableOn } from '@/lib/shirt';
 import { Items, LineHandle, Paths, Pitch } from './BoardScene';
 import { usePhone, useSize } from './usePhone';
@@ -132,7 +132,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
   const tilt = useTilt(leaning);
   // Whichever way round the pitch comes out bigger.
   const turned = !!room && Math.min(room.w / board.pitch.h, room.h / board.pitch.w) > Math.min(room.w / board.pitch.w, room.h / board.pitch.h) * 1.05;
-  const camera = useMemo(() => cameraFor(board, tilt, turned), [board, tilt, turned]);
+  const camera = useMemo(() => cameraFor(board, tilt, turned ? ON_END : 0), [board, tilt, turned]);
   const moment = playing ? spotsAt(board, time) : null;
   const spots = moment?.spots ?? spotsAfter(board, stage);
   const showing = moment ? moment.step + 1 : stage;

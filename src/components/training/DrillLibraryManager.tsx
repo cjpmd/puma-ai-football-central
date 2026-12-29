@@ -1,6 +1,6 @@
 import { pressable } from '@/lib/pressable';
 import { logger } from '@/lib/logger';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +12,7 @@ import { DrillEditModal } from './DrillEditModal';
 import { DrillMediaManager } from './DrillMediaManager';
 import { DrillPlayer } from './drill-board/DrillPlayer';
 import { DrillStill } from './drill-board/DrillStill';
-import { type DrillText, DrillWords } from './drill-library/DrillWords';
+import { type DrillText, DrillWords, talkOf } from './drill-library/DrillWords';
 import { suitsAge } from '@/lib/drill-ages';
 import { readBoard } from '@/lib/drill-board-schema';
 import { supabase } from '@/integrations/supabase/client';
@@ -92,6 +92,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
   const [showCreateDrill, setShowCreateDrill] = useState(false);
   const [editingDrill, setEditingDrill] = useState<Drill | null>(null);
   const [detailDrill, setDetailDrill] = useState<Drill | null>(null);
+  const talk = useMemo(() => (detailDrill ? talkOf(detailDrill) : undefined), [detailDrill]);
 
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -409,7 +410,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
               </SheetHeader>
 
               <div className="space-y-5">
-                {detailDrill.board ? <DrillPlayer key={detailDrill.id} board={detailDrill.board} autoPlay /> : null}
+                {detailDrill.board ? <DrillPlayer key={detailDrill.id} board={detailDrill.board} autoPlay talk={talk} /> : null}
                 {/* Tags */}
                 {detailDrill.drill_tags && detailDrill.drill_tags.length > 0 && (
                   <div className="flex flex-wrap gap-2">

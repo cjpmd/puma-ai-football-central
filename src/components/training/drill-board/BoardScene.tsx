@@ -44,7 +44,7 @@ export const Paths = ({ board, camera, paths, faint = false }: Drawn & { paths: 
 );
 
 export function Items({ board, camera, spots, wrap }: Drawn & { spots: Spots; wrap?: (item: BoardItem, shape: ReactNode) => ReactNode }) {
-  return drawingOrder(board, spots, camera.turned).map((item) => {
+  return drawingOrder(board, spots, camera.spin).map((item) => {
     const spot = spots[item.id];
     if (!spot) return null;
     const shape = <Marks marks={itemMarks(board, camera, item, spot)} />;

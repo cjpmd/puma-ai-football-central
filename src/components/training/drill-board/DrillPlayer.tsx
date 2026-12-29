@@ -1,41 +1,131 @@
-import { Box, Pause, Play } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Box, Pause, Play, Square, Volume2 } from 'lucide-react';
+import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { type DrillBoard, pathsOf, playerCount, playingTime, spotsAfter, spotsAt } from '@/lib/drill-board';
-import { cameraFor } from '@/lib/drill-scene';
+import { cameraFor, WALK } from '@/lib/drill-scene';
+import { type DrillTalk, linesFor } from '@/lib/drill-voice';
+import { canSpeak, say } from '@/lib/speech';
+import { useNarration } from '@/lib/use-narration';
 import { Items, Paths, Pitch } from './BoardScene';
 import { movesAllowed, usePlayback, useTilt } from './usePlayback';
 
-/** A drill to watch: play it, go to any move, slow it down, and look from above or in 3D. `autoPlay` starts it straight away. */
-export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; autoPlay?: boolean }) {
+/**
+ * A drill to watch: play it, go to any move, slow it down, or have it read out. In 3D the camera walks round while it plays,
+ * and can be dragged round by hand. `autoPlay` starts it straight away; `talk` is what is read out besides the moves.
+ */
+export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoard; autoPlay?: boolean; talk?: DrillTalk | undefined }) {
   const length = playingTime(board);
-  const { playing, setPlaying, time, seek, speed, setSpeed } = usePlayback(length, autoPlay && movesAllowed());
+  const { playing, setPlaying, time, running, seek, speed, setSpeed, hold } = usePlayback(length, autoPlay && movesAllowed());
   const [leaning, setLeaning] = useState(false);
   const tilt = useTilt(leaning);
-  const camera = useMemo(() => cameraFor(board, tilt), [board, tilt]);
+  const starts = useMemo(() => board.steps.map((_, index) => board.steps.slice(0, index).reduce((sum, one) => sum + one.seconds, 0)), [board]);
+
+  /* ---------- the camera ---------- */
+
+  // Where it was turned to by hand, and how long it had been playing when it last set off by itself.
+  const [turned, setTurned] = useState(0);
+  const [walkedFrom, setWalkedFrom] = useState(0);
+  const [walks, setWalks] = useState(true);
+  const grip = useRef<{ x: number; from: number } | null>(null);
+  const spin = turned + (leaning && walks ? (running - walkedFrom) * WALK : 0);
+  const lean = (on: boolean) => {
+    setTurned(0);
+    setWalkedFrom(running);
+    setWalks(movesAllowed());
+    setLeaning(on);
+  };
+  const grab = (event: PointerEvent<SVGSVGElement>) => {
+    if (!leaning || event.button !== 0 || !event.isPrimary) return;
+    grip.current = { x: event.clientX, from: spin };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setTurned(spin);
+    setWalks(false);
+  };
+  const drag = (event: PointerEvent<SVGSVGElement>) => {
+    if (grip.current && event.isPrimary) setTurned(grip.current.from - ((event.clientX - grip.current.x) / event.currentTarget.clientWidth) * Math.PI);
+  };
+  const camera = useMemo(() => cameraFor(board, tilt, spin), [board, tilt, spin]);
+
+  /* ---------- the voice ---------- */
+
+  const lines = useMemo(() => linesFor(board, talk), [board, talk]);
+  const { line, said, start, stop, next } = useNarration(
+    lines,
+    say,
+    ({ move }) => {
+      // The camera keeps walking while the picture waits for the voice.
+      const from = move < 0 ? 0 : (starts[move] ?? length);
+      hold.current = move < 0 ? 0 : (starts[move + 1] ?? length);
+      seek(from);
+      setPlaying(true);
+    },
+    () => {
+      hold.current = null;
+      setPlaying(false);
+    },
+  );
+  const reading = line !== null;
+  // On to the next line once this one has been said and its move has played.
+  useEffect(() => {
+    if (reading && said && time >= (hold.current ?? 0) - 0.01) next();
+  }, [reading, said, time, next, hold]);
+  const quiet = () => {
+    hold.current = null;
+    stop();
+  };
+  const read = () => {
+    if (reading) {
+      quiet();
+      setPlaying(false);
+      return;
+    }
+    if (!leaning && movesAllowed()) lean(true);
+    start();
+  };
+
   const { spots, step } = useMemo(() => (length > 0 ? spotsAt(board, time) : { spots: spotsAfter(board, 0), step: 0 }), [board, time, length]);
-  const paths = useMemo(() => pathsOf(board, step), [board, step]);
+  const showing = line ? Math.max(0, Math.min(board.steps.length - 1, line.move)) : step;
+  const paths = useMemo(() => (line && (line.move < 0 || line.move >= board.steps.length) ? [] : pathsOf(board, showing)), [board, showing, line]);
   const { x, y, w, h } = camera.box;
-  const starts = board.steps.map((_, index) => board.steps.slice(0, index).reduce((sum, one) => sum + one.seconds, 0));
+  // The picture keeps one shape whichever way it is seen from, so nothing below it moves.
+  const shape = useMemo(() => {
+    const flat = cameraFor(board, 0).box;
+    return flat.w / flat.h;
+  }, [board]);
   return (
     <div className="overflow-hidden rounded-xl bg-[#14281b]">
-      <svg viewBox={`${x} ${y} ${w} ${h}`} role="img" aria-label={`Drill with ${playerCount(board)} players and ${board.steps.length} moves`} className="block max-h-[60vh] w-full">
+      <svg
+        viewBox={`${x} ${y} ${w} ${h}`}
+        role="img"
+        aria-label={`Drill with ${playerCount(board)} players and ${board.steps.length} moves`}
+        className={`block max-h-[60vh] w-full select-none ${leaning ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        style={{ aspectRatio: shape, touchAction: leaning ? 'pan-y' : undefined }}
+        onPointerDown={grab}
+        onPointerMove={drag}
+        onPointerUp={() => { grip.current = null; }}
+        onPointerCancel={() => { grip.current = null; }}
+      >
         <Pitch board={board} camera={camera} />
         <Paths board={board} camera={camera} paths={paths} />
         <Items board={board} camera={camera} spots={spots} />
       </svg>
       <div className="space-y-2 bg-black/40 p-3">
-        {length > 0 ? <p className="min-h-10 text-sm text-white" aria-live={playing ? 'off' : 'polite'}>{board.steps[step]?.note}</p> : null}
+        {length > 0 ? <p className="min-h-10 text-sm text-white" aria-live={playing ? 'off' : 'polite'}>{line ? line.text : board.steps[step]?.note}</p> : null}
         <div className="flex flex-wrap items-center gap-2">
           {length > 0 ? (
-            <Button className="h-11 w-11 p-0" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)}>
+            <Button className="h-11 w-11 p-0" aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (reading) quiet(); setPlaying(!playing); }}>
               {playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
             </Button>
           ) : null}
-          <Button variant="outline" className={`h-11 w-11 p-0 ${leaning ? 'border-white bg-white/20' : ''}`} aria-label="3D view" title="3D view" aria-pressed={leaning} onClick={() => setLeaning(!leaning)}>
+          <Button variant="outline" className={`h-11 w-11 p-0 ${leaning ? 'border-white bg-white/20' : ''}`} aria-label="3D view" title="3D view" aria-pressed={leaning} onClick={() => lean(!leaning)}>
             <Box className="h-5 w-5" aria-hidden="true" />
           </Button>
+          {length > 0 && canSpeak() ? (
+            <Button variant="outline" className={`h-11 w-11 p-0 ${reading ? 'border-white bg-white/20' : ''}`} aria-label={reading ? 'Stop reading' : 'Read it out'} title={reading ? 'Stop reading' : 'Read it out'} onClick={read}>
+              {reading ? <Square className="h-4 w-4 fill-current" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}
+            </Button>
+          ) : null}
           {length > 0 ? (
             <Button variant="ghost" className="h-11" onClick={() => setSpeed(speed === 1 ? 0.5 : 1)} aria-pressed={speed !== 1}>
               {speed === 1 ? 'Slow down' : 'Normal speed'}
@@ -45,7 +135,7 @@ export function DrillPlayer({ board, autoPlay = false }: { board: DrillBoard; au
         {length > 0 ? (
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Moves">
             {board.steps.map((one, index) => (
-              <Button key={one.id} variant="outline" className={`h-11 min-w-11 px-3 ${index === step ? 'border-white bg-white/20' : ''}`} aria-label={`Go to move ${index + 1}`} aria-pressed={index === step} onClick={() => { setPlaying(false); seek(starts[index]!); }}>
+              <Button key={one.id} variant="outline" className={`h-11 min-w-11 px-3 ${index === showing ? 'border-white bg-white/20' : ''}`} aria-label={`Go to move ${index + 1}`} aria-pressed={index === showing} onClick={() => { if (reading) quiet(); setPlaying(false); seek(starts[index]!); }}>
                 {index + 1}
               </Button>
             ))}
