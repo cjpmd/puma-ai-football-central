@@ -12,11 +12,13 @@ export function DrillLibraryBrowser({ canBuild = false }: { canBuild?: boolean }
   const [subject, setSubject] = useState<string | null>(null);
   const [selectedDrill, setSelectedDrill] = useState<DrillWithRelations | null>(null);
   const { data: drills = [], isLoading } = useDrillLibrary();
-  const filtered = findDrills(drills, search, subject);
+  const [mineOnly, setMineOnly] = useState(false);
+  const some = drills.some((drill) => drill.mine);
+  const filtered = findDrills(drills, search, subject, mineOnly);
 
   return (
     <div className="space-y-4">
-      <DrillFinder subjects={subjectsOf(drills)} search={search} onSearch={setSearch} subject={subject} onSubject={setSubject} />
+      <DrillFinder subjects={subjectsOf(drills)} search={search} onSearch={setSearch} subject={subject} onSubject={setSubject} mine={canBuild || some ? { on: mineOnly, onChange: setMineOnly } : undefined} />
 
       {isLoading ? (
         <div className="py-12 flex justify-center">
@@ -29,7 +31,9 @@ export function DrillLibraryBrowser({ canBuild = false }: { canBuild?: boolean }
           <p className="text-sm text-white/60">
             {drills.length === 0
               ? 'No drills available yet.'
-              : 'Try another search or subject.'}
+              : mineOnly && !some
+                ? "You haven't saved any drills yet. Open one and make your own version, or draw a new one."
+                : 'Try another search or type.'}
           </p>
         </div>
       ) : (

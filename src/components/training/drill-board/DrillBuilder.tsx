@@ -8,6 +8,7 @@ import { DrillBoardEditor } from '@/components/training/drill-board/DrillBoardEd
 import { StarterPicker } from '@/components/training/drill-board/StarterPicker';
 import { useBoardHistory } from '@/components/training/drill-board/useBoardHistory';
 import { useFreeScreen, usePhone } from '@/components/training/drill-board/usePhone';
+import { useDrillLibrary } from '@/components/training/drill-library/useDrillLibrary';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -18,7 +19,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json, Tables } from '@/integrations/supabase/types';
 import { type DrillBoard, emptyBoard, equipmentOf, extrasOf } from '@/lib/drill-board';
 import { readBoard } from '@/lib/drill-board-schema';
-import { agesOf, type StarterDrill } from '@/lib/drill-starters';
+import { agesOf, nameTaken, type StarterDrill, takenMessage } from '@/lib/drill-starters';
 import { logger } from '@/lib/logger';
 
 type Saved = Tables<'drills'> & { drill_tag_assignments: { tag_id: string }[] };
@@ -51,14 +52,14 @@ interface DrillBuilderProps {
   inDialog?: boolean;
 }
 
-function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, saveAs = 'Save', inDialog = false }: Omit<DrillBuilderProps, 'drillId'> & { drill: Saved | null; first: DrillBoard; starter?: StarterDrill | null }) {
+function Builder({ drill, first, starter = null, starterTags = [], onSaved, onLeave, leaveTo, saveAs = 'Save', inDialog = false }: Omit<DrillBuilderProps, 'drillId'> & { drill: Saved | null; first: DrillBoard; starter?: StarterDrill | null; starterTags?: string[] }) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   // Only the person who made a drill can change it; anyone else saves their own copy.
   const mine = !!drill && drill.created_by === user?.id;
   const history = useBoardHistory(first);
   const { board } = history;
-  const [name, setName] = useState(drill ? (mine ? drill.name : `${drill.name} (copy)`) : (starter?.name ?? ''));
+  const [name, setName] = useState(drill?.name ?? starter?.name ?? '');
   const [minutes, setMinutes] = useState((drill?.duration_minutes ?? starter?.minutes)?.toString() ?? '');
   const [words, setWords] = useState<Words>({
     description: drill?.description ?? starter?.words.description ?? '',
@@ -69,9 +70,10 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
     // The rest of the kit is counted from the drawing, so only what can't be drawn is written.
     bring: (drill ? extrasOf(drill.equipment ?? [], drill.board === null ? null : first) : (starter?.bring ?? [])).join('\n'),
   });
-  const [tags, setTags] = useState<string[]>(drill?.drill_tag_assignments.map((one) => one.tag_id) ?? []);
+  const [tags, setTags] = useState<string[]>(drill?.drill_tag_assignments.map((one) => one.tag_id) ?? starterTags);
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [nameProblem, setNameProblem] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const phone = usePhone();
   const free = useFreeScreen(phone);
@@ -100,11 +102,19 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
   }, [unsaved]);
 
   const save = async () => {
-    if (!name.trim()) {
-      toast.error('Give the drill a name first.');
+    // What it was made from stays in the library as it is, so this one needs a name of its own.
+    const taken = nameTaken(name, drill && { name: drill.name, mine });
+    const problem = !name.trim() ? 'Give the drill a name first.' : taken ? takenMessage(taken) : null;
+    setNameProblem(problem);
+    if (problem) {
+      toast.error(problem);
       // On a phone the name is with the words.
       setPage('words');
-      setTimeout(() => document.getElementById('drill-name')?.focus());
+      setTimeout(() => {
+        const box = document.getElementById('drill-name') as HTMLInputElement | null;
+        box?.focus();
+        box?.select();
+      });
       return;
     }
     if (!user) return;
@@ -158,6 +168,15 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
     </>
   );
   const after = <Button className="ml-1 h-11 shrink-0 px-4" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : mine || !drill ? 'Save' : 'Save copy'}</Button>;
+  const nameField = (
+    <div className="min-w-52 flex-1 space-y-1.5 text-sm text-white/80">
+      <label htmlFor="drill-name" className="block">Drill name</label>
+      <Input id="drill-name" className="h-11 text-base font-semibold" value={name} maxLength={120} placeholder="Name this drill" aria-invalid={!!nameProblem} aria-describedby="drill-name-help" onChange={(event) => { setName(event.target.value); setTouched(true); setNameProblem(null); }} />
+      <p id="drill-name-help" className={nameProblem ? 'text-red-300' : 'text-white/75'}>
+        {nameProblem ?? ((drill && !mine) || starter ? 'You are making your own version, so give it a new name. The original stays in the library.' : null)}
+      </p>
+    </div>
+  );
   const drawing = (
       <DrillBoardEditor board={board} onChange={history.change} undo={history.undo} redo={history.redo} canUndo={history.canUndo} canRedo={history.canRedo} before={before} after={after} />
   );
@@ -217,10 +236,7 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
             <div className="flex h-full flex-col">
               <div className="flex shrink-0 items-center gap-1 px-2 py-2">{before}{after}</div>
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
-                <label className="block space-y-1.5 text-sm text-white/80">
-                  <span>Drill name</span>
-                  <Input id="drill-name" className="h-11 text-base font-semibold" value={name} maxLength={120} placeholder="Name this drill" onChange={(event) => { setName(event.target.value); setTouched(true); }} />
-                </label>
+                {nameField}
                 {inWords}
               </div>
             </div>
@@ -235,16 +251,13 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
 
   return (
     <div ref={top} className="scroll-mt-24 space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <Button variant="ghost" className="h-11 px-3" onClick={leave}>
+      <div className="flex flex-wrap items-start gap-3">
+        <Button variant="ghost" className="mt-6 h-11 px-3" onClick={leave}>
           <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
           {leaveTo}
         </Button>
-        <label className="min-w-52 flex-1 space-y-1 text-sm text-white/80">
-          <span>Drill name</span>
-          <Input id="drill-name" className="h-11 text-base font-semibold" value={name} maxLength={120} placeholder="Name this drill" onChange={(event) => { setName(event.target.value); setTouched(true); }} />
-        </label>
-        <Button className="h-11 px-6" disabled={saving} onClick={() => void save()}>
+        {nameField}
+        <Button className="mt-6 h-11 px-6" disabled={saving} onClick={() => void save()}>
           {saveWord}
         </Button>
       </div>
@@ -260,7 +273,8 @@ function Builder({ drill, first, starter = null, onSaved, onLeave, leaveTo, save
 
 /** Draws a drill: pick something to start from, or change one that is there. Used as a page and inside a session plan. */
 export function DrillBuilder({ drillId: id = null, ...rest }: DrillBuilderProps) {
-  const [started, setStarted] = useState<{ board: DrillBoard; starter: StarterDrill | null } | null>(null);
+  const [started, setStarted] = useState<{ board: DrillBoard; starter: StarterDrill | null; tags: string[] } | null>(null);
+  const library = useDrillLibrary(!id);
   const found = useQuery({
     queryKey: ['drill-to-draw', id],
     enabled: !!id,
@@ -287,7 +301,7 @@ export function DrillBuilder({ drillId: id = null, ...rest }: DrillBuilderProps)
     }
     return <Builder key={id} drill={found.data} first={drawn ?? emptyBoard()} {...rest} />;
   }
-  if (started) return <Builder drill={null} first={started.board} starter={started.starter} {...rest} />;
+  if (started) return <Builder drill={null} first={started.board} starter={started.starter} starterTags={started.tags} {...rest} />;
   return (
     <div className="space-y-4">
       <Button variant="ghost" className="-ml-3 h-11" onClick={rest.onLeave}>
@@ -296,7 +310,12 @@ export function DrillBuilder({ drillId: id = null, ...rest }: DrillBuilderProps)
       </Button>
       <h1 className="text-3xl font-bold text-white">Draw a drill</h1>
       <p className="text-white/75">Start with an empty area, or pick a drill and make it yours.</p>
-      <StarterPicker onPick={(board, starter) => setStarted({ board, starter })} />
+      <StarterPicker onPick={(board, starter) => setStarted({
+          board,
+          starter,
+          // A version of a ready-made drill keeps its types, so it is found under them.
+          tags: library.data?.find((one) => !one.created_by && one.name === starter?.name)?.tags.map((tag) => tag.id) ?? [],
+        })} />
     </div>
   );
 }

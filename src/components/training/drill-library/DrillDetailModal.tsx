@@ -65,7 +65,7 @@ export function DrillDetailModal({ drill, open, onOpenChange, canBuild = false }
           ) : null}
           {canBuild ? (
             <Button variant="outline" className="h-11" onClick={() => navigate(`/drill-builder?drill=${drill.id}`)}>
-              {drill.board ? 'Change the drawing or words' : 'Draw this drill'}
+              {!drill.board ? 'Draw this drill' : drill.mine ? 'Change this drill' : 'Make my own version'}
             </Button>
           ) : null}
         </div>

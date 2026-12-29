@@ -41,6 +41,19 @@ export function startersFor({ age, format, topic }: StarterFilter): StarterDrill
   return STARTER_DRILLS.filter((drill) => (!topic || drill.topic === topic) && (!format || (drill.formats as string[]).includes(format)) && (!band || (drill.ages[0] <= band.to && drill.ages[1] >= band.from)));
 }
 
+const plain = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
+
+/**
+ * The drill in the library that already has this name, when a coach's drill may not take it: the one it was made from,
+ * or any ready-made one. Their own drill keeps its name. Capitals and spaces don't make a name new.
+ */
+export function nameTaken(name: string, from: { name: string; mine: boolean } | null = null): string | null {
+  const same = (other: string) => plain(other) === plain(name);
+  if (from && same(from.name)) return from.mine ? null : from.name;
+  return STARTER_DRILLS.find((drill) => same(drill.name))?.name ?? null;
+}
+export const takenMessage = (taken: string) => `"${taken}" is already in the library, and stays as it is. Give yours a new name.`;
+
 export const agesOf = ({ ages: [from, to] }: Pick<StarterDrill, "ages">) => (to >= 99 ? `Ages ${from} to adult` : `Ages ${from} to ${to}`);
 
 interface Sketch {

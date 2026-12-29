@@ -5,7 +5,7 @@ import { type Drill, drawingOf, filterDrills } from "./drill-search";
 
 const drill = (name: string, tags: string[], description: string | null = null): Drill => ({
   id: name, name, description, minutes: null, difficulty: null, ageGroup: null, practiceDesign: null, howToPlay: null,
-  coachTips: [], playerTips: [], variations: [], equipment: [], tags: tags.map((tag) => ({ id: tag, name: tag })), hasVideo: false, drawing: null, board: null,
+  coachTips: [], playerTips: [], variations: [], equipment: [], tags: tags.map((tag) => ({ id: tag, name: tag })), hasVideo: false, mine: false, drawing: null, board: null,
 });
 const library = [drill("Transition rondo", ["Passing"], "8v8 with quick switches"), drill("1v1 duels", ["Defending"]), drill("Finishing circuit", ["Shooting", "Passing"])];
 
@@ -19,6 +19,12 @@ describe("searching the drill library", () => {
   test("narrows to a chosen tag", () => {
     expect(filterDrills(library, "", "Defending").map((d) => d.name)).toEqual(["1v1 duels"]);
     expect(filterDrills(library, "circuit", "Passing").map((d) => d.name)).toEqual(["Finishing circuit"]);
+  });
+
+  test("shows only the person's own, together with a tag", () => {
+    const own = library.map((one, index) => ({ ...one, mine: index > 0 }));
+    expect(filterDrills(own, "", null, true).map((d) => d.name)).toEqual(["1v1 duels", "Finishing circuit"]);
+    expect(filterDrills(own, "", "Passing", true).map((d) => d.name)).toEqual(["Finishing circuit"]);
   });
 });
 

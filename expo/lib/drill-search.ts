@@ -7,10 +7,11 @@ export type Drill = Sent & {
   board: DrillBoard | null;
 };
 
-/** Drills whose name, description or tags contain every word typed, and that carry the chosen tag when one is chosen. */
-export function filterDrills(drills: Drill[], search: string, tagId: string | null): Drill[] {
+/** Drills whose name, description or tags contain every word typed, that carry the chosen tag when one is chosen, and that are the person's own when they ask for those. */
+export function filterDrills(drills: Drill[], search: string, tagId: string | null, mineOnly = false): Drill[] {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   return drills.filter((drill) => {
+    if (mineOnly && !drill.mine) return false;
     if (tagId && !drill.tags.some((tag) => tag.id === tagId)) return false;
     const text = [drill.name, drill.description ?? "", ...drill.tags.map((tag) => tag.name)].join(" ").toLowerCase();
     return words.every((word) => text.includes(word));
