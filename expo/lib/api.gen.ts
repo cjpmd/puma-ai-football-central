@@ -1504,10 +1504,151 @@ export function getAcademyScreen(input: GetAcademyScreenInput): Promise<GetAcade
 
 export interface GetAcademySquadInput {
   teamId: string;
+  today?: string;
 }
 export interface GetAcademySquadOutput {
   academyId: string;
   concernsOpen: boolean;
+  training: {
+    title: string | null;
+    note: string | null;
+    empty: string | null;
+    rows: {
+      key: string;
+      title: string;
+      lines: string[];
+      tags: {
+        text: string;
+        tone: "plain" | "good" | "warn" | "bad" | "__unknown__";
+      }[];
+      bar: {
+        share: number;
+        mark: number | null;
+      } | null;
+      buttons: {
+        label: string;
+        tone: "main" | "plain" | "danger" | "__unknown__";
+        go: {
+          screen: string;
+          id: string | null;
+        } | null;
+        form: {
+          title: string;
+          note: string | null;
+          submit: string;
+          action: string;
+          fixed: {
+            [k: string]: string | undefined;
+          };
+          fields: {
+            key: string;
+            label: string;
+            hint: string | null;
+            kind:
+              | "text"
+              | "long"
+              | "number"
+              | "email"
+              | "phone"
+              | "link"
+              | "date"
+              | "time"
+              | "choice"
+              | "tick"
+              | "people"
+              | "__unknown__";
+            value: string;
+            needed: boolean;
+            max: number | null;
+            options: {
+              value: string;
+              label: string;
+            }[];
+            when: {
+              key: string;
+              is: string[];
+            } | null;
+          }[];
+          next: string | null;
+          helper: {
+            label: string;
+            note: string;
+            action: string;
+            into: string;
+          } | null;
+        } | null;
+        act: {
+          action: string;
+          fixed: {
+            [k: string]: string | undefined;
+          };
+          confirm: string | null;
+        } | null;
+        link: string | null;
+      }[];
+    }[];
+    buttons: {
+      label: string;
+      tone: "main" | "plain" | "danger" | "__unknown__";
+      go: {
+        screen: string;
+        id: string | null;
+      } | null;
+      form: {
+        title: string;
+        note: string | null;
+        submit: string;
+        action: string;
+        fixed: {
+          [k: string]: string | undefined;
+        };
+        fields: {
+          key: string;
+          label: string;
+          hint: string | null;
+          kind:
+            | "text"
+            | "long"
+            | "number"
+            | "email"
+            | "phone"
+            | "link"
+            | "date"
+            | "time"
+            | "choice"
+            | "tick"
+            | "people"
+            | "__unknown__";
+          value: string;
+          needed: boolean;
+          max: number | null;
+          options: {
+            value: string;
+            label: string;
+          }[];
+          when: {
+            key: string;
+            is: string[];
+          } | null;
+        }[];
+        next: string | null;
+        helper: {
+          label: string;
+          note: string;
+          action: string;
+          into: string;
+        } | null;
+      } | null;
+      act: {
+        action: string;
+        fixed: {
+          [k: string]: string | undefined;
+        };
+        confirm: string | null;
+      } | null;
+      link: string | null;
+    }[];
+  } | null;
   players: {
     id: string;
     name: string;
@@ -1522,9 +1663,9 @@ export interface GetAcademySquadOutput {
     }[];
   }[];
 }
-/** An academy squad for its coaches before training: whose training is changed and until when, and what each player is working on */
+/** An academy squad for its coaches before training: whose training is changed and until when, what each player is working on, and, given the phone's day, what this session is meant to cover */
 export function getAcademySquad(input: GetAcademySquadInput): Promise<GetAcademySquadOutput> {
-  return api.get<GetAcademySquadOutput>(`/api/public/academy-squad` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+  return api.get<GetAcademySquadOutput>(`/api/public/academy-squad` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"training":{"anyOf":{"object":{"props":{"rows":{"items":{"props":{"tags":{"items":{"props":{"tone":{"enum":["plain","good","warn","bad"]}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}},"buttons":{"items":{"props":{"tone":{"enum":["main","plain","danger"]},"form":{"anyOf":{"object":{"props":{"fields":{"items":{"props":{"kind":{"enum":["text","long","number","email","phone","link","date","time","choice","tick","people"]}}}}}}}}}}}}}}}}}) as GetAcademySquadOutput);
 }
 
 export interface GetAppLinksOutput {

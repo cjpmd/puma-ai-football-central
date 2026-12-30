@@ -7315,7 +7315,7 @@
       "method": "GET",
       "path": "/api/public/academy-squad",
       "file": "src/routes/api/public/academy-squad.ts",
-      "summary": "An academy squad for its coaches before training: whose training is changed and until when, and what each player is working on",
+      "summary": "An academy squad for its coaches before training: whose training is changed and until when, what each player is working on, and, given the phone's day, what this session is meant to cover",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -7325,6 +7325,10 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           }
         },
         "required": [
@@ -7340,6 +7344,766 @@
           },
           "concernsOpen": {
             "type": "boolean"
+          },
+          "training": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "empty": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "tone": {
+                                "type": "string",
+                                "enum": [
+                                  "plain",
+                                  "good",
+                                  "warn",
+                                  "bad"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "text",
+                              "tone"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "bar": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "share": {
+                                  "type": "number"
+                                },
+                                "mark": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "share",
+                                "mark"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "buttons": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "tone": {
+                                "type": "string",
+                                "enum": [
+                                  "main",
+                                  "plain",
+                                  "danger"
+                                ]
+                              },
+                              "go": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "screen": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "screen",
+                                      "id"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "form": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "note": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "submit": {
+                                        "type": "string"
+                                      },
+                                      "action": {
+                                        "type": "string"
+                                      },
+                                      "fixed": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "fields": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "key": {
+                                              "type": "string"
+                                            },
+                                            "label": {
+                                              "type": "string"
+                                            },
+                                            "hint": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "kind": {
+                                              "type": "string",
+                                              "enum": [
+                                                "text",
+                                                "long",
+                                                "number",
+                                                "email",
+                                                "phone",
+                                                "link",
+                                                "date",
+                                                "time",
+                                                "choice",
+                                                "tick",
+                                                "people"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "string"
+                                            },
+                                            "needed": {
+                                              "type": "boolean"
+                                            },
+                                            "max": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "number"
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            },
+                                            "options": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "value": {
+                                                    "type": "string"
+                                                  },
+                                                  "label": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "value",
+                                                  "label"
+                                                ],
+                                                "additionalProperties": false
+                                              }
+                                            },
+                                            "when": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "key": {
+                                                      "type": "string"
+                                                    },
+                                                    "is": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "string"
+                                                      }
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "key",
+                                                    "is"
+                                                  ],
+                                                  "additionalProperties": false
+                                                },
+                                                {
+                                                  "type": "null"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "key",
+                                            "label",
+                                            "hint",
+                                            "kind",
+                                            "value",
+                                            "needed",
+                                            "max",
+                                            "options",
+                                            "when"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "next": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "helper": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "label": {
+                                                "type": "string"
+                                              },
+                                              "note": {
+                                                "type": "string"
+                                              },
+                                              "action": {
+                                                "type": "string"
+                                              },
+                                              "into": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "label",
+                                              "note",
+                                              "action",
+                                              "into"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "title",
+                                      "note",
+                                      "submit",
+                                      "action",
+                                      "fixed",
+                                      "fields",
+                                      "next",
+                                      "helper"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "act": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "action": {
+                                        "type": "string"
+                                      },
+                                      "fixed": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "confirm": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "action",
+                                      "fixed",
+                                      "confirm"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "link": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "tone",
+                              "go",
+                              "form",
+                              "act",
+                              "link"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "title",
+                        "lines",
+                        "tags",
+                        "bar",
+                        "buttons"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "buttons": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "tone": {
+                          "type": "string",
+                          "enum": [
+                            "main",
+                            "plain",
+                            "danger"
+                          ]
+                        },
+                        "go": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "screen": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "screen",
+                                "id"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "form": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "note": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "submit": {
+                                  "type": "string"
+                                },
+                                "action": {
+                                  "type": "string"
+                                },
+                                "fixed": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {
+                                    "type": "string"
+                                  }
+                                },
+                                "fields": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": "string"
+                                      },
+                                      "hint": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "text",
+                                          "long",
+                                          "number",
+                                          "email",
+                                          "phone",
+                                          "link",
+                                          "date",
+                                          "time",
+                                          "choice",
+                                          "tick",
+                                          "people"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string"
+                                      },
+                                      "needed": {
+                                        "type": "boolean"
+                                      },
+                                      "max": {
+                                        "anyOf": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "options": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "value": {
+                                              "type": "string"
+                                            },
+                                            "label": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "value",
+                                            "label"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "when": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "key": {
+                                                "type": "string"
+                                              },
+                                              "is": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "key",
+                                              "is"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "label",
+                                      "hint",
+                                      "kind",
+                                      "value",
+                                      "needed",
+                                      "max",
+                                      "options",
+                                      "when"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "next": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "helper": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "label": {
+                                          "type": "string"
+                                        },
+                                        "note": {
+                                          "type": "string"
+                                        },
+                                        "action": {
+                                          "type": "string"
+                                        },
+                                        "into": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "label",
+                                        "note",
+                                        "action",
+                                        "into"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "title",
+                                "note",
+                                "submit",
+                                "action",
+                                "fixed",
+                                "fields",
+                                "next",
+                                "helper"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "act": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "action": {
+                                  "type": "string"
+                                },
+                                "fixed": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {
+                                    "type": "string"
+                                  }
+                                },
+                                "confirm": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "action",
+                                "fixed",
+                                "confirm"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "link": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "tone",
+                        "go",
+                        "form",
+                        "act",
+                        "link"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "note",
+                  "empty",
+                  "rows",
+                  "buttons"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "players": {
             "type": "array",
@@ -7412,6 +8176,7 @@
         "required": [
           "academyId",
           "concernsOpen",
+          "training",
           "players"
         ],
         "additionalProperties": false
@@ -21439,7 +22204,7 @@
     "src/lib/academy/growth.ts": "sha256:c5092924897b9e82f83f68cefb258355ef2e3242cc6f3bea05f5af60aa3d43e2",
     "src/lib/academy/phone/body.ts": "sha256:9e90e645fbca4e174e6f445c66a724c7df8bae13f533373568bf27a683fb582f",
     "src/lib/academy/phone/club.ts": "sha256:46d66c23d950c7f6b3df7b4ee908df1bb41fe390f14448f80030cb6f277dc5da",
-    "src/lib/academy/phone/curriculum.ts": "sha256:2f8ad7ea5431c1affe716f07560e4b18a93142bb0cc701310fd98fe83fb64718",
+    "src/lib/academy/phone/curriculum.ts": "sha256:835c3943e3aa67524a4371064b9a370d300c4f4327b5ea57189803e5b5a79f79",
     "src/lib/academy/phone/development.ts": "sha256:173d6983905e0da72560200e81aa0a38d3d1f6409009c28f16fff78a3670b3ad",
     "src/lib/academy/phone/index.server.ts": "sha256:52397c60a3342a287e2639a07213aa43687777bc244a9bf29a8bff5abd653fd7",
     "src/lib/academy/phone/kit.ts": "sha256:dce8d3672b1df9edd53e29c879e787f8a0084aa01bcd7609ebe8ef8d8d3e73bb",
@@ -21490,7 +22255,7 @@
     "src/routes/api/public/academy-growing.ts": "sha256:8be3abb04695df9c1d15e2cafab22867eba26d18103889d18fa2619d5e7b5b4d",
     "src/routes/api/public/academy-plan.ts": "sha256:0a8bc60dbb94953b8c4268eff6415f0b5dbe30b4af33957a081135d688955eb8",
     "src/routes/api/public/academy-review-draft.ts": "sha256:87d9f7ba874b5f58752973de887e5a89b9a2a01bfce6668afff7535af0e17628",
-    "src/routes/api/public/academy-squad.ts": "sha256:d1fa547c92bca4de22d0f7b9e13a329fb684aaf588b8efb723e5f7e0ad3ec548",
+    "src/routes/api/public/academy-squad.ts": "sha256:120469c00bef68fb99f1346f246b7572492437f63feca1796b3b89f194b9d267",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
     "src/routes/api/public/analytics.ts": "sha256:ce16df05be3bff8dad36ff6d441db1e942f7f37f50cc33be0e6daee0941e33a3",
     "src/routes/api/public/availability.ts": "sha256:e68af41f0e1f797d977c818b80edc51aa4cac94147672f7dbc13258a5a7cb207",

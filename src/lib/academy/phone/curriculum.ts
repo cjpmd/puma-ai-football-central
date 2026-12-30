@@ -1,7 +1,9 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod/v4';
+import type { Database } from '@/integrations/supabase/types';
 import { checkLines, checksDue, checksNote, checksSummary, checkTone, type CheckLine } from '../checks';
 import { coverageOf, differenceIn, differenceText, listFor, newTitles, viewAnswerLabel, viewAnswers, type TrainingSession, type ViewAnswer } from '../curriculum';
-import type { CurriculumTopic, StaffCheckRow } from '../db/curriculum';
+import { curriculumDb, type CurriculumTopic, type StaffCheckRow } from '../db/curriculum';
 import { addDays, cornerLabel, CORNERS, dayText, roleLabel, seasonOf, type Corner } from '../rules';
 import { underText } from '../scouting';
 import { AGE_GROUPS } from '../squads';
@@ -12,6 +14,45 @@ type Screens = Partial<Record<ScreenName, (phone: Phone, id: string | null) => P
 const cornerOf = (topic: { corner: string }) => cornerLabel[topic.corner as Corner];
 
 // Curriculum ----------------------------------------------------------------
+/** One training session, what it covers, and the form to say so. A session today may not have happened yet. */
+function sessionRow(session: TrainingSession, topics: CurriculumTopic[], listed: CurriculumTopic[], today: string, withDetail = false): Row {
+  const when = session.day > today ? 'ahead' : session.day === today ? 'today' : 'past';
+  const chosen = topics.filter((topic) => session.topics.includes(topic.id));
+  const options = [...listed, ...chosen.filter((topic) => !listed.includes(topic))];
+  const none = { ahead: ['Nothing planned yet', 'Plan it'], today: ['Nothing chosen yet', 'Choose'], past: ['Not filled in', 'Fill it in'] }[when] as [string, string];
+  const asked = { ahead: 'What will it cover?', today: "What is today's session covering?", past: 'What did it cover?' }[when];
+  return row(session.id, words(when === 'today' ? 'Today' : dayText(session.day), session.startTime), {
+    lines: chosen.length === 0 ? [none[0]] : withDetail ? chosen.map((topic) => (topic.detail ? `${topic.title}: ${topic.detail}` : topic.title)) : [chosen.map((topic) => topic.title).join(', ')],
+    buttons: [options.length > 0 && form(chosen.length ? 'Change' : none[1], 'session_topics', asked, options.map((topic) => maybe('tick', `t:${topic.id}`, `${cornerOf(topic)}: ${topic.title}`, { value: session.topics.includes(topic.id) ? 'yes' : '' })), {
+      fixed: { event: session.id }, note: when === 'past' ? 'Tick what players really worked on. Two or three is plenty.' : 'Two or three is plenty. Change it afterwards if the session went another way.',
+    })],
+  });
+}
+/** Today's sessions, or the next one, then the last one if nobody has said what it covered. */
+export function sessionsToShow(sessions: TrainingSession[], today: string): TrainingSession[] {
+  const inOrder = [...sessions].sort((one, two) => one.day.localeCompare(two.day) || (one.startTime ?? '').localeCompare(two.startTime ?? ''));
+  const now = inOrder.filter((session) => session.day === today);
+  const next = inOrder.find((session) => session.day > today);
+  const last = inOrder.filter((session) => session.day < today).at(-1);
+  return [...(now.length ? now : next ? [next] : []), ...(last && last.topics.length === 0 ? [last] : [])];
+}
+/** For a squad's own coaches, above the players on Before training. Null for anyone else, and for an age group with no list. */
+export async function trainingSection(supabase: SupabaseClient<Database>, academyId: string, teamId: string, today: string): Promise<Section | null> {
+  const db = curriculumDb(supabase);
+  try {
+    const squad = (await db.loadCoachedSquads(academyId)).find((entry) => entry.id === teamId);
+    if (!squad) return null;
+    const [topics, sessions] = await Promise.all([db.loadCurriculum(academyId), db.loadTraining(academyId, addDays(today, -14), addDays(today, 14))]);
+    const listed = listFor(topics, squad.age);
+    const shown = sessionsToShow(sessions.filter((session) => session.teamId === teamId), today);
+    if (listed.length === 0 && shown.every((session) => session.topics.length === 0)) return null;
+    return section("What you're working on", shown.map((session) => sessionRow(session, topics, listed, today, true)), { empty: 'No training in the calendar for the next two weeks.' });
+  } catch (error) {
+    // Whose training is changed matters more, so the rest of the page still opens.
+    console.error('[academy] session topics not loaded', error);
+    return section("What you're working on", [], { empty: "This couldn't be loaded. Open the page again to retry." });
+  }
+}
 async function curriculum(phone: Phone): Promise<Screen> {
   const { academy, access, db, today } = phone;
   const since = seasonOf(today).from < addDays(today, -28) ? seasonOf(today).from : addDays(today, -28);
@@ -23,7 +64,6 @@ async function curriculum(phone: Phone): Promise<Screen> {
   const never = covered.filter((entry) => entry.state === 'never').length;
   const recent = sessions.filter((session) => session.day >= addDays(today, -28)).sort((one, two) => two.day.localeCompare(one.day));
   const lists = AGE_GROUPS.map((age) => ({ age, listed: listFor(topics, age) }));
-  const topicOptions = (session: TrainingSession) => [...listed, ...topics.filter((topic) => session.topics.includes(topic.id) && !listed.includes(topic))].map((topic) => ({ value: topic.id, label: `${cornerOf(topic)}: ${topic.title}` }));
   return screen('Curriculum', [
     squad && section(`${squad.name} this season`, covered.map(({ topic, sessions: times, last, state }) => row(topic.id, topic.title, {
       lines: [cornerOf(topic), last && `${count(times, 'session', 'sessions')}, last on ${dayText(last)}`], tags: [state === 'never' ? tag('Not yet', 'warn') : state === 'a_while' && tag('Over six weeks ago')],
@@ -31,14 +71,7 @@ async function curriculum(phone: Phone): Promise<Screen> {
       empty: squad.age ? `Nothing is listed for ${underText(squad.age)}s yet.${access.head ? ' Write it under each age group below.' : ' The head of academy writes the list.'}` : "This squad has no age group, so we can't tell which list it uses. Add one in Teams.",
       note: listed.length ? (never ? `${never} of ${listed.length} not worked on yet.` : 'Everything has been worked on at least once.') : null,
     }),
-    squad && section('Training sessions', recent.map((session) => {
-      const names = session.topics.map((topic) => topics.find((entry) => entry.id === topic)?.title).filter(Boolean);
-      const options = topicOptions(session);
-      return row(session.id, words(dayText(session.day), session.startTime), {
-        lines: [names.length ? names.join(', ') : session.day > today ? 'Nothing planned yet' : 'Not filled in'],
-        buttons: [options.length > 0 && form(names.length ? 'Change' : session.day > today ? 'Plan it' : 'Fill it in', 'session_topics', session.day > today ? 'What will it cover?' : 'What did it cover?', options.map((option) => maybe('tick', `t:${option.value}`, option.label, { value: session.topics.includes(option.value) ? 'yes' : '' })), { fixed: { event: session.id }, note: 'Tick what players really worked on. Two or three is plenty.' })],
-      });
-    }), { empty: 'No training in the calendar for the last four weeks or the next two.' }),
+    squad && section('Training sessions', recent.map((session) => sessionRow(session, topics, listed, today)), { empty: 'No training in the calendar for the last four weeks or the next two.' }),
     !squad && section(null, [], { empty: 'No squads yet.' }),
     access.head && section("Each age group's list", lists.filter((entry) => entry.listed.length).map((entry) => row(entry.age, underText(entry.age), { lines: [count(entry.listed.length, 'thing to learn', 'things to learn')], buttons: [go('Open', 'agelist', ageId(entry.age))] })), {
       empty: 'Nothing yet. A dozen things for a season is plenty.', buttons: [addForm(squad?.age ?? 'U11')],
