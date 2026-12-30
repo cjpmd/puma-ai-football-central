@@ -4082,6 +4082,7 @@ export type Database = {
       events: {
         Row: {
           coach_notes: string | null
+          cost: string | null
           created_at: string
           date: string
           description: string | null
@@ -4105,7 +4106,11 @@ export type Database = {
           meeting_time: string | null
           notes: string | null
           opponent: string | null
+          pay_link: string | null
           player_of_match_id: string | null
+          raise_target: number | null
+          raise_total: number | null
+          raising_for: string | null
           recurrence_day_of_week: number | null
           recurrence_end_date: string | null
           recurrence_occurrences: number | null
@@ -4125,6 +4130,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           coach_notes?: string | null
+          cost?: string | null
           created_at?: string
           date: string
           description?: string | null
@@ -4148,7 +4154,11 @@ export type Database = {
           meeting_time?: string | null
           notes?: string | null
           opponent?: string | null
+          pay_link?: string | null
           player_of_match_id?: string | null
+          raise_target?: number | null
+          raise_total?: number | null
+          raising_for?: string | null
           recurrence_day_of_week?: number | null
           recurrence_end_date?: string | null
           recurrence_occurrences?: number | null
@@ -4167,6 +4177,7 @@ export type Database = {
         }
         Update: {
           coach_notes?: string | null
+          cost?: string | null
           created_at?: string
           date?: string
           description?: string | null
@@ -4190,7 +4201,11 @@ export type Database = {
           meeting_time?: string | null
           notes?: string | null
           opponent?: string | null
+          pay_link?: string | null
           player_of_match_id?: string | null
+          raise_target?: number | null
+          raise_total?: number | null
+          raising_for?: string | null
           recurrence_day_of_week?: number | null
           recurrence_end_date?: string | null
           recurrence_occurrences?: number | null

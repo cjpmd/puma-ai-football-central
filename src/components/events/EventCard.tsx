@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { EnhancedKitAvatar } from '@/components/shared/EnhancedKitAvatar';
 import { type ReplyCount, useForecast } from '@/hooks/useEventDetails';
+import { isGathering } from '@/lib/gatherings';
 import { headlineOf, isMatch, kindOf, overall, type Outcome, scoresOf, type TeamScore } from '@/lib/event-scores';
 import { cn } from '@/lib/utils';
 import type { DatabaseEvent } from '@/types/event';
@@ -11,6 +12,7 @@ import type { KitDesigns } from '@/types/team';
 import { isEventPast } from '@/utils/eventUtils';
 import type { UserTeamContext } from '@/utils/teamTimingUtils';
 import { CallUpNote } from './CallUpNote';
+import { GatheringNote } from './GatheringNote';
 import { QuickAvailabilityControls } from './QuickAvailabilityControls';
 
 const BAR: Record<Outcome, string> = { win: 'bg-success', draw: 'bg-muted-foreground', loss: 'bg-destructive' };
@@ -88,6 +90,7 @@ export function EventCard({ event, team, kits, names, time, asked = false, repli
           {when ? <p className="text-[15px] leading-5 text-foreground">{when}{meet && meet !== start ? <span className="text-muted-foreground"> · meet {meet}</span> : null}</p> : null}
           <p className="truncate text-[13px] leading-[18px] text-muted-foreground">{[team, isMatch(event) || event.title !== kindOf(event.event_type) ? kindOf(event.event_type) : null, over ? side : (event.location ?? side)].filter(Boolean).join(' · ')}</p>
           <CallUpNote eventId={event.id} className="text-primary" />
+          <GatheringNote event={event} details={!over} className="mt-2 space-y-0.5" />
           {scores.length > 1 ? (
             <ul className="mt-2 space-y-1 border-t border-border pt-2">
               {scores.map((score) => <li key={score.teamNumber} className="flex items-center justify-between gap-3 text-[15px]"><span className="truncate">{score.name ?? `Team ${score.teamNumber}`}</span><ScoreMark score={score} /></li>)}
@@ -123,7 +126,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 export function NextEvent({ event, team, kits, time, asked = false, replies, actions }: EventCardProps) {
   const date = parseISO(event.date.slice(0, 10));
   const forecast = useForecast(event);
-  const kit = event.kit_selection ? kits?.[event.kit_selection] : isMatch(event) ? kits?.home : null;
+  const kit = isGathering(event.event_type) ? null : event.kit_selection ? kits?.[event.kit_selection] : isMatch(event) ? kits?.home : null;
   const start = short(time?.displayTime.start_time ?? event.start_time), meet = short(time?.displayTime.meeting_time ?? event.meeting_time), end = short(event.end_time);
   const notes = [event.description, event.notes].map((words) => words?.trim()).filter(Boolean).join('\n');
   return (
@@ -136,6 +139,7 @@ export function NextEvent({ event, team, kits, time, asked = false, replies, act
           <h3 className="font-display text-[34px] font-bold leading-10 text-foreground">{headlineOf(event)}</h3>
           <p className="text-[15px] leading-5 text-foreground">{[event.location, forecast ? `${Math.round(forecast.temp)}°C, ${forecast.description}` : null].filter(Boolean).join(' · ')}</p>
           <CallUpNote eventId={event.id} className="mt-1 text-primary" />
+          <GatheringNote event={event} className="mt-2 max-w-md space-y-0.5" />
         </div>
         <dl className="hidden gap-7 md:flex">
           {meet && meet !== start ? <Fact label="Meet" value={meet} /> : null}

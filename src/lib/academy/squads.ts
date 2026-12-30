@@ -12,12 +12,12 @@ export const ageOf = (group: string | null | undefined): number | null => {
   return found ? Number(found[0]) : null;
 };
 
-export const fixtureKinds = ['fixture', 'friendly', 'tournament', 'festival', 'training', 'social'] as const;
+export const fixtureKinds = ['fixture', 'friendly', 'tournament', 'festival', 'training', 'social', 'fundraising'] as const;
 export type FixtureKind = (typeof fixtureKinds)[number];
-export const kindLabel: Record<string, string> = { fixture: 'Match', match: 'Match', friendly: 'Friendly', tournament: 'Tournament', festival: 'Festival', training: 'Training', social: 'Social', trip: 'Trip' };
+export const kindLabel: Record<string, string> = { fixture: 'Match', match: 'Match', friendly: 'Friendly', tournament: 'Tournament', festival: 'Festival', training: 'Training', social: 'Social', fundraising: 'Fundraising', trip: 'Trip' };
 export const isGame = (kind: string): boolean => ['fixture', 'match', 'friendly'].includes(kind);
-/** Everything but training and socials counts as playing. */
-export const isPlaying = (kind: string): boolean => !['training', 'social', 'trip'].includes(kind);
+/** Everything but training, socials and fundraisers counts as playing. */
+export const isPlaying = (kind: string): boolean => !['training', 'social', 'fundraising', 'trip'].includes(kind);
 
 interface Told { type: string; title: string; opponent: string | null }
 /** "v Rovers", or what a training session or festival is called. */
@@ -111,7 +111,7 @@ export function readTime(cell: string): string | null {
 }
 const kindIn = (text: string): FixtureKind => {
   const said = text.toLowerCase();
-  return /friendly/.test(said) ? 'friendly' : /tournament|cup day/.test(said) ? 'tournament' : /festival/.test(said) ? 'festival' : /training|session/.test(said) ? 'training' : /social/.test(said) ? 'social' : 'fixture';
+  return /friendly/.test(said) ? 'friendly' : /tournament|cup day/.test(said) ? 'tournament' : /festival/.test(said) ? 'festival' : /training|session/.test(said) ? 'training' : /social/.test(said) ? 'social' : /fundrais/.test(said) ? 'fundraising' : 'fixture';
 };
 const same = (a: string, b: string) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
 /** The squad a line is for, by its name and then by its age when only one squad has it. */

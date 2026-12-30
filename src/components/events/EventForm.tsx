@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Calendar, MapPin, Clock, Users, Trophy, FileText, UserCheck, Repeat } from 'lucide-react';
+import { Calendar, HeartHandshake, MapPin, Clock, PartyPopper, Users, Trophy, UserCheck, Repeat } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,6 +17,9 @@ import { eventsService } from '@/services/eventsService';
 import { GameFormat } from '@/types';
 import { EventSquadPicker } from './EventSquadPicker';
 import { getDay } from 'date-fns';
+import { EMPTY_FORM, formOf, type Gathering, isGathering, readGathering, toRow } from '@/lib/gatherings';
+import { kindOf } from '@/lib/event-scores';
+import { GatheringFields } from './GatheringFields';
 
 const DAYS_OF_WEEK = [
   { value: 0, label: 'Sunday' },
@@ -74,6 +77,7 @@ export const EventForm: React.FC<EventFormProps> = ({
     facility_id: '',
     num_teams: 1,
     meeting_time: '',
+    gathering: EMPTY_FORM,
     // Recurring fields
     is_recurring: false,
     recurrence_pattern: 'weekly' as 'weekly' | 'biweekly' | 'monthly',
@@ -180,6 +184,7 @@ export const EventForm: React.FC<EventFormProps> = ({
         facility_id: eventData.facilityId || eventData.facility_id || '',
         num_teams: eventData.num_teams || 1,
         meeting_time: eventData.meetingTime || eventData.meeting_time || '',
+        gathering: formOf(eventData.gathering),
         is_recurring: false,
         recurrence_pattern: 'weekly' as 'weekly' | 'biweekly' | 'monthly',
         recurrence_day_of_week: eventDate ? getDay(new Date(eventDate)) : 0,
@@ -300,8 +305,21 @@ export const EventForm: React.FC<EventFormProps> = ({
     return `${meetingDate.getHours().toString().padStart(2, '0')}:${meetingDate.getMinutes().toString().padStart(2, '0')}`;
   };
 
+  // A social or a fundraiser has no opponent, kit, meeting time or teams.
+  const kind = formData.event_type;
+  const gatheringKind = isGathering(kind) ? kind : null;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    let gathering: Gathering | null = null;
+    if (gatheringKind) {
+      const read = readGathering(gatheringKind, formData.gathering);
+      if ('problem' in read) {
+        toast.error(read.problem);
+        return;
+      }
+      gathering = read.gathering;
+    }
     
     // If pick squad is selected and squad picker not shown yet, show it instead of submitting
     if (invitationType === 'pick_squad' && !showSquadPicker) {
@@ -324,7 +342,7 @@ export const EventForm: React.FC<EventFormProps> = ({
         if (t === 'fixture' || t === 'friendly' || t === 'tournament' || t === 'festival' || t === 'match') {
           return formData.opponent ? `vs ${formData.opponent}` : 'Match';
         }
-        return 'Event';
+        return gatheringKind ? kindOf(gatheringKind) : 'Event';
       })();
       const cleanEventData: any = {
         teamId: formData.team_id,
@@ -333,8 +351,9 @@ export const EventForm: React.FC<EventFormProps> = ({
         startTime: formData.start_time,
         endTime: formData.end_time,
         location: formData.location,
-        type: formData.event_type as 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'friendly',
-        opponent: formData.opponent,
+        type: formData.event_type as 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'fundraising' | 'friendly',
+        gathering,
+        opponent: gatheringKind ? '' : formData.opponent,
         description: formData.description,
         notes: formData.notes,
         gameFormat: formData.game_format as GameFormat,
@@ -342,8 +361,8 @@ export const EventForm: React.FC<EventFormProps> = ({
         isHome: formData.is_home,
         kitSelection: formData.kit_selection as 'home' | 'away' | 'training',
         facilityId: formData.facility_id,
-        meetingTime: formData.meeting_time,
-        teams: formData.num_teams > 1 ? Array.from({ length: formData.num_teams }, (_, i) => {
+        meetingTime: gatheringKind ? '' : formData.meeting_time,
+        teams: !gatheringKind && formData.num_teams > 1 ? Array.from({ length: formData.num_teams }, (_, i) => {
           const teamNumber = i + 1;
           const teamStartTime = teamTimes[teamNumber]?.start_time || formData.start_time;
           const teamMeetingTime = teamTimes[teamNumber]?.meeting_time || (teamStartTime ? calculateMeetingTime(teamStartTime) : formData.meeting_time);
@@ -395,6 +414,7 @@ export const EventForm: React.FC<EventFormProps> = ({
             end_time: cleanEventData.endTime,
             location: cleanEventData.location,
             event_type: cleanEventData.type,
+            ...toRow(gathering),
             opponent: cleanEventData.opponent,
             description: cleanEventData.description,
             notes: cleanEventData.notes,
@@ -644,8 +664,9 @@ export const EventForm: React.FC<EventFormProps> = ({
     { value: 'fixture', label: 'Fixture', icon: Trophy },
     { value: 'tournament', label: 'Tournament', icon: Trophy },
     { value: 'festival', label: 'Festival', icon: Calendar },
-    { value: 'social', label: 'Social', icon: Users },
     { value: 'friendly', label: 'Friendly', icon: Trophy },
+    { value: 'social', label: 'Social', icon: PartyPopper },
+    { value: 'fundraising', label: 'Fundraising', icon: HeartHandshake },
   ];
 
   const gameFormats = [
@@ -706,12 +727,12 @@ export const EventForm: React.FC<EventFormProps> = ({
           </div>
 
           <div>
-            <Label htmlFor="title">Title</Label>
+            <Label htmlFor="title">{gatheringKind ? 'What is it?' : 'Title'}</Label>
             <Input
               id="title"
               value={formData.title}
               onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-              placeholder="Optional — defaults to opponent or event type"
+              placeholder={gatheringKind === 'social' ? 'End of season party' : gatheringKind ? 'Race night' : 'Optional — defaults to opponent or event type'}
             />
           </div>
 
@@ -740,10 +761,12 @@ export const EventForm: React.FC<EventFormProps> = ({
               id="description"
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-              placeholder="Add event description..."
+              placeholder={gatheringKind ? "What's happening, and what to bring" : 'Add event description...'}
               rows={3}
             />
           </div>
+
+          {gatheringKind ? <GatheringFields type={gatheringKind} form={formData.gathering} over={actualIsEditing} onChange={(gathering) => setFormData(prev => ({ ...prev, gathering }))} /> : null}
 
           {/* Location */}
           <div>
@@ -761,8 +784,8 @@ export const EventForm: React.FC<EventFormProps> = ({
           </div>
 
           {/* Kit Selection */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
+          <div className={gatheringKind && !facilities.length ? 'hidden' : 'grid grid-cols-1 md:grid-cols-2 gap-4'}>
+            {gatheringKind ? null : <div>
               <Label htmlFor="kit_selection">Kit</Label>
               <Select 
                 value={formData.kit_selection} 
@@ -779,7 +802,7 @@ export const EventForm: React.FC<EventFormProps> = ({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </div>}
 
             <div>
               <Label htmlFor="facility_id">Facility</Label>
@@ -896,7 +919,7 @@ export const EventForm: React.FC<EventFormProps> = ({
             </h3>
             
             {/* Start Time Settings */}
-            {formData.num_teams > 1 ? (
+            {formData.num_teams > 1 && !gatheringKind ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3 min-w-0">
                   <div className="min-w-0">
@@ -998,12 +1021,12 @@ export const EventForm: React.FC<EventFormProps> = ({
                       setFormData(prev => ({ 
                         ...prev, 
                         start_time: newStartTime,
-                        meeting_time: formData.event_type !== 'training' && !prev.meeting_time ? calculateMeetingTime(newStartTime) : prev.meeting_time
+                        meeting_time: formData.event_type !== 'training' && !gatheringKind && !prev.meeting_time ? calculateMeetingTime(newStartTime) : prev.meeting_time
                       }));
                     }}
                   />
                 </div>
-                {formData.event_type !== 'training' && (
+                {formData.event_type !== 'training' && !gatheringKind && (
                   <div>
                     <Label htmlFor="meeting_time">Meeting Time</Label>
                     <Input
@@ -1200,7 +1223,8 @@ export const EventForm: React.FC<EventFormProps> = ({
 
           {!showSquadPicker && (
             <>
-              <div>
+              {/* One box of words is enough here, unless there is already something in the second. */}
+              <div className={gatheringKind && !formData.notes ? 'hidden' : undefined}>
                 <Label htmlFor="notes">Notes</Label>
                 <Textarea
                   id="notes"

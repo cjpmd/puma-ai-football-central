@@ -1,3 +1,4 @@
+import { isGathering } from '@/lib/gatherings';
 import { pressable } from '@/lib/pressable';
 import { wholeName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
@@ -830,7 +831,7 @@ export default function DashboardMobile() {
                       {/* Event details */}
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-white truncate">
-                          {event.event_type === 'training' ? event.title : `vs ${event.opponent || 'TBD'}`}
+                          {event.event_type === 'training' || isGathering(event.event_type) ? event.title : `vs ${event.opponent || 'TBD'}`}
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {getConversationalTime(event)}

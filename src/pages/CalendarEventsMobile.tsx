@@ -3,6 +3,8 @@
 // Cache key: offline_events_<sorted-teamIds>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { fromRow, isGathering } from '@/lib/gatherings';
+import { GatheringNote } from '@/components/events/GatheringNote';
 import { matchTeamNames } from '@/lib/match-teams';
 import { pressable } from '@/lib/pressable';
 import { everyAnswer } from '@/lib/every-row';
@@ -118,6 +120,7 @@ const getDayTint = (
     case 'festival':
       return { tile: 'bg-warning/15 border border-warning', dot: 'bg-warning' };
     case 'social':
+    case 'fundraising':
       return { tile: 'bg-primary/15 border border-primary', dot: 'bg-primary' };
     default:
       return { tile: 'bg-white/10 border border-white/20', dot: 'bg-white/70' };
@@ -369,7 +372,7 @@ export default function CalendarEventsMobile() {
           'id, team_id, title, date, start_time, end_time, event_type, opponent, ' +
           'is_home, scores, location, latitude, longitude, description, notes, ' +
           'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
-          'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
+          'game_duration, meeting_time, recurring_group_id, teams, cost, pay_link, raising_for, raise_target, raise_total, created_at, updated_at'
         )
         .or(inCalendar(teamIds))
         .eq('date', dayKey);
@@ -519,7 +522,7 @@ export default function CalendarEventsMobile() {
             'id, team_id, title, date, start_time, end_time, event_type, opponent, ' +
             'is_home, scores, location, latitude, longitude, description, notes, ' +
             'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
-            'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
+            'game_duration, meeting_time, recurring_group_id, teams, cost, pay_link, raising_for, raise_target, raise_total, created_at, updated_at'
           )
           .or(inCalendar(teamIds))
           .gte('date', startDateStr)
@@ -600,7 +603,7 @@ export default function CalendarEventsMobile() {
           'id, team_id, title, date, start_time, end_time, event_type, opponent, ' +
           'is_home, scores, location, latitude, longitude, description, notes, ' +
           'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
-          'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
+          'game_duration, meeting_time, recurring_group_id, teams, cost, pay_link, raising_for, raise_target, raise_total, created_at, updated_at'
         )
         .or(inCalendar(teamIds))
         .gte('date', startDateStr)
@@ -967,7 +970,8 @@ export default function CalendarEventsMobile() {
       endTime: dbEvent.end_time,
       location: dbEvent.location,
       notes: dbEvent.notes,
-      type: dbEvent.event_type as 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'friendly',
+      type: dbEvent.event_type as 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'fundraising' | 'friendly',
+      gathering: fromRow(dbEvent),
       opponent: dbEvent.opponent,
       isHome: dbEvent.is_home,
       gameFormat: dbEvent.game_format as GameFormat,
@@ -1525,8 +1529,10 @@ export default function CalendarEventsMobile() {
                 </div>
               )}
 
+              <GatheringNote event={selectedEvent} className="space-y-1 rounded-lg border p-3" />
+
               {/* Team Selection Section */}
-              <div>
+              {isGathering(selectedEvent.event_type) ? null : <div>
                 <div className="flex items-center justify-between mb-1.5 pr-1">
                   <h4 className="text-sm font-medium flex items-center gap-1.5">
                     <Users className="h-3.5 w-3.5" />
@@ -1559,7 +1565,7 @@ export default function CalendarEventsMobile() {
                   onTeamIndexChange={(index) => setSelectedTeamIndex(index)}
                   refreshTrigger={teamRefreshTrigger}
                 />
-              </div>
+              </div>}
 
               {/* Availability Section */}
               <EventAvailabilitySection

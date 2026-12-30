@@ -1,4 +1,5 @@
 // The club rules the phone app's operations apply. Pure functions, shared with the tests in src/test.
+import { isGathering } from "@/lib/gatherings";
 import { readableOn } from "@/lib/shirt";
 
 // Team roles that act as staff: the same list the database uses when it works out who answers availability as staff.
@@ -176,7 +177,7 @@ export function canSeePlayerStats(viewer: ScoreViewer, privacy: PlayerStatsPriva
   return viewer.parent || viewer.player;
 }
 
-export const EVENT_TYPES = ["training", "fixture", "friendly", "tournament", "festival"] as const;
+export const EVENT_TYPES = ["training", "fixture", "friendly", "tournament", "festival", "social", "fundraising"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 /** A title is optional when creating an event: training is "Training", a game is "vs <opponent>" or "Match". */
@@ -184,6 +185,7 @@ export function eventTitle(type: string, title: string | null | undefined, oppon
   const typed = (title ?? "").trim();
   if (typed) return typed;
   if (type === "training") return "Training";
+  if (isGathering(type)) return type === "social" ? "Social" : "Fundraising";
   if ((EVENT_TYPES as readonly string[]).includes(type)) {
     const against = (opponent ?? "").trim();
     return against ? `vs ${against}` : "Match";

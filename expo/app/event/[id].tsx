@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AvailabilityControls } from "@/components/AvailabilityControl";
 import { EventHeader } from "@/components/EventHeader";
+import { GatheringCard } from "@/components/GatheringCard";
 import { LineupSharing } from "@/components/LineupSharing";
 import { EmptyState } from "@/components/native";
 import { PeriodBar } from "@/components/PeriodBar";
@@ -16,7 +17,8 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { deleteEvent, getEventWeather, type GetEventWeatherOutput, getFixture, type GetFixtureOutput, setEventStaff } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
-import { fixtureEnd } from "@/lib/format";
+import { fixtureEnd, fixtureStart } from "@/lib/format";
+import { isGathering } from "@/lib/gatherings";
 import { readable } from "@/lib/layout";
 import { reasonOrSignal } from "@/lib/problem";
 import { space } from "@/lib/theme";
@@ -95,8 +97,11 @@ export default function EventScreen() {
     { title: "YET TO REPLY", people: answers.filter((answer) => answer.going === null) },
   ].filter((group) => group.people.length > 0);
   const place = fixture.place;
-  const gaps = [times.some((time) => time.meetTime) ? null : "meeting time", fixture.endTime ? null : "finish time", fixture.notes ? null : "notes"].filter((gap): gap is string => gap !== null);
-  const missing = gaps.length === 3 ? "times and notes" : gaps.length > 0 ? gaps.join(" and ") : null;
+  // The list sends the kind of event as a word, so this is known before the detail arrives.
+  const kind = fixture.typeLabel.toLowerCase();
+  const gathering = isGathering(kind);
+  const gaps = [gathering || times.some((time) => time.meetTime) ? null : "meeting time", fixture.endTime ? null : "finish time", fixture.notes ? null : "notes"].filter((gap): gap is string => gap !== null);
+  const missing = gaps.length === 3 || (gathering && gaps.length === 2) ? "times and notes" : gaps.length > 0 ? gaps.join(" and ") : null;
 
   const openMap = () => {
     if (!place) return;
@@ -157,6 +162,8 @@ export default function EventScreen() {
       <EventHeader fixture={fixture} times={times} shirt={detail?.kitLook ?? null} onMap={openMap} />
       {forecast ? <Text className="mt-stack text-[15px] leading-[20px] text-muted-foreground">{forecast}</Text> : null}
 
+      {detail?.gathering ? <GatheringCard type={kind} gathering={detail.gathering} /> : null}
+
       {fixture.notes ? (
         <View className="mt-inset rounded-card bg-card p-inset">
           <Text accessibilityRole="header" className="mb-inline font-display-semi text-[15px] leading-[20px] text-muted-foreground">
@@ -173,6 +180,12 @@ export default function EventScreen() {
       {detail?.canManage && open && missing ? (
         <Button variant="tinted" className="mt-inset" onPress={() => router.push({ pathname: "/event/edit", params: { id } })}>
           {`Add ${missing}`}
+        </Button>
+      ) : null}
+
+      {detail?.canManage && kind === "fundraising" && detail.gathering?.raised === null && fixtureStart(fixture) <= now ? (
+        <Button variant="tinted" className="mt-inset" onPress={() => router.push({ pathname: "/event/edit", params: { id } })}>
+          Add what you raised
         </Button>
       ) : null}
 
@@ -258,7 +271,7 @@ export default function EventScreen() {
       ) : null}
 
       <View className="mt-pause gap-stack">
-        {fixture.isMatch ? null : (
+        {fixture.isMatch || gathering ? null : (
           <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/session-plan/[id]", params: { id } })}>
             Session plan
           </Button>
