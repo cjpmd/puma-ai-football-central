@@ -7,9 +7,11 @@ import { z } from 'zod/v4';
 
 const text = z.string().nullable();
 export const screenNames = [
-  'overview', 'meeting', 'teams', 'fixtures', 'callups', 'yearmove', 'players', 'playing', 'video', 'mind', 'school', 'growth', 'late', 'tests', 'injuries', 'food', 'season', 'steps', 'recruitment', 'wellbeing', 'coaches', 'standards', 'settings',
+  'overview', 'meeting', 'teams', 'fixtures', 'callups', 'yearmove', 'players', 'playing', 'video', 'mind', 'school', 'growth', 'late', 'tests', 'injuries', 'food', 'season', 'steps', 'recruitment', 'wellbeing', 'coaches', 'checks', 'curriculum', 'standards', 'settings',
   // One person or thing, opened from a list.
   'player', 'review', 'injury', 'prospect', 'leaver', 'coach', 'passport',
+  // One age group's list, from the curriculum.
+  'agelist',
   // Recruitment, in parts.
   'visits', 'early', 'needs', 'scouts', 'balance',
   // One team, and choosing players from other squads for one match or session.

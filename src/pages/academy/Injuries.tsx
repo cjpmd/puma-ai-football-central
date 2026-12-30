@@ -6,12 +6,12 @@ import { Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } from '@/c
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { concussionDates, painUp, painWord, stepName } from '@/lib/academy/care';
+import { concussionDates, painUp, painWord, REPEAT_DAYS, repeatText, samePlaceBefore, stepName } from '@/lib/academy/care';
 import { addDays, dayText, localDay } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
 import { Link } from '@/lib/router-compat';
 import { addExercise, endExercise, loadRecovery, saveRecoveryPlan, setSymptomFree, type RecoveryDay, type RecoveryExercise, type RecoveryPlan } from '@/services/academyCareService';
-import { loadInjuries, loadPlayers, moveInjury, type AcademyPlayer, type Injury } from '@/services/academyService';
+import { loadInjuries, loadPastInjuries, loadPlayers, moveInjury, type AcademyPlayer, type Injury } from '@/services/academyService';
 
 function PlanSheet({ injury, plan, name, onClose }: { injury: Injury; plan: RecoveryPlan | undefined; name: string; onClose: () => void }) {
   const { save, saving } = useSave();
@@ -68,9 +68,13 @@ function ExerciseSheet({ injuryId, onClose }: { injuryId: string; onClose: () =>
   );
 }
 
+const repeatOf = (injury: Injury, past: Injury[]) => {
+  const before = samePlaceBefore(injury, past);
+  return before ? repeatText(before) : null;
+};
 const doneWord = { all: 'did all of it', some: 'did some of it', none: "didn't do it" } as const;
 
-function InjuryCard({ injury, player, plan, exercises, days, plansOn }: { injury: Injury; player: AcademyPlayer | undefined; plan: RecoveryPlan | undefined; exercises: RecoveryExercise[]; days: RecoveryDay[]; plansOn: boolean }) {
+function InjuryCard({ injury, player, plan, exercises, days, plansOn, repeat }: { injury: Injury; player: AcademyPlayer | undefined; plan: RecoveryPlan | undefined; exercises: RecoveryExercise[]; days: RecoveryDay[]; plansOn: boolean; repeat: string | null }) {
   const { save, saving } = useSave();
   const [sheet, setSheet] = useState<'plan' | 'exercise' | null>(null);
   const [clear, setClear] = useState(injury.symptom_free_since ?? '');
@@ -83,6 +87,7 @@ function InjuryCard({ injury, player, plan, exercises, days, plansOn }: { injury
   return (
     <Panel title={name} action={<Tag tone={painUp(days) ? 'warn' : 'plain'}>{painUp(days) ? 'Pain is up' : stepName(injury.rtp_phase, concussion)}</Tag>}>
       <p className="text-sm text-muted-foreground">{injury.body_part}, {injury.injury_type.toLowerCase()}, {dayText(injury.injury_date)}</p>
+      {repeat ? <p className="mt-2 rounded-lg bg-warning/15 p-3 text-sm">{repeat}</p> : null}
       {injury.notes ? <p className="mt-1 whitespace-pre-line text-sm">{injury.notes}</p> : null}
 
       <ol aria-label="Steps back to playing" className="mt-4 grid grid-cols-6 gap-1">
@@ -152,12 +157,14 @@ function InjuriesBody({ academy, access }: AcademyContext) {
     queryFn: async () => {
       const players = await loadPlayers(academy.id);
       const injuries = await loadInjuries(players.map((player) => player.id));
-      return { players, injuries, recovery: await loadRecovery(academy.recovery_enabled ? injuries.map((entry) => entry.id) : []) };
+      const earliest = injuries.reduce((day, entry) => (entry.injury_date < day ? entry.injury_date : day), localDay());
+      const past = injuries.length ? await loadPastInjuries(injuries.map((entry) => entry.player_id), addDays(earliest, -REPEAT_DAYS - 1)) : [];
+      return { players, injuries, past, recovery: await loadRecovery(academy.recovery_enabled ? injuries.map((entry) => entry.id) : []) };
     },
   });
   return (
     <Loaded read={read}>
-      {({ players, injuries, recovery }) => (
+      {({ players, injuries, past, recovery }) => (
         <>
           <PageTitle
             title={injuries.length === 0 ? 'Nobody is injured' : injuries.length === 1 ? 'One player is injured' : `${injuries.length} players are injured`}
@@ -179,6 +186,7 @@ function InjuriesBody({ academy, access }: AcademyContext) {
               exercises={recovery.exercises.filter((entry) => entry.injury_id === injury.id)}
               days={recovery.days.filter((entry) => entry.injury_id === injury.id && entry.day >= addDays(localDay(), -28))}
               plansOn={academy.recovery_enabled}
+              repeat={repeatOf(injury, past)}
             />
           ))}
           {injuries.length === 0 ? <Panel><Empty>Injuries you record stay here until the player is back playing.</Empty></Panel> : null}
