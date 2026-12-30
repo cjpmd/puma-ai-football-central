@@ -175,5 +175,78 @@ SELECT t.gives(1, 'SELECT count(*)::text FROM before b JOIN players p USING (id)
 DO $$ BEGIN IF EXISTS ((SELECT * FROM before_places EXCEPT SELECT user_id, team_id, role, through_academy FROM user_teams) UNION ALL (SELECT user_id, team_id, role, through_academy FROM user_teams EXCEPT SELECT * FROM before_places)) THEN RAISE EXCEPTION 'a family is not back where it was'; END IF; END $$;
 SELECT t.gives(5, 'SELECT count(*)::text FROM events_asking_me(ARRAY[(SELECT reds FROM ev)])', '1', 'and asked to their old matches again');
 SELECT t.gives(1, 'SELECT undo_year_move(t.mv())::text', 'refused', 'once');
+-- Up to the club's own teams -----------------------------------------------------
+-- 11 head, 12 administrator, 13 coach of the 16s, 14 first-team manager, 15 parent, 16 coach of another club team, 17 system administrator, 18 first-team manager at another club
+INSERT INTO auth.users (id, email) SELECT t.id(n), 'p' || n || '@example.test' FROM generate_series(11, 18) n;
+INSERT INTO profiles (id, name, email, roles) SELECT t.id(n), 'Person ' || n, 'p' || n || '@example.test', CASE WHEN n = 17 THEN ARRAY['global_admin'] ELSE ARRAY[]::text[] END FROM generate_series(11, 18) n ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, roles = EXCLUDED.roles;
+SET session_replication_role = replica; INSERT INTO clubs (id, name, user_group_tier) VALUES (t.id(800), 'Up FC', 'amateur_professional'), (t.id(801), 'Elsewhere FC', 'amateur_professional'); SET session_replication_role = origin;
+INSERT INTO teams (id, name, age_group, season_start, season_end, game_format, club_id) SELECT t.id(n), nm, ag, current_date - 30, current_date + 300, '11-a-side', t.id(c)
+  FROM (VALUES (813, 'Up U13s', 'U13', 800), (816, 'Up U16s', 'U16', 800), (820, 'First Team', 'Senior', 800), (821, 'Community 2010s', '2010s', 800), (822, 'Sunday U15s', 'U15', 800), (830, 'Their First Team', 'Senior', 801)) v(n, nm, ag, c);
+INSERT INTO academies (id, name, club_id, framework) VALUES (t.id(850), 'Up Academy', t.id(800), 'cas');
+INSERT INTO user_academies (user_id, academy_id, role) VALUES (t.id(11), t.id(850), 'head_of_academy'), (t.id(12), t.id(850), 'academy_admin');
+INSERT INTO user_teams (user_id, team_id, role) VALUES (t.id(13), t.id(816), 'team_coach'), (t.id(14), t.id(820), 'team_manager'), (t.id(15), t.id(816), 'team_parent'), (t.id(16), t.id(821), 'team_manager'), (t.id(18), t.id(830), 'team_manager');
+INSERT INTO academy_squads (team_id, academy_id) VALUES (t.id(813), t.id(850)), (t.id(816), t.id(850));
+-- 8161 and 8162 are 16s, 8163 plays there at 15, 8131 is a 13; 8201 is the first team's own.
+INSERT INTO players (id, team_id, name, squad_number, type, date_of_birth) SELECT t.id(n), t.id(tm), nm, sq, 'outfield', make_date((SELECT y FROM season) - age + 1, 5, 1)
+  FROM (VALUES (8161, 816, 'Older One', 1, 16), (8162, 816, 'Older Two', 2, 16), (8163, 816, 'Younger Three', 3, 15), (8131, 813, 'Little One', 1, 13), (8201, 820, 'Senior One', 1, 25)) v(n, tm, nm, sq, age);
+INSERT INTO user_players (user_id, player_id, relationship) VALUES (t.id(15), t.id(8161), 'parent');
+INSERT INTO player_medical (player_id, conditions) VALUES (t.id(8161), 'Asthma') ON CONFLICT (player_id) DO UPDATE SET conditions = 'Asthma';
+INSERT INTO events (id, team_id, title, date, event_type, opponent, start_time) VALUES (t.id(870), t.id(820), 'Match', current_date + 5, 'match', 'Rovers', '15:00'), (t.id(871), t.id(820), 'Training', current_date + 3, 'training', NULL, '19:00'),
+  (t.id(872), t.id(821), 'Match', current_date + 5, 'match', 'City', '11:00'), (t.id(873), t.id(816), 'Match', current_date + 5, 'match', 'Town', '15:00'), (t.id(874), t.id(822), 'Match', current_date + 5, 'match', 'Town', '15:00');
+
+SELECT t.gives(14, format('SELECT count(*)::text FROM call_up_choices(%L)', t.id(870)), '0', 'closed: the first team learns of nobody');
+SELECT t.gives(14, format('SELECT status FROM call_up(%L, %L)', t.id(8161), t.id(870)), 'refused: call_up_other_academy', 'and calls up nobody');
+SELECT t.gives(14, 'SELECT count(*)::text FROM my_pathway_teams()', '0', 'and is offered nothing');
+SELECT t.gives(w, format('SELECT set_pathway_team(%L, %L, true, 16)::text', t.id(850), t.id(820)), 'refused: not_allowed', 'person ' || w || ' cannot open the way') FROM unnest(ARRAY[13, 14, 15, 16, 17, 18]) w;
+SELECT t.gives(11, format('SELECT set_pathway_team(%L, %L, true, 16)::text', t.id(850), t.id(830)), 'refused: squad_not_in_club', 'not to another club');
+SELECT t.gives(11, format('SELECT set_pathway_team(%L, %L, true, 16)::text', t.id(850), t.id(816)), 'refused: pathway_own_squad', 'nor to a squad of the academy');
+SELECT t.does(11, format('SELECT set_pathway_team(%L, %L, true, 16)', t.id(850), t.id(820)), 'the head opens it to the first team');
+SELECT t.gives(w, format('SELECT string_agg(team_name || '' '' || youngest || '' '' || array_to_string(coaches, ''+''), '','') FROM academy_pathway_list(%L)', t.id(850)), 'First Team 16 Person 14', 'person ' || w || ' sees it') FROM unnest(ARRAY[11, 12, 13]) w;
+SELECT t.gives(w, format('SELECT count(*)::text FROM academy_pathway_list(%L)', t.id(850)), '0', 'person ' || w || ' does not') FROM unnest(ARRAY[14, 15, 16, 18]) w;
+SELECT t.gives(14, 'SELECT academy_name || '' '' || youngest FROM my_pathway_teams()', 'Up Academy 16', 'the first-team manager is told');
+SELECT t.gives(16, 'SELECT count(*)::text FROM my_pathway_teams()', '0', 'another club team''s is not');
+SELECT t.gives(14, 'SELECT count(*)::text FROM academy_pathway_teams', 'refused', 'nobody reads the table itself');
+
+SELECT t.gives(14, format('SELECT string_agg(player_name, '','') FROM call_up_choices(%L)', t.id(870)), 'Older One,Older Two', 'old enough players only, wherever they play');
+SELECT t.gives(14, format('SELECT jsonb_array_length(commitments)::text FROM call_up_choices(%L) WHERE player_id = %L', t.id(870), t.id(8161)), '1', 'with what clashes');
+SELECT t.gives(16, format('SELECT count(*)::text FROM call_up_choices(%L)', t.id(870)), '0', 'not for somebody else''s match');
+SELECT t.gives(16, format('SELECT count(*)::text FROM call_up_choices(%L)', t.id(872)), '0', 'a club team without a way learns of nobody');
+SELECT t.gives(14, format('SELECT status FROM call_up(%L, %L)', t.id(n), t.id(870)), 'refused: call_up_other_academy', 'too young: ' || n) FROM unnest(ARRAY[8163, 8131]) n;
+SELECT t.gives(13, format('SELECT count(*)::text FROM call_up_choices(%L) WHERE team_name = ''First Team''', t.id(873)), '0', 'it goes one way');
+SELECT t.gives(13, format('SELECT status FROM call_up(%L, %L)', t.id(8201), t.id(873)), 'refused: call_up_other_academy', 'the academy cannot call up a first-team player');
+
+SELECT t.gives(14, format('SELECT status FROM call_up(%L, %L, NULL, ''Two injured'')', t.id(8161), t.id(870)), 'asked', 'the first team asks');
+SELECT t.gives(15, format('SELECT count(*)::text FROM events WHERE id = %L', t.id(870)), '0', 'the family is not asked yet');
+SELECT t.gives(13, format('SELECT may_answer::text FROM academy_call_ups(%L) WHERE player_id = %L', t.id(850), t.id(8161)), 'false', 'the squad''s coach sees it and cannot agree');
+SELECT t.gives(13, format('SELECT answer_call_up((SELECT id FROM academy_call_ups(%L) WHERE player_id = %L), true)::text', t.id(850), t.id(8161)), 'refused: not_allowed', 'not even directly');
+SELECT t.gives(14, format('SELECT answer_call_up((SELECT id FROM call_ups_for(%L)), true)::text', t.id(870)), 'refused: not_allowed', 'nor can the one who asked');
+SELECT t.gives(w, format('SELECT may_answer::text FROM academy_call_ups(%L) WHERE player_id = %L', t.id(850), t.id(8161)), 'true', 'person ' || w || ' can') FROM unnest(ARRAY[11, 12]) w;
+SELECT t.does(11, format('SELECT answer_call_up((SELECT id FROM academy_call_ups(%L) WHERE player_id = %L), true, ''Enjoy it'')', t.id(850), t.id(8161)), 'the head agrees');
+SELECT t.gives(15, format('SELECT count(*)::text FROM events WHERE id = %L', t.id(870)), '1', 'the family sees the match');
+SELECT t.gives(15, 'SELECT team_name FROM my_other_squads()', 'First Team', 'and who it is with');
+SELECT t.gives(15, format('SELECT count(*)::text FROM events_asking_me(ARRAY[%L]::uuid[])', t.id(870)), '1', 'and is asked if they are going');
+SELECT t.gives(14, format('SELECT pickable || '' '' || from_team FROM squad_for(%L, %L) WHERE player_id = %L', t.id(820), t.id(870), t.id(8161)), 'true Up U16s', 'they can be picked');
+SELECT t.gives(14, format('SELECT medical FROM call_ups_for(%L)', t.id(870)), 'Asthma', 'with what keeps them safe that day');
+SELECT t.gives(14, format('SELECT count(*)::text FROM academy_goals WHERE player_id = %L', t.id(8161)), '0', 'and nothing of their academy record');
+SELECT t.gives(14, format('SELECT count(*)::text FROM academy_players(%L)', t.id(850)), '0', 'nor the academy''s list');
+SELECT t.gives(13, format('SELECT (team_id = %L)::text FROM players WHERE id = %L', t.id(816), t.id(8161)), 'true', 'their main squad is the same');
+SELECT t.does(13, format('SELECT end_call_up((SELECT id FROM academy_call_ups(%L) WHERE player_id = %L))', t.id(850), t.id(8161)), 'their own coach can call it off');
+SELECT t.gives(15, format('SELECT count(*)::text FROM events WHERE id = %L', t.id(870)), '0', 'and it leaves the family''s calendar');
+
+SELECT t.gives(13, format('SELECT set_other_squad(%L, %L, true)::text', t.id(8162), t.id(820)), 'refused: not_allowed', 'a coach cannot make a player available upstairs');
+SELECT t.gives(11, format('SELECT set_other_squad(%L, %L, true)::text', t.id(8163), t.id(820)), 'refused: call_up_other_academy', 'nor the head somebody too young');
+SELECT t.does(11, format('SELECT set_other_squad(%L, %L, true)', t.id(8162), t.id(820)), 'the head makes one available');
+SELECT t.gives(11, format('SELECT team_name FROM academy_other_squads(%L)', t.id(850)), 'First Team', 'which is listed');
+SELECT t.gives(14, format('SELECT status FROM call_up(%L, %L)', t.id(8162), t.id(871)), 'agreed', 'and then nobody needs to ask');
+SELECT t.gives(14, format('SELECT status FROM call_up(%L, %L)', t.id(8161), t.id(871)), 'asked', 'the others are still asked for');
+SELECT t.does(11, format('SELECT set_pathway_team(%L, %L, true, 15)', t.id(850), t.id(820)), 'the age can be changed');
+SELECT t.gives(14, format('SELECT count(*)::text FROM call_up_choices(%L)', t.id(870)), '3', 'and brings in the next year');
+SELECT t.does(12, format('SELECT set_pathway_team(%L, %L, true, 13)', t.id(850), t.id(822)), 'the administrator opens one to a team with an age of its own');
+SELECT t.gives(17, format('SELECT string_agg(player_name, '','') FROM call_up_choices(%L)', t.id(874)), 'Little One,Younger Three', 'which takes nobody older than itself');
+SELECT t.does(11, format('SELECT set_pathway_team(%L, %L, false)', t.id(850), t.id(820)), 'the head closes it');
+SELECT t.gives(14, format('SELECT count(*)::text FROM call_up_choices(%L)', t.id(870)), '0', 'and the first team learns of nobody again');
+SELECT t.gives(14, format('SELECT string_agg(player_name || '' '' || status, '','') FROM call_ups_for(%L)', t.id(871)), 'Older Two agreed', 'what was agreed stands and what was asked for goes');
+SELECT t.gives(11, format('SELECT count(*)::text FROM academy_other_squads(%L)', t.id(850)), '0', 'and nobody is left available to it');
+
 SELECT count(*) || ' squad checks passed' FROM t.passed;
 ROLLBACK;

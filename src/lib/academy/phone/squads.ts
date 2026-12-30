@@ -3,6 +3,7 @@ import { formatPlayerName } from '@/utils/nameUtils';
 import type { CallUpRow, FixtureEntry, TeamRow, YearMovePlayer } from '../db/squads';
 import { everyRowFor } from '@/lib/every-row';
 import { addDays, dayText } from '../rules';
+import { underText } from '../scouting';
 import { AGE_GROUPS, ageOf, callUpLabel, clashesWith, eventName, fixtureKinds, GAME_FORMATS, isGame, isPlaying, kindLabel, moveWords, teamRoleLabel, TEAM_ROLES, type FixtureKind } from '../squads';
 import { act, count, dayAsked, id, oneOf, perhaps, perhapsDay, perhapsTime, refuse, said, ticked, type Act, type Phone } from './kit';
 import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, words, type Field, type Row, type Screen, type ScreenName } from './screen';
@@ -19,15 +20,29 @@ const choose = (phone: Phone, teams: TeamRow[]) => {
 const when = (event: { date: string; startTime: string | null }) => words(dayText(event.date), event.startTime);
 
 // Teams ----------------------------------------------------------------------
+const youngest = (value: number) => pick('youngest', 'Who can go up', AGE_GROUPS.map((age) => ({ value: age.slice(1), label: `${underText(age)}s and older` })), { value: String(value), hint: 'Check the youngest age your association allows in adult football.' });
+const upNote = 'Its coach can ask for players old enough, by first name and squad. You agree each one, then the family is asked. Check first that everyone coaching that team has the background check your association asks for.';
 async function teams(phone: Phone): Promise<Screen> {
   const { academy, access, db } = phone;
-  const [found, club] = await Promise.all([db.loadTeams(academy.id), access.head ? db.loadSettings(academy) : null]);
+  const [found, club, upstairs] = await Promise.all([db.loadTeams(academy.id), access.head ? db.loadSettings(academy) : null, db.loadPathwayTeams(academy.id)]);
   const others = (club?.teams ?? []).filter((team) => !found.some((entry) => entry.id === team.id));
   return screen('Teams', [
     section(null, found.map((team) => row(team.id, team.name, {
       lines: [words(team.ageGroup, team.gameFormat, count(team.players, 'player', 'players')), team.staff.length ? team.staff.map((person) => person.name).join(', ') : null, team.next ? `Next: ${eventName(team.next)}, ${when(team.next)}` : 'No match in the calendar'],
       tags: [team.staff.length === 0 && tag('No coach', 'warn')], buttons: [team.runs && go('Open', 'team', team.id)],
     })), { empty: access.head ? 'No teams yet. Add one for each age group.' : 'You have no teams here yet.' }),
+    (access.leads || upstairs.length > 0) && section("Up to the club's teams", upstairs.map((team) => row(team.teamId, team.teamName, {
+      lines: [`${underText(`U${team.youngest}`)}s and older`, team.coaches.length ? team.coaches.join(', ') : 'No coach yet'],
+      buttons: access.leads ? [
+        form('Change', 'set_pathway_team', team.teamName, [youngest(team.youngest)], { fixed: { team: team.teamId, on: 'yes' }, note: upNote }),
+        press('Stop', 'set_pathway_team', { team: team.teamId }, { confirm: `Stop players going up to ${team.teamName}? What is already agreed stands.`, tone: 'danger' }),
+      ] : [],
+    })), {
+      empty: "None yet. Add the club's First Team, or another outside the academy, and its coach can ask for players.",
+      buttons: [access.leads && others.length > upstairs.length && form('Let players go up to a team', 'set_pathway_team', 'Players going up', [
+        pick('team', 'Club team', others.filter((team) => !upstairs.some((entry) => entry.teamId === team.id)).map((team) => ({ value: team.id, label: team.name }))), youngest(16),
+      ], { fixed: { on: 'yes' }, note: upNote })],
+    }),
   ], { buttons: [
     access.head && form('Add a new team', 'create_team', 'A new team', [
       pick('age', 'Age group', listed(AGE_GROUPS)), pick('format', 'Players a side', listed(GAME_FORMATS)), ask('text', 'name', 'Name', { max: 100, hint: 'Such as U13s' }),
@@ -148,7 +163,8 @@ async function callup(phone: Phone, eventId: string | null): Promise<Screen> {
 }
 async function callups(phone: Phone): Promise<Screen> {
   const { academy, access, db } = phone;
-  const [rows, others, players, found] = await Promise.all([db.loadCallUps(academy.id), db.loadOtherSquads(academy.id), phone.players(), db.loadTeams(academy.id)]);
+  const [rows, others, players, teams, upstairs] = await Promise.all([db.loadCallUps(academy.id), db.loadOtherSquads(academy.id), phone.players(), db.loadTeams(academy.id), db.loadPathwayTeams(academy.id)]);
+  const found = [...teams, ...upstairs.map((team) => ({ id: team.teamId, name: team.teamName }))];
   const mine = rows.filter((entry) => entry.mayAnswer);
   const about = (entry: CallUpRow) => `${entry.to} ${eventName(entry)}, ${when(entry)}`;
   return screen('Call-ups', [
@@ -166,7 +182,7 @@ async function callups(phone: Phone): Promise<Screen> {
     }), { empty: 'Nobody.', note: 'For a player who regularly turns out for two squads. The head of academy decides.', buttons: [access.head && found.length > 1 && form('Make a player available', 'set_other_squad', 'Make a player available', [
       pick('player', 'Player', players.map((player) => ({ value: player.id, label: `${player.shown}, ${player.teamName}` }))), pick('team', 'Also available to', found.map((entry) => ({ value: entry.id, label: entry.name }))), maybe('date', 'until', 'Until', { hint: 'Leave empty for no end date' }),
     ], { fixed: { on: 'yes' }, note: "That squad's coach can then call them up without asking. Their main squad stays the same." })] }),
-  ], { detail: 'A player has one main squad, and can play for another for a match, a session or a trip.' });
+  ], { detail: 'A player has one main squad, and can play for another for a match, a session or a trip. Going up to a club team, such as the First Team, needs whoever leads the academy to agree.' });
 }
 
 // The end of the year ---------------------------------------------------------
@@ -225,6 +241,7 @@ export const squadActs: Record<string, Act> = {
   answer_call_up: act(z.object({ id, agree: ticked, note: perhaps(300) }), async ({ db }, input) => { await db.answerCallUp(input.id, input.agree, input.note ?? ''); return input.agree ? 'Agreed. The family will be asked.' : 'Answered'; }),
   end_call_up: act(z.object({ id }), async ({ db }, input) => { await db.endCallUp(input.id); return 'Called off'; }),
   set_other_squad: act(z.object({ player: id, team: id, on: ticked, until: perhapsDay }), async ({ db }, input) => { await db.setOtherSquad(input.player, input.team, input.on, input.until); return input.on ? 'Saved' : 'Stopped'; }),
+  set_pathway_team: act(z.object({ team: id, on: ticked, youngest: z.coerce.number().int().min(5).max(21).default(16) }), async ({ academy, db }, input) => { await db.setPathwayTeam(academy.id, input.team, input.on, input.youngest); return input.on ? 'Saved' : 'Stopped'; }),
   start_year_move: act(z.object({}), async ({ academy, db }) => { await db.startYearMove(academy.id); return 'Suggestions are ready'; }),
   change_year_move_day: act(z.object({ id, day: dayAsked }), async ({ db }, input) => { await db.changeYearMoveDay(input.id, input.day); return 'Day changed. Check the suggestions, then confirm.'; }),
   decide_year_move: act(z.object({ move: id, player: id, to: z.union([z.literal('stay'), z.literal('leave'), id]) }), async ({ db }, input) => {
