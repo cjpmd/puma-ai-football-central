@@ -6,11 +6,13 @@ import { Choice, Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { listFor } from '@/lib/academy/curriculum';
 import { clipLink } from '@/lib/academy/growing';
 import { addDays, audienceLabel, cornerLabel, CORNERS, dayText, goalStatusLabel, GOAL_STATUSES, localDay, type Corner, type GoalStatus, type NoteAudience } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
 import { Link, useNavigate, useParams } from '@/lib/router-compat';
 import { loadClips, removeClip } from '@/services/academyCareService';
+import { loadCoachedSquads, loadCurriculum, type CurriculumTopic } from '@/services/academyCurriculumService';
 import { addGoal, addNote, changeTraining, endTrainingChanges, loadPlayers, loadRecord, planReview, setGoalStatus, type Goal } from '@/services/academyService';
 
 type Open = 'note' | 'goal' | 'change' | 'review' | 'clip' | null;
@@ -47,12 +49,26 @@ function NoteSheet({ playerId, name, goals, physio, coach, onClose }: { playerId
   );
 }
 
-function GoalSheet({ playerId, name, physioOnly, onClose }: { playerId: string; name: string; physioOnly: boolean; onClose: () => void }) {
+function GoalSheet({ playerId, name, physioOnly, topics, onClose }: { playerId: string; name: string; physioOnly: boolean; topics: CurriculumTopic[]; onClose: () => void }) {
   const { save, saving } = useSave();
   const [title, setTitle] = useState('');
   const [corner, setCorner] = useState<Corner>(physioOnly ? 'physical' : 'technical');
+  const [topic, setTopic] = useState('');
+  const choose = (id: string) => {
+    setTopic(id);
+    const found = topics.find((entry) => entry.id === id);
+    if (!found) return;
+    setCorner(found.corner as Corner);
+    // Somewhere to start from, unless the coach has written something of their own.
+    if (!title.trim() || topics.some((entry) => entry.title === title)) setTitle(found.title);
+  };
   return (
     <Sheet title={`New goal for ${name}`} detail="The player and family see their goals, so write it the way you'd say it to them." onClose={onClose}>
+      {topics.length ? (
+        <Field id="goal-topic" label="From the curriculum">
+          <Choice id="goal-topic" value={topic} onChange={choose} placeholder="Something of their own" options={topics.map((entry) => ({ value: entry.id, label: entry.title }))} />
+        </Field>
+      ) : null}
       <Field id="goal-title" label="What are they working on?">
         <Input id="goal-title" className="h-11 text-base" maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
       </Field>
@@ -61,7 +77,7 @@ function GoalSheet({ playerId, name, physioOnly, onClose }: { playerId: string; 
           <Choice id="goal-corner" value={corner} onChange={(value) => setCorner(value as Corner)} options={CORNERS.map((value) => ({ value, label: cornerLabel[value] }))} />
         </Field>
       )}
-      <Button className="min-h-11 w-full" disabled={saving || !title.trim()} onClick={() => void save(() => addGoal(playerId, title, corner), 'Goal added').then((ok) => ok && onClose())}>
+      <Button className="min-h-11 w-full" disabled={saving || !title.trim()} onClick={() => void save(() => addGoal(playerId, title, corner, topic || null), 'Goal added').then((ok) => ok && onClose())}>
         {saving ? 'Saving…' : 'Add goal'}
       </Button>
     </Sheet>
@@ -120,16 +136,16 @@ function RecordBody({ academy, access }: AcademyContext) {
   const read = useQuery({
     queryKey: ['academy', academy.id, 'record', playerId],
     queryFn: async () => {
-      const [players, record, clips] = await Promise.all([loadPlayers(academy.id), loadRecord(playerId), loadClips(playerId)]);
+      const [players, record, clips, curriculum, squads] = await Promise.all([loadPlayers(academy.id), loadRecord(playerId), loadClips(playerId), access.coach ? loadCurriculum(academy.id) : [], access.coach ? loadCoachedSquads(academy.id) : []]);
       const player = players.find((entry) => entry.id === playerId);
       if (!player) throw new Error('not_allowed');
-      return { player, clips, ...record };
+      return { player, clips, curriculum, topics: listFor(curriculum, squads.find((squad) => squad.id === player.team_id)?.age ?? null), ...record };
     },
   });
   const works = access.coach || access.physio;
   return (
     <Loaded read={read}>
-      {({ player, goals, notes, reviews, clips }) => {
+      {({ player, goals, notes, reviews, clips, curriculum, topics }) => {
         const name = shownName(player);
         const planned = reviews.find((review) => !review.coach_signed_at);
         const current = goals.filter((goal) => goal.status !== 'dropped');
@@ -170,7 +186,7 @@ function RecordBody({ academy, access }: AcademyContext) {
                         <div className="min-w-0 flex-1 basis-52">
                           <p className="font-medium">{goal.title}</p>
                           <p className="text-xs text-muted-foreground">
-                            {cornerLabel[goal.corner as Corner]}, {notes.filter((note) => note.goal_id === goal.id).length} notes
+                            {[cornerLabel[goal.corner as Corner], `${notes.filter((note) => note.goal_id === goal.id).length} notes`, curriculum.find((topic) => topic.id === goal.topic_id && topic.title !== goal.title)?.title].filter(Boolean).join(', ')}
                           </p>
                         </div>
                         {works && (access.coach || goal.corner === 'physical') ? (
@@ -238,7 +254,7 @@ function RecordBody({ academy, access }: AcademyContext) {
             </Panel>
             {open === 'note' ? <NoteSheet playerId={player.id} name={name} goals={current} physio={access.physio} coach={access.coach} onClose={close} /> : null}
             {open === 'clip' ? <ClipSheet players={[player]} player={player.id} goals={current} onClose={close} /> : null}
-            {open === 'goal' ? <GoalSheet playerId={player.id} name={name} physioOnly={!access.coach} onClose={close} /> : null}
+            {open === 'goal' ? <GoalSheet playerId={player.id} name={name} physioOnly={!access.coach} topics={topics} onClose={close} /> : null}
             {open === 'change' ? <ChangeSheet playerId={player.id} name={name} onClose={close} /> : null}
             {open === 'review' ? <PlanSheet playerId={player.id} name={name} academyId={academy.id} onClose={close} /> : null}
           </>

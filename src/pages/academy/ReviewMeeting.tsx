@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AcademyShell, type AcademyContext } from '@/components/academy/AcademyShell';
+import { CoachViews } from '@/components/academy/CoachViews';
 import { Empty, Field, Loaded, PageTitle, Panel, useSave } from '@/components/academy/parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -128,6 +129,7 @@ function ReviewBody({ academy, access }: AcademyContext) {
                 </ul>
               </Panel>
             </div>
+            {access.coach ? <CoachViews reviewId={review.id} name={name} signed={signed} /> : null}
             <Panel title="What we agreed">
               {signed ? (
                 <p className="whitespace-pre-line">{review.agreed}</p>

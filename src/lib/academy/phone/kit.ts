@@ -4,6 +4,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { apiError } from '@/lib/api-route';
 import { DEFAULT_NAME_DISPLAY, squadNames } from '@/utils/nameUtils';
 import { careDb } from '../db/care';
+import { curriculumDb } from '../db/curriculum';
 import { coreDb, type Academy, type AcademyPlayer } from '../db/core';
 import { growingDb } from '../db/growing';
 import { scoutingDb } from '../db/scouting';
@@ -22,7 +23,7 @@ export interface Phone {
   academy: Academy;
   access: AcademyAccess;
   areas: Area[];
-  db: Omit<ReturnType<typeof coreDb>, 'loadPlayers'> & ReturnType<typeof careDb> & ReturnType<typeof growingDb> & ReturnType<typeof scoutingDb> & ReturnType<typeof squadsDb>;
+  db: Omit<ReturnType<typeof coreDb>, 'loadPlayers'> & ReturnType<typeof careDb> & ReturnType<typeof growingDb> & ReturnType<typeof scoutingDb> & ReturnType<typeof squadsDb> & ReturnType<typeof curriculumDb>;
   /** The players this person works with, by first name. */
   players: () => Promise<Named[]>;
   myName: () => Promise<string>;
@@ -37,7 +38,7 @@ export async function openPhone(supabase: SupabaseClient<Database>, userId: stri
   let found: Promise<Named[]> | null = null;
   return {
     supabase, userId, today, squad, academy, access, areas: areasFor(access),
-    db: { ...core, ...careDb(supabase), ...growingDb(supabase), ...scoutingDb(supabase), ...squadsDb(supabase) },
+    db: { ...core, ...careDb(supabase), ...growingDb(supabase), ...scoutingDb(supabase), ...squadsDb(supabase), ...curriculumDb(supabase) },
     players: () => (found ??= loadPlayers(academyId).then(named)),
     myName: async () => profile.data?.name?.trim() || 'Staff',
   };

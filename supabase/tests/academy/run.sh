@@ -68,3 +68,6 @@ sql -f "$here/hidden_lineups_before.sql"
 [ "$(sql -At -c "BEGIN; SELECT t.rows(52, 'SELECT 1 FROM event_selections', 6, 'the gap was there'); ROLLBACK" 2>&1 | grep -c -i error || true)" = 0 ]
 sql -1 -f "$migrations/20270114090000_hidden_lineups_stay_hidden.sql"
 sql -At -f "$here/hidden_lineups.sql" | grep -v "^$"
+sql -f "$here/curriculum_before.sql"
+sql -1 -f "$migrations/20270115090000_curriculum_checks_and_views.sql"
+sql -At -f "$here/curriculum.sql" | grep -v "^$"

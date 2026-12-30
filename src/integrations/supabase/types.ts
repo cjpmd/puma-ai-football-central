@@ -606,6 +606,48 @@ export type Database = {
           },
         ]
       }
+      academy_curriculum: {
+        Row: {
+          academy_id: string
+          age_group: string
+          archived_at: string | null
+          corner: string
+          created_at: string
+          detail: string | null
+          id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          academy_id: string
+          age_group: string
+          archived_at?: string | null
+          corner: string
+          created_at?: string
+          detail?: string | null
+          id?: string
+          title: string
+        }
+        Update: {
+          academy_id?: string
+          age_group?: string
+          archived_at?: string | null
+          corner?: string
+          created_at?: string
+          detail?: string | null
+          id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_curriculum_academy_id_fkey"
+            columns: ["academy_id"]
+            isOneToOne: false
+            referencedRelation: "academies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       academy_evidence: {
         Row: {
           academy_id: string
@@ -854,6 +896,7 @@ export type Database = {
           player_id: string
           status: string
           title: string
+          topic_id: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -866,6 +909,7 @@ export type Database = {
           player_id: string
           status?: string
           title: string
+          topic_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -877,6 +921,7 @@ export type Database = {
           player_id?: string
           status?: string
           title?: string
+          topic_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1757,6 +1802,7 @@ export type Database = {
           case_system: string | null
           club_first: string
           early_last: number
+          first_aid_needed: boolean
           framework: string
           league_confirms_trial: boolean
           level_label: string | null
@@ -1767,6 +1813,7 @@ export type Database = {
           notice_days: number
           play_down_by: string | null
           play_down_opens: number[] | null
+          policy_yearly: boolean
           recruitment_ready: boolean
           school_notice: boolean
           scout_with_league: boolean
@@ -1783,6 +1830,7 @@ export type Database = {
           trialists_a_match: string | null
           visit_notice: string
           visit_notice_hours: number | null
+          wellbeing_years: number | null
           year_starts: number
         }
         ComputedFields: never
@@ -1792,6 +1840,7 @@ export type Database = {
           case_system?: string | null
           club_first?: string
           early_last?: number
+          first_aid_needed?: boolean
           framework: string
           league_confirms_trial?: boolean
           level_label?: string | null
@@ -1802,6 +1851,7 @@ export type Database = {
           notice_days?: number
           play_down_by?: string | null
           play_down_opens?: number[] | null
+          policy_yearly?: boolean
           recruitment_ready?: boolean
           school_notice?: boolean
           scout_with_league?: boolean
@@ -1818,6 +1868,7 @@ export type Database = {
           trialists_a_match?: string | null
           visit_notice?: string
           visit_notice_hours?: number | null
+          wellbeing_years?: number | null
           year_starts?: number
         }
         Update: {
@@ -1826,6 +1877,7 @@ export type Database = {
           case_system?: string | null
           club_first?: string
           early_last?: number
+          first_aid_needed?: boolean
           framework?: string
           league_confirms_trial?: boolean
           level_label?: string | null
@@ -1836,6 +1888,7 @@ export type Database = {
           notice_days?: number
           play_down_by?: string | null
           play_down_opens?: number[] | null
+          policy_yearly?: boolean
           recruitment_ready?: boolean
           school_notice?: boolean
           scout_with_league?: boolean
@@ -1852,6 +1905,7 @@ export type Database = {
           trialists_a_match?: string | null
           visit_notice?: string
           visit_notice_hours?: number | null
+          wellbeing_years?: number | null
           year_starts?: number
         }
         Relationships: []
@@ -2171,6 +2225,46 @@ export type Database = {
           },
         ]
       }
+      academy_session_topics: {
+        Row: {
+          added_by_name: string
+          created_at: string
+          event_id: string
+          id: string
+          topic_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by_name?: string
+          created_at?: string
+          event_id: string
+          id?: string
+          topic_id: string
+        }
+        Update: {
+          added_by_name?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          topic_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_session_topics_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_session_topics_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "academy_curriculum"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       academy_settings: {
         Row: {
           academy_id: string | null
@@ -2269,6 +2363,73 @@ export type Database = {
             columns: ["team_id"]
             isOneToOne: true
             referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_staff_checks: {
+        Row: {
+          academy_id: string
+          background_again_on: string | null
+          background_on: string | null
+          first_aid_until: string | null
+          id: string
+          left_on: string | null
+          licence: string | null
+          licence_until: string | null
+          policy_on: string | null
+          references_on: string | null
+          updated_at: string
+          updated_by_name: string
+          user_id: string
+          wellbeing_on: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          academy_id: string
+          background_again_on?: string | null
+          background_on?: string | null
+          first_aid_until?: string | null
+          id?: string
+          left_on?: string | null
+          licence?: string | null
+          licence_until?: string | null
+          policy_on?: string | null
+          references_on?: string | null
+          updated_at?: string
+          updated_by_name?: string
+          user_id: string
+          wellbeing_on?: string | null
+        }
+        Update: {
+          academy_id?: string
+          background_again_on?: string | null
+          background_on?: string | null
+          first_aid_until?: string | null
+          id?: string
+          left_on?: string | null
+          licence?: string | null
+          licence_until?: string | null
+          policy_on?: string | null
+          references_on?: string | null
+          updated_at?: string
+          updated_by_name?: string
+          user_id?: string
+          wellbeing_on?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_staff_checks_academy_id_fkey"
+            columns: ["academy_id"]
+            isOneToOne: false
+            referencedRelation: "academies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_staff_checks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2418,6 +2579,52 @@ export type Database = {
             columns: ["prospect_id"]
             isOneToOne: false
             referencedRelation: "academy_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_views: {
+        Row: {
+          answers: Json
+          author_id: string
+          author_name: string
+          given_at: string
+          id: string
+          review_id: string
+          seen: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: Json
+          author_id: string
+          author_name: string
+          given_at?: string
+          id?: string
+          review_id: string
+          seen: string
+        }
+        Update: {
+          answers?: Json
+          author_id?: string
+          author_name?: string
+          given_at?: string
+          id?: string
+          review_id?: string
+          seen?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_views_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_views_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "academy_reviews"
             referencedColumns: ["id"]
           },
         ]
@@ -8812,6 +9019,10 @@ export type Database = {
           talk_to: string
         }[]
       }
+      academy_coached_squads: {
+        Args: { p_academy: string }
+        Returns: { age_group: string; team_id: string; team_name: string }[]
+      }
       academy_family_care: { Args: { p_player: string }; Returns: Json }
       academy_family_growing: { Args: { p_player: string }; Returns: Json }
       academy_family_plan: { Args: { p_player: string }; Returns: Json }
@@ -8970,6 +9181,25 @@ export type Database = {
           user_id: string
         }[]
       }
+      academy_staff_check_list: {
+        Args: { p_academy: string }
+        Returns: {
+          background_again_on: string
+          background_on: string
+          coaches: boolean
+          first_aid_until: string
+          licence: string
+          licence_until: string
+          person_name: string
+          policy_on: string
+          references_on: string
+          roles: string[]
+          updated_at: string
+          updated_by_name: string
+          user_id: string
+          wellbeing_on: string
+        }[]
+      }
       academy_teams: {
         Args: { p_academy: string }
         Returns: {
@@ -8993,6 +9223,17 @@ export type Database = {
           test_name: string
           unit: string
           value: number
+        }[]
+      }
+      academy_training_topics: {
+        Args: { p_academy: string; p_from: string; p_to: string }
+        Returns: {
+          day: string
+          event_id: string
+          start_time: string
+          team_id: string
+          title: string
+          topics: string[]
         }[]
       }
       accept_invitation: { Args: { p_code: string }; Returns: undefined }
@@ -9389,6 +9630,10 @@ export type Database = {
           source_type: string
         }[]
       }
+      give_view: {
+        Args: { p_answers: Json; p_review: string; p_seen: string }
+        Returns: undefined
+      }
       has_academy_role: {
         Args: { p_academy: string; p_roles: string[]; p_team: string }
         Returns: boolean
@@ -9753,6 +9998,7 @@ export type Database = {
         }
         Returns: string
       }
+      review_views: { Args: { p_review: string }; Returns: Json }
       runs_aftercare: { Args: { p_academy: string }; Returns: boolean }
       runs_club_media: { Args: { p_club: string }; Returns: boolean }
       runs_event: { Args: { p_event: string }; Returns: boolean }
@@ -9856,6 +10102,21 @@ export type Database = {
         Args: { p_body: string; p_review: string }
         Returns: undefined
       }
+      save_staff_checks: {
+        Args: {
+          p_academy: string
+          p_background: string
+          p_background_again: string
+          p_first_aid_until: string
+          p_licence: string
+          p_licence_until: string
+          p_policy: string
+          p_references: string
+          p_user: string
+          p_wellbeing: string
+        }
+        Returns: undefined
+      }
       save_team_sharing: {
         Args: {
           p_clips: boolean
@@ -9909,6 +10170,10 @@ export type Database = {
           p_team: string
           p_until?: string
         }
+        Returns: undefined
+      }
+      set_session_topics: {
+        Args: { p_event: string; p_topics: string[] }
         Returns: undefined
       }
       set_team_staff_member: {

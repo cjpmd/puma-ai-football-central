@@ -84,17 +84,17 @@ export interface AcademyAccess {
 
 export type Area =
   | 'overview' | 'meeting' | 'teams' | 'fixtures' | 'callups' | 'yearmove' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
-  | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'coaches' | 'standards' | 'settings';
+  | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'coaches' | 'checks' | 'curriculum' | 'standards' | 'settings';
 
-/** Twenty-three tabs in a row is a wall, so areas sit in seven groups. */
+/** Twenty-five tabs in a row is a wall, so areas sit in seven groups. */
 export const areaGroups: { label: string; areas: Area[] }[] = [
   { label: 'Today', areas: ['overview', 'meeting'] },
   { label: 'Teams', areas: ['teams', 'fixtures', 'callups', 'yearmove'] },
-  { label: 'Development', areas: ['players', 'playing', 'video', 'mind', 'school'] },
+  { label: 'Development', areas: ['players', 'curriculum', 'playing', 'video', 'mind', 'school'] },
   { label: 'Body', areas: ['growth', 'late', 'tests', 'injuries', 'food'] },
   { label: 'Pathway', areas: ['season', 'steps', 'recruitment'] },
   { label: 'Wellbeing', areas: ['wellbeing'] },
-  { label: 'Club', areas: ['coaches', 'standards', 'settings'] },
+  { label: 'Club', areas: ['coaches', 'checks', 'standards', 'settings'] },
 ];
 
 export const areaLabel: Record<Area, string> = {
@@ -119,6 +119,8 @@ export const areaLabel: Record<Area, string> = {
   recruitment: 'Recruitment',
   wellbeing: 'Wellbeing',
   coaches: 'Coaches',
+  checks: 'Staff checks',
+  curriculum: 'Curriculum',
   standards: 'Standards',
   settings: 'Settings',
 };
@@ -148,6 +150,9 @@ export function areasFor(access: AcademyAccess): Area[] {
     recruitment: head || access.scout,
     wellbeing: true,
     coaches: access.leads || access.onStaff,
+    // Everyone who works here can see their own. A scout's are in Recruitment.
+    checks: access.leads || access.onStaff || officer || education || psychologist || access.nutritionist,
+    curriculum: coach,
     standards: head,
     settings: head,
   };
@@ -272,6 +277,9 @@ const PROBLEMS: Record<string, string> = {
   owner_not_staff: "That person doesn't work in the academy any more. Choose someone else.",
   answer_needed: 'Write an answer first.',
   test_incomplete: 'Choose a test, a day that has happened, and at least one result.',
+  academy_curriculum_once: "That's already on this age group's list.",
+  view_given: "Another coach has given their view, so yours can't be changed now. Add what has changed to what you agree.",
+  view_incomplete: "Answer every part. If you haven't seen enough of one, say so.",
   academy_exams_dates: 'The last day needs to be on or after the first, and within 60 days of it.',
   academy_mind_focus_one: 'This player already has a skill. Finish it before starting another.',
   day_out_of_range: 'Choose a day in the last week.',

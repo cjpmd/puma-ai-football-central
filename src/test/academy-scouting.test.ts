@@ -10,7 +10,7 @@ const scotland: Rulebook = {
   framework: 'cas', name: 'Club Academy Scotland', nation: 'Scotland', season: '2025/26', recruitment_ready: true, early_last: 9, new_year_on: null, year_starts: 1, club_first: 'permission', notice_days: 0, school_notice: false, academy_consent: false,
   league_confirms_trial: false, travel_young_minutes: null, travel_older_minutes: null, trial_matches_counted: true, trial_match_free_age: 'U11', trial_weeks: null, trial_extra_weeks: null, trialists_a_match: 'Three', visit_notice: 'hours',
   visit_notice_hours: 72, background_check: 'PVG membership', talent_ok: ['working', 'level1', 'level2', 'level3'], scout_with_league: false, source: null,
-  level_label: 'Club Academy Scotland level', levels: [{ value: 'elite', label: 'Elite' }], standards_from: "the Scottish FA's 2025/26 minimum criteria", play_down_by: 'The Scottish FA', play_down_opens: [1, 4, 7, 10], case_system: 'COMET',
+  level_label: 'Club Academy Scotland level', levels: [{ value: 'elite', label: 'Elite' }], standards_from: "the Scottish FA's 2025/26 minimum criteria", play_down_by: 'The Scottish FA', play_down_opens: [1, 4, 7, 10], wellbeing_years: 3, policy_yearly: true, first_aid_needed: false, case_system: 'COMET',
 };
 const england: Rulebook = {
   ...scotland, framework: 'eppp', name: 'Premier League and EFL academies', nation: 'England', early_last: 8, year_starts: 9, club_first: 'notice', notice_days: 7, school_notice: true, academy_consent: true, league_confirms_trial: true,

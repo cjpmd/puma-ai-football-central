@@ -2,13 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { AcademyShell, areaPath, type AcademyContext } from '@/components/academy/AcademyShell';
 import { Empty, Loaded, PageTitle, Panel } from '@/components/academy/parts';
 import { useAuth } from '@/contexts/AuthContext';
+import { checksToDo } from '@/lib/academy/checks';
 import { nextSeason, painUp } from '@/lib/academy/care';
 import { quarterStart } from '@/lib/academy/growth';
 import { eventName, isPlaying } from '@/lib/academy/squads';
 import { thingsToDo } from '@/lib/academy/today';
-import { addDays, dayText, localDay, reviewState } from '@/lib/academy/rules';
+import { addDays, areasFor, dayText, localDay, reviewState } from '@/lib/academy/rules';
 import { Link } from '@/lib/router-compat';
 import { loadAftercare, loadCheckins, loadPathway, loadRecovery } from '@/services/academyCareService';
+import { loadStaffChecks } from '@/services/academyCurriculumService';
 import { loadFutures, loadOpenActions } from '@/services/academyGrowingService';
 import { loadConcerns, loadGrowth, loadInjuries, loadPlayDowns, loadPlayers, loadProspects, loadReviews } from '@/services/academyService';
 import { loadCalendar, loadCallUps } from '@/services/academySquadsService';
@@ -24,7 +26,7 @@ function OverviewBody({ academy, access }: AcademyContext) {
     queryFn: async () => {
       const players = seesPlayers ? await loadPlayers(academy.id) : [];
       const ids = players.map((player) => player.id);
-      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps] = await Promise.all([
+      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks] = await Promise.all([
         access.coach || access.physio ? loadReviews(ids) : [],
         seesGrowth ? loadGrowth(academy.id) : [],
         seesGrowth ? loadPlayDowns(ids) : [],
@@ -44,18 +46,19 @@ function OverviewBody({ academy, access }: AcademyContext) {
         access.coach ? loadFutures(ids) : [],
         access.coach ? loadCalendar(academy.id, today, addDays(today, 21)).then((events) => events.filter((event) => isPlaying(event.type))) : [],
         access.coach ? loadCallUps(academy.id) : [],
+        areasFor(access).includes('checks') ? loadStaffChecks(academy.id) : [],
       ]);
-      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps };
+      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks };
     },
   });
 
   return (
     <Loaded read={read}>
-      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps }) => {
+      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks }) => {
         const open = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
         const state = (id: string) => reviewState(open.get(id), today);
         const measured = new Set(growth.filter((row) => row.measured_on >= quarterStart(today)).map((row) => row.player_id));
-        const items = thingsToDo({ academy, access, userId: user?.id ?? '', today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length });
+        const items = thingsToDo({ academy, access, userId: user?.id ?? '', today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length, checks: checksToDo(checks, academy.book, today, user?.id ?? '', access.leads) });
         const seesReviews = access.coach || access.physio;
         const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
         const total = items.length;

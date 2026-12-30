@@ -69,12 +69,12 @@ describe('who opens what', () => {
     expect(new Set(all).size).toBe(all.length);
   });
   it('gives the education officer school and meetings, and no growth, injuries or full records', () => {
-    expect(areasFor(accessFrom(['analyst'], false, false))).toEqual(['overview', 'playing', 'video', 'growth', 'tests', 'wellbeing', 'coaches']);
-    expect(areasFor(accessFrom(['education_officer'], false, false))).toEqual(['overview', 'meeting', 'teams', 'fixtures', 'school', 'wellbeing']);
+    expect(areasFor(accessFrom(['analyst'], false, false))).toEqual(['overview', 'playing', 'video', 'growth', 'tests', 'wellbeing', 'coaches', 'checks']);
+    expect(areasFor(accessFrom(['education_officer'], false, false))).toEqual(['overview', 'meeting', 'teams', 'fixtures', 'school', 'wellbeing', 'checks']);
   });
   it('gives the psychologist mind skills, and no wellbeing officer rights', () => {
     const access = accessFrom(['psychologist'], false, false);
-    expect(areasFor(access)).toEqual(['overview', 'meeting', 'teams', 'fixtures', 'mind', 'wellbeing']);
+    expect(areasFor(access)).toEqual(['overview', 'meeting', 'teams', 'fixtures', 'mind', 'wellbeing', 'checks']);
     expect(access.officer).toBe(false);
   });
   it("keeps coaches' own plans from a system administrator", () => {

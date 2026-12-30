@@ -1,4 +1,4 @@
-import { everyRow } from '@/lib/every-row';
+import { everyRow, everyRowFor } from '@/lib/every-row';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { alertOfficers } from '@/lib/academy/alert';
@@ -138,8 +138,8 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     ]);
     return { review, goals: must(goals), voices: must(voices) };
   }
-  async function addGoal(playerId: string, title: string, corner: Corner): Promise<void> {
-    mustChange(await supabase.from('academy_goals').insert({ player_id: playerId, title: title.trim(), corner }).select('id'));
+  async function addGoal(playerId: string, title: string, corner: Corner, topicId: string | null = null): Promise<void> {
+    mustChange(await supabase.from('academy_goals').insert({ player_id: playerId, title: title.trim(), corner, topic_id: topicId }).select('id'));
   }
   async function setGoalStatus(goalId: string, status: GoalStatus): Promise<void> {
     mustChange(await supabase.from('academy_goals').update({ status, updated_at: new Date().toISOString() }).eq('id', goalId).select('id'));
@@ -194,6 +194,11 @@ export function coreDb(supabase: SupabaseClient<Database>) {
   async function loadInjuries(playerIds: string[]): Promise<Injury[]> {
     if (playerIds.length === 0) return [];
     return must(await supabase.from('injury_record').select('*').in('player_id', playerIds).is('resolved_at', null).order('injury_date', { ascending: false }));
+  }
+  /** Injuries these players came back from since a day, to see whether one is in the same place. */
+  async function loadPastInjuries(playerIds: string[], since: string): Promise<Injury[]> {
+    if (playerIds.length === 0) return [];
+    return everyRowFor([...new Set(playerIds)], (some, from, to) => supabase.from('injury_record').select('*').in('player_id', some).gte('resolved_at', since).order('resolved_at').order('id').range(from, to));
   }
   async function addInjury(row: Pick<TablesInsert<'injury_record'>, 'player_id' | 'injury_date' | 'body_part' | 'injury_type' | 'severity' | 'notes'>): Promise<void> {
     mustChange(await supabase.from('injury_record').insert(row).select('id'));
@@ -325,6 +330,7 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     submitPlayDown,
     answerPlayDown,
     loadInjuries,
+    loadPastInjuries,
     addInjury,
     moveInjury,
     loadProspects,

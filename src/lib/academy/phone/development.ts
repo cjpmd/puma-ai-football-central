@@ -1,5 +1,7 @@
 import { z } from 'zod/v4';
 import { nextSeason, painUp } from '../care';
+import { checksToDo } from '../checks';
+import { listFor } from '../curriculum';
 import type { Goal } from '../db/core';
 import type { Action, StaffMember } from '../db/growing';
 import { clipLink, clipSeconds, clipTime, goingLabel, helpedLabel, hoursText, kindLabel, milestoneLabel, mindSkill, mindSkills, moments, momentsLabel, positionLabel, positions, practiceKinds, tooMuch, usualFootball, weekTo, type Going, type Helped, type MindSkill } from '../growing';
@@ -7,7 +9,8 @@ import { bandLabel, quarterStart, summarise } from '../growth';
 import { addDays, audienceLabel, cornerLabel, CORNERS, dayText, GOAL_STATUSES, goalStatusLabel, reviewState, seasonOf, type Corner, type GoalStatus, type NoteAudience } from '../rules';
 import { eventName, isPlaying } from '../squads';
 import { thingsToDo } from '../today';
-import { act, amount, count, dayAsked, id, ids, inSquad, nameIn, onePlayer, oneOf, people, perhaps, perhapsAmount, perhapsOneOf, perhapsTime, refuse, said, ticked, type Act, type Named, type Phone } from './kit';
+import { act, amount, count, dayAsked, id, ids, inSquad, nameIn, onePlayer, oneOf, people, perhaps, perhapsAmount, perhapsId, perhapsOneOf, perhapsTime, refuse, said, ticked, type Act, type Named, type Phone } from './kit';
+import { viewsSection } from './curriculum';
 import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, visit, words, type Button, type Row, type Screen, type ScreenName } from './screen';
 
 type Screens = Partial<Record<ScreenName, (phone: Phone, id: string | null) => Promise<Screen>>>;
@@ -22,7 +25,7 @@ async function overview(phone: Phone): Promise<Screen> {
   const players = seesPlayers ? await phone.players() : [];
   const everyone = players.map((player) => player.id);
   const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
-  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps] = await Promise.all([
+  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks] = await Promise.all([
     seesReviews ? db.loadReviews(everyone) : [],
     seesGrowth ? db.loadGrowth(academy.id) : [],
     seesGrowth ? db.loadPlayDowns(everyone) : [],
@@ -42,8 +45,9 @@ async function overview(phone: Phone): Promise<Screen> {
     access.coach ? db.loadFutures(everyone) : [],
     access.coach ? db.loadCalendar(academy.id, today, addDays(today, 21)).then((events) => events.filter((event) => isPlaying(event.type))) : [],
     access.coach ? db.loadCallUps(academy.id) : [],
+    phone.areas.includes('checks') ? db.loadStaffChecks(academy.id) : [],
   ]);
-  const todo = thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length });
+  const todo = thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length, checks: checksToDo(checks, academy.book, today, userId, access.leads) });
   const due = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
   const measured = new Set(growth.filter((entry) => entry.measured_on >= quarterStart(today)).map((entry) => entry.player_id));
   return screen(todo.length === 0 ? 'Nothing needs you today' : todo.length === 1 ? 'One thing needs you' : `${todo.length} things need you`, [
@@ -140,11 +144,13 @@ async function player(phone: Phone, playerId: string | null): Promise<Screen> {
   const who = await onePlayer(phone, playerId);
   const does = works(phone);
   const only = [who.id];
-  const [record, clips, actions, staff, time, playing, growth, exams, futures, mind] = await Promise.all([
+  const [record, clips, actions, staff, time, playing, growth, exams, futures, mind, curriculum, coached] = await Promise.all([
     db.loadRecord(who.id), access.coach ? db.loadClips(who.id) : [], db.loadOpenActions(only), db.loadStaff(academy.id), db.loadBallTime(academy.id),
     does ? db.loadPlayingTime(academy.id, seasonOf(today).from) : [], academy.growth_enabled && does ? db.loadGrowth(academy.id) : [], db.loadExams(only, today),
     access.coach ? db.loadFutures(only) : [], access.coach || access.psychologist ? db.loadMind(only) : [],
+    access.coach ? db.loadCurriculum(academy.id) : [], access.coach ? db.loadCoachedSquads(academy.id) : [],
   ]);
+  const topics = listFor(curriculum, coached.find((squad) => squad.id === who.team_id)?.age ?? null);
   const { notes, reviews } = record;
   const goals = record.goals.filter((goal) => goal.status !== 'dropped');
   const planned = reviews.find((review) => !review.coach_signed_at);
@@ -165,7 +171,7 @@ async function player(phone: Phone, playerId: string | null): Promise<Screen> {
     who.change && section(null, [row('change', `Changed training until ${dayText(who.change.until)}`, { lines: [who.change.what], tags: [tag('Now', 'warn')], buttons: [does && press('Back to normal', 'end_change', { player: who.id })] })]),
     now.length > 0 && section('Now', now),
     section('Working on', goals.map((goal) => row(goal.id, goal.title, {
-      lines: [`${cornerLabel[goal.corner as Corner]}, ${count(notes.filter((note) => note.goal_id === goal.id).length, 'note', 'notes')}`],
+      lines: [words(cornerLabel[goal.corner as Corner], count(notes.filter((note) => note.goal_id === goal.id).length, 'note', 'notes'), curriculum.find((topic) => topic.id === goal.topic_id && topic.title !== goal.title)?.title)],
       tags: [tag(goalStatusLabel[goal.status as GoalStatus], goal.status === 'achieved' ? 'good' : 'plain')],
       buttons: [does && (access.coach || goal.corner === 'physical') && form('Change progress', 'goal_status', goal.title, [pick('status', 'How is it going?', from(goalStatusLabel, GOAL_STATUSES), { value: goal.status })], { fixed: { id: goal.id } })],
     })), {
@@ -173,6 +179,7 @@ async function player(phone: Phone, playerId: string | null): Promise<Screen> {
       buttons: [does && form('Add a goal', 'add_goal', `New goal for ${who.shown}`, [
         ask('text', 'title', 'What are they working on?', { max: 200 }),
         ...(access.coach ? [pick('corner', 'Part of the game', from(cornerLabel, CORNERS), { value: 'technical' })] : []),
+        ...(topics.length ? [pick('topic', 'From the curriculum', [{ value: '', label: 'Something of their own' }, ...topics.map((topic) => ({ value: topic.id, label: topic.title }))], { needed: false })] : []),
       ], { fixed: { player: who.id, ...(access.coach ? {} : { corner: 'physical' }) }, note: "The player and family see their goals, so write it the way you'd say it to them.", submit: 'Add goal' })],
     }),
     section('Actions', actions.map((action) => actionRow(action, today)), { empty: 'None open.', buttons: [addActionButton(phone, who, staff)] }),
@@ -221,6 +228,7 @@ async function review(phone: Phone, reviewId: string | null): Promise<Screen> {
   const { academy, access, db, today, userId } = phone;
   const { review: found, goals, voices } = await db.loadReview(reviewId ?? '');
   const who = await onePlayer(phone, found.player_id);
+  const separate = access.coach ? await viewsSection(phone, found.id, who.shown, found.coach_signed_at !== null) : null;
   const signed = found.coach_signed_at !== null;
   const mine = voices.find((voice) => voice.author_id === userId);
   const agreedHelper = academy.ai_drafts_enabled ? { label: 'Draft from goals and notes', note: 'It can be wrong. Read every word and change it before you sign.', action: 'draft_review', into: 'agreed' } : null;
@@ -233,6 +241,7 @@ async function review(phone: Phone, reviewId: string | null): Promise<Screen> {
       lines: [cornerLabel[goal.corner as Corner]], tags: [tag(goalStatusLabel[goal.status as GoalStatus], goal.status === 'achieved' ? 'good' : 'plain')],
       buttons: [!signed && (access.coach || goal.corner === 'physical') && form('Change progress', 'goal_status', goal.title, [pick('status', 'How is it going?', from(goalStatusLabel, ['started', 'improving', 'on_track', 'achieved']), { value: goal.status })], { fixed: { id: goal.id } })],
     })), { empty: "No goals set yet. Add them on the player's page." }),
+    separate,
     section('What we agreed', found.agreed ? [row('agreed', found.agreed)] : [], {
       empty: access.coach ? 'Nothing written yet.' : 'The coach writes this.',
       note: signed ? null : "Once you sign, the words can't be changed.",
@@ -398,7 +407,7 @@ export const developmentActs = {
     await db.addNote(input.player, input.body, input.audience, input.goal || null);
     return input.audience === 'family' ? 'Note shared with the family' : 'Note saved';
   }),
-  add_goal: act(z.object({ player: id, title: said(200), corner: oneOf(CORNERS) }), async ({ db }, input) => { await db.addGoal(input.player, input.title, input.corner); return 'Goal added'; }),
+  add_goal: act(z.object({ player: id, title: said(200), corner: oneOf(CORNERS), topic: perhapsId }), async ({ db }, input) => { await db.addGoal(input.player, input.title, input.corner, input.topic); return 'Goal added'; }),
   goal_status: act(z.object({ id, status: oneOf(GOAL_STATUSES) }), async ({ db }, input) => { await db.setGoalStatus(input.id, input.status); return 'Goal updated'; }),
   change_training: act(z.object({ player: id, what: said(300), until: dayAsked }), async ({ db, today }, input) => {
     if (input.until < today) throw refuse('Choose today or a later day.');

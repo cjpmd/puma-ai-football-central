@@ -1,6 +1,7 @@
 import { z } from 'zod/v4';
-import { concussionDates, foodMoments, injuryParts, injuryTypes, momentLabel, painUp, painWord, starterGuides, stepName, wordsToAvoid, type FoodMoment } from '../care';
+import { concussionDates, foodMoments, injuryParts, injuryTypes, momentLabel, painUp, painWord, REPEAT_DAYS, repeatText, samePlaceBefore, starterGuides, stepName, wordsToAvoid, type FoodMoment } from '../care';
 import type { FoodGuide } from '../db/care';
+import type { Injury } from '../db/core';
 import { academyTestsList, comparisons, lowerIsBetter, placeLabel, quarterCounts, SMALLEST_GROUP, type Tested } from '../growing';
 import { bandLabel, FAST_GROWTH, playDownText, quarterStart, summarise } from '../growth';
 import { addDays, dayText } from '../rules';
@@ -149,11 +150,13 @@ async function tests(phone: Phone): Promise<Screen> {
 }
 
 // Injuries ------------------------------------------------------------------
+const pastFor = async (phone: Phone, open: Injury[]): Promise<Injury[]> =>
+  open.length ? phone.db.loadPastInjuries(open.map((entry) => entry.player_id), addDays(open.reduce((day, entry) => (entry.injury_date < day ? entry.injury_date : day), phone.today), -REPEAT_DAYS - 1)) : [];
 async function injuries(phone: Phone): Promise<Screen> {
   const { academy, access, db, today } = phone;
   const players = await phone.players();
   const found = await db.loadInjuries(players.map((player) => player.id));
-  const recovery = await db.loadRecovery(academy.recovery_enabled ? found.map((entry) => entry.id) : []);
+  const [recovery, past] = await Promise.all([db.loadRecovery(academy.recovery_enabled ? found.map((entry) => entry.id) : []), pastFor(phone, found)]);
   const nameOf = nameIn(players);
   return screen(found.length === 0 ? 'Nobody is injured' : found.length === 1 ? 'One player is injured' : `${found.length} players are injured`, [
     section(null, found.map((entry) => {
@@ -161,7 +164,7 @@ async function injuries(phone: Phone): Promise<Screen> {
       const up = painUp(recovery.days.filter((day) => day.injury_id === entry.id && day.day >= addDays(today, -28)));
       return row(entry.id, nameOf(entry.player_id), {
         lines: [words(entry.body_part, entry.injury_type.toLowerCase(), dayText(entry.injury_date)), stepName(entry.rtp_phase, entry.injury_type === 'Concussion')],
-        tags: [up && tag('Pain is up', 'warn'), academy.recovery_enabled && !plan?.shared_at && tag(plan ? 'Plan not shared' : 'No plan yet')], buttons: [go('Open', 'injury', entry.id)],
+        tags: [up && tag('Pain is up', 'warn'), samePlaceBefore(entry, past) && tag('Same place as before', 'warn'), academy.recovery_enabled && !plan?.shared_at && tag(plan ? 'Plan not shared' : 'No plan yet')], buttons: [go('Open', 'injury', entry.id)],
       });
     }), { empty: 'Injuries you record stay here until the player is back playing.' }),
     !academy.recovery_enabled && section('Family recovery plans are switched off', [], { empty: 'Once the head of academy switches them on, you can share a plan and exercises, and families can tell you how each day went.', buttons: [access.head && go('Go to Settings', 'settings')] }),
@@ -180,7 +183,8 @@ async function injury(phone: Phone, injuryId: string | null): Promise<Screen> {
   const players = await phone.players();
   const found = (await db.loadInjuries(players.map((player) => player.id))).find((entry) => entry.id === injuryId);
   if (!found) throw refuse('This player is back playing, or the injury was removed.');
-  const recovery = await db.loadRecovery(academy.recovery_enabled ? [found.id] : []);
+  const [recovery, past] = await Promise.all([db.loadRecovery(academy.recovery_enabled ? [found.id] : []), pastFor(phone, [found])]);
+  const before = samePlaceBefore(found, past);
   const plan = recovery.plans[0];
   const days = recovery.days.filter((day) => day.day >= addDays(today, -28));
   const who = players.find((player) => player.id === found.player_id);
@@ -196,6 +200,7 @@ async function injury(phone: Phone, injuryId: string | null): Promise<Screen> {
     maybe('text', 'contact', 'Who to ask', { max: 120, value: plan?.contact_name ?? '' }), maybe('phone', 'phone', 'Phone', { max: 40, value: plan?.contact_phone ?? '' }),
   ], { fixed: { id: found.id, ...(share ? { share: 'yes' } : {}) }, note: "Written for the player and their family. Coaches don't see it.", submit: plan?.shared_at ? 'Save. The family sees it straight away' : share ? 'Share with the family' : 'Save as a draft', tone: share ? 'main' : 'plain' });
   return screen(who?.shown ?? 'Injury', [
+    before && section(null, [row('before', repeatText(before))]),
     section('Steps back to playing', [row('step', stepName(step, concussion), {
       lines: [step < 5 && `Next: ${stepName(step + 1, concussion).toLowerCase()}`, found.notes], tags: [painUp(days) && tag('Pain is up', 'warn')], bar: { share: (step + 1) / 6, mark: null },
     })], {

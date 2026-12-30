@@ -29,6 +29,7 @@ export const {
   submitPlayDown,
   answerPlayDown,
   loadInjuries,
+  loadPastInjuries,
   addInjury,
   moveInjury,
   loadProspects,

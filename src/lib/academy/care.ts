@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { addDays } from './rules';
+import { addDays, dayText, localDay } from './rules';
 
 /** The parts of academy care the website, the phone's operations and the tests share. */
 
@@ -125,3 +125,20 @@ export const starterGuides: { moment: FoodMoment; title: string; body: string }[
 
 export const injuryParts = ['Ankle', 'Knee', 'Hamstring', 'Quadriceps', 'Groin', 'Hip', 'Calf', 'Shin', 'Foot', 'Shoulder', 'Elbow', 'Wrist', 'Head', 'Back', 'Other'] as const;
 export const injuryTypes = ['Muscle strain', 'Ligament sprain', 'Fracture', 'Contusion', 'Tendinopathy', 'Growth-related', 'Laceration', 'Concussion', 'Other'] as const;
+
+/** The usual meaning of an early repeat in football injury research: within two months of coming back. */
+export const REPEAT_DAYS = 56;
+interface PastInjury { player_id: string; body_part: string; injury_type: string; injury_date: string; resolved_at: string | null }
+/** An injury to the same part that they had come back from in the eight weeks before this one. The side isn't recorded, so the physio is asked to check. */
+export function samePlaceBefore<T extends PastInjury>(injury: Pick<PastInjury, 'player_id' | 'body_part' | 'injury_date'>, past: T[]): (T & { backOn: string }) | null {
+  if (injury.body_part === 'Other') return null;
+  const found = past.flatMap((entry) => {
+    if (entry.player_id !== injury.player_id || entry.body_part !== injury.body_part || !entry.resolved_at) return [];
+    const backOn = localDay(new Date(entry.resolved_at));
+    return backOn <= injury.injury_date && backOn >= addDays(injury.injury_date, -REPEAT_DAYS) ? [{ ...entry, backOn }] : [];
+  });
+  return found.sort((one, two) => two.backOn.localeCompare(one.backOn))[0] ?? null;
+}
+export function repeatText(before: { body_part: string; injury_type: string; backOn: string }): string {
+  return `Same place as before. They came back from their last ${before.body_part.toLowerCase()} injury, ${before.injury_type.toLowerCase()}, on ${dayText(before.backOn)}. Check whether it is the same side, and look again at how they came back.`;
+}
