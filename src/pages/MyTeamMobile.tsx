@@ -2,6 +2,7 @@
 // Screen: Team Analytics (My Team). Cache key: offline_analytics_<teamId>_<season>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { matchTeamNames } from '@/lib/match-teams';
 import { everyRowFor } from '@/lib/every-row';
 import { shownName } from '@/lib/playerNames';
 import { MobileLayout } from '@/components/layout/MobileLayout';
@@ -171,20 +172,14 @@ export default function MyTeamMobile() {
       const trainingCount = events.filter(e => e.event_type === 'training').length;
       const availableEventTypes = [...new Set(events.map(e => e.event_type as string))];
       const eventIds = matchEvents.map(e => e.id);
-      const eventSelections = await everyRowFor(eventIds, (some, from, to) => supabase
-        .from('event_selections')
-        .select('event_id, team_number, performance_category_id, performance_categories(id, name)')
-        .in('event_id', some)
-        .order('id')
-        .range(from, to));
+      const eventSelections = await matchTeamNames(eventIds);
 
       const eventCategoryMap = new Map<string, { categoryId: string | null; categoryName: string; teamNumber: number }[]>();
       eventSelections?.forEach(sel => {
         const existing = eventCategoryMap.get(sel.event_id) || [];
-        const cat = sel.performance_categories as any;
         existing.push({
           categoryId: sel.performance_category_id,
-          categoryName: cat?.name || 'Team ' + sel.team_number,
+          categoryName: sel.category_name || 'Team ' + sel.team_number,
           teamNumber: sel.team_number || 1,
         });
         eventCategoryMap.set(sel.event_id, existing);

@@ -63,3 +63,8 @@ sql -1 -f "$migrations/20270108090000_photos_not_listed.sql"
 sql -At -f "$here/photos.sql" | grep -v "^$"
 sql -1 -f "$migrations/20270113090000_lineup_sharing_and_own_warm_up.sql"
 sql -At -f "$here/lineup_and_warm_up.sql" | grep -v "^$"
+sql -f "$here/hidden_lineups_before.sql"
+# Before the change a parent could read a line-up nobody had shown them. If this stops working, the checks after it prove nothing.
+[ "$(sql -At -c "BEGIN; SELECT t.rows(52, 'SELECT 1 FROM event_selections', 6, 'the gap was there'); ROLLBACK" 2>&1 | grep -c -i error || true)" = 0 ]
+sql -1 -f "$migrations/20270114090000_hidden_lineups_stay_hidden.sql"
+sql -At -f "$here/hidden_lineups.sql" | grep -v "^$"

@@ -1,3 +1,4 @@
+import { matchTeamNames } from '@/lib/match-teams';
 import { pickedName } from '@/lib/playerNames';
 
 import { logger } from '@/lib/logger';
@@ -162,7 +163,7 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
     const loadTeamSelections = async () => {
       try {
         // Run all independent queries in parallel
-        const [selectionsResult, squadResult, availabilityResult, categoriesResult] = await Promise.all([
+        const [selectionsResult, squadResult, availabilityResult, categoriesResult, teamNames] = await Promise.all([
           supabase
             .from('event_selections')
             .select('*, performance_categories(name)')
@@ -188,6 +189,8 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
             .select('id, name')
             .eq('team_id', teamId)
             .order('name', { ascending: true }),
+          // What the teams are called, which a family sees even while the line-up is kept to the staff
+          matchTeamNames([event.id]),
         ]);
 
         if (selectionsResult.error) throw selectionsResult.error;
@@ -279,6 +282,15 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
             staffIds: [],
           };
           haveTeamNumbers.add(n);
+        });
+
+        teamNames.forEach(({ team_number: n, category_name: name }) => {
+          const team = groupedSelections[n];
+          if (team) {
+            if (team.periods.length === 0 && name) team.performanceCategory = name;
+            return;
+          }
+          groupedSelections[n] = { teamNumber: n, performanceCategory: name || 'No category', periods: [], squadPlayers: 0, formation: undefined, staffIds: [] };
         });
 
         const teamsArray = Object.values(groupedSelections).sort((a, b) => a.teamNumber - b.teamNumber);
@@ -500,10 +512,14 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
 
             {/* Condensed summary row: players · formation · staff · availability */}
             <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-muted-foreground">
-              <span className="flex items-center gap-0.5">
-                <Users className="h-3 w-3 shrink-0" />
-                {currentTeam.squadPlayers}p
-              </span>
+              {canEdit || currentTeam.periods.length > 0 ? (
+                <span className="flex items-center gap-0.5">
+                  <Users className="h-3 w-3 shrink-0" />
+                  {currentTeam.squadPlayers}p
+                </span>
+              ) : (
+                <span>Team kept to the staff for now</span>
+              )}
               {event.event_type !== 'training' && currentTeam.formation && (
                 <span className="flex items-center gap-0.5">
                   <Gamepad2 className="h-3 w-3 shrink-0" />

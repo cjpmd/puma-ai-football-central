@@ -10,6 +10,7 @@
  * two batches, the second depending on ids from the first.
  */
 
+import { matchTeamNames } from '@/lib/match-teams';
 import { useCallback, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -142,12 +143,7 @@ async function fetchDashboardData({ userId, teamIds }: FetchArgs): Promise<Dashb
             .in('event_id', upcomingEventIds)
         : Promise.resolve({ data: [] as Array<{ event_id: string; status: string; role: string }>, error: null }),
 
-      recentEventIds.length > 0
-        ? supabase
-            .from('event_selections')
-            .select('event_id, team_number, performance_category_id, performance_categories(name)')
-            .in('event_id', recentEventIds)
-        : Promise.resolve({ data: [] as any[], error: null }),
+      matchTeamNames(recentEventIds),
     ]);
     console.timeEnd('[perf] DashboardMobile batch-2');
 
@@ -183,13 +179,13 @@ async function fetchDashboardData({ userId, teamIds }: FetchArgs): Promise<Dashb
     })) || [];
 
     // ─── Recent results ───────────────────────────────────────────────────
-    const eventSelectionsData = eventSelectionsResult.data || [];
+    const eventSelectionsData = eventSelectionsResult;
     const categoryMap: Record<string, Record<number, string>> = {};
     eventSelectionsData.forEach(selection => {
       if (!categoryMap[selection.event_id]) {
         categoryMap[selection.event_id] = {};
       }
-      const categoryName = (selection.performance_categories as any)?.name;
+      const categoryName = selection.category_name;
       if (categoryName && selection.team_number) {
         categoryMap[selection.event_id]![selection.team_number] = categoryName;
       }

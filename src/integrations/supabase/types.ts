@@ -9583,6 +9583,15 @@ export type Database = {
         Args: { p_comet_reference: string; p_concern: string }
         Returns: undefined
       }
+      match_team_names: {
+        Args: { p_events: string[] }
+        Returns: {
+          category_name: string | null
+          event_id: string
+          performance_category_id: string | null
+          team_number: number
+        }[]
+      }
       may_invite: {
         Args: { p_club: string; p_role: string; p_team: string; p_user: string }
         Returns: boolean
@@ -9685,6 +9694,22 @@ export type Database = {
           objectives: Json
           performance_summary: Json
           player_id: string
+        }[]
+      }
+      player_match_history: {
+        Args: { p_player: string }
+        Returns: {
+          captain: boolean
+          category_name: string | null
+          day: string
+          event_id: string
+          event_type: string
+          minutes: number
+          opponent: string | null
+          player_of_match: boolean
+          position: string | null
+          start_time: string | null
+          substitute: boolean
         }[]
       }
       player_passport: { Args: { p_player: string }; Returns: Json }
@@ -9869,6 +9894,7 @@ export type Database = {
         Args: { p_player: string }
         Returns: boolean
       }
+      sees_lineup: { Args: { p_event: string }; Returns: boolean }
       sees_session: { Args: { p_event: string }; Returns: boolean }
       sees_team_media: { Args: { p_team: string }; Returns: boolean }
       send_availability_notifications: {

@@ -3,6 +3,7 @@
 // Cache key: offline_events_<sorted-teamIds>
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
+import { matchTeamNames } from '@/lib/match-teams';
 import { pressable } from '@/lib/pressable';
 import { everyAnswer } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
@@ -503,7 +504,7 @@ export default function CalendarEventsMobile() {
 
       // Run all three queries in parallel — previously 3 sequential round-trips
       console.time('[perf] CalendarEventsMobile.loadEvents');
-      const [privacyResult, eventsResult, selectionsResult, markersResult] = await Promise.all([
+      const [privacyResult, eventsResult, markersResult] = await Promise.all([
         supabase
           .from('team_privacy_settings')
           .select('team_id, show_scores_to_parents, show_scores_to_players')
@@ -525,22 +526,6 @@ export default function CalendarEventsMobile() {
           .order('date', { ascending: false })
           .range(0, eventsPageSize - 1),
 
-        // Scoped to the same window via a join filter so we don't load
-        // all-time event_selections for the team on every mount.
-        supabase
-          .from('event_selections')
-          .select(`
-            event_id,
-            team_number,
-            team_id,
-            performance_category_id,
-            performance_categories!inner(name),
-            events!inner(date)
-          `)
-          .in('team_id', teamIds)
-          .gte('events.date', startDateStr)
-          .lte('events.date', endDateStr),
-
         // Lightweight markers for the mini-calendar dots — unaffected by list paging
         everyAnswer((from, to) => supabase
           .from('events')
@@ -555,7 +540,6 @@ export default function CalendarEventsMobile() {
       console.timeEnd('[perf] CalendarEventsMobile.loadEvents');
 
       if (eventsResult.error) throw eventsResult.error;
-      if (selectionsResult.error) throw selectionsResult.error;
 
       const settingsMap = new Map<string, any>();
       privacyResult.data?.forEach(setting => {
@@ -575,7 +559,8 @@ export default function CalendarEventsMobile() {
 
       // Group selections by event_id for easy lookup
       const selectionsByEvent: {[key: string]: any[]} = {};
-      selectionsResult.data?.forEach(selection => {
+      const teamNames = await matchTeamNames(((eventsResult.data || []) as unknown as DatabaseEvent[]).map(event => event.id));
+      teamNames.filter(selection => selection.category_name).forEach(selection => {
         if (!selectionsByEvent[selection.event_id]) {
           selectionsByEvent[selection.event_id] = [];
         }
@@ -884,7 +869,7 @@ export default function CalendarEventsMobile() {
       
       // Find the correct performance category for this team number
       const selection = selections.find(s => s.team_number === teamNumber);
-      const teamName = selection?.performance_categories?.name || `Team ${teamNumber}`;
+      const teamName = selection?.category_name || `Team ${teamNumber}`;
       
       let outcome = 'draw';
       let outcomeIcon = '🤝';
