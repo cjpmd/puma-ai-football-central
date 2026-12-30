@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { nextSeason, painUp } from '../care';
+import { injuriesKept, injuryHistory, nextSeason, painUp, type InjuryLine } from '../care';
 import { checksToDo } from '../checks';
 import { listFor } from '../curriculum';
 import type { Goal } from '../db/core';
@@ -139,17 +139,19 @@ const clipFields = (goals: { value: string; label: string }[]) => [
 ];
 const clipNote = 'Link to a video that shows the goal. Check that other children in it may be shown to this family.';
 
+const injuryRow = (entry: InjuryLine, buttons: Button[] = []): Row => row(entry.id, entry.title, { lines: [entry.when, entry.step, entry.repeat, entry.notes], buttons });
 async function player(phone: Phone, playerId: string | null): Promise<Screen> {
   const { academy, access, db, today } = phone;
   const who = await onePlayer(phone, playerId);
   const does = works(phone);
   const only = [who.id];
-  const [record, clips, actions, staff, time, playing, growth, exams, futures, mind, curriculum, coached] = await Promise.all([
+  const [record, clips, actions, staff, time, playing, growth, exams, futures, mind, curriculum, coached, injuries] = await Promise.all([
     db.loadRecord(who.id), access.coach ? db.loadClips(who.id) : [], db.loadOpenActions(only), db.loadStaff(academy.id), db.loadBallTime(academy.id),
     does ? db.loadPlayingTime(academy.id, seasonOf(today).from) : [], academy.growth_enabled && does ? db.loadGrowth(academy.id) : [], db.loadExams(only, today),
     access.coach ? db.loadFutures(only) : [], access.coach || access.psychologist ? db.loadMind(only) : [],
-    access.coach ? db.loadCurriculum(academy.id) : [], access.coach ? db.loadCoachedSquads(academy.id) : [],
+    access.coach ? db.loadCurriculum(academy.id) : [], access.coach ? db.loadCoachedSquads(academy.id) : [], access.physio ? db.loadInjuryHistory(who.id) : null,
   ]);
+  const hurt = injuries && injuryHistory(injuries);
   const topics = listFor(curriculum, coached.find((squad) => squad.id === who.team_id)?.age ?? null);
   const { notes, reviews } = record;
   const goals = record.goals.filter((goal) => goal.status !== 'dropped');
@@ -169,6 +171,7 @@ async function player(phone: Phone, playerId: string | null): Promise<Screen> {
   ].filter((entry) => !!entry);
   return screen(who.shown, [
     who.change && section(null, [row('change', `Changed training until ${dayText(who.change.until)}`, { lines: [who.change.what], tags: [tag('Now', 'warn')], buttons: [does && press('Back to normal', 'end_change', { player: who.id })] })]),
+    hurt && hurt.now.length > 0 && section('Injured now', hurt.now.map((entry) => injuryRow(entry, [go('Open', 'injury', entry.id)]))),
     now.length > 0 && section('Now', now),
     section('Working on', goals.map((goal) => row(goal.id, goal.title, {
       lines: [words(cornerLabel[goal.corner as Corner], count(notes.filter((note) => note.goal_id === goal.id).length, 'note', 'notes'), curriculum.find((topic) => topic.id === goal.topic_id && topic.title !== goal.title)?.title)],
@@ -196,6 +199,9 @@ async function player(phone: Phone, playerId: string | null): Promise<Screen> {
       empty: 'Link a video that shows what a goal looks like.',
       buttons: [form('Add a clip', 'add_clip', 'Add a clip', clipFields(goals.map((goal) => ({ value: goal.id, label: goal.title }))), { fixed: { player: who.id }, note: clipNote, submit: 'Add clip' })],
     }),
+    hurt
+      ? section(hurt.now.length ? 'Past injuries' : 'Injuries', hurt.before.map((entry) => injuryRow(entry)), { empty: hurt.now.length ? 'None before this.' : 'None recorded.', note: 'Coaches never see these.' })
+      : section('Injuries', [], { empty: injuriesKept }),
     (does || notes.length > 0) && section('Notes', notes.slice(0, 40).map((note) => row(note.id, note.body, {
       lines: [words(note.author_name, dayText(note.created_at), goals.find((goal) => goal.id === note.goal_id)?.title)], tags: [tag(audienceLabel[note.audience as NoteAudience])],
     })), { empty: 'No notes yet.' }),

@@ -6,6 +6,7 @@ import { Choice, Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { injuriesKept, injuryHistory, type InjuryLine } from '@/lib/academy/care';
 import { listFor } from '@/lib/academy/curriculum';
 import { clipLink } from '@/lib/academy/growing';
 import { addDays, audienceLabel, cornerLabel, CORNERS, dayText, goalStatusLabel, GOAL_STATUSES, localDay, type Corner, type GoalStatus, type NoteAudience } from '@/lib/academy/rules';
@@ -13,7 +14,7 @@ import { shownName } from '@/lib/playerNames';
 import { Link, useNavigate, useParams } from '@/lib/router-compat';
 import { loadClips, removeClip } from '@/services/academyCareService';
 import { loadCoachedSquads, loadCurriculum, type CurriculumTopic } from '@/services/academyCurriculumService';
-import { addGoal, addNote, changeTraining, endTrainingChanges, loadPlayers, loadRecord, planReview, setGoalStatus, type Goal } from '@/services/academyService';
+import { addGoal, addNote, changeTraining, endTrainingChanges, loadInjuryHistory, loadPlayers, loadRecord, planReview, setGoalStatus, type Goal } from '@/services/academyService';
 
 type Open = 'note' | 'goal' | 'change' | 'review' | 'clip' | null;
 
@@ -128,6 +129,35 @@ function PlanSheet({ playerId, name, academyId, onClose }: { playerId: string; n
   );
 }
 
+function InjuryLines({ lines }: { lines: InjuryLine[] }) {
+  return (
+    <ul className="divide-y divide-border">
+      {lines.map((entry) => (
+        <li key={entry.id} className="py-3">
+          <p className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium">{entry.title}</span>{entry.step ? <Tag tone="warn">{entry.step}</Tag> : null}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{entry.when}</p>
+          {entry.repeat ? <p className="mt-2 rounded-lg bg-warning/15 p-3 text-sm">{entry.repeat}</p> : null}
+          {entry.notes ? <p className="mt-1 whitespace-pre-line text-sm">{entry.notes}</p> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+/** Current and past injuries for the physio. Anyone else is told where they are kept, so an empty space isn't read as "never injured". */
+function InjuriesPanel({ academyId, history }: { academyId: string; history: ReturnType<typeof injuryHistory> | null }) {
+  if (!history) return <Panel title="Injuries"><Empty>{injuriesKept}</Empty></Panel>;
+  const { now, before } = history;
+  return (
+    <Panel title="Injuries" action={<Button asChild variant="outline" size="sm" className="min-h-11"><Link to={`/academy/${academyId}/injuries`}>{now.length ? 'Open in Injuries' : 'Record an injury'}</Link></Button>}>
+      <h3 className="text-sm font-semibold">Now</h3>
+      {now.length ? <InjuryLines lines={now} /> : <p className="mt-1 text-sm text-muted-foreground">Not injured.</p>}
+      <h3 className="mt-5 text-sm font-semibold">Before</h3>
+      {before.length ? <InjuryLines lines={before} /> : <p className="mt-1 text-sm text-muted-foreground">None recorded.</p>}
+      <p className="mt-4 text-xs text-muted-foreground">Coaches never see these.</p>
+    </Panel>
+  );
+}
+
 function RecordBody({ academy, access }: AcademyContext) {
   const { playerId = '' } = useParams<{ playerId: string }>();
   const { save, saving } = useSave();
@@ -136,16 +166,16 @@ function RecordBody({ academy, access }: AcademyContext) {
   const read = useQuery({
     queryKey: ['academy', academy.id, 'record', playerId],
     queryFn: async () => {
-      const [players, record, clips, curriculum, squads] = await Promise.all([loadPlayers(academy.id), loadRecord(playerId), loadClips(playerId), access.coach ? loadCurriculum(academy.id) : [], access.coach ? loadCoachedSquads(academy.id) : []]);
+      const [players, record, clips, curriculum, squads, injuries] = await Promise.all([loadPlayers(academy.id), loadRecord(playerId), loadClips(playerId), access.coach ? loadCurriculum(academy.id) : [], access.coach ? loadCoachedSquads(academy.id) : [], access.physio ? loadInjuryHistory(playerId) : null]);
       const player = players.find((entry) => entry.id === playerId);
       if (!player) throw new Error('not_allowed');
-      return { player, clips, curriculum, topics: listFor(curriculum, squads.find((squad) => squad.id === player.team_id)?.age ?? null), ...record };
+      return { player, clips, curriculum, injuries: injuries && injuryHistory(injuries), topics: listFor(curriculum, squads.find((squad) => squad.id === player.team_id)?.age ?? null), ...record };
     },
   });
   const works = access.coach || access.physio;
   return (
     <Loaded read={read}>
-      {({ player, goals, notes, reviews, clips, curriculum, topics }) => {
+      {({ player, goals, notes, reviews, clips, curriculum, topics, injuries }) => {
         const name = shownName(player);
         const planned = reviews.find((review) => !review.coach_signed_at);
         const current = goals.filter((goal) => goal.status !== 'dropped');
@@ -220,6 +250,7 @@ function RecordBody({ academy, access }: AcademyContext) {
                 {works ? <Button variant="outline" className="mt-4 min-h-11 w-full" onClick={() => setOpen('change')}>Change their training</Button> : null}
               </Panel>
             </div>
+            <InjuriesPanel academyId={academy.id} history={injuries} />
             {access.coach && current.length ? (
               <Panel title="Clips" action={<Button variant="outline" size="sm" className="min-h-11" onClick={() => setOpen('clip')}>Add a clip</Button>}>
                 {clips.length === 0 ? <Empty>Link a video that shows what a goal looks like.</Empty> : (

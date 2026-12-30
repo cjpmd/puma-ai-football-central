@@ -30,6 +30,7 @@ export const {
   answerPlayDown,
   loadInjuries,
   loadPastInjuries,
+  loadInjuryHistory,
   addInjury,
   moveInjury,
   loadProspects,
