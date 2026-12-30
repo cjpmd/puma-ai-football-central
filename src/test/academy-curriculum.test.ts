@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sessionsToShow } from '@/lib/academy/phone/curriculum';
 import { REPEAT_DAYS, repeatText, samePlaceBefore } from '@/lib/academy/care';
 import { checkLines, checksDue, checksNote, checksSummary, checksToDo, type StaffChecks } from '@/lib/academy/checks';
 import { coverageOf, differenceIn, listFor, newTitles, viewAnswerLabel, type Topic, type TrainingSession, type ViewAnswers } from '@/lib/academy/curriculum';
@@ -109,5 +110,20 @@ describe('who opens them', () => {
   it('puts refusals into words', () => {
     expect(problemText({ message: 'view_given' })).toMatch(/can't be changed/);
     expect(problemText({ message: 'duplicate key value violates unique constraint "academy_curriculum_once"' })).toMatch(/already on/);
+  });
+});
+
+describe('what Before training shows', () => {
+  const at = (day: string, topics: string[] = [], startTime = '18:00') => ({ id: `${day} ${startTime}`, teamId: 't', title: 'Training', day, startTime, topics });
+  const shown = (...sessions: ReturnType<typeof at>[]) => sessionsToShow(sessions, '2026-12-30').map((session) => session.id);
+  it("puts today's sessions first, in order, and leaves out later ones", () => {
+    expect(shown(at('2027-01-04'), at('2026-12-30', [], '19:00'), at('2026-12-30', ['a'], '10:00'))).toEqual(['2026-12-30 10:00', '2026-12-30 19:00']);
+  });
+  it('shows the next one when there is none today', () => {
+    expect(shown(at('2027-01-11'), at('2027-01-04'))).toEqual(['2027-01-04 18:00']);
+  });
+  it('asks about the last one only while nobody has said what it covered', () => {
+    expect(shown(at('2026-12-28'), at('2026-12-23'), at('2027-01-04'))).toEqual(['2027-01-04 18:00', '2026-12-28 18:00']);
+    expect(shown(at('2026-12-28', ['a']), at('2026-12-23'))).toEqual([]);
   });
 });

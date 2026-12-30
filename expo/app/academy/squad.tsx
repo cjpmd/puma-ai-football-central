@@ -3,15 +3,17 @@ import { useCallback, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SectionView, useDo } from "@/components/academy/Parts";
+import { Heading, Problem } from "@/components/FormScreen";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
-import { dayWords } from "@/lib/academy";
+import { dayWords, storedDay } from "@/lib/academy";
 import { getAcademySquad, type GetAcademySquadOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { space } from "@/lib/theme";
 
-/** What a coach needs on the grass: whose training is changed, and what each player is working on. */
+/** What a coach needs on the grass: what the session covers, whose training is changed, and what each player is working on. */
 export default function AcademySquadScreen() {
   const { teamId } = useLocalSearchParams<{ teamId: string }>();
   const insets = useSafeAreaInsets();
@@ -22,7 +24,7 @@ export default function AcademySquadScreen() {
   const load = useCallback(async () => {
     setFailed(null);
     try {
-      setSquad(await getAcademySquad({ teamId }));
+      setSquad(await getAcademySquad({ teamId, today: storedDay(new Date()) }));
     } catch (error) {
       setFailed(error instanceof BackendUnavailableError ? "unavailable" : "error");
     }
@@ -32,6 +34,8 @@ export default function AcademySquadScreen() {
       void load();
     }, [load]),
   );
+
+  const { press, busy, problem } = useDo(squad?.academyId ?? "", load);
 
   // Changed training first: it is what a coach must not miss.
   const players = [...(squad?.players ?? [])].sort((a, b) => Number(b.change !== null) - Number(a.change !== null));
@@ -49,6 +53,13 @@ export default function AcademySquadScreen() {
           </Text>
           {failed && squad ? <Text className="mb-item px-margin text-[15px] leading-[20px] text-destructive">This may be out of date. The latest couldn't be loaded.</Text> : null}
           {squad ? null : failed ? <LoadFailed what="the squad" unavailable={failed === "unavailable"} onRetry={() => void load()} /> : <ListSkeleton hero={false} />}
+          {squad?.training ? (
+            <View className="px-margin">
+              <SectionView section={squad.training} busy={busy} press={press} />
+              <Problem>{problem}</Problem>
+              <Heading>PLAYERS</Heading>
+            </View>
+          ) : null}
         </View>
       }
       ListEmptyComponent={squad ? <Text className="px-margin text-[17px] leading-[22px] text-muted-foreground">This squad has no players yet.</Text> : undefined}
