@@ -24,7 +24,7 @@ const Step = z.object({ id, seconds: z.number().min(0.5).max(20), note: z.string
 /** What a saved drawing may hold. */
 export const DrillBoard = z.object({
   v: z.literal(1),
-  pitch: z.object({ w: z.number().min(5).max(120), h: z.number().min(5).max(90), lines: z.enum(["none", "half", "full"]), grid: z.boolean() }),
+  pitch: z.object({ w: z.number().min(5).max(120), h: z.number().min(5).max(90), lines: z.enum(["none", "half", "full"]), grid: z.boolean(), tactic: z.boolean().optional() }),
   teams: z.array(colour).length(4),
   items: z.array(BoardItem).max(MAX_ITEMS),
   steps: z.array(Step).max(MAX_STEPS),

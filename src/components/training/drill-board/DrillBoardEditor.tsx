@@ -25,11 +25,11 @@ import {
   resize,
   spotsAfter,
   spotsAt,
-  TEAM_NAMES,
+  teamNames,
   tokenSize,
   type Vec,
 } from '@/lib/drill-board';
-import { addThing, dragTo, finishLine, GEAR, half, type Held, hintFor, nameOf, nearest, PITCHES, REPEATS, startLine, type Tool } from '@/lib/drill-edit';
+import { addThing, dragTo, finishLine, gearFor, half, type Held, hintFor, nameOf, nearest, PITCHES, REPEATS, startLine, type Tool } from '@/lib/drill-edit';
 import { ON_END, cameraFor } from '@/lib/drill-scene';
 import { readableOn } from '@/lib/shirt';
 import { Items, LineHandle, Paths, Pitch } from './BoardScene';
@@ -301,7 +301,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
 
   const tools = (
     <>
-          {TEAM_NAMES.map((name, team) => {
+          {teamNames(board).map((name, team) => {
             const what = `team${team}` as Tool;
             return (
               <button key={name} type="button" aria-pressed={tool === what} onClick={(event) => (event.detail === 0 ? add(what, { x: saved.pitch.w / 2, y: saved.pitch.h / 2 }) : setTool(tool === what ? null : what))} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-medium text-white ${tool === what ? 'border-white bg-white/25' : 'border-white/15 bg-white/[0.06] hover:bg-white/15'}`}>
@@ -310,7 +310,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
               </button>
             );
           })}
-          {GEAR.map((one) => (
+          {gearFor(board).map((one) => (
             <button key={one.tool} type="button" aria-pressed={tool === one.tool} onClick={(event) => (event.detail === 0 ? add(one.tool, { x: saved.pitch.w / 2, y: saved.pitch.h / 2 }) : setTool(tool === one.tool ? null : one.tool))} className={`min-h-11 shrink-0 rounded-lg border px-3 text-sm font-medium text-white ${tool === one.tool ? 'border-white bg-white/25' : 'border-white/15 bg-white/[0.06] hover:bg-white/15'}`}>
               {one.name}
             </button>
@@ -369,7 +369,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
                   key={one.id}
                   tabIndex={playing ? -1 : 0}
                   role="button"
-                  aria-label={nameOf(one)}
+                  aria-label={nameOf(one, teamNames(board))}
                   aria-pressed={chosen}
                   className={`outline-none [&:focus-visible>.ring]:opacity-100 ${tool ? '' : 'cursor-grab'}`}
                   onFocus={(event) => !playing && event.currentTarget.matches(':focus-visible') && setSelected(one.id)}
@@ -440,11 +440,11 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
           </Panel>
         ) : null;
   const itemPanel = item ? (
-          <Panel title={nameOf(item)}>
+          <Panel title={nameOf(item, teamNames(board))}>
             {item.kind === 'player' ? (
               <>
                 <div className="grid grid-cols-2 gap-2">
-                  {TEAM_NAMES.map((name, team) => <Choice key={name} on={item.team === team} onClick={() => item.team !== team && change(item.id, { team, number: nextNumber(saved, team) })}>{name}</Choice>)}
+                  {teamNames(board).map((name, team) => <Choice key={name} on={item.team === team} onClick={() => item.team !== team && change(item.id, { team, number: nextNumber(saved, team) })}>{name}</Choice>)}
                 </div>
                 <Stepper label="Number" value={item.number} min={1} max={99} onChange={(number) => change(item.id, { number })} />
               </>
@@ -519,7 +519,8 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
         </Panel>
 
         <Panel title="Shirts">
-          {TEAM_NAMES.map((name, team) => (
+          {board.pitch.tactic ? <p className="text-sm text-muted-foreground">Your team wears its own kit.</p> : null}
+          {teamNames(board).map((name, team) => board.pitch.tactic && team % 2 === 0 ? null : (
             <div key={name}>
               <p className="text-sm text-muted-foreground">{name}</p>
               <Swatches label={name} value={board.teams[team]!} onChange={(colour) => onChange({ ...saved, teams: saved.teams.map((one, index) => (index === team ? colour : one)) })} />
@@ -527,9 +528,11 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
           ))}
         </Panel>
 
-        <Panel title="What to bring">
-          <p className="text-sm text-white/85">{kit.length ? kit.join(', ') : 'Counted from the drawing as you add equipment.'}</p>
-        </Panel>
+        {board.pitch.tactic ? null : (
+          <Panel title="What to bring">
+            <p className="text-sm text-white/85">{kit.length ? kit.join(', ') : 'Counted from the drawing as you add equipment.'}</p>
+          </Panel>
+        )}
     </>
   );
 
@@ -566,12 +569,12 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
           </div>
           {item && !tool ? (
             <div className="flex h-11 items-center gap-2">
-              <p className="min-w-0 flex-1 text-sm font-semibold leading-tight text-white">{nameOf(item)}</p>
+              <p className="min-w-0 flex-1 text-sm font-semibold leading-tight text-white">{nameOf(item, teamNames(board))}</p>
               <Button type="button" variant="outline" className="h-11 shrink-0 px-3" onClick={() => setSheet('item')}>
                 <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
                 Change
               </Button>
-              <Button type="button" variant="outline" className="h-11 w-11 shrink-0 p-0 text-destructive" aria-label={`Remove ${nameOf(item)}`} onClick={() => remove(item.id)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
+              <Button type="button" variant="outline" className="h-11 w-11 shrink-0 p-0 text-destructive" aria-label={`Remove ${nameOf(item, teamNames(board))}`} onClick={() => remove(item.id)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
               <Button type="button" variant="ghost" className="h-11 shrink-0 px-3" onClick={() => setSelected(null)}>Done</Button>
             </div>
           ) : (

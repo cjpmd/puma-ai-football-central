@@ -45,7 +45,7 @@ function Row({ title, detail, percent, to }: { title: string; detail: string; pe
   );
 }
 
-/** Training at a glance: the team's next session, what each of the person's own players does next, and the way to the drills. */
+/** Training at a glance: the team's next session, what each of the person's own players does next, and the way to the drills and tactics. */
 export default function TrainingScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
@@ -164,6 +164,12 @@ export default function TrainingScreen() {
         <Button className="mt-item min-h-[52px]" onPress={() => router.push("/draw")}>
           Draw your own drill
         </Button>
+      ) : null}
+      {team?.isStaff ? (
+        <>
+          <Heading>TACTICS</Heading>
+          <Row title="Tactics" detail="Our shape, the press and set pieces" to="/tactics" />
+        </>
       ) : null}
     </ScrollView>
   );

@@ -6,8 +6,8 @@ import Svg, { Circle, Line } from "react-native-svg";
 import { Cube, Marks, Mover } from "@/components/DrillDrawing";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { addStep, type BoardItem, canMove, clearMove, COLOURS, distance, type DrillBoard, equipmentOf, GOALS, MAX_ITEMS, MAX_STEPS, newId, nextNumber, pathsOf, playingTime, put, removeItem, resize, spotsAfter, spotsAt, TEAM_NAMES, tokenSize, type Vec } from "@/lib/drill-board";
-import { addThing, dragTo, finishLine, flatThingAt, GEAR, half, type Held, hintFor, nameOf, nearest, PITCHES, REPEATS, startLine, type Tool } from "@/lib/drill-edit";
+import { addStep, type BoardItem, canMove, clearMove, COLOURS, distance, type DrillBoard, equipmentOf, GOALS, MAX_ITEMS, MAX_STEPS, newId, nextNumber, pathsOf, playingTime, put, removeItem, resize, spotsAfter, spotsAt, teamNames, tokenSize, type Vec } from "@/lib/drill-board";
+import { addThing, dragTo, finishLine, flatThingAt, gearFor, half, type Held, hintFor, nameOf, nearest, PITCHES, REPEATS, startLine, type Tool } from "@/lib/drill-edit";
 import { type Camera, cameraFor, drawingOrder, itemMarks, type Look, ON_END, pathMarks, pitchMarks } from "@/lib/drill-scene";
 import { tick } from "@/lib/haptics";
 import { readableOn } from "@/lib/shirt";
@@ -93,8 +93,8 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
   const [time, setTime] = useState(0);
 
   const board = draft ?? saved;
-  const { pitch, teams } = board;
-  const look = useMemo<Look>(() => ({ pitch, teams }), [pitch, teams]);
+  const { pitch, teams, kits } = board;
+  const look = useMemo<Look>(() => ({ pitch, teams, kits }), [pitch, teams, kits]);
   const stage = Math.min(chosenStage, board.steps.length);
   const length = playingTime(board);
   const turned = room.h > 0 && Math.min(room.w / pitch.h, room.h / pitch.w) > Math.min(room.w / pitch.w, room.h / pitch.h) * 1.05;
@@ -353,10 +353,10 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
         {item && !tool ? (
           <View className="h-[44px] flex-row items-center gap-stack px-item">
             <Text className="flex-1 text-[15px] font-semibold leading-[18px] text-foreground" numberOfLines={2}>
-              {nameOf(item)}
+              {nameOf(item, teamNames(board))}
             </Text>
             <Chip onPress={() => setSheet("item")}>Change</Chip>
-            <Chip label={`Remove ${nameOf(item)}`} onPress={() => remove(item.id)}>
+            <Chip label={`Remove ${nameOf(item, teamNames(board))}`} onPress={() => remove(item.id)}>
               {icon("trash", c.destructive)}
             </Chip>
             <Chip onPress={() => setSelected(null)}>Done</Chip>
@@ -377,7 +377,7 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
               </View>
             ) : null}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}>
-              {TEAM_NAMES.map((name, team) => {
+              {teamNames(board).map((name, team) => {
                 const what = `team${team}` as Tool;
                 const shirt = teams[team]!;
                 return (
@@ -389,7 +389,7 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
                   </Chip>
                 );
               })}
-              {GEAR.map((one) => (
+              {gearFor(board).map((one) => (
                 <Chip key={one.tool} on={tool === one.tool} onPress={() => setTool(tool === one.tool ? null : one.tool)}>
                   {one.name}
                 </Chip>
@@ -406,7 +406,7 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
           <View className="max-h-[78%] rounded-t-card border-t border-border bg-card">
             <View className="flex-row items-center justify-between px-margin pt-stack">
               <Text accessibilityRole="header" className="font-display text-[22px] leading-[28px] text-foreground">
-                {(sheet === "move" ? `Move ${stage}` : sheet === "item" && item ? nameOf(item) : "Pitch and shirts").toUpperCase()}
+                {(sheet === "move" ? `Move ${stage}` : sheet === "item" && item ? nameOf(item, teamNames(board)) : "Pitch and shirts").toUpperCase()}
               </Text>
               <Button variant="ghost" onPress={() => setSheet(null)}>
                 Close
@@ -435,7 +435,7 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
                   {item.kind === "player" ? (
                     <>
                       <View className="flex-row flex-wrap gap-stack">
-                        {TEAM_NAMES.map((name, team) => (
+                        {teamNames(board).map((name, team) => (
                           <Chip key={name} on={item.team === team} onPress={() => item.team !== team && change(item.id, { team, number: nextNumber(saved, team) })}>
                             {name}
                           </Chip>
@@ -518,14 +518,19 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
                   <Chip on={pitch.grid} onPress={() => onChange({ ...saved, pitch: { ...pitch, grid: !pitch.grid } })}>
                     5 m grid
                   </Chip>
-                  {TEAM_NAMES.map((name, team) => (
+                  {pitch.tactic ? <Text className="text-[15px] leading-[20px] text-muted-foreground">Your team wears its own kit.</Text> : null}
+                  {teamNames(board).map((name, team) => pitch.tactic && team % 2 === 0 ? null : (
                     <View key={name}>
                       <Sub>{name}</Sub>
                       <Swatches label={name} value={teams[team]!} onChange={(colour) => onChange({ ...saved, teams: teams.map((one, index) => (index === team ? colour : one)) })} />
                     </View>
                   ))}
-                  <Sub>What to bring</Sub>
-                  <Text className="text-[15px] leading-[20px] text-muted-foreground">{kit.length ? kit.join(", ") : "Counted from the drawing as you add equipment."}</Text>
+                  {pitch.tactic ? null : (
+                    <>
+                      <Sub>What to bring</Sub>
+                      <Text className="text-[15px] leading-[20px] text-muted-foreground">{kit.length ? kit.join(", ") : "Counted from the drawing as you add equipment."}</Text>
+                    </>
+                  )}
                 </>
               ) : null}
             </ScrollView>

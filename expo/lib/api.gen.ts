@@ -407,6 +407,62 @@ export function changeFamily(input: ChangeFamilyInput): Promise<ChangeFamilyOutp
   return api.post<ChangeFamilyOutput>(`/api/public/family`, input);
 }
 
+export interface ChangeMatchTacticsInput {
+  eventId: string;
+  change:
+    | {
+        kind: "add";
+        name: string;
+        message: string;
+        jobs: {
+          gk?: string;
+          def?: string;
+          mid?: string;
+          fwd?: string;
+        };
+        format: string | null;
+        shape: string | null;
+        ready: string | null;
+        against: string | null;
+        drawing: string;
+      }
+    | {
+        kind: "message";
+        id: string;
+        message: string;
+      }
+    | {
+        kind: "share";
+        id: string;
+        shared: boolean;
+      }
+    | {
+        kind: "order";
+        /**
+         * @maxItems 50
+         */
+        ids: string[];
+      }
+    | {
+        kind: "takeOut";
+        id: string;
+      }
+    | {
+        kind: "redraw";
+      }
+    | {
+        kind: "from";
+        from: "now" | "evening" | "meeting";
+      };
+}
+export interface ChangeMatchTacticsOutput {
+  saved: boolean;
+}
+/** Adds a tactic to a match, words it, shares it with players and parents, moves it or takes it out; the team's staff only */
+export function changeMatchTactics(input: ChangeMatchTacticsInput): Promise<ChangeMatchTacticsOutput> {
+  return api.post<ChangeMatchTacticsOutput>(`/api/public/match-tactics`, input);
+}
+
 export interface ChangePlayerRecordInput {
   playerId: string;
   change:
@@ -2113,6 +2169,7 @@ export interface GetFixtureOutput {
       staff: string[];
     }[];
   } | null;
+  tactics: number;
   canManage: boolean;
   entered: {
     type: string;
@@ -2242,6 +2299,50 @@ export interface GetMatchOutput {
 /** A match for Game Day: the teams picked, the shared clock, the score and everything recorded so far; the team's staff only */
 export function getMatch(input: GetMatchInput): Promise<GetMatchOutput> {
   return api.get<GetMatchOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as GetMatchOutput);
+}
+
+export interface GetMatchTacticsInput {
+  eventId: string;
+}
+export interface GetMatchTacticsOutput {
+  title: string;
+  teamId: string;
+  canManage: boolean;
+  format: string;
+  lineupShape: string | null;
+  toRedraw: number;
+  from: "now" | "evening" | "meeting" | "__unknown__";
+  fromChoices: {
+    value: "now" | "evening" | "meeting" | "__unknown__";
+    label: string;
+  }[];
+  tactics: {
+    id: string;
+    name: string;
+    message: string;
+    jobs: {
+      line: string;
+      name: string;
+      text: string;
+    }[];
+    shape: string | null;
+    shared: boolean;
+    drawing: string;
+    shown: string;
+    names: {
+      [k: string]: string | undefined;
+    };
+    mine: string[];
+    ownJobs: {
+      name: string | null;
+      line: string;
+      text: string;
+    }[];
+  }[];
+}
+/** A match's tactics: all of them for the team's staff, and for players and parents the ones that are shared */
+export function getMatchTactics(input: GetMatchTacticsInput): Promise<GetMatchTacticsOutput> {
+  return api.get<GetMatchTacticsOutput>(`/api/public/match-tactics` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"from":{"enum":["now","evening","meeting"]},"fromChoices":{"items":{"props":{"value":{"enum":["now","evening","meeting"]}}}}}}) as GetMatchTacticsOutput);
 }
 
 export interface GetMeOutput {
@@ -3463,6 +3564,58 @@ export function listPlayStyles(): Promise<ListPlayStylesOutput> {
   return api.get<ListPlayStylesOutput>(`/api/public/play-styles`);
 }
 
+export interface ListTacticsInput {
+  teamId: string;
+  format?: string;
+  ours?: string;
+  theirs?: string;
+  eventId?: string;
+}
+export interface ListTacticsOutput {
+  formats: string[];
+  format: string;
+  shapes: {
+    id: string;
+    name: string;
+  }[];
+  ours: string;
+  theirs: string;
+  groups: {
+    name: string;
+    tactics: {
+      id: string;
+      name: string;
+      message: string;
+      jobs: {
+        gk?: string;
+        def?: string;
+        mid?: string;
+        fwd?: string;
+      };
+      shape: string | null;
+      drawing: string;
+    }[];
+  }[];
+  own: {
+    id: string;
+    name: string;
+    message: string;
+    jobs: {
+      gk?: string;
+      def?: string;
+      mid?: string;
+      fwd?: string;
+    };
+    shape: string | null;
+    drawing: string;
+  }[];
+  blank: string;
+}
+/** The ready-made tactics laid out in the shapes asked for, and the ones the team has made; the team's staff only */
+export function listTactics(input: ListTacticsInput): Promise<ListTacticsOutput> {
+  return api.get<ListTacticsOutput>(`/api/public/tactics` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListTeamStaffInput {
   teamId: string;
 }
@@ -3857,6 +4010,18 @@ export interface RemovePlayStyleOutput {
 /** Removes a play style from the list; players who carried it no longer show it. Global admins only */
 export function removePlayStyle(input: RemovePlayStyleInput): Promise<RemovePlayStyleOutput> {
   return api.delete<RemovePlayStyleOutput>(`/api/public/play-styles` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface RemoveTacticInput {
+  teamId: string;
+  id: string;
+}
+export interface RemoveTacticOutput {
+  removed: boolean;
+}
+/** Removes one of the team's own tactics; matches it was added to keep their copy */
+export function removeTactic(input: RemoveTacticInput): Promise<RemoveTacticOutput> {
+  return api.delete<RemoveTacticOutput>(`/api/public/tactics` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ReportAcademyConcernInput {
@@ -4414,6 +4579,30 @@ export interface SaveSessionPlanOutput {
 /** Saves the plan for a training session; the team's staff only */
 export function saveSessionPlan(input: SaveSessionPlanInput): Promise<SaveSessionPlanOutput> {
   return api.post<SaveSessionPlanOutput>(`/api/public/session-plan`, input);
+}
+
+export interface SaveTacticInput {
+  teamId: string;
+  id: string | null;
+  matchTacticId: string | null;
+  name: string;
+  message: string;
+  jobs: {
+    gk?: string;
+    def?: string;
+    mid?: string;
+    fwd?: string;
+  };
+  format: string | null;
+  shape: string | null;
+  drawing: string;
+}
+export interface SaveTacticOutput {
+  id: string;
+}
+/** Saves a drawn tactic: one of the team's own, new or changed, or a match's own copy; the team's staff only */
+export function saveTactic(input: SaveTacticInput): Promise<SaveTacticOutput> {
+  return api.post<SaveTacticOutput>(`/api/public/tactics`, input);
 }
 
 export interface SaveTeamSettingsInput {

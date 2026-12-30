@@ -1,5 +1,6 @@
 import { ClipboardList, FileText, MoreHorizontal, Pencil, Play, Trash2, Users } from 'lucide-react';
 
+import { MatchTacticsItem } from '@/components/tactics/MatchTacticsLink';
 import { useRunsTeam } from '@/components/training/useTrainingPlayers';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -30,12 +31,13 @@ export function EventActionButtons({ event, over, quiet = false, onAction }: { e
     ...(seesGameDay ? [{ action: 'gameday', label: 'Game Day', Icon: Play }] : []),
     ...(runs ? [{ action: 'edit', label: 'Edit', Icon: Pencil }] : []),
   ] as { action: EventAction; label: string; Icon: typeof Users }[];
-  if (!all.length) return null;
-  const first = quiet ? null : all[0]!, rest = quiet ? all : all.slice(1);
+  if (!all.length && !match) return null;
+  const first = quiet ? null : (all[0] ?? null), rest = first ? all.slice(1) : all;
   const what = headlineOf(event);
   return (
     <div className="flex shrink-0 items-center gap-1.5">
       {first ? <Button size="sm" variant="outline" onClick={() => onAction(first.action, event)}>{first.label}</Button> : null}
+      {match && !runs && !over ? <MatchTacticsItem eventId={event.id} button /> : null}
       {rest.length || runs ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -43,6 +45,7 @@ export function EventActionButtons({ event, over, quiet = false, onAction }: { e
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
             {rest.map(({ action, label, Icon }) => <DropdownMenuItem key={action} className="min-h-9 gap-2" onSelect={() => onAction(action, event)}><Icon className="h-4 w-4" />{label}</DropdownMenuItem>)}
+            {match && runs ? <MatchTacticsItem eventId={event.id} /> : null}
             {runs ? (
               <>
                 <DropdownMenuSeparator />

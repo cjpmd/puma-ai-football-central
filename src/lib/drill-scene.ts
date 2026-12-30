@@ -1,10 +1,10 @@
 // How a drill is drawn, as plain marks. The website and the phone each turn the marks into their own SVG, so the two can't
 // drift apart: src/lib/drill-scene.ts and expo/lib/drill-scene.ts are the same file, and a test fails when they differ.
 import { type BoardItem, type DrillBoard, GOALS, type Path, type Spots, tokenSize, type Vec } from "./drill-board";
-import { drawShirt, MIRROR, readableOn, shirtNumber } from "./shirt";
+import { drawShirt, MIRROR, readableOn, type ShirtDesign, shirtNumber } from "./shirt";
 
 /** All that how a thing looks depends on, besides the thing itself. */
-export type Look = Pick<DrillBoard, "pitch" | "teams">;
+export type Look = Pick<DrillBoard, "pitch" | "teams" | "kits">;
 
 export interface Camera {
   /** A place on the grass, or `z` metres above it, on the drawing. */
@@ -156,6 +156,57 @@ function coneMarks(camera: Camera, x: number, y: number, unit: number, colour: s
   ];
 }
 
+/** A ring on the grass under the shirt of whoever is looking. */
+export const mineMarks = (board: Pick<DrillBoard, "pitch">, camera: Camera, spot: Vec): Mark[] => [
+  shape(ring(camera, spot.x, spot.y, tokenSize(board) * 0.68), { fill: "#bc96f2", fillOpacity: 0.6, stroke: WHITE, strokeWidth: tokenSize(board) * 0.09, round: true }),
+];
+
+/** A name under a shirt. The names come from the line-up when it is shown, and are never part of the drawing. */
+export function nameMarks(board: Pick<DrillBoard, "pitch">, camera: Camera, spot: Vec, name: string): Mark[] {
+  const size = tokenSize(board);
+  const foot = camera.at(spot.x, spot.y);
+  const letter = { mark: "letter", x: foot.x, y: foot.y + size * (camera.tilt > 0.5 ? 0.3 : 0.68) * foot.scale, size: size * 0.46 * foot.scale, text: name } as const;
+  return [{ ...letter, fill: "#12401f", stroke: "#12401f", strokeWidth: size * 0.12, round: true }, { ...letter, fill: WHITE }];
+}
+
+/** A whole match on a small picture: a spot for each player and the ball. Shirts would be specks, and hundreds of shapes to draw. */
+export function dotMarks(board: DrillBoard, camera: Camera, spots: Spots): Mark[] {
+  const size = tokenSize(board);
+  return board.items.flatMap((item): Mark[] => {
+    const spot = spots[item.id];
+    if (!spot || (item.kind !== "player" && item.kind !== "ball")) return [];
+    const at = camera.at(spot.x, spot.y);
+    return [item.kind === "ball" ? { mark: "circle", x: at.x, y: at.y, r: size * 0.24, fill: WHITE, stroke: "#111827", strokeWidth: size * 0.1 } : { mark: "circle", x: at.x, y: at.y, r: size * 0.44, fill: board.teams[item.team] ?? WHITE, stroke: BLACK, strokeOpacity: 0.35, strokeWidth: size * 0.05 }];
+  });
+}
+
+/** A kit's pattern on the back of a small shirt, kept inside its edge: clipping two teams of shirts sixty times a second would stutter. */
+function patternOf(pattern: string): string {
+  const strip = (xs: number[], wide: number) => xs.map((x) => `M${x} ${x < 70 || x > 125 ? 36 : 24}H${x + wide}V226H${x}Z`).join("");
+  switch (pattern) {
+    case "stripes":
+      return strip([57, 79, 110, 132], 11);
+    case "pinstripes":
+      return strip([62, 80, 98, 116, 134], 3);
+    case "hoops":
+      return [56, 96, 136, 176].map((y) => `M51 ${y}H149V${y + 19}H51Z`).join("");
+    case "halves":
+      return "M100 14Q113 14 126 20C138 28 150 32 160 37C154 58 149 78 149 98C150 134 153 172 154 224Q127 231 100 231Z";
+    case "sash":
+      return "M151 46V80L50 188V154Z";
+    case "band":
+      return "M50 84H150V118H50Z";
+    case "chevron":
+      return "M50 72L100 110L150 72V98L100 136L50 98Z";
+    case "shoulders":
+      return "M74 20Q100 11 126 20C138 28 150 32 160 37L156 54Q100 68 44 54L40 37C50 32 62 28 74 20Z";
+    case "fade":
+      return "M49 150H151L154 224Q100 238 46 224Z";
+    default:
+      return "";
+  }
+}
+
 /** One thing on the pitch, standing at `spot`. */
 export function itemMarks(board: Look, camera: Camera, item: BoardItem, spot: Vec): Mark[] {
   const size = tokenSize(board);
@@ -168,7 +219,11 @@ export function itemMarks(board: Look, camera: Camera, item: BoardItem, spot: Ve
     case "player": {
       const colour = board.teams[item.team] ?? WHITE;
       const trim = readableOn(colour);
-      const shirt = drawShirt({ shirtColor: colour, sleeveColor: colour, stripeColor: trim, collarColor: trim, pattern: "solid", numberColor: trim, collarStyle: "crew", longSleeves: false }, "back");
+      const kit: ShirtDesign = board.kits?.[item.team] ?? { shirtColor: colour, sleeveColor: colour, stripeColor: trim, collarColor: trim, pattern: "solid", numberColor: trim, collarStyle: "crew", longSleeves: false };
+      // Long sleeves would hang into the next shirt at this size.
+      const shirt = drawShirt({ ...kit, longSleeves: false }, "back");
+      const pattern = patternOf(kit.pattern);
+      const figures = shirtNumber(item.number);
       const foot = camera.at(x, y);
       const scale = (size * foot.scale) / 200;
       const edge: Paint = { fill: colour, stroke: trim, strokeWidth: 9, round: true };
@@ -178,13 +233,16 @@ export function itemMarks(board: Look, camera: Camera, item: BoardItem, spot: Ve
           mark: "group",
           transform: `translate(${foot.x},${foot.y}) scale(${scale}) translate(-100,${-122 - camera.tilt * 88})`,
           marks: [
-            { mark: "path", d: shirt.sleeve, ...edge },
-            { mark: "path", d: shirt.sleeve, transform: MIRROR, ...edge },
+            { mark: "path", d: shirt.sleeve, ...edge, fill: kit.sleeveColor },
+            { mark: "path", d: shirt.sleeve, transform: MIRROR, ...edge, fill: kit.sleeveColor },
             { mark: "path", d: shirt.body, ...edge },
+            ...(pattern ? [{ mark: "path", d: pattern, fill: kit.stripeColor } as const] : []),
+            // A plain patch behind the number, as on real striped shirts: at this size an outline isn't enough.
+            ...(pattern && shirt.numberOutline ? [{ mark: "path", d: "M58 46H142V148H58Z", fill: kit.shirtColor } as const] : []),
             { mark: "path", d: shirt.sleeve, fill: BLACK, fillOpacity: 0.14 },
             { mark: "path", d: shirt.sleeve, transform: MIRROR, fill: BLACK, fillOpacity: 0.14 },
-            { mark: "path", d: shirt.collar, fill: trim },
-            { mark: "group", transform: "translate(-28,-36) scale(1.28)", marks: shirtNumber(item.number).map((figure) => ({ mark: "path", d: figure.d, transform: figure.transform, fill: shirt.numberColor })) },
+            { mark: "path", d: shirt.collar, fill: kit.collarColor },
+            { mark: "group", transform: "translate(-28,-36) scale(1.28)", marks: figures.map((figure): Mark => ({ mark: "path", d: figure.d, transform: figure.transform, fill: shirt.numberColor })) },
           ],
         },
       ];

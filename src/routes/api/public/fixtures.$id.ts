@@ -46,6 +46,8 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             .object({ people: z.array(z.object({ id: z.uuid(), name: z.string(), roleLabel: z.string(), going: z.boolean().nullable() })), groups: z.array(z.object({ number: z.number(), label: z.string(), staff: z.array(z.uuid()) })) })
             .nullable()
             .default(null),
+          // How many of the match's tactics the caller may see: all of them for the staff, the shared ones for a family.
+          tactics: z.number().default(0),
           // The team's staff may change or remove the event.
           canManage: z.boolean().default(false),
           // The event as it was typed, for the staff's edit form.
@@ -59,7 +61,11 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
 
           const caller = await loadCaller(supabase, userId);
           requireEventAccess(caller, event);
-          const [replies, byTeam] = await Promise.all([loadReplies(supabase, caller, [event.id]), teamView(supabase, caller, event.team_id)]);
+          const [replies, byTeam, tactics] = await Promise.all([
+            loadReplies(supabase, caller, [event.id]),
+            teamView(supabase, caller, event.team_id),
+            supabase.from("event_tactics").select("id").eq("event_id", event.id).limit(50),
+          ]);
           // What the staff said about this match goes before the team's own setting. They always see it themselves.
           const view = { ...byTeam, lineup: byTeam.staff || (event.lineup_shared ?? byTeam.lineup) };
 
@@ -195,6 +201,8 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
                 : null,
             kitLook: isMatchType(event.event_type) && team.data?.kit_designs ? lineupKits(team.data.kit_designs, event.kit_selection).kit : null,
             times: teamTimes(event, teamRows.data, teamLabels),
+            // An extra: the match still opens without it.
+            tactics: tactics.data?.length ?? 0,
             canManage: view.staff,
             entered: view.staff ? { type: event.event_type, title: event.title, kit: (["home", "away", "training"] as const).find((key) => key === event.kit_selection) ?? "home" } : null,
           };

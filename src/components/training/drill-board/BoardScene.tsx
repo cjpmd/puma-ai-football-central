@@ -8,7 +8,7 @@ interface Drawn {
   camera: Camera;
 }
 
-function Marks({ marks }: { marks: Mark[] }) {
+export function Marks({ marks }: { marks: Mark[] }) {
   return marks.map((mark, index) => {
     const paint = {
       fill: mark.fill ?? 'none',
@@ -29,7 +29,7 @@ function Marks({ marks }: { marks: Mark[] }) {
       case 'path':
         return <path key={index} d={mark.d} transform={mark.transform} {...paint} />;
       case 'letter':
-        return <text key={index} x={mark.x} y={mark.y} fontSize={mark.size} fontWeight={700} textAnchor="middle" dominantBaseline="central" fill={mark.fill}>{mark.text}</text>;
+        return <text key={index} x={mark.x} y={mark.y} fontSize={mark.size} fontWeight={700} textAnchor="middle" dominantBaseline="central" {...paint}>{mark.text}</text>;
       case 'group':
         return <g key={index} transform={mark.transform}><Marks marks={mark.marks} /></g>;
     }

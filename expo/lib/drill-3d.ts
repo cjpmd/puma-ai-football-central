@@ -603,6 +603,9 @@ export function createDrill3D(board: DrillBoard) {
     const player = item.kind === "player" ? item : null;
     const coach = !player;
     const colour = player ? (board.teams[player.team] ?? "#ffffff") : "#111827";
+    // A match's own kit, where the team is wearing it.
+    const worn = player ? (board.kits?.[player.team] ?? null) : null;
+    const lined = worn && ["stripes", "pinstripes", "hoops", "halves", "band", "sash", "chevron"].includes(worn.pattern) ? worn : null;
     const trim = readableOn(colour);
     const text = player ? String(player.number) : "C";
     const keeper = player?.team === 3;
@@ -610,6 +613,13 @@ export function createDrill3D(board: DrillBoard) {
       paint(512, 256, (at) => {
         at.fillStyle = colour;
         at.fillRect(0, 0, 512, 256);
+        if (lined) {
+          at.fillStyle = lined.stripeColor;
+          if (lined.pattern === "stripes" || lined.pattern === "pinstripes") for (let x = 0; x < 512; x += 64) at.fillRect(x + 16, 0, lined.pattern === "stripes" ? 32 : 8, 256);
+          else if (lined.pattern === "hoops") for (let y = 16; y < 256; y += 80) at.fillRect(0, y, 512, 40);
+          else if (lined.pattern === "halves") at.fillRect(128, 0, 256, 256);
+          else at.fillRect(0, 96, 512, 56);
+        }
         // Folds and a darker side, so a plain shirt isn't a flat patch of colour.
         for (let i = 0; i < 14; i++) {
           const x = (i * 97) % 512;
@@ -633,6 +643,13 @@ export function createDrill3D(board: DrillBoard) {
           // It is wrapped on from the other side, so it is painted back to front.
           at.scale(-0.92, 1);
           at.font = `700 ${size}px ${FONT}`;
+          if (lined) {
+            // Through a pattern a number needs an edge of the shirt's own colour.
+            at.strokeStyle = colour;
+            at.lineWidth = size * 0.2;
+            at.lineJoin = "round";
+            at.strokeText(text, 0, 0);
+          }
           at.fillText(text, 0, 0);
           at.restore();
         };
@@ -644,10 +661,10 @@ export function createDrill3D(board: DrillBoard) {
     const low = coach || keeper ? darker(colour, 0.62) : colour === "#ffffff" || colour === "#facc15" ? "#1f2937" : darker(colour, 0.55);
     const kit: Kit = {
       shirt,
-      sleeve: clothOf(colour),
+      sleeve: clothOf(worn?.sleeveColor ?? colour),
       trim: clothOf(trim === "#ffffff" ? "#f4f4f5" : trim),
-      shorts: clothOf(low),
-      sock: clothOf(coach ? low : colour),
+      shorts: clothOf(worn?.shortsColor ?? low),
+      sock: clothOf(worn?.socksColor ?? (coach ? low : colour)),
       skin: skins.get(pick(SKIN, item.id, 1))!,
       hair: hairs.get(pick(HAIR, item.id, 2))!,
       boot: pick(boots, item.id, 3),

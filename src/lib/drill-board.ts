@@ -3,6 +3,8 @@
 // What may be saved is checked by drill-board-schema.ts, on the website only: src/lib/drill-board.ts and
 // expo/lib/drill-board.ts are the same file, and a test fails when they differ.
 
+import type { ShirtDesign } from "./shirt";
+
 export const MAX_ITEMS = 80;
 export const MAX_STEPS = 20;
 
@@ -46,14 +48,20 @@ export interface Step {
 
 export interface DrillBoard {
   v: 1;
-  pitch: { w: number; h: number; lines: "none" | "half" | "full"; grid: boolean };
+  /** `tactic` marks a match tactic: two whole teams, so smaller shirts, and "our team" and "their team" in place of A and B. */
+  pitch: { w: number; h: number; lines: "none" | "half" | "full"; grid: boolean; tactic?: boolean | undefined };
   /** Shirt colours, by the player's team number. */
   teams: string[];
+  /** The shirts in full, by team number, for a match's own kit. Put on to be looked at, and never saved. */
+  kits?: ((ShirtDesign & { shortsColor?: string; socksColor?: string }) | null)[] | undefined;
   items: BoardItem[];
   steps: Step[];
 }
 
 export const TEAM_NAMES = ["Team A", "Team B", "Neutrals", "Keepers"] as const;
+const TACTIC_TEAMS = ["Our team", "Their team", "Our keeper", "Their keeper"] as const;
+/** What the four shirts stand for in this drawing. */
+export const teamNames = (board: Pick<DrillBoard, "pitch">): readonly string[] => (board.pitch.tactic ? TACTIC_TEAMS : TEAM_NAMES);
 export const COLOURS = ["#2563eb", "#dc2626", "#facc15", "#16a34a", "#f97316", "#9333ea", "#111827", "#ffffff"] as const;
 export const GOALS = {
   small: { name: "Small", w: 2, h: 1, d: 0.8 },
@@ -72,7 +80,7 @@ export const emptyBoard = (w = 30, h = 20): DrillBoard => ({
 });
 
 /** How big a shirt is drawn, in metres. Bigger on a bigger area, or nobody could see or touch it. */
-export const tokenSize = (board: Pick<DrillBoard, "pitch">) => Math.max(board.pitch.w, board.pitch.h) * 0.066;
+export const tokenSize = (board: Pick<DrillBoard, "pitch">) => Math.max(board.pitch.w, board.pitch.h) * (board.pitch.tactic ? 0.052 : 0.066);
 
 const round = (n: number) => Math.round(n * 100) / 100;
 export const inside = (board: DrillBoard, at: Vec): Vec => ({
