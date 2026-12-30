@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sessionsToShow } from '@/lib/academy/phone/curriculum';
-import { injuryHistory, REPEAT_DAYS, repeatText, samePlaceBefore } from '@/lib/academy/care';
+import { availabilityLabel, byAvailability, concussionSteps, injuryHistory, injuryParts, injuryTypes, lookAgainText, REPEAT_DAYS, repeatText, samePlaceBefore, stageOf, steps } from '@/lib/academy/care';
 import { checkLines, checksDue, checksNote, checksSummary, checksToDo, type StaffChecks } from '@/lib/academy/checks';
 import { coverageOf, differenceIn, listFor, newTitles, viewAnswerLabel, type Topic, type TrainingSession, type ViewAnswers } from '@/lib/academy/curriculum';
 import { accessFrom, addDays, areasFor, CORNERS, problemText } from '@/lib/academy/rules';
@@ -108,6 +108,17 @@ describe("a player's injuries", () => {
     expect(now[0]!.repeat).toMatch(/1 December/);
     expect(before.map((entry) => entry.id)).toEqual(['last', 'old']);
     expect(before[1]).toMatchObject({ title: 'Ankle, muscle strain', when: '1 March 2025. Back playing 11 March 2025, after 10 days', step: null, repeat: null });
+  });
+  it('reaches the head as a stage and a day, in words that name no injury', () => {
+    expect([0, 1, 2, 3, 4, 5].map(stageOf)).toEqual(['not_training', 'not_training', 'not_training', 'not_training', 'part_training', 'full_training']);
+    const said = Object.values(availabilityLabel).join(' ').toLowerCase();
+    for (const word of [...injuryParts, ...injuryTypes, ...concussionSteps.slice(0, 5), ...steps.slice(0, 5)]) expect(said).not.toContain(word.toLowerCase());
+    expect(lookAgainText({ player_id: 'p', stage: 'not_training', look_again_on: null })).toMatch(/hasn't set a day/);
+    const order = [['a', 'full_training', null], ['b', 'not_training', null], ['c', 'not_training', '2027-01-04']] as const;
+    expect(order.map(([player_id, stage, look_again_on]) => ({ player_id, stage, look_again_on })).sort(byAvailability).map((entry) => entry.player_id)).toEqual(['c', 'b', 'a']);
+  });
+  it('gives that to the head alone, not an administrator or a system administrator', () => {
+    expect([['head_of_academy'], ['academy_admin'], []].map((roles) => accessFrom(roles, true, true).headInPerson)).toEqual([true, false, false]);
   });
   it('is only read for a physio', () => {
     expect(accessFrom(['head_of_academy'], true, true).physio).toBe(false);

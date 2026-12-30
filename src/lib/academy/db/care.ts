@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod/v4';
 import type { Database, Tables, TablesUpdate } from '@/integrations/supabase/types';
-import { FamilyCare, type FoodMoment, type SeasonPlan, type TalkTo } from '@/lib/academy/care';
+import { availabilityStages, FamilyCare, type Availability, type FoodMoment, type SeasonPlan, type TalkTo } from '@/lib/academy/care';
 import type { MilestoneKind } from '@/lib/academy/growing';
 
 /** Reads and writes for academy care. Like academyService, each one throws when the database says no. */
@@ -75,6 +76,13 @@ export function careDb(supabase: SupabaseClient<Database>) {
   }
   async function endExercise(id: string): Promise<void> {
     mustChange(await supabase.from('recovery_exercises').update({ ended_at: new Date().toISOString() }).eq('id', id).select('id'));
+  }
+  /** For the head of academy, once it is switched on: a stage and a day for each player with an injury open. The database gives nothing else. */
+  async function loadAvailability(academyId: string): Promise<Availability[]> {
+    return must(await supabase.rpc('academy_availability', { p_academy: academyId })).map((row) => ({ player_id: row.player_id, stage: z.enum(availabilityStages).parse(row.stage), look_again_on: (row.look_again_on as string | null) ?? null }));
+  }
+  async function setLookAgain(injuryId: string, day: string | null): Promise<void> {
+    mustChange(await supabase.from('injury_record').update({ look_again_on: day }).eq('id', injuryId).select('id'));
   }
   async function setSymptomFree(injuryId: string, since: string | null): Promise<void> {
     mustChange(await supabase.from('injury_record').update({ symptom_free_since: since }).eq('id', injuryId).select('id'));
@@ -169,6 +177,8 @@ export function careDb(supabase: SupabaseClient<Database>) {
     addExercise,
     endExercise,
     setSymptomFree,
+    loadAvailability,
+    setLookAgain,
     loadFood,
     saveFood,
     addFoodDrafts,

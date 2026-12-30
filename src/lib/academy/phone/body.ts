@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { concussionDates, foodMoments, injuryParts, injuryTypes, momentLabel, painUp, painWord, REPEAT_DAYS, repeatText, samePlaceBefore, starterGuides, stepName, wordsToAvoid, type FoodMoment } from '../care';
+import { availabilityLabel, concussionDates, foodMoments, injuryParts, injuryTypes, momentLabel, painUp, painWord, REPEAT_DAYS, repeatText, samePlaceBefore, stageOf, starterGuides, stepName, wordsToAvoid, type FoodMoment } from '../care';
 import type { FoodGuide } from '../db/care';
 import type { Injury } from '../db/core';
 import { academyTestsList, comparisons, lowerIsBetter, placeLabel, quarterCounts, SMALLEST_GROUP, type Tested } from '../growing';
@@ -213,6 +213,9 @@ async function injury(phone: Phone, injuryId: string | null): Promise<Screen> {
         concussion && found.symptom_free_since && press('Symptoms are back', 'symptoms_back', { id: found.id }, { confirm: 'Start the count again?', tone: 'danger' }),
       ],
     }),
+    academy.availability_enabled && section('What the head of academy sees', [row('ready', availabilityLabel[stageOf(step)], { lines: [found.look_again_on ? `You look at it again on ${dayText(found.look_again_on)}` : 'No day set to look at it again'] })], {
+      note: 'Nothing else about the injury.', buttons: [form(found.look_again_on ? 'Change the day' : 'Set the day', 'look_again', 'When you look at it again', [maybe('date', 'day', 'Day', { value: found.look_again_on ?? '', hint: 'The head of academy sees this day.' })], { fixed: { id: found.id } })],
+    }),
     academy.recovery_enabled && section('Plan for the family', plan ? [row('plan', plan.summary, {
       lines: [plan.aim && `Working towards: ${plan.aim}`, plan.next_on && `Next appointment ${words(dayText(plan.next_on), plan.next_time?.slice(0, 5), plan.next_place)}`], tags: [plan.shared_at ? tag(`Shared ${dayText(plan.shared_at)}`, 'good') : tag("Draft. The family can't see it", 'warn')],
     })] : [], { empty: 'None yet.', buttons: plan?.shared_at ? [planButton(false)] : [planButton(true), planButton(false)] }),
@@ -288,6 +291,7 @@ export const bodyActs = {
   injury_step: act(z.object({ id, step }), async ({ db }, input) => { await db.moveInjury(input.id, { rtp_phase: input.step }); return 'Step changed'; }),
   injury_over: act(z.object({ id }), async ({ db }, input) => { await db.moveInjury(input.id, { resolved_at: new Date().toISOString() }); return { message: 'Back to playing', go: { screen: 'injuries' as const, id: '' } }; }),
   symptom_free: act(z.object({ id, since: dayAsked }), async ({ db }, input) => { await db.setSymptomFree(input.id, input.since); return 'Saved'; }),
+  look_again: act(z.object({ id, day: perhapsDay }), async ({ db }, input) => { await db.setLookAgain(input.id, input.day); return 'Saved'; }),
   symptoms_back: act(z.object({ id }), async ({ db }, input) => { await db.setSymptomFree(input.id, null); return 'The count starts again'; }),
   save_recovery: act(z.object({ id, share: ticked, summary: said(2000), aim: perhaps(300), nextOn: perhapsDay, nextTime: perhapsTime, nextPlace: perhaps(200), contact: perhaps(120), phone: perhaps(40) }), async ({ db }, input) => {
     const plan = (await db.loadRecovery([input.id])).plans[0];

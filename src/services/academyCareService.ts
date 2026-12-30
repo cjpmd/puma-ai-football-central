@@ -11,6 +11,8 @@ export const {
   addExercise,
   endExercise,
   setSymptomFree,
+  loadAvailability,
+  setLookAgain,
   loadFood,
   saveFood,
   addFoodDrafts,
