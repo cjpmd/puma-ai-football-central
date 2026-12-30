@@ -8,14 +8,17 @@ import { AvailabilityControls } from "@/components/AvailabilityControl";
 import { EventHeader } from "@/components/EventHeader";
 import { LineupSharing } from "@/components/LineupSharing";
 import { EmptyState } from "@/components/native";
+import { PeriodBar } from "@/components/PeriodBar";
 import { Bench, Pitch } from "@/components/Pitch";
+import { StaffPicks } from "@/components/StaffPicks";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { deleteEvent, getEventWeather, type GetEventWeatherOutput, getFixture, type GetFixtureOutput } from "@/lib/api.gen";
+import { deleteEvent, getEventWeather, type GetEventWeatherOutput, getFixture, type GetFixtureOutput, setEventStaff } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { fixtureEnd } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { reasonOrSignal } from "@/lib/problem";
 import { space } from "@/lib/theme";
 
 export default function EventScreen() {
@@ -115,6 +118,20 @@ export default function EventScreen() {
     }
   };
 
+  const staffing = detail?.staffing ?? null;
+  const staffed = staffing?.groups.length === 1 ? staffing.groups[0] : staffing?.groups.find((group) => group.label === lineup?.label);
+  const staffHere = staffing?.people.filter((person) => staffed?.staff.includes(person.id)).map((person) => person.name).join(", ");
+  const setStaff = (group: number, staff: string[]) => {
+    const show = (ids: string[]) =>
+      setDetail((before) => (before?.staffing ? { ...before, staffing: { ...before.staffing, groups: before.staffing.groups.map((one) => (one.number === group ? { ...one, staff: ids } : one)) } } : before));
+    const was = staffing?.groups.find((one) => one.number === group)?.staff ?? [];
+    show(staff);
+    setEventStaff({ eventId: id, group, staff }).catch((error: unknown) => {
+      show(was);
+      toast.show({ message: `Not saved. ${reasonOrSignal(error)}.` });
+    });
+  };
+
   const chip = (label: string, on: boolean, onPress: () => void) => (
     <Pressable
       key={label}
@@ -166,22 +183,22 @@ export default function EventScreen() {
           </Text>
           {detail?.lineupSeenBy ? <LineupSharing eventId={id} seenBy={detail.lineupSeenBy} onChange={(lineupSeenBy) => setDetail((before) => (before ? { ...before, lineupSeenBy } : before))} /> : null}
           {lineups.length > 1 ? (
-            <View className="mb-stack flex-row flex-wrap gap-stack">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" className="mb-stack" style={{ marginHorizontal: -space.margin }} contentContainerStyle={{ gap: space.stack, paddingHorizontal: space.margin }}>
               {lineups.map((option, index) =>
                 chip(option.label, option === lineup, () => {
                   setTeam(index);
                   setPeriod(0);
                 }),
               )}
-            </View>
+            </ScrollView>
           ) : null}
           {lineup.periods.length > 1 ? (
-            <View className="mb-item flex-row flex-wrap gap-stack">
-              {lineup.periods.map((option, index) => chip(`Period ${option.number}`, option === shownPeriod, () => setPeriod(index)))}
+            <View className="mb-item">
+              <PeriodBar periods={lineup.periods.map(({ number, minutes }) => ({ number, minutes: minutes ?? 0 }))} index={Math.min(period, lineup.periods.length - 1)} onChange={setPeriod} />
             </View>
           ) : null}
           <Text className="mb-item text-[15px] leading-[20px] text-muted-foreground">
-            {[shownPeriod.formation, shownPeriod.minutes ? `${shownPeriod.minutes} minutes` : null, shownPeriod.captain ? `Captain ${shownPeriod.captain}` : null]
+            {[shownPeriod.formation, shownPeriod.minutes ? `${shownPeriod.minutes} minutes` : null, shownPeriod.captain ? `Captain ${shownPeriod.captain}` : null, staffHere ? `Staff ${staffHere}` : null]
               .filter(Boolean)
               .join("  ·  ")}
           </Text>
@@ -224,6 +241,14 @@ export default function EventScreen() {
             </View>
           ))}
         </>
+      ) : null}
+
+      {staffing && !fixture.isMatch ? (
+        <View className="mt-group">
+          {staffing.groups.map((group) => (
+            <StaffPicks key={group.number} label={staffing.groups.length > 1 ? `Staff, ${group.label}` : "Staff"} people={staffing.people} chosen={group.staff} onChange={(staff) => setStaff(group.number, staff)} />
+          ))}
+        </View>
       ) : null}
 
       <View className="mt-pause gap-stack">

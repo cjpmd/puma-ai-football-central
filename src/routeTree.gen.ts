@@ -89,6 +89,7 @@ import { Route as ApiPublicCodeRouteImport } from './routes/api/public/code'
 import { Route as ApiPublicDevicesRouteImport } from './routes/api/public/devices'
 import { Route as ApiPublicDrillVideoRouteImport } from './routes/api/public/drill-video'
 import { Route as ApiPublicDrillsRouteImport } from './routes/api/public/drills'
+import { Route as ApiPublicEventStaffRouteImport } from './routes/api/public/event-staff'
 import { Route as ApiPublicEventsRouteImport } from './routes/api/public/events'
 import { Route as ApiPublicFacilityBookingsRouteImport } from './routes/api/public/facility-bookings'
 import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
@@ -538,6 +539,11 @@ const ApiPublicDrillsRoute = ApiPublicDrillsRouteImport.update({
   path: '/api/public/drills',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicEventStaffRoute = ApiPublicEventStaffRouteImport.update({
+  id: '/api/public/event-staff',
+  path: '/api/public/event-staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEventsRoute = ApiPublicEventsRouteImport.update({
   id: '/api/public/events',
   path: '/api/public/events',
@@ -854,6 +860,7 @@ export interface FileRoutesByFullPath {
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
+  '/api/public/event-staff': typeof ApiPublicEventStaffRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
   '/api/public/family': typeof ApiPublicFamilyRoute
@@ -982,6 +989,7 @@ export interface FileRoutesByTo {
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
+  '/api/public/event-staff': typeof ApiPublicEventStaffRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
   '/api/public/family': typeof ApiPublicFamilyRoute
@@ -1111,6 +1119,7 @@ export interface FileRoutesById {
   '/api/public/devices': typeof ApiPublicDevicesRoute
   '/api/public/drill-video': typeof ApiPublicDrillVideoRoute
   '/api/public/drills': typeof ApiPublicDrillsRoute
+  '/api/public/event-staff': typeof ApiPublicEventStaffRoute
   '/api/public/events': typeof ApiPublicEventsRoute
   '/api/public/facility-bookings': typeof ApiPublicFacilityBookingsRoute
   '/api/public/family': typeof ApiPublicFamilyRoute
@@ -1241,6 +1250,7 @@ export interface FileRouteTypes {
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
+    | '/api/public/event-staff'
     | '/api/public/events'
     | '/api/public/facility-bookings'
     | '/api/public/family'
@@ -1369,6 +1379,7 @@ export interface FileRouteTypes {
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
+    | '/api/public/event-staff'
     | '/api/public/events'
     | '/api/public/facility-bookings'
     | '/api/public/family'
@@ -1497,6 +1508,7 @@ export interface FileRouteTypes {
     | '/api/public/devices'
     | '/api/public/drill-video'
     | '/api/public/drills'
+    | '/api/public/event-staff'
     | '/api/public/events'
     | '/api/public/facility-bookings'
     | '/api/public/family'
@@ -1626,6 +1638,7 @@ export interface RootRouteChildren {
   ApiPublicDevicesRoute: typeof ApiPublicDevicesRoute
   ApiPublicDrillVideoRoute: typeof ApiPublicDrillVideoRoute
   ApiPublicDrillsRoute: typeof ApiPublicDrillsRoute
+  ApiPublicEventStaffRoute: typeof ApiPublicEventStaffRoute
   ApiPublicEventsRoute: typeof ApiPublicEventsRoute
   ApiPublicFacilityBookingsRoute: typeof ApiPublicFacilityBookingsRoute
   ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
@@ -2234,6 +2247,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDrillsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/event-staff': {
+      id: '/api/public/event-staff'
+      path: '/api/public/event-staff'
+      fullPath: '/api/public/event-staff'
+      preLoaderRoute: typeof ApiPublicEventStaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/events': {
       id: '/api/public/events'
       path: '/api/public/events'
@@ -2673,6 +2693,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDevicesRoute: ApiPublicDevicesRoute,
   ApiPublicDrillVideoRoute: ApiPublicDrillVideoRoute,
   ApiPublicDrillsRoute: ApiPublicDrillsRoute,
+  ApiPublicEventStaffRoute: ApiPublicEventStaffRoute,
   ApiPublicEventsRoute: ApiPublicEventsRoute,
   ApiPublicFacilityBookingsRoute: ApiPublicFacilityBookingsRoute,
   ApiPublicFamilyRoute: ApiPublicFamilyRoute,

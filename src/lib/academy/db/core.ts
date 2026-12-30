@@ -8,7 +8,7 @@ import type { Measurement } from '@/lib/academy/growth';
 /** Every read and write for the academy. Each one throws when the database says no, so no screen can show a failure as empty or saved. */
 
 /** With the rulebook it follows. */
-export type Academy = Tables<'academies'> & { book: Tables<'academy_rulebooks'> };
+export type Academy = Tables<'academies'> & { book: Tables<'academy_rulebooks'>; club: { logo_url: string | null } | null };
 export type Goal = Tables<'academy_goals'>;
 export type Note = Tables<'academy_notes'>;
 export type Review = Tables<'academy_reviews'>;
@@ -85,7 +85,7 @@ export interface FamilyPlan {
 /** Everything, asked as whoever the client is signed in as. The website passes its own client and the phone's operations pass the caller's. */
 export function coreDb(supabase: SupabaseClient<Database>) {
   async function loadAcademy(id: string): Promise<Academy> {
-    const row = must(await supabase.from('academies').select('*, book:academy_rulebooks(*)').eq('id', id).maybeSingle());
+    const row = must(await supabase.from('academies').select('*, book:academy_rulebooks(*), club:clubs!academies_club_id_fkey(logo_url)').eq('id', id).maybeSingle());
     if (!row) throw new Error('not_allowed');
     return row;
   }
