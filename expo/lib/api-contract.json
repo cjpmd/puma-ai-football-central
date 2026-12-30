@@ -1877,6 +1877,226 @@
       }
     },
     {
+      "name": "changeMatchTactics",
+      "method": "POST",
+      "path": "/api/public/match-tactics",
+      "file": "src/routes/api/public/match-tactics.ts",
+      "summary": "Adds a tactic to a match, words it, shares it with players and parents, moves it or takes it out; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "add"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 600
+                  },
+                  "jobs": {
+                    "type": "object",
+                    "properties": {
+                      "gk": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "def": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "mid": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "fwd": {
+                        "type": "string",
+                        "maxLength": 300
+                      }
+                    }
+                  },
+                  "format": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "shape": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "drawing": {
+                    "type": "string",
+                    "maxLength": 300000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "message",
+                  "jobs",
+                  "format",
+                  "shape",
+                  "drawing"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "message"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 600
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "message"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "share"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  },
+                  "shared": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "shared"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "order"
+                  },
+                  "ids": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "ids"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "takeOut"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "from"
+                  },
+                  "from": {
+                    "type": "string",
+                    "enum": [
+                      "now",
+                      "evening",
+                      "meeting"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "from"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "eventId",
+          "change"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "changePlayerRecord",
       "method": "POST",
       "path": "/api/public/player-development",
@@ -10588,6 +10808,10 @@
               }
             ]
           },
+          "tactics": {
+            "default": 0,
+            "type": "number"
+          },
           "canManage": {
             "default": false,
             "type": "boolean"
@@ -10637,6 +10861,7 @@
           "kitLook",
           "times",
           "staffing",
+          "tactics",
           "canManage",
           "entered"
         ],
@@ -10990,6 +11215,221 @@
           "events",
           "coachNotes",
           "staffNotes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMatchTactics",
+      "method": "GET",
+      "path": "/api/public/match-tactics",
+      "file": "src/routes/api/public/match-tactics.ts",
+      "summary": "A match's tactics: all of them for the team's staff, and for players and parents the ones that are shared",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "eventId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "canManage": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string"
+          },
+          "lineupShape": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "now",
+              "evening",
+              "meeting"
+            ]
+          },
+          "fromChoices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "enum": [
+                    "now",
+                    "evening",
+                    "meeting"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tactics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "jobs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "name",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "shape": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "shared": {
+                  "type": "boolean"
+                },
+                "drawing": {
+                  "type": "string"
+                },
+                "shown": {
+                  "type": "string"
+                },
+                "names": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "mine": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "ownJobs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "line": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "line",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "message",
+                "jobs",
+                "shape",
+                "shared",
+                "drawing",
+                "shown",
+                "names",
+                "mine",
+                "ownJobs"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "teamId",
+          "canManage",
+          "format",
+          "lineupShape",
+          "from",
+          "fromChoices",
+          "tactics"
         ],
         "additionalProperties": false
       }
@@ -17511,6 +17951,232 @@
       }
     },
     {
+      "name": "listTactics",
+      "method": "GET",
+      "path": "/api/public/tactics",
+      "file": "src/routes/api/public/tactics.ts",
+      "summary": "The ready-made tactics laid out in the shapes asked for, and the ones the team has made; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "format": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "ours": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "theirs": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "format": {
+            "type": "string"
+          },
+          "shapes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ours": {
+            "type": "string"
+          },
+          "theirs": {
+            "type": "string"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "tactics": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "jobs": {
+                        "type": "object",
+                        "properties": {
+                          "gk": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "def": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "mid": {
+                            "type": "string",
+                            "maxLength": 300
+                          },
+                          "fwd": {
+                            "type": "string",
+                            "maxLength": 300
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "shape": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "drawing": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "message",
+                      "jobs",
+                      "shape",
+                      "drawing"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "tactics"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "own": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "jobs": {
+                  "type": "object",
+                  "properties": {
+                    "gk": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "def": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "mid": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "fwd": {
+                      "type": "string",
+                      "maxLength": 300
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "shape": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "drawing": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "message",
+                "jobs",
+                "shape",
+                "drawing"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "blank": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "formats",
+          "format",
+          "shapes",
+          "ours",
+          "theirs",
+          "groups",
+          "own",
+          "blank"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listTeamStaff",
       "method": "GET",
       "path": "/api/public/staff",
@@ -18940,6 +19606,47 @@
           }
         },
         "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeTactic",
+      "method": "DELETE",
+      "path": "/api/public/tactics",
+      "file": "src/routes/api/public/tactics.ts",
+      "summary": "Removes one of the team's own tactics; matches it was added to keep their copy",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "teamId",
           "id"
         ]
       },
@@ -21331,6 +22038,131 @@
       }
     },
     {
+      "name": "saveTactic",
+      "method": "POST",
+      "path": "/api/public/tactics",
+      "file": "src/routes/api/public/tactics.ts",
+      "summary": "Saves a drawn tactic: one of the team's own, new or changed, or a match's own copy; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "matchTacticId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "jobs": {
+            "type": "object",
+            "properties": {
+              "gk": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "def": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "mid": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "fwd": {
+                "type": "string",
+                "maxLength": 300
+              }
+            }
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shape": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drawing": {
+            "type": "string",
+            "maxLength": 300000
+          }
+        },
+        "required": [
+          "teamId",
+          "id",
+          "matchTacticId",
+          "name",
+          "message",
+          "jobs",
+          "format",
+          "shape",
+          "drawing"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "saveTeamSettings",
       "method": "POST",
       "path": "/api/public/team-settings",
@@ -22539,8 +23371,8 @@
     "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
     "src/lib/api-schemas/phone.ts": "sha256:303491d023e83a8a89417decaaa0d1f610b9c7ff22bf6e719a7acc060942d146",
     "src/lib/api-schemas/session-care.ts": "sha256:3bebb05145b5a5629ef71eceec52867c1f000deefd5570492bd32af0e4834321",
-    "src/lib/drill-board-schema.ts": "sha256:e975b177c880006760a5276c706072da1c52547ecfebd5ed166c29246b6cbba5",
-    "src/lib/drill-board.ts": "sha256:ddd8f154cb4e646fd3843e0994add3c461b37163a7f4066de04197b4e40ffa14",
+    "src/lib/drill-board-schema.ts": "sha256:b5dd69e8704b48594e6c457b58af4b8c6fc2b66eeebca971bc80638d87d67f54",
+    "src/lib/drill-board.ts": "sha256:c93e9a9176cbb1e19b117d5c6d217130ef42762510e88832d6a8b84afe2ddeb7",
     "src/lib/drill-starters.ts": "sha256:ce18cb77d77da8b288a4ab4df034094527b83d12efa08ba5d37e949d48d8fbdf",
     "src/lib/drill-video.ts": "sha256:552821d06800eb5662d413a2b8bde3f292c30b0a9b893ad19f2dc9619a366516",
     "src/lib/event-alerts.ts": "sha256:179e96af65bdb823b38b7340b9026be5c9fe9b4210e5701d54a7260f1e6656d5",
@@ -22548,6 +23380,7 @@
     "src/lib/family-children.ts": "sha256:e87019792a17659659da2b6cdc9b8e9059d4182ba26991a5fed5612445d8fd7c",
     "src/lib/invitations.ts": "sha256:bcecfe7358703e3f00f8b9a30ac7ec5f88f4993f328157770b14f151550123fd",
     "src/lib/joining.ts": "sha256:e91b572bacb3767031580efbadf3f8c10b44597bb14726a161104b6554261097",
+    "src/lib/line-up.ts": "sha256:5e65f66694ea39301c832655d6a62df4170daf3e53850c6ab421966023af4227",
     "src/lib/match-staff.ts": "sha256:77f70d59387debe02ded779bd25cb5db73a4af498b4d51909078987e7d8d1754",
     "src/lib/media-phone.server.ts": "sha256:06c6dd562b03114c12647389803b95a4ca188dbb7877ff03539c50a4b730d805",
     "src/lib/media.ts": "sha256:3fbb018d2651e0d26a43f1cdd1d4d086e0923ded9bb61369e8cec6b9409dfe8d",
@@ -22563,6 +23396,8 @@
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
     "src/lib/squad.ts": "sha256:f458f9e206b1c767ff8eb0846d6ae71869e995aea5392d681f386a844b19872e",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/tactics-data.ts": "sha256:e85b76deae0f46536a56066acf320c83f7289bde656b5562fc6a9f6f2699622b",
+    "src/lib/tactics.ts": "sha256:566149ba35a786fd4f736aa1dbca372927f19aa3c8e030a625f2deff7e1dd504",
     "src/lib/tracker-file.ts": "sha256:df80e8d70dd8de9a3aa655dc7806bf9fde7844c888017cc835a72ade782031a5",
     "src/lib/trips.ts": "sha256:557ff6e76a3da906188c160cbf55cd469116c6d6a708a77469e421c60edc1545",
     "src/routes/api/public/academies.ts": "sha256:fdc9503b40ee40ab7de70b98e914e11d600e26f9bb7f929e0290df38511d2bcc",
@@ -22590,13 +23425,14 @@
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/family.ts": "sha256:1b356096b0f5d9439e981336f77a9be473c0ae619190e308988212985aa2f9fb",
     "src/routes/api/public/fixtures-past.ts": "sha256:742798f74e995e03a1791cd512e180b68ed0a3bcb9d5ae1ec2bdfaee07983da2",
-    "src/routes/api/public/fixtures.$id.ts": "sha256:ede30fab1027d555ec384855a95377364a74c7ef22c4857eb780fccecd6f35dc",
+    "src/routes/api/public/fixtures.$id.ts": "sha256:00ee84de0a9e42038464979f5125085601724a22275db2f0d9b6540639e73bed",
     "src/routes/api/public/fixtures.ts": "sha256:baa466848deb0fa157a98e39300c67557d63288df06f4c0631cfcf5c0e015e02",
     "src/routes/api/public/invite.ts": "sha256:078eff43d904b0b8d3c9bcbbf96775f0b5b0332943d08ad6e3bd3094f3a6ed46",
     "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",
     "src/routes/api/public/lineup-sharing.ts": "sha256:72ddef91b3bef754df51271b1ff9e1d6fd9783e00d1f6dcce4db86ca6ec15208",
     "src/routes/api/public/links.ts": "sha256:d4b7e38674e03d44ae381958db9ba8ba660bedc0b0feb3caa9e2cec8cbd31419",
     "src/routes/api/public/match-report.ts": "sha256:c5b76e3a26f0103ea4695e86bb6ba477dd54b15f38ae4f54c70697c5f4879db4",
+    "src/routes/api/public/match-tactics.ts": "sha256:c7eb00d305ffa8ebabd4e48a706c4a62a9f3846ba1d91c9ee1c05740d0768f10",
     "src/routes/api/public/match-timer.ts": "sha256:2a358eb1326e12d71558954f94ef8721846a3d761f3a0aa920417d0ceb16a0ad",
     "src/routes/api/public/match.ts": "sha256:d67eafb4f54319a7f1e3312f34563e93b3ecc734a797535ce548083e5fb1bd55",
     "src/routes/api/public/me.ts": "sha256:b0f954d2359348570c542bad7b356a1f10d11aa5d97a2e0493810e879af110ec",
@@ -22616,6 +23452,7 @@
     "src/routes/api/public/session-plan.ts": "sha256:98e15a2151f30f02be98c9695b0405c30f0b68355a0aa1e4cad229414c746872",
     "src/routes/api/public/squad.ts": "sha256:0b4bdd36772feead335bfcf40421e3f8260053941c28aede0dea44b1c2c70f9f",
     "src/routes/api/public/staff.ts": "sha256:e495eaa6c543e0b338ed72966ad527ba0f6dbc821b0bee04dcb9987132cac2da",
+    "src/routes/api/public/tactics.ts": "sha256:8f2d93c89474797addee55c0606bdee56f2aa366d6ff16268a46e9b1d53e528d",
     "src/routes/api/public/team-settings.ts": "sha256:6e68e317466bf7dbc62e64b97179bffa2d91b8335cdc58f79bf5ac024b6b497b",
     "src/routes/api/public/team-setup.ts": "sha256:03aea8e24754f7b8ffd11e81f6a461efaba837db7107e201526c3b5d6670fd53",
     "src/routes/api/public/team-split.ts": "sha256:d02e6bf8d4e25048fd252d983814aa9a5e2e01ae2254b199cc4e49aaa5b7f635",

@@ -73,3 +73,6 @@ sql -1 -f "$migrations/20270115090000_curriculum_checks_and_views.sql"
 sql -At -f "$here/curriculum.sql" | grep -v "^$"
 sql -1 -f "$migrations/20270116090000_head_sees_availability.sql"
 sql -At -f "$here/availability.sql" | grep -v "^$"
+sql -c 'ALTER TABLE events ADD COLUMN IF NOT EXISTS meeting_time time'
+sql -1 -f "$migrations/20270117090000_tactics.sql"
+sql -At -f "$here/tactics.sql" | grep -v "^$"

@@ -14,6 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { shownName } from '@/lib/playerNames';
 import { useNavigate, useSearchParams } from '@/lib/router-compat';
 import { BulkPlanActions } from './BulkPlanActions';
+import { TacticLibrary } from '@/components/tactics/TacticLibrary';
 import { DrillCreator } from './DrillCreator';
 import { DrillLibraryBrowser } from './drill-library/DrillLibraryBrowser';
 import { NewPlanDialog } from './NewPlanDialog';
@@ -69,7 +70,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * Training, the same on the desktop and the mobile site: the team's next session, what each player does next, and the
- * way to the drills. `?player=` opens one player's plans and `?view=drills` the library, so both can be linked to.
+ * way to the drills and tactics. `?player=` opens one player's plans, `?view=drills` the drill library and `?view=tactics` the
+ * tactics, so each can be linked to.
  */
 export function TrainingHome({ heading = true }: { heading?: boolean }) {
   const navigate = useNavigate();
@@ -107,6 +109,15 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
         ) : (
           <p className="text-muted-foreground">This player's training isn't shared with you.</p>
         )}
+      </div>
+    );
+  }
+  if (params.get('view') === 'tactics') {
+    return (
+      <div className="space-y-4">
+        {back}
+        <h1 className="text-[40px] uppercase leading-[46px]">Tactics</h1>
+        <TacticLibrary />
       </div>
     );
   }
@@ -206,6 +217,18 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
           <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
         </button>
       </Section>
+
+      {runsATeam ? (
+        <Section title="Tactics">
+          <button type="button" onClick={() => setParams({ view: 'tactics' })} className="flex min-h-16 w-full items-center gap-4 rounded-lg bg-card px-4 py-3 text-left transition-colors hover:bg-accent">
+            <span className="flex-1">
+              <span className="block font-semibold text-white">Tactics</span>
+              <span className="block text-sm text-muted-foreground">Our shape, the press and set pieces, ready to add to a match</span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </button>
+        </Section>
+      ) : null}
 
       <NewPlanDialog open={creating} onOpenChange={setCreating} players={players.filter((one) => one.asCoach)} onCreated={refresh} />
       <Dialog open={fromTemplate} onOpenChange={setFromTemplate}>

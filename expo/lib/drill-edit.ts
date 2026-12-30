@@ -14,6 +14,8 @@ export const GEAR: { tool: Tool; name: string }[] = [
   { tool: "ladder", name: "Ladder" },
   { tool: "coach", name: "Coach" },
 ];
+/** What can be put down: a match has no cones or poles on the pitch. */
+export const gearFor = (board: Pick<DrillBoard, "pitch">) => (board.pitch.tactic ? GEAR.filter((one) => ["ball", "area", "line", "goal"].includes(one.tool)) : GEAR);
 /** These stay picked up, so eight players take eight taps. */
 export const REPEATS: readonly Tool[] = ["team0", "team1", "team2", "cone", "mannequin", "pole"];
 
@@ -23,8 +25,8 @@ export const PITCHES = [
   { name: "Full pitch", lines: "full", w: 100, h: 64 },
 ] as const;
 
-export const nameOf = (item: BoardItem) =>
-  item.kind === "player" ? `${TEAM_NAMES[item.team]!.replace(/s$/, "")} number ${item.number}` : item.kind === "area" ? "Marked area" : item.kind === "goal" ? `${GOALS[item.size].name} goal` : item.kind[0]!.toUpperCase() + item.kind.slice(1);
+export const nameOf = (item: BoardItem, teams: readonly string[] = TEAM_NAMES) =>
+  item.kind === "player" ? `${teams[item.team]!.replace(/s$/, "")} number ${item.number}` : item.kind === "area" ? "Marked area" : item.kind === "goal" ? `${GOALS[item.size].name} goal` : item.kind[0]!.toUpperCase() + item.kind.slice(1);
 
 export const half = (n: number) => Math.round(n * 2) / 2;
 
@@ -44,7 +46,7 @@ export function addThing(board: DrillBoard, tool: Tool, at: Vec): { board: Drill
   else if (tool === "area") {
     const wide = Math.max(2, half(w * 0.4));
     const high = Math.max(2, half(h * 0.5));
-    made = { ...spot, kind: "area", x: spot.x - wide / 2, y: spot.y - high / 2, w: wide, h: high, colour: COLOURS[4], cones: true };
+    made = { ...spot, kind: "area", x: spot.x - wide / 2, y: spot.y - high / 2, w: wide, h: high, colour: COLOURS[4], cones: !board.pitch.tactic };
   } else if (tool === "goal") made = { ...spot, kind: "goal", size: board.pitch.lines === "none" ? "small" : "full", turn: at.x > w / 2 ? 180 : 0 };
   else if (tool === "ladder") made = { ...spot, kind: "ladder", turn: 0 };
   else if (tool === "line") made = downThePitch(board, spot.id, spot.x);
@@ -142,7 +144,7 @@ export function flatThingAt(board: DrillBoard, at: Vec, reach: number): string |
 export function hintFor({ board, stage, tool, paths, selected }: { board: DrillBoard; stage: number; tool: Tool | null; paths: Path[]; selected: string | null }): string {
   if (tool) return tool === "line" ? "Press and drag to draw the line. A tap draws one right across." : "Tap the pitch to put it down.";
   if (board.items.length === 0) return "Choose a player or some equipment, then tap the pitch.";
-  if (stage === 0) return board.steps.length === 0 ? "Set the drill up, then add a move." : "The set-up: where everyone starts.";
+  if (stage === 0) return board.steps.length === 0 ? (board.pitch.tactic ? "Put everyone where they start, then add a move." : "Set the drill up, then add a move.") : "The set-up: where everyone starts.";
   if (paths.length === 0) return "Drag players to where they finish. Drop the ball on a player to pass to them.";
   const path = paths.find((one) => one.item === selected);
   if (!path) return "Drag a yellow dot to curve a run or a pass.";

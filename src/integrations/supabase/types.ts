@@ -3974,6 +3974,63 @@ export type Database = {
           },
         ]
       }
+      event_tactics: {
+        Row: {
+          board: Json
+          created_at: string
+          created_by: string | null
+          event_id: string
+          game_format: string | null
+          id: string
+          jobs: Json
+          message: string
+          name: string
+          place: number
+          shape: string | null
+          shared: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          board: Json
+          created_at?: string
+          created_by?: string | null
+          event_id: string
+          game_format?: string | null
+          id?: string
+          jobs?: Json
+          message?: string
+          name: string
+          place?: number
+          shape?: string | null
+          shared?: boolean
+          updated_at?: string
+        }
+        Update: {
+          board?: Json
+          created_at?: string
+          created_by?: string | null
+          event_id?: string
+          game_format?: string | null
+          id?: string
+          jobs?: Json
+          message?: string
+          name?: string
+          place?: number
+          shape?: string | null
+          shared?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_tactics_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_teams: {
         Row: {
           created_at: string
@@ -4051,6 +4108,7 @@ export type Database = {
           scores: Json | null
           staff_notes: string | null
           start_time: string | null
+          tactics_from: string
           team_id: string
           teams: Json | null
           title: string
@@ -4093,6 +4151,7 @@ export type Database = {
           scores?: Json | null
           staff_notes?: string | null
           start_time?: string | null
+          tactics_from?: string
           team_id: string
           teams?: Json | null
           title: string
@@ -4134,6 +4193,7 @@ export type Database = {
           scores?: Json | null
           staff_notes?: string | null
           start_time?: string | null
+          tactics_from?: string
           team_id?: string
           teams?: Json | null
           title?: string
@@ -6447,6 +6507,57 @@ export type Database = {
           },
           {
             foreignKeyName: "staff_requests_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tactics: {
+        Row: {
+          board: Json
+          created_at: string
+          created_by: string | null
+          game_format: string | null
+          id: string
+          jobs: Json
+          message: string
+          name: string
+          shape: string | null
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          board: Json
+          created_at?: string
+          created_by?: string | null
+          game_format?: string | null
+          id?: string
+          jobs?: Json
+          message?: string
+          name: string
+          shape?: string | null
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          board?: Json
+          created_at?: string
+          created_by?: string | null
+          game_format?: string | null
+          id?: string
+          jobs?: Json
+          message?: string
+          name?: string
+          shape?: string | null
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tactics_team_id_fkey"
             columns: ["team_id"]
             isOneToOne: false
             referencedRelation: "teams"
@@ -9842,6 +9953,7 @@ export type Database = {
         Args: { p_comet_reference: string; p_concern: string }
         Returns: undefined
       }
+      match_plan_level: { Args: { p_event: string }; Returns: number }
       match_team_names: {
         Args: { p_events: string[] }
         Returns: {

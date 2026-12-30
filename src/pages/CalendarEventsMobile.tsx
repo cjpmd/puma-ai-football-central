@@ -30,6 +30,7 @@ import { teamsOrCallUps } from '@/lib/squad';
 import { CallUpNote } from '@/components/events/CallUpNote';
 import { useClubContext } from '@/contexts/ClubContext';
 import { useTeamContext } from '@/contexts/TeamContext';
+import { MatchTacticsLink } from '@/components/tactics/MatchTacticsLink';
 import { EnhancedTeamSelectionManager } from '@/components/events/EnhancedTeamSelectionManager';
 import { EventForm } from '@/components/events/EventForm';
 import { PostGameEditor } from '@/components/events/PostGameEditor';
@@ -1455,6 +1456,8 @@ export default function CalendarEventsMobile() {
                   </div>
                 )}
                 
+                {isMatchType(selectedEvent.event_type) ? <MatchTacticsLink eventId={selectedEvent.id} teamId={selectedEvent.team_id} /> : null}
+
                 {/* Show team times for multi-team events */}
                 <EventTeamTimesDisplay eventId={selectedEvent.id} />
                 

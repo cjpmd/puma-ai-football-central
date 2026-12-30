@@ -156,6 +156,30 @@ function coneMarks(camera: Camera, x: number, y: number, unit: number, colour: s
   ];
 }
 
+/** A ring on the grass under the shirt of whoever is looking. */
+export const mineMarks = (board: Pick<DrillBoard, "pitch">, camera: Camera, spot: Vec): Mark[] => [
+  shape(ring(camera, spot.x, spot.y, tokenSize(board) * 0.68), { fill: "#bc96f2", fillOpacity: 0.6, stroke: WHITE, strokeWidth: tokenSize(board) * 0.09, round: true }),
+];
+
+/** A name under a shirt. The names come from the line-up when it is shown, and are never part of the drawing. */
+export function nameMarks(board: Pick<DrillBoard, "pitch">, camera: Camera, spot: Vec, name: string): Mark[] {
+  const size = tokenSize(board);
+  const foot = camera.at(spot.x, spot.y);
+  const letter = { mark: "letter", x: foot.x, y: foot.y + size * (camera.tilt > 0.5 ? 0.3 : 0.68) * foot.scale, size: size * 0.46 * foot.scale, text: name } as const;
+  return [{ ...letter, fill: "#12401f", stroke: "#12401f", strokeWidth: size * 0.12, round: true }, { ...letter, fill: WHITE }];
+}
+
+/** A whole match on a small picture: a spot for each player and the ball. Shirts would be specks, and hundreds of shapes to draw. */
+export function dotMarks(board: DrillBoard, camera: Camera, spots: Spots): Mark[] {
+  const size = tokenSize(board);
+  return board.items.flatMap((item): Mark[] => {
+    const spot = spots[item.id];
+    if (!spot || (item.kind !== "player" && item.kind !== "ball")) return [];
+    const at = camera.at(spot.x, spot.y);
+    return [item.kind === "ball" ? { mark: "circle", x: at.x, y: at.y, r: size * 0.24, fill: WHITE, stroke: "#111827", strokeWidth: size * 0.1 } : { mark: "circle", x: at.x, y: at.y, r: size * 0.44, fill: board.teams[item.team] ?? WHITE, stroke: BLACK, strokeOpacity: 0.35, strokeWidth: size * 0.05 }];
+  });
+}
+
 /** One thing on the pitch, standing at `spot`. */
 export function itemMarks(board: Look, camera: Camera, item: BoardItem, spot: Vec): Mark[] {
   const size = tokenSize(board);

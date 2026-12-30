@@ -176,6 +176,12 @@ export default function EventScreen() {
         </Button>
       ) : null}
 
+      {fixture.isMatch && detail && (detail.canManage || detail.tactics > 0) ? (
+        <Button variant="tinted" className="mt-inset min-h-[52px]" onPress={() => router.push({ pathname: "/match-tactics/[id]", params: { id } })}>
+          {detail.canManage ? (detail.tactics > 0 ? `Tactics (${detail.tactics})` : "Add tactics") : "Watch the tactics"}
+        </Button>
+      ) : null}
+
       {lineup && shownPeriod && look ? (
         <>
           <Text accessibilityRole="header" className="mb-stack mt-pause font-display text-[22px] leading-[28px] text-foreground">

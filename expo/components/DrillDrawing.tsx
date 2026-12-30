@@ -6,7 +6,7 @@ import Svg, { Circle, G, Path, Polygon, Polyline, Text as Letter } from "react-n
 import DrillFilm, { type Cue } from "@/components/DrillFilm";
 import { Button } from "@/components/ui/Button";
 import { type BoardItem, canMove, type DrillBoard, pathsOf, playerCount, playingTime, type Spots, spotsAfter, spotsAt } from "@/lib/drill-board";
-import { type Camera, cameraFor, drawingOrder, itemMarks, type Look, type Mark, pathMarks, pitchMarks, WALK } from "@/lib/drill-scene";
+import { type Camera, cameraFor, dotMarks, drawingOrder, itemMarks, type Look, type Mark, mineMarks, nameMarks, ON_END, pathMarks, pitchMarks, WALK } from "@/lib/drill-scene";
 import type { View as View3D } from "@/lib/drill-3d";
 import { type DrillTalk, linesFor } from "@/lib/drill-voice";
 import { sayerFor } from "@/lib/speech";
@@ -36,7 +36,7 @@ export const Marks = memo(function Marks({ marks }: { marks: Mark[] }) {
       case "letter":
         // Middle baselines differ between iOS and Android, so the letter is set down by hand.
         return (
-          <Letter key={index} x={mark.x} y={mark.y + mark.size * 0.36} fontSize={mark.size} fontWeight="700" textAnchor="middle" fill={mark.fill ?? "#ffffff"}>
+          <Letter key={index} x={mark.x} y={mark.y + mark.size * 0.36} fontSize={mark.size} fontWeight="700" textAnchor="middle" {...paint} fill={mark.fill ?? "#ffffff"}>
             {mark.text}
           </Letter>
         );
@@ -83,6 +83,34 @@ function Things({ board, camera, drawn, spots }: { board: DrillBoard; camera: Ca
     </>
   );
 }
+
+/** A name is drawn once in the middle, like its shirt, and slid along with it. */
+const Name = memo(function Name({ board, camera, drawn, x, y, name }: { board: DrillBoard; camera: Camera; drawn: Camera; x: number; y: number; name: string }) {
+  const { w, h } = board.pitch;
+  const marks = useMemo(() => nameMarks(board, drawn, { x: w / 2, y: h / 2 }, name), [board, drawn, w, h, name]);
+  const from = drawn.at(w / 2, h / 2);
+  const to = camera.at(x, y);
+  return (
+    <G transform={`translate(${to.x.toFixed(2)},${to.y.toFixed(2)}) scale(${(to.scale / from.scale).toFixed(4)}) translate(${(-from.x).toFixed(2)},${(-from.y).toFixed(2)})`}>
+      <Marks marks={marks} />
+    </G>
+  );
+});
+
+/** A small picture of a match tactic, two moves in, where its shape shows. A shirt each would be specks, and slow to draw in a list. */
+export const TacticStill = memo(function TacticStill({ board, width = 108 }: { board: DrillBoard; width?: number }) {
+  const { box, marks } = useMemo(() => {
+    const camera = cameraFor(board, 0);
+    return { box: camera.box, marks: [...pitchMarks(board, camera), ...dotMarks(board, camera, spotsAfter(board, Math.min(2, board.steps.length)))] };
+  }, [board]);
+  return (
+    <View className="overflow-hidden rounded-control" style={{ width, height: (width * box.h) / box.w }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width="100%" height="100%" viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} pointerEvents="none">
+        <Marks marks={marks} />
+      </Svg>
+    </View>
+  );
+});
 
 function useDrawing(board: DrillBoard, leaning = false, spin = 0) {
   const drawn = useMemo(() => cameraFor(board, leaning ? 1 : 0), [board, leaning]);
@@ -139,8 +167,10 @@ function Sign({ label, on, onPress, children }: { label: string; on: boolean; on
 /**
  * A drill to watch: play it, go to any move, slow it down, or have it read out. In 3D the camera walks round while it plays, and
  * a finger can turn it. `autoPlay` starts it straight away, unless the phone is set to reduce motion; `talk` is what is read out besides the moves.
+ * A match tactic (`tactic`) starts flat and on end, so all twenty-two can be seen, with the names and own shirts it is given.
  */
-export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoard; autoPlay?: boolean; talk?: DrillTalk }) {
+export function DrillPlayer({ board, autoPlay = false, talk, tactic }: { board: DrillBoard; autoPlay?: boolean; talk?: DrillTalk; tactic?: { names: Record<string, string>; mine: readonly string[] } | undefined }) {
+  const end = tactic ? ON_END : 0;
   const c = useThemeColors();
   const length = playingTime(board);
   const starts = useMemo(() => board.steps.map((_, index) => board.steps.slice(0, index).reduce((sum, one) => sum + one.seconds, 0)), [board]);
@@ -192,7 +222,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
 
   /* ---------- the camera ---------- */
 
-  const [leaning, setLeaning] = useState(autoPlay);
+  const [leaning, setLeaning] = useState(autoPlay && !tactic);
   const [view, setView] = useState<View3D>("follow");
   // The 3D picture takes a moment to start, and some phones can't draw it: the plain drawing is there until it can, or for good.
   const [film, setFilm] = useState<"coming" | "on" | "never">("coming");
@@ -232,13 +262,14 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
   // Nothing to work out for the plain drawing while the 3D one is showing.
   const ready = useCallback(async () => setFilm("on"), []);
   const fails = useCallback(async () => setFilm("never"), []);
-  const { camera, drawn, viewBox, pitch } = useDrawing(board, leaning, filmed ? 0 : spin);
+  const { camera, drawn, viewBox, pitch } = useDrawing(board, leaning, filmed ? 0 : spin + end);
   // The picture keeps its shape in 3D, so the buttons don't move under a finger.
   const shape = useMemo(() => {
-    const { w, h } = cameraFor(board, 0).box;
+    const { w, h } = cameraFor(board, 0, end).box;
+    if (end) return w / h;
     // Never long and low: everyone would be tiny.
     return Math.min(0.95, Math.max(0.8, w / h));
-  }, [board]);
+  }, [board, end]);
 
   /* ---------- the voice ---------- */
 
@@ -287,7 +318,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
       setPlaying(!still);
       return;
     }
-    if (!leaning && !still) lean(true);
+    if (!leaning && !still && !tactic) lean(true);
     start();
   };
   // Not while another screen covers this one.
@@ -328,7 +359,7 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
       <View
         accessible
         accessibilityRole="image"
-        accessibilityLabel={`Drill with ${playerCount(board)} players and ${board.steps.length} moves`}
+        accessibilityLabel={`${tactic ? "Tactic" : "Drill"} with ${playerCount(board)} players and ${board.steps.length} moves`}
         style={{ aspectRatio: shape, backgroundColor: leaning ? "#14281b" : "#2a7340" }}
         onLayout={(event) => setWide(event.nativeEvent.layout.width || 320)}
         {...turning.panHandlers}
@@ -336,8 +367,10 @@ export function DrillPlayer({ board, autoPlay = false, talk }: { board: DrillBoa
         {filmed ? null : (
           <Svg width="100%" height="100%" viewBox={viewBox} pointerEvents="none">
             <Marks marks={pitch} />
+            {(tactic?.mine ?? []).map((id) => (spots[id] ? <Marks key={id} marks={mineMarks(board, camera, spots[id])} /> : null))}
             <Marks marks={paths} />
             <Things board={board} camera={camera} drawn={drawn} spots={spots} />
+            {Object.entries(tactic?.names ?? {}).map(([id, name]) => (spots[id] ? <Name key={id} board={board} camera={camera} drawn={drawn} x={spots[id].x} y={spots[id].y} name={name} /> : null))}
           </Svg>
         )}
         {leaning && film !== "never" ? (

@@ -24,6 +24,7 @@ import { Route as FamilyTeamsRouteImport } from './routes/family-teams'
 import { Route as FitnessTestingRouteImport } from './routes/fitness-testing'
 import { Route as IndividualTrainingRouteImport } from './routes/individual-training'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MatchTacticsRouteImport } from './routes/match-tactics'
 import { Route as MyTeamRouteImport } from './routes/my-team'
 import { Route as PlayerRouteImport } from './routes/player'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -31,6 +32,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as SubscriptionsRouteImport } from './routes/subscriptions'
+import { Route as TacticRouteImport } from './routes/tactic'
 import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as UsersRouteImport } from './routes/users'
@@ -101,6 +103,7 @@ import { Route as ApiPublicLineupSharingRouteImport } from './routes/api/public/
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMatchRouteImport } from './routes/api/public/match'
 import { Route as ApiPublicMatchReportRouteImport } from './routes/api/public/match-report'
+import { Route as ApiPublicMatchTacticsRouteImport } from './routes/api/public/match-tactics'
 import { Route as ApiPublicMatchTimerRouteImport } from './routes/api/public/match-timer'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
@@ -118,6 +121,7 @@ import { Route as ApiPublicSessionCareRouteImport } from './routes/api/public/se
 import { Route as ApiPublicSessionPlanRouteImport } from './routes/api/public/session-plan'
 import { Route as ApiPublicSquadRouteImport } from './routes/api/public/squad'
 import { Route as ApiPublicStaffRouteImport } from './routes/api/public/staff'
+import { Route as ApiPublicTacticsRouteImport } from './routes/api/public/tactics'
 import { Route as ApiPublicTeamSettingsRouteImport } from './routes/api/public/team-settings'
 import { Route as ApiPublicTeamSetupRouteImport } from './routes/api/public/team-setup'
 import { Route as ApiPublicTeamSplitRouteImport } from './routes/api/public/team-split'
@@ -213,6 +217,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MatchTacticsRoute = MatchTacticsRouteImport.update({
+  id: '/match-tactics',
+  path: '/match-tactics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyTeamRoute = MyTeamRouteImport.update({
   id: '/my-team',
   path: '/my-team',
@@ -246,6 +255,11 @@ const StaffRoute = StaffRouteImport.update({
 const SubscriptionsRoute = SubscriptionsRouteImport.update({
   id: '/subscriptions',
   path: '/subscriptions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TacticRoute = TacticRouteImport.update({
+  id: '/tactic',
+  path: '/tactic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TeamsRoute = TeamsRouteImport.update({
@@ -600,6 +614,11 @@ const ApiPublicMatchReportRoute = ApiPublicMatchReportRouteImport.update({
   path: '/api/public/match-report',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMatchTacticsRoute = ApiPublicMatchTacticsRouteImport.update({
+  id: '/api/public/match-tactics',
+  path: '/api/public/match-tactics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMatchTimerRoute = ApiPublicMatchTimerRouteImport.update({
   id: '/api/public/match-timer',
   path: '/api/public/match-timer',
@@ -685,6 +704,11 @@ const ApiPublicSquadRoute = ApiPublicSquadRouteImport.update({
 const ApiPublicStaffRoute = ApiPublicStaffRouteImport.update({
   id: '/api/public/staff',
   path: '/api/public/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTacticsRoute = ApiPublicTacticsRouteImport.update({
+  id: '/api/public/tactics',
+  path: '/api/public/tactics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTeamSettingsRoute = ApiPublicTeamSettingsRouteImport.update({
@@ -796,6 +820,7 @@ export interface FileRoutesByFullPath {
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
+  '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
   '/privacy': typeof PrivacyRoute
@@ -803,6 +828,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/staff': typeof StaffRoute
   '/subscriptions': typeof SubscriptionsRoute
+  '/tactic': typeof TacticRoute
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
@@ -872,6 +898,7 @@ export interface FileRoutesByFullPath {
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
+  '/api/public/match-tactics': typeof ApiPublicMatchTacticsRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/media': typeof ApiPublicMediaRoute
@@ -889,6 +916,7 @@ export interface FileRoutesByFullPath {
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/tactics': typeof ApiPublicTacticsRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
   '/api/public/team-split': typeof ApiPublicTeamSplitRoute
@@ -925,6 +953,7 @@ export interface FileRoutesByTo {
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
+  '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
   '/privacy': typeof PrivacyRoute
@@ -932,6 +961,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/staff': typeof StaffRoute
   '/subscriptions': typeof SubscriptionsRoute
+  '/tactic': typeof TacticRoute
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
@@ -1001,6 +1031,7 @@ export interface FileRoutesByTo {
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
+  '/api/public/match-tactics': typeof ApiPublicMatchTacticsRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/media': typeof ApiPublicMediaRoute
@@ -1018,6 +1049,7 @@ export interface FileRoutesByTo {
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/tactics': typeof ApiPublicTacticsRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
   '/api/public/team-split': typeof ApiPublicTeamSplitRoute
@@ -1055,6 +1087,7 @@ export interface FileRoutesById {
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
   '/login': typeof LoginRoute
+  '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
   '/privacy': typeof PrivacyRoute
@@ -1062,6 +1095,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/staff': typeof StaffRoute
   '/subscriptions': typeof SubscriptionsRoute
+  '/tactic': typeof TacticRoute
   '/teams': typeof TeamsRoute
   '/training': typeof TrainingRoute
   '/users': typeof UsersRoute
@@ -1131,6 +1165,7 @@ export interface FileRoutesById {
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/match': typeof ApiPublicMatchRoute
   '/api/public/match-report': typeof ApiPublicMatchReportRoute
+  '/api/public/match-tactics': typeof ApiPublicMatchTacticsRoute
   '/api/public/match-timer': typeof ApiPublicMatchTimerRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/media': typeof ApiPublicMediaRoute
@@ -1148,6 +1183,7 @@ export interface FileRoutesById {
   '/api/public/session-plan': typeof ApiPublicSessionPlanRoute
   '/api/public/squad': typeof ApiPublicSquadRoute
   '/api/public/staff': typeof ApiPublicStaffRoute
+  '/api/public/tactics': typeof ApiPublicTacticsRoute
   '/api/public/team-settings': typeof ApiPublicTeamSettingsRoute
   '/api/public/team-setup': typeof ApiPublicTeamSetupRoute
   '/api/public/team-split': typeof ApiPublicTeamSplitRoute
@@ -1186,6 +1222,7 @@ export interface FileRouteTypes {
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
+    | '/match-tactics'
     | '/my-team'
     | '/player'
     | '/privacy'
@@ -1193,6 +1230,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/staff'
     | '/subscriptions'
+    | '/tactic'
     | '/teams'
     | '/training'
     | '/users'
@@ -1262,6 +1300,7 @@ export interface FileRouteTypes {
     | '/api/public/links'
     | '/api/public/match'
     | '/api/public/match-report'
+    | '/api/public/match-tactics'
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/media'
@@ -1279,6 +1318,7 @@ export interface FileRouteTypes {
     | '/api/public/session-plan'
     | '/api/public/squad'
     | '/api/public/staff'
+    | '/api/public/tactics'
     | '/api/public/team-settings'
     | '/api/public/team-setup'
     | '/api/public/team-split'
@@ -1315,6 +1355,7 @@ export interface FileRouteTypes {
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
+    | '/match-tactics'
     | '/my-team'
     | '/player'
     | '/privacy'
@@ -1322,6 +1363,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/staff'
     | '/subscriptions'
+    | '/tactic'
     | '/teams'
     | '/training'
     | '/users'
@@ -1391,6 +1433,7 @@ export interface FileRouteTypes {
     | '/api/public/links'
     | '/api/public/match'
     | '/api/public/match-report'
+    | '/api/public/match-tactics'
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/media'
@@ -1408,6 +1451,7 @@ export interface FileRouteTypes {
     | '/api/public/session-plan'
     | '/api/public/squad'
     | '/api/public/staff'
+    | '/api/public/tactics'
     | '/api/public/team-settings'
     | '/api/public/team-setup'
     | '/api/public/team-split'
@@ -1444,6 +1488,7 @@ export interface FileRouteTypes {
     | '/fitness-testing'
     | '/individual-training'
     | '/login'
+    | '/match-tactics'
     | '/my-team'
     | '/player'
     | '/privacy'
@@ -1451,6 +1496,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/staff'
     | '/subscriptions'
+    | '/tactic'
     | '/teams'
     | '/training'
     | '/users'
@@ -1520,6 +1566,7 @@ export interface FileRouteTypes {
     | '/api/public/links'
     | '/api/public/match'
     | '/api/public/match-report'
+    | '/api/public/match-tactics'
     | '/api/public/match-timer'
     | '/api/public/me'
     | '/api/public/media'
@@ -1537,6 +1584,7 @@ export interface FileRouteTypes {
     | '/api/public/session-plan'
     | '/api/public/squad'
     | '/api/public/staff'
+    | '/api/public/tactics'
     | '/api/public/team-settings'
     | '/api/public/team-setup'
     | '/api/public/team-split'
@@ -1574,6 +1622,7 @@ export interface RootRouteChildren {
   FitnessTestingRoute: typeof FitnessTestingRoute
   IndividualTrainingRoute: typeof IndividualTrainingRoute
   LoginRoute: typeof LoginRoute
+  MatchTacticsRoute: typeof MatchTacticsRoute
   MyTeamRoute: typeof MyTeamRoute
   PlayerRoute: typeof PlayerRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1581,6 +1630,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   StaffRoute: typeof StaffRoute
   SubscriptionsRoute: typeof SubscriptionsRoute
+  TacticRoute: typeof TacticRoute
   TeamsRoute: typeof TeamsRoute
   TrainingRoute: typeof TrainingRoute
   UsersRoute: typeof UsersRoute
@@ -1650,6 +1700,7 @@ export interface RootRouteChildren {
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMatchRoute: typeof ApiPublicMatchRoute
   ApiPublicMatchReportRoute: typeof ApiPublicMatchReportRoute
+  ApiPublicMatchTacticsRoute: typeof ApiPublicMatchTacticsRoute
   ApiPublicMatchTimerRoute: typeof ApiPublicMatchTimerRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicMediaRoute: typeof ApiPublicMediaRoute
@@ -1667,6 +1718,7 @@ export interface RootRouteChildren {
   ApiPublicSessionPlanRoute: typeof ApiPublicSessionPlanRoute
   ApiPublicSquadRoute: typeof ApiPublicSquadRoute
   ApiPublicStaffRoute: typeof ApiPublicStaffRoute
+  ApiPublicTacticsRoute: typeof ApiPublicTacticsRoute
   ApiPublicTeamSettingsRoute: typeof ApiPublicTeamSettingsRoute
   ApiPublicTeamSetupRoute: typeof ApiPublicTeamSetupRoute
   ApiPublicTeamSplitRoute: typeof ApiPublicTeamSplitRoute
@@ -1792,6 +1844,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/match-tactics': {
+      id: '/match-tactics'
+      path: '/match-tactics'
+      fullPath: '/match-tactics'
+      preLoaderRoute: typeof MatchTacticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my-team': {
       id: '/my-team'
       path: '/my-team'
@@ -1839,6 +1898,13 @@ declare module '@tanstack/react-router' {
       path: '/subscriptions'
       fullPath: '/subscriptions'
       preLoaderRoute: typeof SubscriptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tactic': {
+      id: '/tactic'
+      path: '/tactic'
+      fullPath: '/tactic'
+      preLoaderRoute: typeof TacticRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/teams': {
@@ -2331,6 +2397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMatchReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/match-tactics': {
+      id: '/api/public/match-tactics'
+      path: '/api/public/match-tactics'
+      fullPath: '/api/public/match-tactics'
+      preLoaderRoute: typeof ApiPublicMatchTacticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/match-timer': {
       id: '/api/public/match-timer'
       path: '/api/public/match-timer'
@@ -2448,6 +2521,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/staff'
       fullPath: '/api/public/staff'
       preLoaderRoute: typeof ApiPublicStaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tactics': {
+      id: '/api/public/tactics'
+      path: '/api/public/tactics'
+      fullPath: '/api/public/tactics'
+      preLoaderRoute: typeof ApiPublicTacticsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/team-settings': {
@@ -2629,6 +2709,7 @@ const rootRouteChildren: RootRouteChildren = {
   FitnessTestingRoute: FitnessTestingRoute,
   IndividualTrainingRoute: IndividualTrainingRoute,
   LoginRoute: LoginRoute,
+  MatchTacticsRoute: MatchTacticsRoute,
   MyTeamRoute: MyTeamRoute,
   PlayerRoute: PlayerRoute,
   PrivacyRoute: PrivacyRoute,
@@ -2636,6 +2717,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   StaffRoute: StaffRoute,
   SubscriptionsRoute: SubscriptionsRoute,
+  TacticRoute: TacticRoute,
   TeamsRoute: TeamsRoute,
   TrainingRoute: TrainingRoute,
   UsersRoute: UsersRoute,
@@ -2705,6 +2787,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMatchRoute: ApiPublicMatchRoute,
   ApiPublicMatchReportRoute: ApiPublicMatchReportRoute,
+  ApiPublicMatchTacticsRoute: ApiPublicMatchTacticsRoute,
   ApiPublicMatchTimerRoute: ApiPublicMatchTimerRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicMediaRoute: ApiPublicMediaRoute,
@@ -2722,6 +2805,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSessionPlanRoute: ApiPublicSessionPlanRoute,
   ApiPublicSquadRoute: ApiPublicSquadRoute,
   ApiPublicStaffRoute: ApiPublicStaffRoute,
+  ApiPublicTacticsRoute: ApiPublicTacticsRoute,
   ApiPublicTeamSettingsRoute: ApiPublicTeamSettingsRoute,
   ApiPublicTeamSetupRoute: ApiPublicTeamSetupRoute,
   ApiPublicTeamSplitRoute: ApiPublicTeamSplitRoute,
