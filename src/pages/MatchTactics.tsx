@@ -21,9 +21,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { pickedName } from '@/lib/playerNames';
 import { useNavigate, useSearchParams } from '@/lib/router-compat';
-import { changeInMatch, FROM, type From, loadMatchPlan, type MatchPlan, type MatchTactic, orderInMatch, PLENTY, setFrom, takeFromMatch } from '@/lib/tactics-data';
+import { type TacticKit, wear } from '@/lib/tactics';
+import { changeInMatch, FROM, type From, loadMatchPlan, type MatchPlan, type MatchTactic, orderInMatch, PLENTY, redrawInMatch, setFrom, takeFromMatch, toRedraw } from '@/lib/tactics-data';
 
-function Item({ tactic, first, onAct, onUp, onWatch, onChange }: { tactic: MatchTactic; first: boolean; onAct: (work: () => Promise<void>) => Promise<boolean>; onUp: () => void; onWatch: () => void; onChange: () => void }) {
+function Item({ tactic, kit, first, onAct, onUp, onWatch, onChange }: { tactic: MatchTactic; kit: TacticKit; first: boolean; onAct: (work: () => Promise<void>) => Promise<boolean>; onUp: () => void; onWatch: () => void; onChange: () => void }) {
   const [message, setMessage] = useState(tactic.message);
   useEffect(() => setMessage(tactic.message), [tactic.message]);
   const save = () => {
@@ -31,7 +32,7 @@ function Item({ tactic, first, onAct, onUp, onWatch, onChange }: { tactic: Match
   };
   return (
     <li className="grid gap-4 rounded-lg bg-card p-3 sm:grid-cols-[180px_minmax(0,1fr)]">
-      <TacticStill board={tactic.board} className="rounded-md" />
+      <TacticStill board={wear(tactic.board, kit)} className="rounded-md" />
       <div className="min-w-0 space-y-3">
         <h3 className="text-[17px] font-semibold leading-[22px]">{tactic.name}</h3>
         <label className="block space-y-1 text-[13px] text-muted-foreground">
@@ -82,7 +83,10 @@ function Staff({ plan }: { plan: MatchPlan }) {
     ids.splice(index - 1, 0, ...ids.splice(index, 1));
     void act(() => orderInMatch(supabase, ids));
   };
-  const named = tactics.filter((one) => one.shape && one.shape === lineup?.shape).length;
+  const shape = lineup?.shape.replace(/^1-/, '');
+  const wrong = toRedraw(plan);
+  // Drawings the coaches have changed are theirs, so they are pointed out and never redrawn for them.
+  const own = lineup ? tactics.filter((one) => !one.redraws && one.shape !== lineup.shape) : [];
   if (asPlayer) {
     return (
       <div className="space-y-5">
@@ -107,8 +111,14 @@ function Staff({ plan }: { plan: MatchPlan }) {
             {shared.length > PLENTY ? ` ${PLENTY} is usually plenty for players to remember.` : ''}
             {shared.length ? ' The formation shows in a shared tactic, even when the line-up is hidden.' : ''}
           </p>
+          {wrong.length ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-primary/15 p-4">
+              <p className="min-w-0 flex-1 basis-64 text-[15px]">Your line-up plays {shape}. {wrong.length === 1 ? `${wrong[0]!.name} is` : `${wrong.length} of these are`} drawn in another shape, so players' names can't go on.</p>
+              <Button className="h-11" onClick={() => void act(() => redrawInMatch(supabase, plan))}>Redraw in {shape}</Button>
+            </div>
+          ) : null}
           <ul className="space-y-3">
-            {tactics.map((tactic, index) => <Item key={tactic.id} tactic={tactic} first={index === 0} onAct={act} onUp={() => up(index)} onWatch={() => setWatching(tactic)} onChange={() => navigate(`/tactic?match=${tactic.id}`)} />)}
+            {tactics.map((tactic, index) => <Item key={tactic.id} tactic={tactic} kit={plan.kit} first={index === 0} onAct={act} onUp={() => up(index)} onWatch={() => setWatching(tactic)} onChange={() => navigate(`/tactic?match=${tactic.id}`)} />)}
           </ul>
           <label htmlFor="tactics-from" className="block max-w-sm space-y-1 text-[13px] text-muted-foreground">
             <span className="block">When players and parents see shared tactics</span>
@@ -116,7 +126,7 @@ function Staff({ plan }: { plan: MatchPlan }) {
               {FROM.map((one) => <option key={one.value} value={one.value}>{one.label}</option>)}
             </select>
           </label>
-          {lineup && named < tactics.length ? <p className="text-[15px] text-muted-foreground">Names go on the shirts when a tactic uses the same formation as the line-up, {lineup.shape.replace(/^1-/, '')}. {named ? `${named} of ${tactics.length} do.` : "None of these do."}</p> : null}
+          {own.length ? <p className="text-[15px] text-muted-foreground">{own.map((one) => one.name).join(', ')}: you drew {own.length === 1 ? 'this' : 'these'} in another shape than your line-up's {shape}, so names stay off. Press Change it to move players, or add a ready-made one.</p> : null}
         </>
       )}
       <Dialog open={adding} onOpenChange={setAdding}>
@@ -125,7 +135,7 @@ function Staff({ plan }: { plan: MatchPlan }) {
             <DialogTitle>Add a tactic</DialogTitle>
             <DialogDescription>Pick the shapes, then open one to watch it.</DialogDescription>
           </DialogHeader>
-          <TacticLibrary match={{ eventId: event.id, teamId: event.teamId, format: plan.format, shape: lineup?.shape ?? tactics[0]?.shape ?? null }} onAdded={() => setAdding(false)} />
+          <TacticLibrary match={{ eventId: event.id, teamId: event.teamId, format: plan.format, shape: lineup?.shape ?? tactics[0]?.shape ?? null, kit: plan.kit }} onAdded={() => setAdding(false)} />
         </DialogContent>
       </Dialog>
       <Dialog open={!!watching} onOpenChange={(on) => !on && setWatching(null)}>

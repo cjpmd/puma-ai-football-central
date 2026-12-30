@@ -93,8 +93,8 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
   const [time, setTime] = useState(0);
 
   const board = draft ?? saved;
-  const { pitch, teams } = board;
-  const look = useMemo<Look>(() => ({ pitch, teams }), [pitch, teams]);
+  const { pitch, teams, kits } = board;
+  const look = useMemo<Look>(() => ({ pitch, teams, kits }), [pitch, teams, kits]);
   const stage = Math.min(chosenStage, board.steps.length);
   const length = playingTime(board);
   const turned = room.h > 0 && Math.min(room.w / pitch.h, room.h / pitch.w) > Math.min(room.w / pitch.w, room.h / pitch.h) * 1.05;
@@ -518,7 +518,8 @@ export function DrillEditor({ board: saved, onChange }: DrillEditorProps) {
                   <Chip on={pitch.grid} onPress={() => onChange({ ...saved, pitch: { ...pitch, grid: !pitch.grid } })}>
                     5 m grid
                   </Chip>
-                  {teamNames(board).map((name, team) => (
+                  {pitch.tactic ? <Text className="text-[15px] leading-[20px] text-muted-foreground">Your team wears its own kit.</Text> : null}
+                  {teamNames(board).map((name, team) => pitch.tactic && team % 2 === 0 ? null : (
                     <View key={name}>
                       <Sub>{name}</Sub>
                       <Swatches label={name} value={teams[team]!} onChange={(colour) => onChange({ ...saved, teams: teams.map((one, index) => (index === team ? colour : one)) })} />

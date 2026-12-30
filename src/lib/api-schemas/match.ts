@@ -1,7 +1,18 @@
 // Game Day and the match report, as the phone app sends and receives them. Installed builds depend on these shapes: add fields, never rename or remove.
 import { z } from "zod/v4";
 
-const MatchPlayer = z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), position: z.string() });
+import { LineupLook } from "./phone";
+
+const MatchPlayer = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  squadNumber: z.number(),
+  position: z.string(),
+  // Percentages of the pitch, 0,0 top left, the team's own goal at the bottom; the middle for someone on the bench.
+  x: z.number().default(50),
+  y: z.number().default(50),
+  goalkeeper: z.boolean().default(false),
+});
 
 export const Match = z.object({
   eventId: z.uuid(),
@@ -9,6 +20,8 @@ export const Match = z.object({
   date: z.string(),
   timer: z.object({ startedAt: z.string().nullable(), pausedElapsedSeconds: z.number(), running: z.boolean() }),
   serverTime: z.string(),
+  // The shirts and the name on the boards the pitch is drawn with.
+  look: LineupLook,
   teams: z.array(
     z.object({
       number: z.number(),
@@ -22,6 +35,7 @@ export const Match = z.object({
           number: z.number(),
           formation: z.string().nullable(),
           minutes: z.number().nullable(),
+          captainId: z.string().nullable().default(null),
           starters: z.array(MatchPlayer),
           substitutes: z.array(MatchPlayer),
         }),

@@ -15,10 +15,12 @@ interface PeriodBarProps {
   onChange: (index: number) => void;
   /** Leave out where periods can only be looked at. */
   onAdd?: (() => void) | undefined;
+  /** Takes out the chosen period. Greyed out on the first, which a team always keeps. */
+  onRemove?: (() => void) | undefined;
 }
 
 /** The match from start to finish on one line: each period as wide as it is long. It slides sideways once there are too many to fit. */
-export function PeriodBar({ periods, index, onChange, onAdd }: PeriodBarProps) {
+export function PeriodBar({ periods, index, onChange, onAdd, onRemove }: PeriodBarProps) {
   const c = useThemeColors();
   const strip = useRef<ScrollViewInstance>(null);
   const places = useRef<number[]>([]);
@@ -70,10 +72,31 @@ export function PeriodBar({ periods, index, onChange, onAdd }: PeriodBarProps) {
           );
         })}
       </ScrollView>
-      {onAdd ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Add period" onPress={onAdd} className="h-[48px] w-[48px] items-center justify-center rounded-control bg-secondary active:bg-primary/15">
-          <SymbolView {...symbolProps("plus")} size={20} tintColor={c.primary} />
-        </Pressable>
+      {onAdd || onRemove ? (
+        // Always both, so that nothing moves as periods come and go.
+        <View className="flex-row overflow-hidden rounded-control bg-secondary">
+          {(
+            [
+              { symbol: "minus", label: index > 0 ? `Remove period ${periods[index]?.number}` : "Remove period", press: index > 0 ? onRemove : undefined },
+              { symbol: "plus", label: "Add period", press: onAdd },
+            ] as const
+          ).map(({ symbol, label, press }) => (
+            <Pressable
+              key={symbol}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              accessibilityState={{ disabled: !press }}
+              disabled={!press}
+              onPress={() => {
+                tick();
+                press?.();
+              }}
+              className={`h-[48px] w-[44px] items-center justify-center active:bg-primary/15 ${press ? "" : "opacity-30"}`}
+            >
+              <SymbolView {...symbolProps(symbol)} size={20} tintColor={c.primary} />
+            </Pressable>
+          ))}
+        </View>
       ) : null}
     </View>
   );

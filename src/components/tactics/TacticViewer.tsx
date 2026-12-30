@@ -12,10 +12,10 @@ export function TacticViewer({ plan, tactics }: { plan: MatchPlan; tactics: Matc
   const index = Math.min(at, tactics.length - 1);
   const tactic = tactics[index];
   if (!tactic) return null;
-  const { board, names, mine } = dress(tactic.board, tactic.shape, plan.lineup);
+  const { board, names, mine } = dress(tactic.board, tactic.shape, plan.lineup, plan.kit);
   const own = mine.map((id) => ({ name: names[id] ?? null, line: lineOf(plan.format, tactic.shape!, Number(id.slice(1))) }));
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto w-full max-w-2xl space-y-4">
       <div>
         <h2 className="font-display text-[34px] font-bold uppercase leading-9">{tactic.name}</h2>
         {tactic.message ? <p className="mt-1 text-[17px] leading-6">{tactic.message}</p> : null}

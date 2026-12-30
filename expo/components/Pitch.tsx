@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import Svg, { ClipPath, Defs, Ellipse, G, Path, Rect } from "react-native-svg";
 
 import { Shirt } from "@/components/Shirt";
 import type { GetFixtureOutput } from "@/lib/api.gen";
-import { layoutPitch, PITCH_HEIGHT, PITCH_WIDTH, type Spot } from "@/lib/pitch";
+import { layoutPitch, PITCH_HEIGHT, PITCH_WIDTH, type Spot, underName } from "@/lib/pitch";
 import type { ShirtDesign } from "@/lib/shirt";
 import { fonts, space, useThemeColors } from "@/lib/theme";
 
@@ -17,6 +17,8 @@ export const WIDEST = 480;
 const GRASS = ["#14703b", "#187a42"] as const;
 const BOARD = "#2c1a4d";
 const ON_GRASS = "#ffffff";
+/** Shirts smaller than this pitch gives them are too small to press. */
+export const NARROWEST = 300;
 /** Labels on the pitch have a set place: they grow a little with the reader's text size, not without end. */
 const MOST = 1.2;
 
@@ -83,8 +85,12 @@ export interface PitchPlayer {
   y: number;
   position: string;
   /** Null for a position nobody has been picked for. */
-  player: { name: string; number: number | null; captain: boolean } | null;
+  player: { name: string; number: number | null; captain: boolean; /** Who they have just come on for. */ replaced?: string | null; /** What they have done so far: "1 goal". */ marks?: string } | null;
 }
+
+/** A position in words. */
+export const spotLabel = ({ position, player }: PitchPlayer): string =>
+  player ? [position, player.name, player.captain ? "captain" : null, player.replaced ? `on for ${player.replaced}` : null, player.marks || null].filter(Boolean).join(", ") : `${position}, empty`;
 
 /** How far across its spot takes up, in the picture's units: the shirt or the name under it, whichever is wider. */
 export const spotWidth = (at: Spot, shirt: number) => Math.max(shirt, at.caption);
@@ -101,6 +107,13 @@ export function PitchSpot({ spot, at, shirt, scale, look, on = false }: { spot: 
           <View style={{ position: "absolute", left: -2, top: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: c.background, alignItems: "center", justifyContent: "center" }}>
             <Text allowFontScaling={false} style={{ color: ON_GRASS, fontSize: 12, lineHeight: 16, fontWeight: "700" }}>
               C
+            </Text>
+          </View>
+        ) : null}
+        {spot.player?.marks ? (
+          <View style={{ position: "absolute", right: -8, top: -4, borderRadius: 9, paddingHorizontal: 6, backgroundColor: c.background }}>
+            <Text allowFontScaling={false} style={{ color: ON_GRASS, fontSize: 12, lineHeight: 18, fontWeight: "700" }}>
+              {spot.player.marks}
             </Text>
           </View>
         ) : null}
@@ -121,7 +134,7 @@ export function PitchSpot({ spot, at, shirt, scale, look, on = false }: { spot: 
             numberOfLines={1}
             style={{ fontSize: Math.max(10, 11 * scale), lineHeight: Math.max(11, 13 * scale), fontWeight: "500", color: on ? c.primaryForeground : ON_GRASS, textAlign: "center" }}
           >
-            {spot.position}
+            {underName(spot.position, spot.player.replaced, at.caption)}
           </Text>
         ) : null}
       </View>
@@ -129,16 +142,28 @@ export function PitchSpot({ spot, at, shirt, scale, look, on = false }: { spot: 
   );
 }
 
+interface PitchBoardProps {
+  look: LineupLook;
+  players: PitchPlayer[];
+  /** The whole pitch in words, where it is only looked at. */
+  label?: string;
+  /** Each shirt becomes a button. */
+  onPress?: (index: number) => void;
+  chosen?: number | null;
+  /** The most room there is from top to bottom, so that the whole of it can be seen at once. */
+  tallest?: number;
+}
+
 /** A team on the pitch from behind its own goal, in its own shirts, the team's name on the boards at the far end. */
-function PitchBoard({ look, players, label }: { look: LineupLook; players: PitchPlayer[]; label: string }) {
+export function PitchBoard({ look, players, label, onPress, chosen = null, tallest = Infinity }: PitchBoardProps) {
   const window = useWindowDimensions();
   const [measured, setMeasured] = useState<number | null>(null);
-  const width = Math.min(measured ?? window.width, WIDEST);
+  const width = Math.min(measured ?? window.width, WIDEST, Math.max(NARROWEST, (tallest * PITCH_WIDTH) / PITCH_HEIGHT));
   const scale = width / PITCH_WIDTH;
   const { width: shirt, spots } = layoutPitch(players, look.gameFormat);
   return (
     <View
-      accessible
+      accessible={!onPress}
       accessibilityLabel={label}
       onLayout={(event) => setMeasured(event.nativeEvent.layout.width)}
       // The grass runs to the edges of the screen, past the page's margins.
@@ -150,9 +175,22 @@ function PitchBoard({ look, players, label }: { look: LineupLook; players: Pitch
         {players.map((spot, index) => {
           const at = spots[index]!;
           const wide = spotWidth(at, shirt);
-          return (
-            <View key={spot.key} style={{ position: "absolute", left: (at.x - wide / 2) * scale, top: at.top * scale, width: wide * scale, alignItems: "center" }}>
-              <PitchSpot spot={spot} at={at} shirt={shirt} scale={scale} look={look} />
+          const place = { position: "absolute", left: (at.x - wide / 2) * scale, top: at.top * scale, width: wide * scale, alignItems: "center" } as const;
+          const drawn = <PitchSpot spot={spot} at={at} shirt={shirt} scale={scale} look={look} on={chosen === index} />;
+          return onPress ? (
+            <Pressable
+              key={spot.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: chosen === index }}
+              accessibilityLabel={spotLabel(spot)}
+              onPress={() => onPress(index)}
+              style={place}
+            >
+              {drawn}
+            </Pressable>
+          ) : (
+            <View key={spot.key} style={place}>
+              {drawn}
             </View>
           );
         })}
@@ -166,13 +204,13 @@ export function Pitch({ period, look }: { period: LineupPeriod; look: LineupLook
   return (
     <PitchBoard
       look={look}
-      label={`Starting line-up: ${period.starters.map((p) => `${p.position} ${p.name}${p.captain ? ", captain" : ""}`).join("; ")}`}
+      label={`Starting line-up: ${period.starters.map((p) => `${p.position} ${p.name}${p.captain ? ", captain" : ""}${p.replaced ? `, on for ${p.replaced}` : ""}`).join("; ")}`}
       players={period.starters.map((player, index) => ({
         key: `${player.name}-${index}`,
         x: player.x,
         y: player.y,
         position: player.position,
-        player: { name: player.name, number: player.squadNumber, captain: player.captain },
+        player: { name: player.name, number: player.squadNumber, captain: player.captain, replaced: player.replaced },
       }))}
     />
   );

@@ -15,13 +15,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { headlineOf } from '@/lib/event-scores';
 import { logger } from '@/lib/logger';
 import { useNavigate } from '@/lib/router-compat';
-import { buildTactic, formatFor, GROUPS, READY, shapesFor, TACTIC_FORMATS } from '@/lib/tactics';
-import { addToMatch, loadTactics, removeTactic, type SavedTactic, type TacticDraft } from '@/lib/tactics-data';
+import { lineupKits } from '@/lib/phone-rules';
+import { buildTactic, formatFor, readyFor, shapesFor, TACTIC_FORMATS, type TacticKit, wear } from '@/lib/tactics';
+import { addToMatch, lastShape, loadTactics, removeTactic, type SavedTactic, type TacticDraft } from '@/lib/tactics-data';
 import type { DatabaseEvent } from '@/types/event';
 import { JobLines } from './JobLines';
 import { TacticStill } from './TacticStill';
 
-type Shown = TacticDraft & { key: string; ready?: string; savedId?: string };
+type Shown = TacticDraft & { key: string; savedId?: string };
 
 function Choice({ id, label, value, options, onChange }: { id: string; label: string; value: string; options: { id: string; name: string }[]; onChange: (value: string) => void }) {
   return (
@@ -60,7 +61,7 @@ function AddToMatch({ teamId, onPick }: { teamId: string; onPick: (event: Databa
  * The nine ready-made tactics in the team's own shapes, and the ones the team has made. A page of its own in Training, and
  * with `match` the list a tactic is picked from for that match.
  */
-export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; teamId: string; format: string; shape: string | null }; onAdded?: () => void }) {
+export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; teamId: string; format: string; shape: string | null; kit: TacticKit }; onAdded?: () => void }) {
   const chosen = useChosenTeam();
   const runs = useRunsTeam();
   const navigate = useNavigate();
@@ -76,9 +77,12 @@ export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; t
   const [busy, setBusy] = useState(false);
   const game = size ?? formatFor(match?.format ?? team?.gameFormat);
   const shapes = shapesFor(game);
-  const us = shapes.find((one) => one.id === ours)?.id ?? shapes[0]!.id;
+  const usual = useQuery({ queryKey: ['team-last-shape', teamId, game], enabled: !!teamId && !match, queryFn: () => lastShape(supabase, teamId, game) });
+  const us = shapes.find((one) => one.id === ours)?.id ?? shapes.find((one) => one.id === usual.data)?.id ?? shapes[0]!.id;
   const them = shapes.find((one) => one.id === theirs)?.id ?? shapes[0]!.id;
-  const ready = useMemo(() => READY.map((one): Shown & { group: number } => ({ key: one.id, ready: one.id, group: one.group, name: one.name, message: one.message, jobs: one.jobs, format: game, shape: us, board: buildTactic(one, game, us, them) })), [game, us, them]);
+  const designs = running.find((one) => one.id === teamId)?.kitDesigns;
+  const kit = useMemo(() => match?.kit ?? lineupKits(designs, 'home'), [match?.kit, designs]);
+  const ready = useMemo(() => readyFor(game).map(({ name, tactics }) => ({ name, tactics: tactics.map((one): Shown => ({ key: one.id, ready: one.id, against: them, name: one.name, message: one.message, jobs: one.jobs, format: game, shape: us, board: wear(buildTactic(one, game, us, them), kit) })) })), [game, us, them, kit]);
   const own = useQuery({ queryKey: ['tactics', teamId], enabled: !!teamId, queryFn: () => loadTactics(supabase, teamId) });
 
   if (!runs) return <LoadingSpinner size="md" />;
@@ -136,15 +140,15 @@ export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; t
       <section className="space-y-3" aria-labelledby="own-tactics">
         <h2 id="own-tactics" className="font-display text-[22px] font-bold uppercase leading-7">Your team's own</h2>
         {own.data?.length ? (
-          <div className={grid}>{own.data.map((one: SavedTactic) => card({ ...one, key: one.id, savedId: one.id }))}</div>
+          <div className={grid}>{own.data.map((one: SavedTactic) => card({ ...one, board: wear(one.board, kit), key: one.id, savedId: one.id }))}</div>
         ) : (
           <p className="text-[15px] text-muted-foreground">{own.isPending ? 'Loading…' : own.isError ? "Your tactics didn't load. Check your connection and refresh." : 'None yet. Open one below and change it, or draw your own. Only your team\'s staff can see them.'}</p>
         )}
       </section>
-      {GROUPS.map((name, group) => (
+      {ready.map(({ name, tactics }) => (
         <section key={name} className="space-y-3">
           <h2 className="font-display text-[22px] font-bold uppercase leading-7">{name}</h2>
-          <div className={grid}>{ready.filter((one) => one.group === group).map(card)}</div>
+          <div className={grid}>{tactics.map(card)}</div>
         </section>
       ))}
 

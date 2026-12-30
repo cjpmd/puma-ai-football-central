@@ -53,20 +53,20 @@ export default function TacticsScreen() {
     if (!teamId) return undefined;
     let live = true;
     setFailed(false);
-    listTactics({ teamId, ...want })
+    listTactics({ teamId, ...want, ...(event ? { eventId: event } : {}) })
       .then((next) => live && setFound(next))
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
-  }, [teamId, want]);
+  }, [teamId, want, event]);
   useFocusEffect(load);
 
-  const add = async (tactic: LibraryTactic) => {
+  const add = async (tactic: LibraryTactic, own: boolean) => {
     if (!event || !found) return;
     setBusy(true);
     try {
-      await changeMatchTactics({ eventId: event, change: { kind: "add", name: tactic.name, message: tactic.message, jobs: tactic.jobs, format: found.format, shape: tactic.shape, drawing: tactic.drawing } });
+      await changeMatchTactics({ eventId: event, change: { kind: "add", name: tactic.name, message: tactic.message, jobs: tactic.jobs, format: found.format, shape: tactic.shape, ready: own ? null : tactic.id, against: own ? null : found.theirs, drawing: tactic.drawing } });
       success();
       toast.show({ message: "Added. Only coaches can see it until you share it." });
       router.back();
@@ -100,7 +100,7 @@ export default function TacticsScreen() {
       <ScrollView key="open" className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={page}>
         <TacticView name={tactic.name} message={tactic.message} drawing={tactic.drawing} jobs={jobLines(tactic.jobs)} />
         <View className="mt-group gap-stack">
-          {event ? <Button className="min-h-[52px]" disabled={busy} onPress={() => void add(tactic)}>{busy ? "Adding…" : "Add to this match"}</Button> : null}
+          {event ? <Button className="min-h-[52px]" disabled={busy} onPress={() => void add(tactic, own)}>{busy ? "Adding…" : "Add to this match"}</Button> : null}
           {event ? null : (
             <Button variant="tinted" className="min-h-[52px]" onPress={() => { setOpen(null); router.push({ pathname: "/tactic-draw", params: { ...draw, ...(own ? { id: tactic.id } : { ready: tactic.id }) } }); }}>
               {own ? "Change it" : "Make my own version"}

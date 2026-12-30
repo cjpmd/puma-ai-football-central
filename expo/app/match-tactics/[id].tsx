@@ -124,6 +124,12 @@ export default function MatchTacticsScreen() {
         <Button className="min-h-[52px]" onPress={() => router.push({ pathname: "/tactics", params: { event: id, team: plan.teamId, format: plan.format, ...(plan.lineupShape ? { shape: plan.lineupShape } : {}) } })}>Add a tactic</Button>
         {shared.length > 0 ? <Button variant="tinted" className="min-h-[52px]" onPress={() => { setAt(0); setWatching("shared"); }}>See what players see</Button> : null}
       </View>
+      {plan.toRedraw > 0 && plan.lineupShape ? (
+        <View className="mt-inset gap-item rounded-card bg-primary/15 p-inset">
+          <Text className="text-[15px] leading-[20px] text-foreground">{`Your line-up plays ${plan.lineupShape.replace(/^1-/, "")}. ${plan.toRedraw === 1 ? "One of these is" : `${plan.toRedraw} of these are`} drawn in another shape, so players' names can't go on.`}</Text>
+          <Button onPress={() => void change({ kind: "redraw" })}>{`Redraw in ${plan.lineupShape.replace(/^1-/, "")}`}</Button>
+        </View>
+      ) : null}
       <View className="mt-group gap-item">
         {tactics.map((tactic, index) => (
           <Item key={tactic.id} tactic={tactic} first={index === 0} onChange={(what) => void change(what)} onWatch={() => { setAt(0); setWatching(tactic.id); }} onDraw={() => router.push({ pathname: "/tactic-draw", params: { team: plan.teamId, event: id, matchTactic: tactic.id } })} onUp={() => up(index)} />

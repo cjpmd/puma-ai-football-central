@@ -4,8 +4,9 @@ import { z } from "zod/v4";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { readBoard } from "@/lib/drill-board-schema";
 import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
-import { buildTactic, formatFor, GROUPS, type Jobs, READY, shapesFor, TACTIC_FORMATS } from "@/lib/tactics";
-import { changeInMatch, loadOneInMatch, loadTactics, readJobs, removeTactic, saveTactic } from "@/lib/tactics-data";
+import { lineupKits } from "@/lib/phone-rules";
+import { buildTactic, formatFor, type Jobs, readyFor, shapesFor, TACTIC_FORMATS, wear } from "@/lib/tactics";
+import { changeInMatch, lastShape, loadOneInMatch, loadTactics, readJobs, removeTactic, saveTactic } from "@/lib/tactics-data";
 
 export const TacticJobs = z.object({ gk: z.string().max(300).optional(), def: z.string().max(300).optional(), mid: z.string().max(300).optional(), fwd: z.string().max(300).optional() });
 const Tactic = z.object({
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/api/public/tactics")({
       apiGet({
         name: "listTactics",
         summary: "The ready-made tactics laid out in the shapes asked for, and the ones the team has made; the team's staff only",
-        input: z.object({ teamId: z.uuid(), format: z.string().max(20).optional(), ours: z.string().max(20).optional(), theirs: z.string().max(20).optional() }),
+        input: z.object({ teamId: z.uuid(), format: z.string().max(20).optional(), ours: z.string().max(20).optional(), theirs: z.string().max(20).optional(), eventId: z.uuid().optional() }),
         output: z.object({
           formats: z.array(z.string()),
           format: z.string(),
@@ -39,12 +40,17 @@ export const Route = createFileRoute("/api/public/tactics")({
         }),
         handler: async ({ input, supabase, userId }) => {
           requireTeamStaff(await loadCaller(supabase, userId), input.teamId);
-          const [team, own] = await Promise.all([supabase.from("teams").select("game_format").eq("id", input.teamId).maybeSingle(), loadTactics(supabase, input.teamId)]);
+          const [team, own] = await Promise.all([supabase.from("teams").select("game_format, kit_designs").eq("id", input.teamId).maybeSingle(), loadTactics(supabase, input.teamId)]);
           if (team.error) throw team.error;
           const format = formatFor(input.format ?? team.data?.game_format);
           const shapes = shapesFor(format).map(({ id, name }) => ({ id, name }));
           const known = (id: string | undefined) => shapes.find((one) => one.id === id)?.id ?? shapes[0]!.id;
-          const ours = known(input.ours);
+          const [match, usual] = await Promise.all([
+            input.eventId ? supabase.from("events").select("kit_selection").eq("id", input.eventId).maybeSingle() : null,
+            input.ours ? null : lastShape(supabase, input.teamId, format),
+          ]);
+          const kit = lineupKits(team.data?.kit_designs, match?.data?.kit_selection ?? "home");
+          const ours = known(input.ours ?? usual ?? undefined);
           const theirs = known(input.theirs);
           return {
             formats: [...TACTIC_FORMATS],
@@ -52,12 +58,12 @@ export const Route = createFileRoute("/api/public/tactics")({
             shapes,
             ours,
             theirs,
-            groups: GROUPS.map((name, group) => ({
+            groups: readyFor(format).map(({ name, tactics }) => ({
               name,
-              tactics: READY.filter((one) => one.group === group).map((one) => ({ id: one.id, name: one.name, message: one.message, jobs: one.jobs, shape: ours, drawing: JSON.stringify(buildTactic(one, format, ours, theirs)) })),
+              tactics: tactics.map((one) => ({ id: one.id, name: one.name, message: one.message, jobs: one.jobs, shape: ours, drawing: JSON.stringify(wear(buildTactic(one, format, ours, theirs), kit)) })),
             })),
-            own: own.map((one) => ({ id: one.id, name: one.name, message: one.message, jobs: one.jobs, shape: one.shape, drawing: JSON.stringify(one.board) })),
-            blank: JSON.stringify(buildTactic(null, format, ours, theirs)),
+            own: own.map((one) => ({ id: one.id, name: one.name, message: one.message, jobs: one.jobs, shape: one.shape, drawing: JSON.stringify(wear(one.board, kit)) })),
+            blank: JSON.stringify(wear(buildTactic(null, format, ours, theirs), kit)),
           };
         },
       }),

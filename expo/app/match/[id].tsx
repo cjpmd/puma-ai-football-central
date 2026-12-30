@@ -1,17 +1,20 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PeriodBar } from "@/components/PeriodBar";
+import { PitchBoard } from "@/components/Pitch";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
+import { Shirt } from "@/components/Shirt";
 import { Button } from "@/components/ui/Button";
-import { useToast } from "@/components/ui/Toast";
+import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { ApiError, getMatch, recordMatchEvent, removeMatchEvent, setMatchTimer } from "@/lib/api.gen";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
-import { clockSeconds, clockText, eventWord, type Match, type MatchEvent, type MatchPlayer, sidesAfterSubstitutions } from "@/lib/match";
-import { space } from "@/lib/theme";
+import { cameOnFor, changesBetween, clockSeconds, clockText, endsOf, eventWord, type Match, type MatchEvent, type MatchPlayer, periodAt, sidesAfterSubstitutions } from "@/lib/match";
+import { hairline, space } from "@/lib/theme";
 
 const ACTIONS = [
   { type: "goal", label: "Goal" },
@@ -33,6 +36,10 @@ function Chip({ label, on, onPress, role = "button" }: { label: string; on?: boo
   );
 }
 
+/** The bar with the way back, and the periods at the foot with a line above them: what the pitch has to fit between. */
+const BAR = 52;
+const DOCK = 100;
+
 /** Game Day: the shared clock and what each player does, recorded as it happens by everyone on the touchline. */
 export default function GameDayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,7 +49,11 @@ export default function GameDayScreen() {
   const [match, setMatch] = useState<Match | null>(null);
   const [failed, setFailed] = useState<"error" | "unavailable" | "staff" | null>(null);
   const [teamIndex, setTeamIndex] = useState(0);
-  const [periodIndex, setPeriodIndex] = useState(0);
+  // Null follows the clock from one period to the next; a period someone chose stays until they go back to the clock's.
+  const [picked, setPicked] = useState<number | null>(null);
+  const window = useWindowDimensions();
+  const [dock, setDock] = useState(0);
+  useToastClearance(dock - insets.bottom);
   const [open, setOpen] = useState<string | null>(null);
   const [swapping, setSwapping] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -115,9 +126,12 @@ export default function GameDayScreen() {
   }
 
   const team = match.teams[Math.min(teamIndex, match.teams.length - 1)];
-  const period = team?.periods[Math.min(periodIndex, (team?.periods.length ?? 1) - 1)];
   const seconds = clockSeconds(match.timer, now + skew.current);
   const minute = Math.floor(seconds / 60);
+  const periods = team?.periods ?? [];
+  const live = periodAt(periods, minute);
+  const periodIndex = Math.min(picked ?? live, Math.max(0, periods.length - 1));
+  const period = periods[periodIndex];
   const sides = period ? sidesAfterSubstitutions(period, match.events) : { pitch: [], bench: [] };
   const inTeam = new Set((team?.periods ?? []).flatMap((p) => [...p.starters, ...p.substitutes].map((player) => player.id)));
   const timeline = [...match.events].filter((event) => inTeam.size === 0 || inTeam.has(event.playerId)).reverse();
@@ -174,105 +188,61 @@ export default function GameDayScreen() {
     });
   };
 
-  const playerRow = (player: MatchPlayer, onPitch: boolean) => {
-    const expanded = open === player.id;
-    const marks = tally(player.id);
-    return (
-      <View key={player.id}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
-          accessibilityLabel={`${player.name}, number ${player.squadNumber}${player.position ? `, ${player.position}` : ""}${marks ? `, ${marks}` : ""}`}
-          onPress={() => {
-            setOpen(expanded ? null : player.id);
-            setSwapping(false);
-          }}
-          className="min-h-[52px] flex-row items-center gap-inset px-margin active:bg-secondary"
-        >
-          <Text className="w-[36px] text-right font-display text-[24px] leading-[28px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-            {player.squadNumber}
-          </Text>
-          <View className="flex-1">
-            <Text className="text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
-              {player.name}
-            </Text>
-            {player.position ? <Text className="text-[13px] leading-[16px] text-muted-foreground">{player.position}</Text> : null}
-          </View>
-          {marks ? <Text className="font-display-semi text-[15px] leading-[20px] text-primary">{marks}</Text> : null}
-        </Pressable>
-        {expanded ? (
-          <View className="flex-row flex-wrap gap-stack px-margin pb-item pt-inline">
-            {swapping
-              ? [
-                  ...(onPitch ? sides.bench : sides.pitch).map((other) => (
-                    <Chip
-                      key={other.id}
-                      label={onPitch ? `${other.name} on` : `For ${other.name}`}
-                      onPress={() => (onPitch ? record(player, "substitution", other) : record(other, "substitution", player))}
-                    />
-                  )),
-                  <Chip key="back" label="Back" onPress={() => setSwapping(false)} />,
-                ]
-              : [
-                  ...ACTIONS.map((action) => <Chip key={action.type} label={action.label} onPress={() => record(player, action.type)} />),
-                  (onPitch ? sides.bench : sides.pitch).length > 0 ? (
-                    <Chip key="sub" label={onPitch ? "Substitute off" : "Bring on"} onPress={() => setSwapping(true)} />
-                  ) : null,
-                ]}
-          </View>
-        ) : null}
-      </View>
-    );
+  const everyone = new Map(periods.flatMap((one) => [...one.starters, ...one.substitutes]).map((player) => [player.id, player]));
+  const nameOf = (playerId: string) => everyone.get(playerId)?.name ?? "Player";
+  const onFor = cameOnFor(periods, periodIndex, match.events);
+  const chosen = [...sides.pitch, ...sides.bench].find((player) => player.id === open);
+  const chosenOnPitch = sides.pitch.some((player) => player.id === open);
+  const choose = (player: MatchPlayer) => {
+    tick();
+    setSwapping(false);
+    setOpen(open === player.id ? null : player.id);
   };
+  const next = periods[periodIndex + 1];
+  const changes = next ? [...changesBetween(sides.pitch, next.starters)].map(([on, off]) => `${nameOf(on)} for ${nameOf(off)}`) : [];
 
   const header = (
-    <View>
-      <View className="px-margin">
-        <Text accessibilityRole="header" className="font-display text-[34px] leading-[40px] text-foreground" numberOfLines={2}>
-          {`V ${match.opponent.toUpperCase()}`}
+    <View className="px-margin">
+      <Text accessibilityRole="header" className="font-display text-[28px] leading-[34px] text-foreground" numberOfLines={1}>
+        {`V ${match.opponent.toUpperCase()}`}
+      </Text>
+      <View className="flex-row items-center gap-item">
+        <Text
+          accessibilityRole="timer"
+          accessibilityLabel={`Match clock ${minute} minutes ${seconds % 60} seconds, ${running ? "running" : "stopped"}`}
+          className={running ? "font-display text-[56px] leading-[62px] text-primary" : "font-display text-[56px] leading-[62px] text-foreground"}
+          style={{ fontVariant: ["tabular-nums"] }}
+        >
+          {clockText(seconds)}
         </Text>
-        <View className="mt-stack flex-row items-end justify-between gap-item">
-          <Text
-            accessibilityRole="timer"
-            accessibilityLabel={`Match clock ${minute} minutes ${seconds % 60} seconds, ${running ? "running" : "stopped"}`}
-            className={running ? "font-display text-[84px] leading-[88px] text-primary" : "font-display text-[84px] leading-[88px] text-foreground"}
-            style={{ fontVariant: ["tabular-nums"] }}
-          >
-            {clockText(seconds)}
-          </Text>
-          {team && (team.scored !== null || team.conceded !== null) ? (
-            <Text accessibilityLabel={`Score ${team.scored ?? 0} ${team.conceded ?? 0}`} className="pb-stack font-display text-[44px] leading-[48px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-              {team.scored ?? 0}–{team.conceded ?? 0}
-            </Text>
-          ) : null}
-        </View>
-        <View className="mt-item flex-row gap-stack">
-          <Button
-            className="min-h-[52px] flex-1"
-            onPress={() => void change(() => setMatchTimer({ eventId: id, action: running ? "pause" : "start" }), "The clock didn't change. Check your connection.")}
-          >
-            {running ? "Pause" : seconds > 0 ? "Resume" : "Start"}
-          </Button>
+        <View className="flex-1 flex-row justify-end gap-stack">
           {seconds > 0 && !running ? (
             <Button
               variant="tinted"
-              className="min-h-[52px]"
+              className="min-h-[48px]"
               onPress={() => {
                 if (!resetting) return setResetting(true);
                 setResetting(false);
                 void change(() => setMatchTimer({ eventId: id, action: "reset" }), "The clock didn't reset. Check your connection.");
               }}
             >
-              {resetting ? "Reset to 0:00?" : "Reset"}
+              {resetting ? "To 0:00?" : "Reset"}
             </Button>
           ) : null}
+          <Button
+            className="min-h-[48px]"
+            onPress={() => {
+              setResetting(false);
+              void change(() => setMatchTimer({ eventId: id, action: running ? "pause" : "start" }), "The clock didn't change. Check your connection.");
+            }}
+          >
+            {running ? "Pause" : seconds > 0 ? "Resume" : "Start"}
+          </Button>
         </View>
-        <Button variant="tinted" className="mt-stack" onPress={() => router.push({ pathname: "/match/report", params: { id } })}>
-          Match report
-        </Button>
-
+      </View>
+      <View className="mb-stack min-h-[44px] flex-row items-center gap-item">
         {match.teams.length > 1 ? (
-          <View className="mt-group flex-row flex-wrap gap-stack">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" className="flex-1" contentContainerStyle={{ gap: space.stack }}>
             {match.teams.map((option, index) => (
               <Chip
                 key={option.number}
@@ -281,65 +251,147 @@ export default function GameDayScreen() {
                 on={option === team}
                 onPress={() => {
                   setTeamIndex(index);
-                  setPeriodIndex(0);
+                  setPicked(null);
                   setOpen(null);
                 }}
               />
             ))}
-          </View>
-        ) : null}
-        {team && team.periods.length > 1 ? (
-          <View className="mt-item flex-row flex-wrap gap-stack">
-            {team.periods.map((option, index) => (
-              <Chip
-                key={option.number}
-                role="tab"
-                label={`Period ${option.number}`}
-                on={option === period}
-                onPress={() => {
-                  setPeriodIndex(index);
-                  setOpen(null);
-                }}
-              />
-            ))}
-          </View>
+          </ScrollView>
+        ) : (
+          <Text className="flex-1 text-[15px] leading-[20px] text-muted-foreground">{period?.formation ?? ""}</Text>
+        )}
+        {team && (team.scored !== null || team.conceded !== null) ? (
+          <Text accessibilityLabel={`Score ${team.scored ?? 0} ${team.conceded ?? 0}`} className="font-display text-[34px] leading-[40px] text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+            {team.scored ?? 0}–{team.conceded ?? 0}
+          </Text>
         ) : null}
       </View>
 
       {period ? (
         <>
-          <Text accessibilityRole="header" className="mb-inline mt-group px-margin font-display-semi text-[15px] leading-[20px] text-muted-foreground">
-            {["ON THE PITCH", period.formation, period.minutes ? `${period.minutes} MIN` : null].filter(Boolean).join("  ·  ")}
-          </Text>
-          {sides.pitch.map((player) => playerRow(player, true))}
+          <PitchBoard
+            look={match.look}
+            tallest={window.height - insets.top - BAR - DOCK - insets.bottom}
+            chosen={sides.pitch.findIndex((player) => player.id === open)}
+            onPress={(index) => choose(sides.pitch[index]!)}
+            players={sides.pitch.map((player) => ({
+              key: player.id,
+              x: player.x,
+              y: player.y,
+              position: player.position,
+              player: { name: player.name, number: player.squadNumber, captain: period.captainId === player.id, replaced: onFor.has(player.id) ? nameOf(onFor.get(player.id)!) : null, marks: tally(player.id) },
+            }))}
+          />
           {sides.bench.length > 0 ? (
-            <Text accessibilityRole="header" className="mb-inline mt-group px-margin font-display-semi text-[15px] leading-[20px] text-muted-foreground">
-              BENCH
-            </Text>
+            <View className="bg-card pb-stack pt-stack" style={{ marginHorizontal: -space.margin, paddingHorizontal: space.stack }}>
+              <Text accessibilityRole="header" className="px-stack font-display-semi text-[15px] leading-[20px] text-foreground">
+                {`BENCH · ${sides.bench.length}`}
+              </Text>
+              <View className="flex-row flex-wrap">
+                {sides.bench.map((player) => {
+                  const on = open === player.id;
+                  const marks = tally(player.id);
+                  return (
+                    <Pressable
+                      key={player.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={[player.name, "on the bench", marks].filter(Boolean).join(", ")}
+                      onPress={() => choose(player)}
+                      style={{ width: "20%", alignItems: "center", paddingTop: space.stack }}
+                    >
+                      <Shirt design={player.goalkeeper ? match.look.keeperKit : match.look.kit} width={46} number={player.squadNumber} />
+                      <Text numberOfLines={1} className={`mt-px overflow-hidden rounded-[6px] px-1 text-[12px] font-semibold leading-[17px] ${on ? "bg-primary text-primary-foreground" : "text-foreground"}`}>
+                        {player.name}
+                      </Text>
+                      {marks ? <Text className="text-[11px] leading-[14px] text-primary">{marks}</Text> : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
           ) : null}
-          {sides.bench.map((player) => playerRow(player, false))}
         </>
       ) : (
-        <Text className="mt-group px-margin text-[17px] leading-[22px] text-muted-foreground">
-          No team has been picked for this match yet. Pick the team first, then record the match here.
-        </Text>
+        <Text className="mt-item text-[17px] leading-[22px] text-muted-foreground">No team has been picked for this match yet. Pick the team first, then record the match here.</Text>
       )}
 
+      <Button variant="tinted" className="mt-group" onPress={() => router.push({ pathname: "/match/report", params: { id } })}>
+        Match report
+      </Button>
       {timeline.length > 0 ? (
-        <Text accessibilityRole="header" className="mb-stack mt-pause px-margin font-display text-[22px] leading-[28px] text-foreground">
+        <Text accessibilityRole="header" className="mb-stack mt-group font-display text-[22px] leading-[28px] text-foreground">
           RECORDED
         </Text>
       ) : null}
     </View>
   );
 
+  // What to do with the player just pressed, or else the periods and who to get ready: always under the thumb, never over the pitch's players.
+  const foot = !period ? null : (
+    <View
+      onLayout={(event) => setDock(event.nativeEvent.layout.height)}
+      className="border-border bg-card"
+      style={{ borderTopWidth: hairline, paddingTop: space.stack, paddingBottom: Math.max(insets.bottom, space.stack) + space.stack }}
+    >
+      <View style={[readable, { paddingHorizontal: space.margin }]}>
+        {chosen ? (
+          <>
+            <View className="min-h-[44px] flex-row items-center justify-between gap-item">
+              <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+                {swapping ? (chosenOnPitch ? `Who comes on for ${chosen.name}?` : `Who goes off for ${chosen.name}?`) : `${chosen.name}, ${minute}'`}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => (swapping ? setSwapping(false) : setOpen(null))}
+                className="min-h-[44px] justify-center px-2 active:opacity-60"
+              >
+                <Text className="text-[15px] font-semibold text-primary">{swapping ? "Back" : "Close"}</Text>
+              </Pressable>
+            </View>
+            <View className="flex-row flex-wrap gap-stack pb-inline">
+              {swapping
+                ? (chosenOnPitch ? sides.bench : sides.pitch).map((other) => (
+                    <Chip key={other.id} label={other.name} onPress={() => (chosenOnPitch ? record(chosen, "substitution", other) : record(other, "substitution", chosen))} />
+                  ))
+                : [
+                    ...ACTIONS.map((action) => <Chip key={action.type} label={action.label} onPress={() => record(chosen, action.type)} />),
+                    (chosenOnPitch ? sides.bench : sides.pitch).length > 0 ? <Chip key="sub" label={chosenOnPitch ? "Take off" : "Bring on"} onPress={() => setSwapping(true)} /> : null,
+                  ]}
+            </View>
+          </>
+        ) : (
+          <>
+            {changes.length > 0 ? (
+              <Text className="mb-stack text-[13px] leading-[18px] text-muted-foreground" numberOfLines={2}>
+                <Text className="font-semibold text-foreground">{`At ${endsOf(periods)[periodIndex]}': `}</Text>
+                {changes.join(", ")}
+              </Text>
+            ) : null}
+            {periods.length > 1 ? (
+              <PeriodBar
+                periods={periods.map(({ number, minutes }) => ({ number, minutes: minutes ?? 0 }))}
+                index={periodIndex}
+                onChange={(index) => {
+                  setPicked(index === live ? null : index);
+                  setOpen(null);
+                }}
+              />
+            ) : null}
+          </>
+        )}
+      </View>
+    </View>
+  );
+
   return (
+    <View className="flex-1 bg-background">
     <FlatList
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
       data={timeline}
       keyExtractor={(event) => event.id}
-      contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group }]}
+      contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: (period ? 0 : insets.bottom) + space.group }]}
       ListHeaderComponent={header}
       renderItem={({ item }) => (
         <View className="min-h-[52px] flex-row items-center gap-inset px-margin">
@@ -367,5 +419,7 @@ export default function GameDayScreen() {
         </View>
       )}
     />
+      {foot}
+    </View>
   );
 }

@@ -422,6 +422,8 @@ export interface ChangeMatchTacticsInput {
         };
         format: string | null;
         shape: string | null;
+        ready: string | null;
+        against: string | null;
         drawing: string;
       }
     | {
@@ -444,6 +446,9 @@ export interface ChangeMatchTacticsInput {
     | {
         kind: "takeOut";
         id: string;
+      }
+    | {
+        kind: "redraw";
       }
     | {
         kind: "from";
@@ -2060,6 +2065,7 @@ export interface GetFixtureOutput {
         x: number;
         y: number;
         captain: boolean;
+        replaced: string | null;
       }[];
       substitutes: {
         name: string;
@@ -2190,6 +2196,56 @@ export interface GetMatchOutput {
     running: boolean;
   };
   serverTime: string;
+  look: {
+    teamName: string;
+    gameFormat: string | null;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+    keeperKit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+  };
   teams: {
     number: number;
     label: string;
@@ -2200,17 +2256,24 @@ export interface GetMatchOutput {
       number: number;
       formation: string | null;
       minutes: number | null;
+      captainId: string | null;
       starters: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
       substitutes: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
     }[];
   }[];
@@ -2235,7 +2298,7 @@ export interface GetMatchOutput {
 }
 /** A match for Game Day: the teams picked, the shared clock, the score and everything recorded so far; the team's staff only */
 export function getMatch(input: GetMatchInput): Promise<GetMatchOutput> {
-  return api.get<GetMatchOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+  return api.get<GetMatchOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as GetMatchOutput);
 }
 
 export interface GetMatchTacticsInput {
@@ -2247,6 +2310,7 @@ export interface GetMatchTacticsOutput {
   canManage: boolean;
   format: string;
   lineupShape: string | null;
+  toRedraw: number;
   from: "now" | "evening" | "meeting" | "__unknown__";
   fromChoices: {
     value: "now" | "evening" | "meeting" | "__unknown__";
@@ -3505,6 +3569,7 @@ export interface ListTacticsInput {
   format?: string;
   ours?: string;
   theirs?: string;
+  eventId?: string;
 }
 export interface ListTacticsOutput {
   formats: string[];
@@ -3687,6 +3752,56 @@ export interface RecordMatchEventOutput {
     running: boolean;
   };
   serverTime: string;
+  look: {
+    teamName: string;
+    gameFormat: string | null;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+    keeperKit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+  };
   teams: {
     number: number;
     label: string;
@@ -3697,17 +3812,24 @@ export interface RecordMatchEventOutput {
       number: number;
       formation: string | null;
       minutes: number | null;
+      captainId: string | null;
       starters: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
       substitutes: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
     }[];
   }[];
@@ -3732,7 +3854,7 @@ export interface RecordMatchEventOutput {
 }
 /** Records a goal, assist, save, card or substitution against a player, and returns the match as it now stands */
 export function recordMatchEvent(input: RecordMatchEventInput): Promise<RecordMatchEventOutput> {
-  return api.post<RecordMatchEventOutput>(`/api/public/match`, input);
+  return api.post<RecordMatchEventOutput>(`/api/public/match`, input).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as RecordMatchEventOutput);
 }
 
 export interface RegisterPushDeviceInput {
@@ -3762,6 +3884,56 @@ export interface RemoveMatchEventOutput {
     running: boolean;
   };
   serverTime: string;
+  look: {
+    teamName: string;
+    gameFormat: string | null;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+    keeperKit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+  };
   teams: {
     number: number;
     label: string;
@@ -3772,17 +3944,24 @@ export interface RemoveMatchEventOutput {
       number: number;
       formation: string | null;
       minutes: number | null;
+      captainId: string | null;
       starters: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
       substitutes: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
     }[];
   }[];
@@ -3807,7 +3986,7 @@ export interface RemoveMatchEventOutput {
 }
 /** Takes back something recorded in a match, and returns the match as it now stands */
 export function removeMatchEvent(input: RemoveMatchEventInput): Promise<RemoveMatchEventOutput> {
-  return api.delete<RemoveMatchEventOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+  return api.delete<RemoveMatchEventOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as RemoveMatchEventOutput);
 }
 
 export interface RemovePlayerFromTeamInput {
@@ -3982,6 +4161,56 @@ export interface SaveMatchReportOutput {
     running: boolean;
   };
   serverTime: string;
+  look: {
+    teamName: string;
+    gameFormat: string | null;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+    keeperKit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+  };
   teams: {
     number: number;
     label: string;
@@ -3992,17 +4221,24 @@ export interface SaveMatchReportOutput {
       number: number;
       formation: string | null;
       minutes: number | null;
+      captainId: string | null;
       starters: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
       substitutes: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
     }[];
   }[];
@@ -4027,7 +4263,7 @@ export interface SaveMatchReportOutput {
 }
 /** Saves a match's result for each team, its player of the match and the staff's notes */
 export function saveMatchReport(input: SaveMatchReportInput): Promise<SaveMatchReportOutput> {
-  return api.post<SaveMatchReportOutput>(`/api/public/match-report`, input);
+  return api.post<SaveMatchReportOutput>(`/api/public/match-report`, input).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as SaveMatchReportOutput);
 }
 
 export interface SavePlayerInput {
@@ -4489,6 +4725,56 @@ export interface SetMatchTimerOutput {
     running: boolean;
   };
   serverTime: string;
+  look: {
+    teamName: string;
+    gameFormat: string | null;
+    kit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+    keeperKit: {
+      shirtColor: string;
+      sleeveColor: string;
+      stripeColor: string;
+      shortsColor: string;
+      socksColor: string;
+      collarColor: string;
+      pattern:
+        | "solid"
+        | "stripes"
+        | "hoops"
+        | "halves"
+        | "sash"
+        | "pinstripes"
+        | "band"
+        | "chevron"
+        | "shoulders"
+        | "fade"
+        | "__unknown__";
+      numberColor: string;
+      collarStyle: "crew" | "v" | "__unknown__";
+      longSleeves: boolean;
+    };
+  };
   teams: {
     number: number;
     label: string;
@@ -4499,17 +4785,24 @@ export interface SetMatchTimerOutput {
       number: number;
       formation: string | null;
       minutes: number | null;
+      captainId: string | null;
       starters: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
       substitutes: {
         id: string;
         name: string;
         squadNumber: number;
         position: string;
+        x: number;
+        y: number;
+        goalkeeper: boolean;
       }[];
     }[];
   }[];
@@ -4534,7 +4827,7 @@ export interface SetMatchTimerOutput {
 }
 /** Starts, pauses or resets a match's shared clock, which keeps running for everyone recording the match */
 export function setMatchTimer(input: SetMatchTimerInput): Promise<SetMatchTimerOutput> {
-  return api.post<SetMatchTimerOutput>(`/api/public/match-timer`, input);
+  return api.post<SetMatchTimerOutput>(`/api/public/match-timer`, input).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as SetMatchTimerOutput);
 }
 
 export interface SetPlayerPlayStylesInput {

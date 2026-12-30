@@ -3,6 +3,8 @@
 // What may be saved is checked by drill-board-schema.ts, on the website only: src/lib/drill-board.ts and
 // expo/lib/drill-board.ts are the same file, and a test fails when they differ.
 
+import type { ShirtDesign } from "./shirt";
+
 export const MAX_ITEMS = 80;
 export const MAX_STEPS = 20;
 
@@ -50,6 +52,8 @@ export interface DrillBoard {
   pitch: { w: number; h: number; lines: "none" | "half" | "full"; grid: boolean; tactic?: boolean | undefined };
   /** Shirt colours, by the player's team number. */
   teams: string[];
+  /** The shirts in full, by team number, for a match's own kit. Put on to be looked at, and never saved. */
+  kits?: ((ShirtDesign & { shortsColor?: string; socksColor?: string }) | null)[] | undefined;
   items: BoardItem[];
   steps: Step[];
 }

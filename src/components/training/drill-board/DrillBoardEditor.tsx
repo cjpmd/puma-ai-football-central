@@ -519,7 +519,8 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
         </Panel>
 
         <Panel title="Shirts">
-          {teamNames(board).map((name, team) => (
+          {board.pitch.tactic ? <p className="text-sm text-muted-foreground">Your team wears its own kit.</p> : null}
+          {teamNames(board).map((name, team) => board.pitch.tactic && team % 2 === 0 ? null : (
             <div key={name}>
               <p className="text-sm text-muted-foreground">{name}</p>
               <Swatches label={name} value={board.teams[team]!} onChange={(colour) => onChange({ ...saved, teams: saved.teams.map((one, index) => (index === team ? colour : one)) })} />

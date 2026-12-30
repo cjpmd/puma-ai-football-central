@@ -1,14 +1,11 @@
-import { useTheme } from "next-themes"
 import { Toaster as Sonner, toast } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
-
   return (
     <Sonner
-      theme={theme as NonNullable<ToasterProps["theme"]>}
+      theme="dark"
       className="toaster group"
       // Sonner anchors to the bottom by default; keep its toasts above the
       // home indicator. Passed as a CSS string so env() resolves at paint.

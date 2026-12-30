@@ -106,3 +106,45 @@ export function layoutPitch(players: readonly { x: number; y: number }[], format
     })),
   };
 }
+
+export interface Standing {
+  playerId: string;
+  x: number;
+  y: number;
+}
+
+/**
+ * Who each new player came on for, from one period to the next. That is whoever stood in their place, or, when players
+ * moved up to make room, whoever went off at the end of that chain. A change of shape pairs up the rest by who stood
+ * nearest. A player who only changed position replaced nobody.
+ */
+export function replacedBy(before: readonly Standing[], now: readonly Standing[]): Map<string, string> {
+  const same = (a: Standing, b: Standing) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
+  const on = now.filter((one) => !before.some((other) => other.playerId === one.playerId));
+  const off = new Map(before.filter((one) => !now.some((other) => other.playerId === one.playerId)).map((one) => [one.playerId, one]));
+  const found = new Map<string, string>();
+  for (const player of on) {
+    let place: Standing | undefined = player;
+    for (let step = 0; place && step <= now.length; step++) {
+      const there: Standing | undefined = before.find((one) => same(one, place!));
+      if (there && off.delete(there.playerId)) {
+        found.set(player.playerId, there.playerId);
+        break;
+      }
+      place = there && now.find((one) => one.playerId === there.playerId);
+    }
+  }
+  const pairs = on
+    .filter((player) => !found.has(player.playerId))
+    .flatMap((player) => [...off.values()].map((gone) => ({ player: player.playerId, gone: gone.playerId, away: (player.x - gone.x) ** 2 + (player.y - gone.y) ** 2 })))
+    .sort((a, b) => a.away - b.away);
+  for (const { player, gone } of pairs) if (!found.has(player) && off.delete(gone)) found.set(player, gone);
+  return found;
+}
+
+/** The small line under a name: the position and, for someone who has just come on, for whom. That alone when there isn't room for both. */
+export function underName(position: string, replaced: string | null | undefined, caption: number): string {
+  if (!replaced) return position;
+  const both = `${position} · for ${replaced}`;
+  return both.length * 5.7 <= caption ? both : `for ${replaced}`;
+}

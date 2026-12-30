@@ -26,6 +26,10 @@ CREATE TABLE public.event_tactics (
   jobs jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(jobs) = 'object' AND pg_column_size(jobs) < 8000),
   game_format text,
   shape text,
+  -- Which ready-made tactic it is, and the shape it faces, while nobody has changed the drawing: it can then be laid out again
+  -- when the line-up plays another formation.
+  ready text,
+  against text,
   board jsonb NOT NULL CHECK (jsonb_typeof(board) = 'object' AND pg_column_size(board) < 300000),
   place integer NOT NULL DEFAULT 0,
   -- Nobody but the staff sees it until somebody shares it.

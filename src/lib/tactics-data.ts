@@ -7,7 +7,8 @@ import type { Database, Json } from "@/integrations/supabase/types";
 import type { DrillBoard } from "@/lib/drill-board";
 import { readBoard } from "@/lib/drill-board-schema";
 import { readPeriod, type SavedPeriod } from "@/lib/line-up";
-import { type Jobs, LINES, shapesFor, formatFor, type TacticLineup } from "@/lib/tactics";
+import { lineupKits } from "@/lib/phone-rules";
+import { buildTactic, formatFor, type Jobs, LINES, READY, shapesFor, type TacticKit, type TacticLineup } from "@/lib/tactics";
 
 type Db = SupabaseClient<Database>;
 
@@ -19,6 +20,9 @@ export interface TacticDraft {
   format: string | null;
   shape: string | null;
   board: DrillBoard;
+  /** The ready-made tactic this is and the shape it faces, until somebody changes the drawing. */
+  ready?: string | null;
+  against?: string | null;
 }
 export interface SavedTactic extends TacticDraft {
   id: string;
@@ -26,6 +30,8 @@ export interface SavedTactic extends TacticDraft {
 export interface MatchTactic extends SavedTactic {
   shared: boolean;
   place: number;
+  /** Still as it came, so it can be laid out again in another shape. */
+  redraws: boolean;
 }
 
 export const FROM = [
@@ -49,13 +55,14 @@ const tacticOf = (row: Row): SavedTactic[] => {
   // One made with something this version can't draw is left out, rather than taking the others with it.
   return board ? [{ id: row.id, name: row.name, message: row.message, jobs: readJobs(row.jobs), format: row.game_format, shape: row.shape, board }] : [];
 };
-const rowOf = (draft: TacticDraft) => ({
+const rowOf = ({ board: { kits: _worn, ...board }, ...draft }: TacticDraft) => ({
   name: draft.name.trim(),
   message: draft.message.trim(),
   jobs: readJobs(draft.jobs) as Json,
   game_format: draft.format,
   shape: draft.shape,
-  board: draft.board as unknown as Json,
+  // The kit is put on to be looked at, and follows the match: it isn't saved.
+  board: board as unknown as Json,
 });
 const REFUSED = "Only the team's staff can do this";
 const changed = (found: { data: { id: string }[] | null; error: unknown }) => {
@@ -91,6 +98,8 @@ export interface MatchPlan {
   from: From;
   tactics: MatchTactic[];
   lineup: TacticLineup | null;
+  /** What the team wears in this match. */
+  kit: TacticKit;
 }
 
 
@@ -114,16 +123,17 @@ export function lineupFrom(rows: readonly SavedPeriod[], format: string, own: re
 /** A match's tactics as this person may see them, or null when there is no such match for them. `own` are their linked players. */
 export async function loadMatchPlan(db: Db, eventId: string, own: readonly string[], nameOf: (player: { id: string; name: string; team_id: string }) => string): Promise<MatchPlan | null> {
   const [event, level, tactics] = await Promise.all([
-    db.from("events").select("id, team_id, title, opponent, date, start_time, meeting_time, event_type, game_format, tactics_from").eq("id", eventId).maybeSingle(),
+    db.from("events").select("id, team_id, title, opponent, date, start_time, meeting_time, event_type, game_format, kit_selection, tactics_from").eq("id", eventId).maybeSingle(),
     db.rpc("match_plan_level", { p_event: eventId }),
-    db.from("event_tactics").select(`${COLUMNS}, shared, place`).eq("event_id", eventId).order("place").order("created_at").order("id").limit(50),
+    db.from("event_tactics").select(`${COLUMNS}, shared, place, ready, against`).eq("event_id", eventId).order("place").order("created_at").order("id").limit(50),
   ]);
   for (const read of [event, level, tactics]) if (read.error) throw read.error;
   if (!event.data) return null;
   const { team_id: teamId } = event.data;
-  const items = (tactics.data ?? []).flatMap((row) => tacticOf(row).map((one) => ({ ...one, shared: row.shared, place: row.place })));
-  const team = event.data.game_format ? null : await db.from("teams").select("game_format").eq("id", teamId).maybeSingle();
-  const format = formatFor(event.data.game_format ?? team?.data?.game_format);
+  const items = (tactics.data ?? []).flatMap((row) => tacticOf(row).map((one) => ({ ...one, shared: row.shared, place: row.place, redraws: !!row.ready, ready: row.ready, against: row.against })));
+  const team = await db.from("teams").select("game_format, kit_designs").eq("id", teamId).maybeSingle();
+  if (team.error) throw team.error;
+  const format = formatFor(event.data.game_format ?? team.data?.game_format);
   // The line-up has its own rule: whoever may not see it gets no rows, and so no names.
   const picked = items.length ? await db.from("event_selections").select("team_id, team_number, period_number, formation, duration_minutes, captain_id, performance_category_id, player_positions, substitute_players, staff_selection").eq("event_id", eventId).eq("team_id", teamId) : null;
   if (picked?.error) throw picked.error;
@@ -139,6 +149,7 @@ export async function loadMatchPlan(db: Db, eventId: string, own: readonly strin
     manages: level.data === 3,
     from,
     tactics: items,
+    kit: lineupKits(team.data?.kit_designs, event.data.kit_selection),
     lineup: lineupFrom(rows, format, own, (id) => {
       const player = byId.get(id);
       return player ? { name: nameOf(player), number: player.squad_number } : null;
@@ -150,7 +161,7 @@ export async function loadMatchPlan(db: Db, eventId: string, own: readonly strin
 export async function addToMatch(db: Db, eventId: string, draft: TacticDraft): Promise<string> {
   const last = await db.from("event_tactics").select("place").eq("event_id", eventId).order("place", { ascending: false }).limit(1);
   if (last.error) throw last.error;
-  return changed(await db.from("event_tactics").insert({ ...rowOf(draft), event_id: eventId, place: (last.data[0]?.place ?? 0) + 1, shared: false }).select("id"));
+  return changed(await db.from("event_tactics").insert({ ...rowOf(draft), event_id: eventId, ready: draft.ready ?? null, against: draft.against ?? null, place: (last.data[0]?.place ?? 0) + 1, shared: false }).select("id"));
 }
 
 export async function changeInMatch(db: Db, id: string, change: { message?: string; shared?: boolean; draft?: TacticDraft }): Promise<void> {
@@ -158,7 +169,8 @@ export async function changeInMatch(db: Db, id: string, change: { message?: stri
     await db
       .from("event_tactics")
       .update({
-        ...(change.draft ? rowOf(change.draft) : {}),
+        // A changed drawing is the coach's own: it is never laid out again over what they did.
+        ...(change.draft ? { ...rowOf(change.draft), ready: null, against: null } : {}),
         ...(change.message === undefined ? {} : { message: change.message.trim() }),
         ...(change.shared === undefined ? {} : { shared: change.shared }),
         updated_at: new Date().toISOString(),
@@ -166,6 +178,28 @@ export async function changeInMatch(db: Db, id: string, change: { message?: stri
       .eq("id", id)
       .select("id"),
   );
+}
+
+/** Lays the ready-made tactics nobody has changed out again in the line-up's shape, so each player stands where they were picked. */
+export async function redrawInMatch(db: Db, plan: MatchPlan): Promise<void> {
+  const shape = plan.lineup?.shape;
+  if (!shape) return;
+  for (const tactic of plan.tactics) {
+    const ready = READY.find((one) => one.id === tactic.ready);
+    if (!ready || tactic.shape === shape) continue;
+    const board = buildTactic(ready, plan.format, shape, tactic.against);
+    changed(await db.from("event_tactics").update({ board: board as unknown as Json, shape, game_format: plan.format, updated_at: new Date().toISOString() }).eq("id", tactic.id).select("id"));
+  }
+}
+/** The ones the button above would put right. */
+export const toRedraw = (plan: MatchPlan) => (plan.lineup ? plan.tactics.filter((one) => one.redraws && one.shape !== plan.lineup!.shape) : []);
+
+/** The formation the team last played at this size of game, to start from. */
+export async function lastShape(db: Db, teamId: string, format: string): Promise<string | null> {
+  const known = shapesFor(format).map((one) => one.id);
+  const found = await db.from("event_selections").select("formation").eq("team_id", teamId).in("formation", known).order("created_at", { ascending: false }).limit(1);
+  // Only somewhere to start: without it the first shape will do.
+  return found.data?.[0]?.formation ?? null;
 }
 
 export async function takeFromMatch(db: Db, id: string): Promise<void> {

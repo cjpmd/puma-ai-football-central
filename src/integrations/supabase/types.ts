@@ -3976,6 +3976,7 @@ export type Database = {
       }
       event_tactics: {
         Row: {
+          against: string | null
           board: Json
           created_at: string
           created_by: string | null
@@ -3988,10 +3989,12 @@ export type Database = {
           place: number
           shape: string | null
           shared: boolean
+          ready: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          against?: string | null
           board: Json
           created_at?: string
           created_by?: string | null
@@ -4004,9 +4007,11 @@ export type Database = {
           place?: number
           shape?: string | null
           shared?: boolean
+          ready?: string | null
           updated_at?: string
         }
         Update: {
+          against?: string | null
           board?: Json
           created_at?: string
           created_by?: string | null
@@ -4019,6 +4024,7 @@ export type Database = {
           place?: number
           shape?: string | null
           shared?: boolean
+          ready?: string | null
           updated_at?: string
         }
         Relationships: [

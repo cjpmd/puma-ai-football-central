@@ -23,8 +23,8 @@ interface PlayerPosition {
   isCaptain?: boolean;
   minutesPlayed?: number;
   isSubstitute?: boolean;
-  replacedPlayerId?: string;
-  replacedPlayerName?: string;
+  replacedPlayerId?: string | undefined;
+  replacedPlayerName?: string | undefined;
   photoUrl?: string;
 }
 
@@ -92,13 +92,6 @@ const PitchPlayer: React.FC<PitchPlayerProps> = ({
         style={{ touchAction: 'manipulation' }}
         {...longPressHandlers}
       >
-        {/* Show replaced player name label */}
-        {pos.replacedPlayerName && (
-          <div className="absolute -top-3 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded bg-warning px-2 text-[11px] font-bold leading-4 text-black">
-            {pickedName({ id: pos.replacedPlayerId, name: pos.replacedPlayerName })}
-          </div>
-        )}
-        
         {renderPlayerBadges(pos.playerId)}
         {children}
       </div>
@@ -282,7 +275,7 @@ export const GameDayFormationCard: React.FC<GameDayFormationCardProps> = ({
           y: pos.y,
           position: positionShort(pos.position),
           keeper: pos.positionGroup === 'goalkeeper',
-          player: { name: pickedName({ id: pos.playerId, name: pos.playerName }), number: pos.squadNumber, captain: pos.isCaptain ?? false },
+          player: { name: pickedName({ id: pos.playerId, name: pos.playerName }), number: pos.squadNumber, captain: pos.isCaptain ?? false, replaced: pos.replacedPlayerId && pos.replacedPlayerName ? pickedName({ id: pos.replacedPlayerId, name: pos.replacedPlayerName }) : null },
         }))}
       >
         {(_, index, drawn) => {

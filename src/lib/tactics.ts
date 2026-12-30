@@ -1,6 +1,7 @@
 // The ready-made tactics, and how one is laid out on the pitch. Every place is worked out from the two formations chosen, so one
 // tactic fits every shape in formationUtils.ts. Pure data and geometry. The phone app is sent the finished drawings.
 import type { BoardItem, DrillBoard, Move, Step } from "@/lib/drill-board";
+import type { KitDesignShape } from "@/lib/phone-rules";
 import { getFormationsByFormat } from "@/utils/formationUtils";
 
 export type Line = "gk" | "def" | "mid" | "fwd";
@@ -41,6 +42,8 @@ export interface ReadyTactic {
   name: string;
   message: string;
   jobs: Record<Line, string>;
+  /** The one size of game it was made for; without it, every size. */
+  only?: string;
   corner?: "ours" | "theirs";
   stages: Stage[];
 }
@@ -127,12 +130,73 @@ export const READY: ReadyTactic[] = [
       { n: 'Clear it wide, away from the middle.', s: 1.3, b: 'u.rw' },
       { n: 'Everyone runs out together, up the pitch and away from our goal.', s: 1.8, b: 'u.st' },
     ] },
+  /* ---------- for nine-a-side: three lines, big gaps between them, and one or two up front ---------- */
+  { id: 'nine-wide', only: '9-a-side', group: 0, name: 'Two against one out wide', message: 'Make it two against one down the side, then use the spare player.',
+    jobs: { gk: 'Stay behind the ball in case it breaks down.', def: 'If the ball is on your side, run round the outside. If not, stay and cover.', mid: 'Come inside with the ball to make room outside you.', fwd: 'Wait, then attack the near and far post.' },
+    stages: [
+      { u: [.4, .74, .95, 0], t: [.24, .54, .75, 0], b: 'u.cm' },
+      { n: 'Find the wide player out on the touchline.', s: 1.5, b: 'u.lw', uo: { lw: [.6, .08] }, t: [.24, .54, .72, -.08] },
+      { n: 'The wide player comes inside while a defender runs round the outside.', s: 2, b: 'u.lw', uo: { lw: [.66, .24], lb: [.74, .06, 2] } },
+      { n: 'If their defender stays inside, slide it down the line.', s: 1.6, b: 'u.lb', uo: { lb: [.85, .08], lw: [.7, .27], st: [.83, .42], rw: [.79, .68] }, t: [.14, .42, .65, -.06] },
+      { n: 'Low across goal for the runs to both posts.', s: 1.2, b: 'u.st', uo: { lb: [.86, .09], lw: [.72, .28], st: [.92, .45], rw: [.91, .63] } },
+    ] },
+  { id: 'nine-through', only: '9-a-side', group: 0, name: 'Set it back, run through', message: 'Into the front player, back to midfield, then past them.',
+    jobs: { gk: 'Be there if we need to start again.', def: 'Look for the front player first. Pass it firmly.', mid: 'One supports close by. One runs past the front player.', fwd: 'Come short with your back to goal and set it first time.' },
+    stages: [
+      { u: [.36, .7, .85, 0], t: [.28, .58, .75, 0], b: 'u.cb' },
+      { n: 'The front player comes short and asks for it.', s: 1.7, b: 'u.st', uo: { st: [.56, .46] } },
+      { n: 'Set it back first time to midfield.', s: 1.1, b: 'u.cm', uo: { st: [.56, .46], cm: [.47, .56] } },
+      { n: 'Their defenders step up. A wide player sets off behind them.', s: 1.5, b: 'u.cm', uo: { st: [.57, .44], cm: [.49, .56], rw: [.68, .74, -2] }, t: [.31, .6, .72, 0] },
+      { n: 'Play it into the run, then finish.', s: 1.4, b: 'u.rw', uo: { st: [.74, .42], cm: [.58, .56], rw: [.88, .62] }, t: [.24, .54, .66, .04] },
+    ] },
+  { id: 'nine-press', only: '9-a-side', group: 1, name: 'Press their goal kick', message: 'Wait for the pass, then go together. Keep them on that side.',
+    jobs: { gk: 'Come to the edge of your box for anything long.', def: 'Push up to halfway and stay close to their front players.', mid: 'Pick up the next pass. Don\'t all run to the ball.', fwd: 'Start between their defenders, then go to the one who gets it.' },
+    stages: [
+      { u: [.42, .78, .9, 0], t: [.12, .5, 1, 0], b: 't.gk' },
+      { n: 'Stand off until it is played. That pass is the signal.', s: 1.6, b: 't.lb', u: [.44, .8, .75, .07] },
+      { n: 'The nearest goes, and shows them down the line.', s: 1.5, b: 't.lb', p: 1, u: [.46, .82, .66, .11] },
+      { n: 'They play it on. Two arrive together and everyone else slides over.', s: 1.6, b: 't.lw', p: 2, u: [.42, .74, .56, .16] },
+      { n: 'Win it close to their goal and go straight for it.', s: 1.4, b: 'u.st', u: [.48, .8, .7, .08], uo: { st: [.8, .6] } },
+    ] },
+  { id: 'nine-cover', only: '9-a-side', group: 1, name: 'Slide across and cover', message: 'One goes, one covers, the rest tuck in.',
+    jobs: { gk: 'Say who goes and who covers.', def: 'Nearest goes out to the ball. Next one drops in behind.', mid: 'Get back inside, level with the ball.', fwd: 'Block the pass back into the middle.' },
+    stages: [
+      { u: [.2, .5, .72, 0], t: [.46, .8, 1, 0], b: 't.cm' },
+      { n: 'It goes wide. The nearest goes out, quickly then slowly.', s: 1.6, b: 't.rw', p: 1, u: [.18, .46, .6, -.1] },
+      { n: 'The next one blocks the pass inside, and the far side tucks in.', s: 1.5, b: 't.rw', p: 2, u: [.15, .4, .5, -.13] },
+      { n: 'Don\'t dive in. Make them turn back.', s: 1.6, b: 't.rb', p: 1, u: [.24, .52, .58, -.08] },
+      { n: 'As it goes back, everyone steps up together.', s: 1.6, b: 't.cb', u: [.32, .62, .66, 0] },
+    ] },
+  { id: 'nine-throw', only: '9-a-side', group: 3, name: 'Throw-in in their half', message: 'One comes, one goes. Throw it into the space.',
+    jobs: { gk: 'Move up with the defence.', def: 'One takes it, then steps back on to help. The others hold halfway.', mid: 'Come towards the ball to drag a defender with you.', fwd: 'Run into the space as the other one comes short.' },
+    stages: [
+      { u: [.5, .78, .7, -.12], t: [.2, .48, .6, -.14], b: 'u.lb', uo: { lb: [.66, 0], lw: [.76, .18], cm: [.6, .24], st: [.76, .34] } },
+      { n: 'One comes towards the ball and brings a defender along.', s: 1.4, b: 'u.lb', uo: { lb: [.66, 0], lw: [.69, .12], cm: [.6, .26], st: [.76, .34] } },
+      { n: 'The front player runs into the space that leaves.', s: 1.5, b: 'u.lb', uo: { lb: [.66, 0], lw: [.68, .13], cm: [.62, .28], st: [.83, .12, 2] } },
+      { n: 'Throw it into the run.', s: 1.1, b: 'u.st', uo: { lb: [.67, .03], lw: [.7, .16], cm: [.7, .34], st: [.87, .1] } },
+      { n: 'Pull it back for the runner from midfield.', s: 1.3, b: 'u.cm', uo: { lb: [.68, .06], lw: [.75, .2], cm: [.83, .42], st: [.91, .12], rw: [.89, .62] }, t: [.12, .4, .55, -.05] },
+    ] },
+  { id: 'nine-kickoff', only: '9-a-side', group: 3, name: 'Our kick-off', message: 'Keep it. Go back, go across, then go forward.',
+    jobs: { gk: 'Be an extra pass behind the defence.', def: 'Split wide as soon as it is kicked.', mid: 'Get wide and high while they chase the ball.', fwd: 'Set it back, then move up to stretch them.' },
+    stages: [
+      { u: [.2, .44, .9, 0], t: [.2, .42, .9, 0], b: 'u.st', uo: { st: [.495, .5], cm: [.4, .5] } },
+      { n: 'Set it straight back to midfield.', s: 1, b: 'u.cm', uo: { st: [.52, .46], cm: [.39, .5] } },
+      { n: 'Back again, while the wide players push up.', s: 1.7, b: 'u.lb', u: [.24, .62, 1, 0], t: [.24, .56, .8, 0] },
+      { n: 'They come to the ball, so go across to the free side.', s: 1.5, b: 'u.rb', u: [.27, .66, 1.02, 0], t: [.26, .6, .74, -.03] },
+      { n: 'Up the line, into the wide player\'s feet.', s: 1.5, b: 'u.rw', u: [.36, .72, 1, 0], t: [.24, .54, .78, .05] },
+    ] },
 ];
 
 /** Somewhere to begin a tactic of one's own: both teams in their shapes, and nobody moving yet. */
 const BLANK: Stage[] = [{ u: [0.27, 0.6, 0.92, 0], t: [0.22, 0.52, 0.92, 0], b: "u.cm" }];
 
 const SIZES: Record<string, [number, number]> = { "7-a-side": [55, 37], "9-a-side": [73, 46], "11-a-side": [100, 64] };
+/** The ready-made tactics for a size of game, under their headings: the ones made for that size first. */
+export const readyFor = (format: string) => {
+  const size = formatFor(format);
+  const made = READY.filter((one) => one.only === size);
+  return [...(made.length ? [{ name: `Made for ${size}`, tactics: made }] : []), ...GROUPS.map((name, group) => ({ name: name as string, tactics: READY.filter((one) => !one.only && one.group === group) }))];
+};
 /** The sizes of game the ready-made tactics are for. */
 export const TACTIC_FORMATS = Object.keys(SIZES);
 export const formatFor = (format: string | null | undefined) => (format && SIZES[format] ? format : "11-a-side");
@@ -323,8 +387,32 @@ export interface TacticLineup {
   mine: number[];
 }
 
-/** The names and rings to put on our shirts, when the line-up plays the shape the tactic was made for. The drawing itself never holds a name. */
-export function dress(board: DrillBoard, shape: string | null, lineup: TacticLineup | null): { board: DrillBoard; names: Record<string, string>; mine: string[] } {
+/** What a team wears in a match: `lineupKits()` gives it. */
+export interface TacticKit {
+  kit: KitDesignShape;
+  keeperKit: KitDesignShape;
+}
+
+const apart = (a: string, b: string) => {
+  const part = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16);
+  return Math.hypot(...[1, 3, 5].map((at) => part(a, at) - part(b, at)));
+};
+/** The colour asked for, or else the first of these that nobody could take for one of the others. */
+const clearOf = (wanted: string, spare: string[], others: string[]) => [wanted, ...spare].find((colour) => others.every((other) => apart(colour, other) > 120)) ?? wanted;
+
+/** Puts the team in its own kit. The other side changes colour if it would be hard to tell from ours. */
+export function wear(board: DrillBoard, look: TacticKit | null): DrillBoard {
+  if (!look) return board;
+  const { kit, keeperKit } = look;
+  const ours = kit.pattern === "solid" ? [kit.shirtColor] : [kit.shirtColor, kit.stripeColor];
+  const them = clearOf(board.teams[1]!, ["#dc2626", "#2563eb", "#facc15", "#ffffff", "#111827"], ours);
+  const theirKeeper = clearOf(board.teams[3]!, ["#16a34a", "#f97316", "#9333ea", "#facc15", "#2563eb"], [...ours, them, keeperKit.shirtColor]);
+  return { ...board, teams: [kit.shirtColor, them, keeperKit.shirtColor, theirKeeper], kits: [kit, null, keeperKit, null] };
+}
+
+/** The kit, names and rings to put on our shirts. Names go on when the line-up plays the shape the tactic was made for. The saved drawing never holds a name. */
+export function dress(drawn: DrillBoard, shape: string | null, lineup: TacticLineup | null, look: TacticKit | null = null): { board: DrillBoard; names: Record<string, string>; mine: string[] } {
+  const board = wear(drawn, look);
   if (!lineup || !shape || lineup.shape !== shape) return { board, names: {}, mine: [] };
   const names = Object.fromEntries(lineup.names.flatMap((name, i) => (name ? [[`u${i}`, name]] : [])));
   const items = board.items.map((item) => {
