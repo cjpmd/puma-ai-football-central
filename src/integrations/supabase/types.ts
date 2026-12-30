@@ -9209,6 +9209,16 @@ export type Database = {
           until: string
         }[]
       }
+      academy_pathway_list: {
+        Args: { p_academy: string }
+        Returns: {
+          age_group: string
+          coaches: string[]
+          team_id: string
+          team_name: string
+          youngest: number
+        }[]
+      }
       academy_players: {
         Args: { p_academy: string }
         Returns: {
@@ -10011,6 +10021,14 @@ export type Database = {
           until: string
         }[]
       }
+      my_pathway_teams: {
+        Args: never
+        Returns: {
+          academy_name: string
+          team_id: string
+          youngest: number
+        }[]
+      }
       open_club_media: { Args: { p_club: string }; Returns: Json }
       open_concern: {
         Args: { p_concern: string }
@@ -10295,6 +10313,15 @@ export type Database = {
           p_player: string
           p_team: string
           p_until?: string
+        }
+        Returns: undefined
+      }
+      set_pathway_team: {
+        Args: {
+          p_academy: string
+          p_on: boolean
+          p_team: string
+          p_youngest?: number
         }
         Returns: undefined
       }

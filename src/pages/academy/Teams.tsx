@@ -9,10 +9,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTeamContext } from '@/contexts/TeamContext';
 import { AGE_GROUPS, eventName, GAME_FORMATS, teamRoleLabel, TEAM_ROLES } from '@/lib/academy/squads';
 import { dayText } from '@/lib/academy/rules';
+import { underText } from '@/lib/academy/scouting';
 import { Link, useNavigate } from '@/lib/router-compat';
 import { loadStaff } from '@/services/academyGrowingService';
 import { loadSettings, setSquad, type Academy } from '@/services/academyService';
-import { changeTeam, createTeam, loadTeams, removeTeamStaff, setTeamStaff, type TeamRow } from '@/services/academySquadsService';
+import { changeTeam, createTeam, loadPathwayTeams, loadTeams, removeTeamStaff, setPathwayTeam, setTeamStaff, type PathwayTeam, type TeamRow } from '@/services/academySquadsService';
 
 const options = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
 
@@ -135,6 +136,50 @@ function CoachesSheet({ academyId, team, onClose }: { academyId: string; team: T
   );
 }
 
+const AGES = AGE_GROUPS.map((age) => ({ value: age.slice(1), label: `${underText(age)}s and older` }));
+/** Letting a club team ask for the academy's players, or changing from what age. */
+function UpSheet({ academy, team, taken, onClose }: { academy: Academy; team: PathwayTeam | null; taken: string[]; onClose: () => void }) {
+  const { save, saving } = useSave();
+  const [chosen, setChosen] = useState(team?.teamId ?? '');
+  const [youngest, setYoungest] = useState(String(team?.youngest ?? 16));
+  const [sure, setSure] = useState(false);
+  const club = useQuery({ queryKey: ['academy', academy.id, 'settings'], queryFn: () => loadSettings(academy), enabled: !team });
+  const others = (club.data?.teams ?? []).filter((entry) => !taken.includes(entry.id));
+  const finish = (ok: boolean) => { if (ok) onClose(); };
+  return (
+    <Sheet title={team ? team.teamName : 'Players going up'} detail="Its coach can ask for players old enough, by first name and squad, for a match, a session or a trip. You agree each one, then the family is asked." onClose={onClose}>
+      {team ? null : <Field id="u-team" label="Club team" {...(club.data && others.length === 0 ? { hint: "The club has no other teams yet. Add one, such as a First Team, on the club's Teams page." } : {})}><Choice id="u-team" value={chosen} placeholder="Choose" options={others.map((entry) => ({ value: entry.id, label: entry.name }))} onChange={setChosen} /></Field>}
+      <Field id="u-age" label="Who can go up" hint="Check the youngest age your association allows in adult football."><Choice id="u-age" value={youngest} options={AGES} onChange={setYoungest} /></Field>
+      <p className="text-sm text-muted-foreground">Check that everyone coaching that team has the background check your association asks for before a child joins them.</p>
+      <Button className="min-h-11 w-full" disabled={saving || !chosen} onClick={() => void save(() => setPathwayTeam(academy.id, chosen, true, Number(youngest)), 'Saved').then(finish)}>Save</Button>
+      {team ? <Button variant={sure ? 'destructive' : 'outline'} className="min-h-11 w-full" disabled={saving} onClick={() => (sure ? void save(() => setPathwayTeam(academy.id, team.teamId, false), 'Stopped').then(finish) : setSure(true))}>{sure ? 'Yes, stop. What is already agreed stands' : 'Stop players going up'}</Button> : null}
+    </Sheet>
+  );
+}
+function UpPanel({ academy, leads, squads }: { academy: Academy; leads: boolean; squads: string[] }) {
+  const [open, setOpen] = useState<PathwayTeam | 'new' | null>(null);
+  const read = useQuery({ queryKey: ['academy', academy.id, 'pathway-teams'], queryFn: () => loadPathwayTeams(academy.id) });
+  return (
+    <Loaded read={read}>
+      {(rows) => rows.length === 0 && !leads ? null : (
+        <Panel title="Up to the club's teams" action={leads ? <Button variant="outline" size="sm" className="min-h-11" onClick={() => setOpen('new')}>Add a team</Button> : null}>
+          {rows.length === 0 ? <Empty>None yet. Add the club's First Team, or another outside the academy, and its coach can ask for players.</Empty> : (
+            <ul className="divide-y divide-border">
+              {rows.map((row) => (
+                <li key={row.teamId} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                  <span className="min-w-0 flex-1 basis-52"><span className="block font-semibold">{row.teamName}</span><span className="block text-muted-foreground">{underText(`U${row.youngest}`)}s and older. {row.coaches.length ? row.coaches.join(', ') : 'No coach yet'}</span></span>
+                  {leads ? <Button variant="outline" size="sm" className="min-h-11" aria-label={`Change ${row.teamName}`} onClick={() => setOpen(row)}>Change</Button> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {open ? <UpSheet academy={academy} team={open === 'new' ? null : open} taken={[...squads, ...rows.map((row) => row.teamId)]} onClose={() => setOpen(null)} /> : null}
+        </Panel>
+      )}
+    </Loaded>
+  );
+}
+
 function TeamsBody({ academy, access }: AcademyContext) {
   const { teams: mine, refreshUserData } = useAuth();
   const { setCurrentTeam } = useTeamContext();
@@ -179,6 +224,7 @@ function TeamsBody({ academy, access }: AcademyContext) {
                 ))}
               </ul>
             )}
+            <UpPanel academy={academy} leads={access.leads} squads={teams.map((team) => team.id)} />
             {adding ? <AddSheet academy={academy} taken={teams.map((team) => team.id)} onClose={() => setAdding(false)} onAdded={refreshUserData} /> : null}
             {chosen && open?.what === 'change' ? <ChangeSheet key={chosen.id} academy={academy} team={chosen} head={access.head} onClose={() => setOpen(null)} onChanged={refreshUserData} /> : null}
             {chosen && open?.what === 'coaches' ? <CoachesSheet key={chosen.id} academyId={academy.id} team={chosen} onClose={() => setOpen(null)} /> : null}
