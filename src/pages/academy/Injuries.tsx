@@ -6,11 +6,11 @@ import { Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } from '@/c
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { concussionDates, painUp, painWord, REPEAT_DAYS, repeatText, samePlaceBefore, stepName } from '@/lib/academy/care';
+import { availabilityLabel, concussionDates, painUp, painWord, REPEAT_DAYS, repeatText, samePlaceBefore, stageOf, stepName } from '@/lib/academy/care';
 import { addDays, dayText, localDay } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
 import { Link } from '@/lib/router-compat';
-import { addExercise, endExercise, loadRecovery, saveRecoveryPlan, setSymptomFree, type RecoveryDay, type RecoveryExercise, type RecoveryPlan } from '@/services/academyCareService';
+import { addExercise, endExercise, loadRecovery, saveRecoveryPlan, setLookAgain, setSymptomFree, type RecoveryDay, type RecoveryExercise, type RecoveryPlan } from '@/services/academyCareService';
 import { loadInjuries, loadPastInjuries, loadPlayers, moveInjury, type AcademyPlayer, type Injury } from '@/services/academyService';
 
 function PlanSheet({ injury, plan, name, onClose }: { injury: Injury; plan: RecoveryPlan | undefined; name: string; onClose: () => void }) {
@@ -74,10 +74,11 @@ const repeatOf = (injury: Injury, past: Injury[]) => {
 };
 const doneWord = { all: 'did all of it', some: 'did some of it', none: "didn't do it" } as const;
 
-function InjuryCard({ injury, player, plan, exercises, days, plansOn, repeat }: { injury: Injury; player: AcademyPlayer | undefined; plan: RecoveryPlan | undefined; exercises: RecoveryExercise[]; days: RecoveryDay[]; plansOn: boolean; repeat: string | null }) {
+function InjuryCard({ injury, player, plan, exercises, days, plansOn, headSees, repeat }: { injury: Injury; player: AcademyPlayer | undefined; plan: RecoveryPlan | undefined; exercises: RecoveryExercise[]; days: RecoveryDay[]; plansOn: boolean; headSees: boolean; repeat: string | null }) {
   const { save, saving } = useSave();
   const [sheet, setSheet] = useState<'plan' | 'exercise' | null>(null);
   const [clear, setClear] = useState(injury.symptom_free_since ?? '');
+  const [again, setAgain] = useState(injury.look_again_on ?? '');
   const name = shownName(player);
   const concussion = injury.injury_type === 'Concussion';
   const dates = concussionDates(injury.injury_date, injury.symptom_free_since);
@@ -106,6 +107,12 @@ function InjuryCard({ injury, player, plan, exercises, days, plansOn, repeat }: 
         </div>
       ) : null}
 
+      {headSees ? (
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <Field id={`again-${injury.id}`} label="When you look at it again" hint={`The head of academy sees this day and "${availabilityLabel[stageOf(injury.rtp_phase)]}". Nothing else.`}><Input id={`again-${injury.id}`} type="date" className="h-11 text-base" min={today} value={again} onChange={(event) => setAgain(event.target.value)} /></Field>
+          <Button variant="outline" className="min-h-11" disabled={saving || again === (injury.look_again_on ?? '')} onClick={() => void save(() => setLookAgain(injury.id, again || null), 'Saved')}>Save</Button>
+        </div>
+      ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
         {injury.rtp_phase < 5 ? (
           <Button className="min-h-11" disabled={saving || trainingWaits} onClick={() => void save(() => moveInjury(injury.id, { rtp_phase: injury.rtp_phase + 1 }), `Now: ${stepName(injury.rtp_phase + 1, concussion).toLowerCase()}`)}>Move to the next step</Button>
@@ -168,7 +175,7 @@ function InjuriesBody({ academy, access }: AcademyContext) {
         <>
           <PageTitle
             title={injuries.length === 0 ? 'Nobody is injured' : injuries.length === 1 ? 'One player is injured' : `${injuries.length} players are injured`}
-            detail="Only you see this page. To tell coaches what to do differently, change the player's training."
+            detail="Only physios see this page. To tell coaches what to do differently, change the player's training."
             action={<Button className="min-h-11" onClick={() => setAdding(true)}>Record an injury</Button>}
           />
           {academy.recovery_enabled ? null : (
@@ -186,6 +193,7 @@ function InjuriesBody({ academy, access }: AcademyContext) {
               exercises={recovery.exercises.filter((entry) => entry.injury_id === injury.id)}
               days={recovery.days.filter((entry) => entry.injury_id === injury.id && entry.day >= addDays(localDay(), -28))}
               plansOn={academy.recovery_enabled}
+              headSees={academy.availability_enabled}
               repeat={repeatOf(injury, past)}
             />
           ))}

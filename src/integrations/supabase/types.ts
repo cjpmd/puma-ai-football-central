@@ -17,6 +17,7 @@ export type Database = {
       academies: {
         Row: {
           ai_drafts_enabled: boolean
+          availability_enabled: boolean
           checkins_enabled: boolean
           club_id: string
           concerns_enabled: boolean
@@ -46,6 +47,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ai_drafts_enabled?: boolean
+          availability_enabled?: boolean
           checkins_enabled?: boolean
           club_id: string
           concerns_enabled?: boolean
@@ -74,6 +76,7 @@ export type Database = {
         }
         Update: {
           ai_drafts_enabled?: boolean
+          availability_enabled?: boolean
           checkins_enabled?: boolean
           club_id?: string
           concerns_enabled?: boolean
@@ -4882,6 +4885,7 @@ export type Database = {
           id: string
           injury_date: string
           injury_type: string
+          look_again_on: string | null
           notes: string | null
           player_id: string
           resolved_at: string | null
@@ -4896,6 +4900,7 @@ export type Database = {
           id?: string
           injury_date: string
           injury_type: string
+          look_again_on?: string | null
           notes?: string | null
           player_id: string
           resolved_at?: string | null
@@ -4909,6 +4914,7 @@ export type Database = {
           id?: string
           injury_date?: string
           injury_type?: string
+          look_again_on?: string | null
           notes?: string | null
           player_id?: string
           resolved_at?: string | null
@@ -8966,6 +8972,14 @@ export type Database = {
           age: number
           player_id: string
           quarter: number
+        }[]
+      }
+      academy_availability: {
+        Args: { p_academy: string }
+        Returns: {
+          look_again_on: string
+          player_id: string
+          stage: string
         }[]
       }
       academy_ball_time: {

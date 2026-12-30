@@ -37,6 +37,7 @@ export const academySwitches = [
   { key: 'growth_enabled', label: 'Growth measurements', detail: 'Height, weight and growth bands' },
   { key: 'concerns_enabled', label: 'Report a concern', detail: "Needs a wellbeing officer. Test it with them before you tell anyone it's there." },
   { key: 'recovery_enabled', label: 'Family recovery plans', detail: 'The physio shares a plan and exercises, and families say how each day went' },
+  { key: 'availability_enabled', label: 'Availability for the head of academy', detail: "Who isn't fully available, how much they can train and when the physio looks again. Never the injury itself. Tell families before you switch it on" },
   { key: 'checkins_enabled', label: 'Daily check-ins', detail: 'Sleep, energy, soreness and mood. A parent agrees first, and answers are deleted after 28 days' },
   { key: 'ai_drafts_enabled', label: 'Drafted reviews', detail: 'Coaches can ask for a first draft of a review. Goals and notes, with squad names taken out, go to an AI service (Google Gemini, through Lovable). Physio-only notes never do' },
   { key: 'practice_enabled', label: 'Time on the ball', detail: 'Families log practice outside the club, and coaches log training' },
@@ -70,6 +71,8 @@ export interface AcademyAccess {
   head: boolean;
   /** Head of academy or its administrator in their own right. A system admin has no business in who stays and who leaves. */
   leads: boolean;
+  /** Head of academy by name. An administrator is not told who is coming back from injury. */
+  headInPerson: boolean;
   coach: boolean;
   physio: boolean;
   officer: boolean;
@@ -165,6 +168,7 @@ export function accessFrom(roles: string[], coachesASquad: boolean, globalAdmin:
   return {
     head,
     leads: has('head_of_academy', 'academy_admin'),
+    headInPerson: has('head_of_academy'),
     coach: head || coachesASquad || has('academy_coach', 'academy_staff'),
     physio: has('physio'),
     officer: has('academy_welfare_officer', 'welfare_officer'),

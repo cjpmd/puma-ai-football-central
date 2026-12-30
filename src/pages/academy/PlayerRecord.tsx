@@ -6,13 +6,13 @@ import { Choice, Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { injuriesKept, injuryHistory, type InjuryLine } from '@/lib/academy/care';
+import { availabilityLabel, availabilityNote, injuriesKept, injuryHistory, lookAgainText, type Availability, type InjuryLine } from '@/lib/academy/care';
 import { listFor } from '@/lib/academy/curriculum';
 import { clipLink } from '@/lib/academy/growing';
 import { addDays, audienceLabel, cornerLabel, CORNERS, dayText, goalStatusLabel, GOAL_STATUSES, localDay, type Corner, type GoalStatus, type NoteAudience } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
 import { Link, useNavigate, useParams } from '@/lib/router-compat';
-import { loadClips, removeClip } from '@/services/academyCareService';
+import { loadAvailability, loadClips, removeClip } from '@/services/academyCareService';
 import { loadCoachedSquads, loadCurriculum, type CurriculumTopic } from '@/services/academyCurriculumService';
 import { addGoal, addNote, changeTraining, endTrainingChanges, loadInjuryHistory, loadPlayers, loadRecord, planReview, setGoalStatus, type Goal } from '@/services/academyService';
 
@@ -144,7 +144,16 @@ function InjuryLines({ lines }: { lines: InjuryLine[] }) {
   );
 }
 /** Current and past injuries for the physio. Anyone else is told where they are kept, so an empty space isn't read as "never injured". */
-function InjuriesPanel({ academyId, history }: { academyId: string; history: ReturnType<typeof injuryHistory> | null }) {
+function InjuriesPanel({ academyId, history, ready }: { academyId: string; history: ReturnType<typeof injuryHistory> | null; ready: Availability | 'available' | null }) {
+  if (!history && ready) {
+    return (
+      <Panel title="Availability">
+        <p className="font-medium">{ready === 'available' ? 'Fully available' : availabilityLabel[ready.stage]}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{ready === 'available' ? 'No injury is open with the physio.' : lookAgainText(ready)}</p>
+        <p className="mt-4 text-xs text-muted-foreground">{availabilityNote}</p>
+      </Panel>
+    );
+  }
   if (!history) return <Panel title="Injuries"><Empty>{injuriesKept}</Empty></Panel>;
   const { now, before } = history;
   return (
@@ -166,16 +175,16 @@ function RecordBody({ academy, access }: AcademyContext) {
   const read = useQuery({
     queryKey: ['academy', academy.id, 'record', playerId],
     queryFn: async () => {
-      const [players, record, clips, curriculum, squads, injuries] = await Promise.all([loadPlayers(academy.id), loadRecord(playerId), loadClips(playerId), access.coach ? loadCurriculum(academy.id) : [], access.coach ? loadCoachedSquads(academy.id) : [], access.physio ? loadInjuryHistory(playerId) : null]);
+      const [players, record, clips, curriculum, squads, injuries, coming] = await Promise.all([loadPlayers(academy.id), loadRecord(playerId), loadClips(playerId), access.coach ? loadCurriculum(academy.id) : [], access.coach ? loadCoachedSquads(academy.id) : [], access.physio ? loadInjuryHistory(playerId) : null, access.headInPerson && academy.availability_enabled ? loadAvailability(academy.id) : null]);
       const player = players.find((entry) => entry.id === playerId);
       if (!player) throw new Error('not_allowed');
-      return { player, clips, curriculum, injuries: injuries && injuryHistory(injuries), topics: listFor(curriculum, squads.find((squad) => squad.id === player.team_id)?.age ?? null), ...record };
+      return { player, clips, curriculum, injuries: injuries && injuryHistory(injuries), ready: coming && (coming.find((entry) => entry.player_id === player.id) ?? ('available' as const)), topics: listFor(curriculum, squads.find((squad) => squad.id === player.team_id)?.age ?? null), ...record };
     },
   });
   const works = access.coach || access.physio;
   return (
     <Loaded read={read}>
-      {({ player, goals, notes, reviews, clips, curriculum, topics, injuries }) => {
+      {({ player, goals, notes, reviews, clips, curriculum, topics, injuries, ready }) => {
         const name = shownName(player);
         const planned = reviews.find((review) => !review.coach_signed_at);
         const current = goals.filter((goal) => goal.status !== 'dropped');
@@ -250,7 +259,7 @@ function RecordBody({ academy, access }: AcademyContext) {
                 {works ? <Button variant="outline" className="mt-4 min-h-11 w-full" onClick={() => setOpen('change')}>Change their training</Button> : null}
               </Panel>
             </div>
-            <InjuriesPanel academyId={academy.id} history={injuries} />
+            <InjuriesPanel academyId={academy.id} history={injuries} ready={ready} />
             {access.coach && current.length ? (
               <Panel title="Clips" action={<Button variant="outline" size="sm" className="min-h-11" onClick={() => setOpen('clip')}>Add a clip</Button>}>
                 {clips.length === 0 ? <Empty>Link a video that shows what a goal looks like.</Empty> : (

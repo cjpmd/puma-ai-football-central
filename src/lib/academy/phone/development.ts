@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { injuriesKept, injuryHistory, nextSeason, painUp, type InjuryLine } from '../care';
+import { availabilityLabel, availabilityNote, byAvailability, injuriesKept, injuryHistory, lookAgainText, nextSeason, painUp, type InjuryLine } from '../care';
 import { checksToDo } from '../checks';
 import { listFor } from '../curriculum';
 import type { Goal } from '../db/core';
@@ -25,7 +25,7 @@ async function overview(phone: Phone): Promise<Screen> {
   const players = seesPlayers ? await phone.players() : [];
   const everyone = players.map((player) => player.id);
   const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
-  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks] = await Promise.all([
+  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming] = await Promise.all([
     seesReviews ? db.loadReviews(everyone) : [],
     seesGrowth ? db.loadGrowth(academy.id) : [],
     seesGrowth ? db.loadPlayDowns(everyone) : [],
@@ -46,6 +46,7 @@ async function overview(phone: Phone): Promise<Screen> {
     access.coach ? db.loadCalendar(academy.id, today, addDays(today, 21)).then((events) => events.filter((event) => isPlaying(event.type))) : [],
     access.coach ? db.loadCallUps(academy.id) : [],
     phone.areas.includes('checks') ? db.loadStaffChecks(academy.id) : [],
+    access.headInPerson && academy.availability_enabled ? db.loadAvailability(academy.id) : null,
   ]);
   const todo = thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length, checks: checksToDo(checks, academy.book, today, userId, access.leads) });
   const due = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
@@ -67,6 +68,10 @@ async function overview(phone: Phone): Promise<Screen> {
         ],
       });
     }), { empty: access.head ? 'No squads yet. Add them in Teams.' : 'No players are in your squads yet.' }),
+    coming && section('Not fully available', [...coming].sort(byAvailability).flatMap((entry) => {
+      const who = players.find((one) => one.id === entry.player_id);
+      return who ? [row(who.id, who.shown, { lines: [who.teamName, lookAgainText(entry)], tags: [tag(availabilityLabel[entry.stage], entry.stage === 'not_training' ? 'warn' : 'plain')], buttons: [go('Open', 'player', who.id)] })] : [];
+    }), { empty: 'Everyone is fully available.', note: availabilityNote }),
     access.coach && section('Matches in the next three weeks', fixtures.map((event) => row(event.id, eventName(event), {
       lines: [words(event.teamName, dayText(event.date), event.startTime), event.place],
     })), { empty: 'No matches are in the calendar.', buttons: [go('Fixtures', 'fixtures')] }),
@@ -145,12 +150,13 @@ async function player(phone: Phone, playerId: string | null): Promise<Screen> {
   const who = await onePlayer(phone, playerId);
   const does = works(phone);
   const only = [who.id];
-  const [record, clips, actions, staff, time, playing, growth, exams, futures, mind, curriculum, coached, injuries] = await Promise.all([
+  const [record, clips, actions, staff, time, playing, growth, exams, futures, mind, curriculum, coached, injuries, coming] = await Promise.all([
     db.loadRecord(who.id), access.coach ? db.loadClips(who.id) : [], db.loadOpenActions(only), db.loadStaff(academy.id), db.loadBallTime(academy.id),
     does ? db.loadPlayingTime(academy.id, seasonOf(today).from) : [], academy.growth_enabled && does ? db.loadGrowth(academy.id) : [], db.loadExams(only, today),
     access.coach ? db.loadFutures(only) : [], access.coach || access.psychologist ? db.loadMind(only) : [],
-    access.coach ? db.loadCurriculum(academy.id) : [], access.coach ? db.loadCoachedSquads(academy.id) : [], access.physio ? db.loadInjuryHistory(who.id) : null,
+    access.coach ? db.loadCurriculum(academy.id) : [], access.coach ? db.loadCoachedSquads(academy.id) : [], access.physio ? db.loadInjuryHistory(who.id) : null, access.headInPerson && academy.availability_enabled ? db.loadAvailability(academy.id) : null,
   ]);
+  const back = coming?.find((entry) => entry.player_id === who.id);
   const hurt = injuries && injuryHistory(injuries);
   const topics = listFor(curriculum, coached.find((squad) => squad.id === who.team_id)?.age ?? null);
   const { notes, reviews } = record;
@@ -201,7 +207,9 @@ async function player(phone: Phone, playerId: string | null): Promise<Screen> {
     }),
     hurt
       ? section(hurt.now.length ? 'Past injuries' : 'Injuries', hurt.before.map((entry) => injuryRow(entry)), { empty: hurt.now.length ? 'None before this.' : 'None recorded.', note: 'Coaches never see these.' })
-      : section('Injuries', [], { empty: injuriesKept }),
+      : coming
+        ? section('Availability', [row('ready', back ? availabilityLabel[back.stage] : 'Fully available', { lines: [back ? lookAgainText(back) : 'No injury is open with the physio.'] })], { note: availabilityNote })
+        : section('Injuries', [], { empty: injuriesKept }),
     (does || notes.length > 0) && section('Notes', notes.slice(0, 40).map((note) => row(note.id, note.body, {
       lines: [words(note.author_name, dayText(note.created_at), goals.find((goal) => goal.id === note.goal_id)?.title)], tags: [tag(audienceLabel[note.audience as NoteAudience])],
     })), { empty: 'No notes yet.' }),

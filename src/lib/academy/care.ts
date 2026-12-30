@@ -159,6 +159,16 @@ export function injuryHistory(injuries: AnyInjury[]): { now: InjuryLine[]; befor
   });
   return { now: lines.filter((entry) => !entry.over).map((entry) => entry.line), before: lines.filter((entry) => entry.over).map((entry) => entry.line) };
 }
+export const availabilityStages = ['not_training', 'part_training', 'full_training'] as const;
+/** The same words whatever the injury, so none of them gives it away. */
+export const availabilityLabel = { not_training: 'Not training with the squad', part_training: 'Training with changes', full_training: 'Full training, no matches yet' } as const;
+/** Worked out in the database too (`academy_availability`). Two injuries count as the one furthest back. */
+export const stageOf = (step: number): keyof typeof availabilityLabel => (step >= 5 ? 'full_training' : step === 4 ? 'part_training' : 'not_training');
+export interface Availability { player_id: string; stage: (typeof availabilityStages)[number]; look_again_on: string | null }
+export const lookAgainText = (entry: Availability): string => (entry.look_again_on ? `The physio looks again on ${dayText(entry.look_again_on)}.` : "The physio hasn't set a day to look again.");
+export const availabilityNote = 'Only the head of academy and the physio see this. What the injury is stays with the physio and the family.';
+/** Those furthest from playing first. */
+export const byAvailability = (one: Availability, two: Availability): number => availabilityStages.indexOf(one.stage) - availabilityStages.indexOf(two.stage) || (one.look_again_on ?? '9').localeCompare(two.look_again_on ?? '9');
 /** What anyone else who works with the player reads in place of the list. */
 export const injuriesKept = 'Injuries are kept to the physio and the family. When something in training has to change, it shows at the top of this page.';
 export function repeatText(before: { body_part: string; injury_type: string; backOn: string }): string {

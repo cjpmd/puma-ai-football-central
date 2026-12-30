@@ -3,13 +3,14 @@ import { AcademyShell, areaPath, type AcademyContext } from '@/components/academ
 import { Empty, Loaded, PageTitle, Panel } from '@/components/academy/parts';
 import { useAuth } from '@/contexts/AuthContext';
 import { checksToDo } from '@/lib/academy/checks';
-import { nextSeason, painUp } from '@/lib/academy/care';
+import { availabilityLabel, availabilityNote, byAvailability, lookAgainText, nextSeason, painUp } from '@/lib/academy/care';
 import { quarterStart } from '@/lib/academy/growth';
 import { eventName, isPlaying } from '@/lib/academy/squads';
 import { thingsToDo } from '@/lib/academy/today';
 import { addDays, areasFor, dayText, localDay, reviewState } from '@/lib/academy/rules';
+import { shownName } from '@/lib/playerNames';
 import { Link } from '@/lib/router-compat';
-import { loadAftercare, loadCheckins, loadPathway, loadRecovery } from '@/services/academyCareService';
+import { loadAftercare, loadAvailability, loadCheckins, loadPathway, loadRecovery } from '@/services/academyCareService';
 import { loadStaffChecks } from '@/services/academyCurriculumService';
 import { loadFutures, loadOpenActions } from '@/services/academyGrowingService';
 import { loadConcerns, loadGrowth, loadInjuries, loadPlayDowns, loadPlayers, loadProspects, loadReviews } from '@/services/academyService';
@@ -22,11 +23,11 @@ function OverviewBody({ academy, access }: AcademyContext) {
   const seesPlayers = access.coach || access.physio || access.officer || access.education || access.psychologist;
   const seesGrowth = academy.growth_enabled && (access.head || access.coach || access.physio);
   const read = useQuery({
-    queryKey: ['academy', academy.id, 'overview', access],
+    queryKey: ['academy', academy.id, 'overview', access, academy.availability_enabled],
     queryFn: async () => {
       const players = seesPlayers ? await loadPlayers(academy.id) : [];
       const ids = players.map((player) => player.id);
-      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks] = await Promise.all([
+      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming] = await Promise.all([
         access.coach || access.physio ? loadReviews(ids) : [],
         seesGrowth ? loadGrowth(academy.id) : [],
         seesGrowth ? loadPlayDowns(ids) : [],
@@ -47,14 +48,15 @@ function OverviewBody({ academy, access }: AcademyContext) {
         access.coach ? loadCalendar(academy.id, today, addDays(today, 21)).then((events) => events.filter((event) => isPlaying(event.type))) : [],
         access.coach ? loadCallUps(academy.id) : [],
         areasFor(access).includes('checks') ? loadStaffChecks(academy.id) : [],
+        access.headInPerson && academy.availability_enabled ? loadAvailability(academy.id) : null,
       ]);
-      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks };
+      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming };
     },
   });
 
   return (
     <Loaded read={read}>
-      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks }) => {
+      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming }) => {
         const open = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
         const state = (id: string) => reviewState(open.get(id), today);
         const measured = new Set(growth.filter((row) => row.measured_on >= quarterStart(today)).map((row) => row.player_id));
@@ -116,6 +118,27 @@ function OverviewBody({ academy, access }: AcademyContext) {
                     </table>
                   </div>
                 )}
+              </Panel>
+            ) : null}
+
+            {coming ? (
+              <Panel title="Not fully available">
+                {coming.length === 0 ? (
+                  <Empty>Everyone is fully available.</Empty>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {[...coming].sort(byAvailability).map((entry) => {
+                      const player = players.find((one) => one.id === entry.player_id);
+                      return player ? (
+                        <li key={entry.player_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm">
+                          <Link to={`${areaPath(academy.id, 'players')}/${player.id}`} className="inline-flex min-h-11 min-w-0 flex-1 basis-40 items-center font-semibold underline underline-offset-4">{shownName(player)}, {player.teamName}</Link>
+                          <span className="min-w-0 flex-1 basis-52"><span className="block font-medium">{availabilityLabel[entry.stage]}</span><span className="block text-muted-foreground">{lookAgainText(entry)}</span></span>
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                )}
+                <p className="mt-4 text-xs text-muted-foreground">{availabilityNote}</p>
               </Panel>
             ) : null}
 
