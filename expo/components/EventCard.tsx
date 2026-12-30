@@ -5,6 +5,7 @@ import { fixtureHeadline, fixturePlace } from "@/components/FixtureHero";
 import { DayBlock } from "@/components/ResultCard";
 import { useToast } from "@/components/ui/Toast";
 import { type Fixture, type Reply, useClub } from "@/lib/club";
+import { colourOf } from "@/lib/event-kinds";
 import { fixtureStart, longDay } from "@/lib/format";
 import { success, tick } from "@/lib/haptics";
 
@@ -49,7 +50,7 @@ function QuickReply({ fixture, reply, named }: { fixture: Fixture; reply: Reply;
   );
 }
 
-/** A coming event on its own card: its day, a bar that shows where the replies stand, and the replies themselves. */
+/** A coming event on its own card: its day, a bar in the colour of its kind, and the replies themselves. */
 export function EventCard({ fixture, team: ownTeam = null, note = null }: { fixture: Fixture; /** Something to know before replying. */ note?: string | null; /** Named where several teams are listed together. */ team?: string | null }) {
   const { now } = useClub();
   const team = fixture.squad ? `Called up to ${fixture.squad}` : ownTeam;
@@ -57,8 +58,6 @@ export function EventCard({ fixture, team: ownTeam = null, note = null }: { fixt
   const title = fixtureHeadline(fixture);
   const replies = fixture.replies;
   const owed = replies.some((reply) => reply.going === null);
-  const going = replies.some((reply) => reply.going === true);
-  const bar = replies.length === 0 ? "bg-border" : owed ? "bg-primary" : going ? "bg-success" : "bg-destructive";
   const when = [longDay(start, now), fixture.startTime].filter(Boolean).join(" at ");
   return (
     <View className="rounded-control bg-card p-item">
@@ -69,7 +68,7 @@ export function EventCard({ fixture, team: ownTeam = null, note = null }: { fixt
         className="flex-row gap-item active:opacity-70"
       >
         <DayBlock date={start} />
-        <View className={`w-[4px] self-stretch rounded-full ${bar}`} />
+        <View className="w-[4px] self-stretch rounded-full" style={{ backgroundColor: colourOf(fixture.typeLabel) }} />
         <View className="flex-1">
           <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
             {title}
@@ -78,7 +77,7 @@ export function EventCard({ fixture, team: ownTeam = null, note = null }: { fixt
             {when}
           </Text>
           <Text className="text-[13px] leading-[18px] text-muted-foreground" numberOfLines={1}>
-            {[team, fixturePlace(fixture) ?? fixture.typeLabel].filter(Boolean).join(" · ")}
+            {[team, fixture.typeLabel, fixturePlace(fixture)].filter(Boolean).join(" · ")}
           </Text>
         </View>
       </Pressable>

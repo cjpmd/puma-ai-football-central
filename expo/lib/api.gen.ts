@@ -3702,6 +3702,13 @@ export interface ListTripsOutput {
     status: string;
     runs: boolean;
     waiting: number;
+    replyBy: string | null;
+    own: {
+      playerId: string;
+      name: string;
+      going: boolean | null;
+      mayAnswer: boolean;
+    }[];
   }[];
   teams: {
     id: string;

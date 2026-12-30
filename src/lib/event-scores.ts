@@ -27,7 +27,7 @@ export function scoresOf(event: DatabaseEvent, names: Record<string, string> = {
 export const overall = (scores: TeamScore[]): Outcome | null =>
   scores.length === 0 ? null : scores.every((score) => score.outcome === scores[0]!.outcome) ? scores[0]!.outcome : 'draw';
 
-const kinds: Record<string, string> = { training: 'Training', match: 'Match', fixture: 'League match', friendly: 'Friendly', tournament: 'Tournament', festival: 'Festival', social: 'Social', travel: 'Travel' };
+const kinds: Record<string, string> = { training: 'Training', match: 'Match', fixture: 'League match', friendly: 'Friendly', tournament: 'Tournament', festival: 'Festival', social: 'Social', travel: 'Travel', trip: 'Trip' };
 export const kindOf = (type: string) => kinds[type] ?? type.charAt(0).toUpperCase() + type.slice(1).replace(/_/g, ' ');
 
 /** "v Castle Park" for a match with an opponent, or the event's own title. */

@@ -19,6 +19,7 @@ sql -c "CREATE TABLE prospect (id int, name text); ALTER TABLE prospect ENABLE R
 sql -f "$migrations/20261224090000_academy_rebuild.sql"
 sql -At -f "$here/access.sql" | grep -v "^$"
 sql -f "$migrations/20261225090000_team_trips.sql"
+sql -f "$migrations/20270119090000_own_players_on_trips.sql"
 sql -At -f "$here/trips.sql" | grep -v "^$"
 sql -f "$migrations/20261226090000_academy_care.sql"
 sql -At -f "$here/care.sql" | grep -v "^$"
