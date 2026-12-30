@@ -172,9 +172,9 @@ export default function PlayerProfile() {
                       </div>
                       <div>
                         {inj.resolved_at ? (
-                          <Badge className="bg-emerald-500/20 text-emerald-300 text-xs">Resolved</Badge>
+                          <Badge className="bg-success/15 text-success text-xs">Resolved</Badge>
                         ) : (
-                          <Badge className="bg-red-500/20 text-red-300 text-xs">Active · Phase {inj.rtp_phase ?? 0}</Badge>
+                          <Badge className="bg-destructive/15 text-destructive text-xs">Active · Phase {inj.rtp_phase ?? 0}</Badge>
                         )}
                       </div>
                     </div>

@@ -118,11 +118,11 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'ongoing':
-        return <Circle className="h-4 w-4 text-blue-500" />;
+        return <Circle className="h-4 w-4 text-primary" />;
       case 'improving':
-        return <ArrowUpRight className="h-4 w-4 text-yellow-500" />;
+        return <ArrowUpRight className="h-4 w-4 text-warning" />;
       case 'complete':
-        return <Check className="h-4 w-4 text-green-500" />;
+        return <Check className="h-4 w-4 text-success" />;
       default:
         return <Circle className="h-4 w-4" />;
     }
@@ -133,9 +133,9 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
       case 'ongoing':
         return <Badge variant="secondary">Ongoing</Badge>;
       case 'improving':
-        return <Badge className="bg-yellow-700">Improving</Badge>;
+        return <Badge className="bg-warning">Improving</Badge>;
       case 'complete':
-        return <Badge className="bg-green-700">Complete</Badge>;
+        return <Badge className="bg-success">Complete</Badge>;
       default:
         return <Badge variant="outline">Unknown</Badge>;
     }
@@ -152,7 +152,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
           <SheetTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />
             Player Objectives - {shownName(player)}
-            {!canEdit && <Lock className="h-4 w-4 text-white/60" />}
+            {!canEdit && <Lock className="h-4 w-4 text-muted-foreground" />}
           </SheetTitle>
         </SheetHeader>
         
@@ -253,7 +253,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
             {objectives.length === 0 ? (
               <Card>
                 <CardContent className="py-8 text-center">
-                  <div className="flex flex-col items-center gap-2 text-white/60">
+                  <div className="flex flex-col items-center gap-2 text-muted-foreground">
                     <Target className="h-8 w-8" />
                     <p>No objectives have been set for this player yet</p>
                   </div>
@@ -270,7 +270,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                              size="sm"
                              variant="ghost"
                              onClick={() => handleRemoveObjective(objective.id)}
-                             className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                             className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                            >
                              <Trash2 className="h-4 w-4" />
                            </Button>
@@ -295,23 +295,23 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                           </div>
                         </div>
                         
-                        <p className="text-sm text-white/60">{objective.description}</p>
+                        <p className="text-sm text-muted-foreground">{objective.description}</p>
                         
                         <div className="flex justify-between text-sm">
                           <div className="flex items-center gap-1">
-                            <Star className="h-3 w-3 text-yellow-500" />
-                            <span className="text-white/60">Difficulty:</span>
-                            <span className="text-yellow-500">{getDifficultyStars(objective.difficultyRating)}</span>
+                            <Star className="h-3 w-3 text-warning" />
+                            <span className="text-muted-foreground">Difficulty:</span>
+                            <span className="text-warning">{getDifficultyStars(objective.difficultyRating)}</span>
                           </div>
                           <div>
-                            <span className="text-white/60">Review:</span>{' '}
+                            <span className="text-muted-foreground">Review:</span>{' '}
                             {format(new Date(objective.reviewDate), 'dd MMM yyyy')}
                           </div>
                         </div>
                         
                         <div className="flex justify-between items-center text-sm">
                           <div>
-                            <span className="text-white/60">Created:</span>{' '}
+                            <span className="text-muted-foreground">Created:</span>{' '}
                             {format(new Date(objective.createdAt), 'dd MMM yyyy')} by {objective.createdBy}
                           </div>
                           
@@ -329,19 +329,19 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                             <SelectContent>
                               <SelectItem value="ongoing">
                                 <div className="flex items-center gap-2">
-                                  <Circle className="h-4 w-4 text-blue-500" />
+                                  <Circle className="h-4 w-4 text-primary" />
                                   <span>Ongoing</span>
                                 </div>
                               </SelectItem>
                               <SelectItem value="improving">
                                 <div className="flex items-center gap-2">
-                                  <ArrowUpRight className="h-4 w-4 text-yellow-500" />
+                                  <ArrowUpRight className="h-4 w-4 text-warning" />
                                   <span>Improving</span>
                                 </div>
                               </SelectItem>
                               <SelectItem value="complete">
                                 <div className="flex items-center gap-2">
-                                  <Check className="h-4 w-4 text-green-500" />
+                                  <Check className="h-4 w-4 text-success" />
                                   <span>Complete</span>
                                 </div>
                               </SelectItem>

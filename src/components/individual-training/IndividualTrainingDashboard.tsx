@@ -27,7 +27,7 @@ export function IndividualTrainingDashboard({ userPlayers = [] }: IndividualTrai
   const open = players.length === 1 ? players[0]! : players.find((player) => player.id === openId);
 
   if (!runsTeam) return <LoadingSpinner size="md" />;
-  if (players.length === 0) return <p className="text-white/70">No players here yet.</p>;
+  if (players.length === 0) return <p className="text-muted-foreground">No players here yet.</p>;
   if (!open) return <PlayerPlanList players={players} onOpen={(player) => setOpenId(player.id)} />;
   return (
     <div className="space-y-4">

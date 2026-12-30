@@ -16,12 +16,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-[#1a0d2e] group-[.toaster]:text-white group-[.toaster]:border-white/12 group-[.toaster]:shadow-2xl",
-          description: "group-[.toast]:text-white/70",
+            "group toast group-[.toaster]:bg-popover group-[.toaster]:text-white group-[.toaster]:border-border group-[.toaster]:shadow-2xl",
+          description: "group-[.toast]:text-muted-foreground",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton:
-            "group-[.toast]:bg-white/10 group-[.toast]:text-white/80",
+            "group-[.toast]:bg-white/10 group-[.toast]:text-muted-foreground",
           success:
             "group-[.toaster]:!bg-emerald-950/90 group-[.toaster]:!border-emerald-500/30 group-[.toaster]:!text-emerald-50",
           error:

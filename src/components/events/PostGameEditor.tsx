@@ -431,7 +431,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -440,7 +440,7 @@ export const PostGameEditor: React.FC<PostGameEditorProps> = ({ eventId, isOpen,
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <p className="text-gray-600">Event not found</p>
+          <p className="text-muted-foreground">Event not found</p>
           <Button variant="outline" onClick={onClose} className="mt-4">
             Close
           </Button>

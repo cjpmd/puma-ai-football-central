@@ -160,9 +160,9 @@ export const LocationDebug = () => {
               <h4 className="font-medium">Debug Logs:</h4>
               <span className="text-sm text-muted-foreground">({logs.length} entries)</span>
             </div>
-            <div className="bg-black text-green-400 p-2 rounded text-sm max-h-48 overflow-y-auto font-mono">
+            <div className="bg-black text-success p-2 rounded text-sm max-h-48 overflow-y-auto font-mono">
               {logs.length === 0 ? (
-                <div className="text-gray-500">No logs yet. Click the test buttons above to start debugging.</div>
+                <div className="text-muted-foreground">No logs yet. Click the test buttons above to start debugging.</div>
               ) : (
                 logs.map((log, index) => (
                   <div key={index}>{log}</div>

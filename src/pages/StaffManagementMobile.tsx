@@ -326,13 +326,13 @@ export default function StaffManagementMobile() {
   const getRoleColor = (role: string) => {
     switch (role.toLowerCase()) {
       case 'manager':
-        return 'bg-blue-500';
+        return 'bg-primary';
       case 'assistant_manager':
-        return 'bg-purple-500';
+        return 'bg-primary';
       case 'coach':
-        return 'bg-green-500';
+        return 'bg-success';
       case 'helper':
-        return 'bg-orange-500';
+        return 'bg-warning';
       default:
         return 'bg-gray-500';
     }
@@ -355,7 +355,7 @@ export default function StaffManagementMobile() {
         {/* Search and Actions */}
         <div className="flex gap-3">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-white/60" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search staff..."
               value={searchTerm}
@@ -404,12 +404,12 @@ export default function StaffManagementMobile() {
           {loading ? (
             <div className="text-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-              <p className="mt-2 text-sm text-white/60">Loading staff...</p>
+              <p className="mt-2 text-sm text-muted-foreground">Loading staff...</p>
             </div>
           ) : filteredStaff.length === 0 ? (
             <div className="text-center py-8">
-              <Users className="h-12 w-12 text-white/60 mx-auto mb-4" />
-              <p className="text-white/60">No staff members found</p>
+              <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">No staff members found</p>
             </div>
           ) : (
             filteredStaff.map((member) => (
@@ -418,7 +418,7 @@ export default function StaffManagementMobile() {
                   <div className="flex items-center space-x-4">
                     <Avatar className={cn(
                       "h-12 w-12",
-                      member.user_id ? "ring-2 ring-green-500" : "ring-2 ring-orange-300"
+                      member.user_id ? "ring-2 ring-success" : "ring-2 ring-warning/30"
                     )}>
                       <AvatarFallback className="text-lg font-medium">
                         {getInitials(member.name)}
@@ -431,7 +431,7 @@ export default function StaffManagementMobile() {
                         <Button aria-label="Delete" 
                           variant="ghost" 
                           size="sm" 
-                          className="h-8 w-8 p-0 text-red-600"
+                          className="h-8 w-8 p-0 text-destructive"
                           onClick={() => handleRemoveStaff(member.id, member.name)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -449,8 +449,8 @@ export default function StaffManagementMobile() {
                           className={cn(
                             "text-xs",
                             member.user_id 
-                              ? "text-green-600 border-green-600" 
-                              : "text-orange-600 border-orange-600"
+                              ? "text-success border-success" 
+                              : "text-warning border-warning"
                           )}
                         >
                           {member.user_id ? 'Linked' : 'Not Linked'}
@@ -461,8 +461,8 @@ export default function StaffManagementMobile() {
                             className={cn(
                               "text-xs",
                               member.pvg_checked 
-                                ? "text-green-600 border-green-600" 
-                                : "text-red-600 border-red-600"
+                                ? "text-success border-success" 
+                                : "text-destructive border-destructive"
                             )}
                           >
                             {member.pvg_checked ? 'PVG ✓' : 'PVG Required'}
@@ -470,13 +470,13 @@ export default function StaffManagementMobile() {
                         )}
                       </div>
                       {member.qualifications && member.qualifications.length > 0 && (
-                        <div className="flex items-center mt-1 text-sm text-white/60">
+                        <div className="flex items-center mt-1 text-sm text-muted-foreground">
                           <Award className="h-3 w-3 mr-1" />
                           <span>{member.qualifications.length} qualification{member.qualifications.length !== 1 ? 's' : ''}</span>
                         </div>
                       )}
                       {member.email && (
-                        <div className="flex items-center text-sm text-white/60 mt-1">
+                        <div className="flex items-center text-sm text-muted-foreground mt-1">
                           <Mail className="h-3 w-3 mr-1" />
                           <span className="truncate">{member.email}</span>
                         </div>
@@ -522,7 +522,7 @@ export default function StaffManagementMobile() {
                     ) : newStaff.name ? (
                       <span>{newStaff.name} (New)</span>
                     ) : (
-                      <span className="text-white/60">Search or type name...</span>
+                      <span className="text-muted-foreground">Search or type name...</span>
                     )}
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
@@ -567,7 +567,7 @@ export default function StaffManagementMobile() {
                               />
                               <div className="flex flex-col">
                                 <span>{member.name}</span>
-                                <span className="text-xs text-white/60">
+                                <span className="text-xs text-muted-foreground">
                                   {member.currentRole} • {member.email}
                                 </span>
                               </div>
@@ -610,7 +610,7 @@ export default function StaffManagementMobile() {
             {/* Email */}
             <div className="space-y-2">
               <Label htmlFor="staffEmail">
-                Email {!selectedUser && <span className="text-red-500">*</span>}
+                Email {!selectedUser && <span className="text-destructive">*</span>}
               </Label>
               <Input
                 id="staffEmail"
@@ -622,7 +622,7 @@ export default function StaffManagementMobile() {
                 disabled={!!selectedUser}
               />
               {!selectedUser && (
-                <p className="text-xs text-white/60">
+                <p className="text-xs text-muted-foreground">
                   Used to automatically link when they sign up
                 </p>
               )}

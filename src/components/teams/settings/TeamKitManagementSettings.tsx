@@ -356,9 +356,9 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
   const getKitTypeBadge = (kitType: KitType) => {
     switch (kitType) {
       case 'playing':
-        return <Badge variant="default" className="bg-blue-700 text-white text-xs">Playing</Badge>;
+        return <Badge variant="default" className="bg-primary text-primary-foreground text-xs">Playing</Badge>;
       case 'coaching':
-        return <Badge variant="secondary" className="bg-purple-700 text-white text-xs">Coaching</Badge>;
+        return <Badge variant="secondary" className="bg-primary text-primary-foreground text-xs">Coaching</Badge>;
       case 'both':
         return <Badge variant="outline" className="text-xs">Both</Badge>;
       default:
@@ -424,7 +424,7 @@ export const TeamKitManagementSettings: React.FC<TeamKitManagementSettingsProps>
             <CardContent>
               <Button 
                 onClick={() => setIsKitModalOpen(true)}
-                className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                className="bg-primary hover:bg-primary/90"
               >
                 <Package className="h-4 w-4 mr-2" />
                 Manage Kit Issues

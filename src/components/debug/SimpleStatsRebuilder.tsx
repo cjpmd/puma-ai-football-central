@@ -41,15 +41,15 @@ export const SimpleStatsRebuilder: React.FC = () => {
   };
 
   return (
-    <Card className="border-blue-200 bg-blue-50">
+    <Card className="border-primary/30 bg-primary/10">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-blue-800">
+        <CardTitle className="flex items-center gap-2 text-primary">
           <RefreshCw className="h-5 w-5" />
           Simple Stats Rebuilder
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="text-sm text-blue-700">
+        <div className="text-sm text-primary">
           <p className="font-medium mb-2">Simple & Direct Approach</p>
           <p className="mb-2">
             <strong>Core Principle:</strong> Team Selection = Stats Report (1:1 copy)
@@ -68,7 +68,7 @@ export const SimpleStatsRebuilder: React.FC = () => {
           <Button
             onClick={handleSimpleRebuild}
             disabled={isRebuilding}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
+            className="flex items-center gap-2 bg-primary hover:bg-primary/90"
             variant="default"
           >
             <RefreshCw className={`h-4 w-4 ${isRebuilding ? 'animate-spin' : ''}`} />
@@ -77,20 +77,20 @@ export const SimpleStatsRebuilder: React.FC = () => {
         </div>
 
         {rebuildStatus === 'success' && (
-          <div className="flex items-center gap-2 text-green-700">
+          <div className="flex items-center gap-2 text-success">
             <CheckCircle className="h-4 w-4" />
             <span className="text-sm">Simple rebuild completed! Page will refresh shortly.</span>
           </div>
         )}
 
         {rebuildStatus === 'error' && (
-          <div className="flex items-center gap-2 text-red-700">
+          <div className="flex items-center gap-2 text-destructive">
             <AlertCircle className="h-4 w-4" />
             <span className="text-sm">Rebuild failed. Check console for details.</span>
           </div>
         )}
 
-        <Badge variant="outline" className="text-xs bg-blue-100">
+        <Badge variant="outline" className="text-xs bg-primary/10">
           Direct 1:1 copy - no transformations
         </Badge>
       </CardContent>

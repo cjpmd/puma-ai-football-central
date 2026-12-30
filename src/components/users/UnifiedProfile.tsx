@@ -4,6 +4,8 @@ import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
+import { Crest } from '@/components/layout/TeamPicker';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -215,11 +217,11 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
 
   const getRoleBadgeColor = (roleType: string) => {
     switch (roleType) {
-      case 'player': return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'parent': return 'bg-green-100 text-green-800 border-green-200';
-      case 'staff': return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'admin': return 'bg-orange-100 text-orange-800 border-orange-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'player': return 'bg-primary/10 text-primary border-primary/30';
+      case 'parent': return 'bg-success/10 text-success border-success/30';
+      case 'staff': return 'bg-primary/10 text-primary border-primary/30';
+      case 'admin': return 'bg-warning/10 text-warning border-warning/30';
+      default: return 'bg-secondary text-muted-foreground border-border';
     }
   };
 
@@ -228,7 +230,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -242,6 +244,39 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
           </div>
         </CardContent>
       </Card>
+    );
+  }
+
+  if (viewMode !== 'admin' && isOwnProfile) {
+    const staff = userRoles.some((role) => role.type === 'staff');
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          title={targetProfile.name || targetProfile.email}
+          asWritten
+          lead={<Crest name={targetProfile.name || targetProfile.email || 'You'} src={targetProfile.avatar_url || targetProfile.photo_url} size={64} />}
+          detail={[targetProfile.email, targetProfile.phone].filter(Boolean).join(' · ')}
+          actions={
+            <>
+              <Button variant="outline" onClick={() => setShowLinkedAccounts(true)}><Link2 />Linked accounts</Button>
+              <Button onClick={() => setShowEditModal(true)}><Settings />Edit your details</Button>
+            </>
+          }
+        />
+        {userRoles.length > 0 ? (
+          <section aria-label="What you do here">
+            <SectionHeading>What you do here</SectionHeading>
+            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {userRoles.map((role) => (
+                <li key={role.id} className="flex items-center gap-3 rounded-lg bg-card p-4 text-[17px] leading-[22px] [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-primary">{getRoleIcon(role.type)}<span>{role.context || role.name}</span></li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {staff && effectiveUserId ? <section aria-label="Your kit"><SectionHeading>Your kit</SectionHeading><StaffKitSection userId={effectiveUserId} onUpdate={loadProfileData} /></section> : null}
+        {showEditModal ? <EditProfileModal isOpen onClose={() => setShowEditModal(false)} /> : null}
+        {showLinkedAccounts ? <UnifiedLinkedAccounts isOpen onClose={() => setShowLinkedAccounts(false)} onUpdate={loadProfileData} /> : null}
+      </div>
     );
   }
 

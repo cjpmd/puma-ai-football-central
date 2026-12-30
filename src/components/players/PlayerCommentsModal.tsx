@@ -75,7 +75,7 @@ export const PlayerCommentsModal: React.FC<PlayerCommentsModalProps> = ({
               <Button aria-label="Add" 
                 onClick={handleAddComment}
                 disabled={!newComment.trim()}
-                className="bg-puma-blue-500 hover:bg-puma-blue-600 self-end"
+                className="bg-primary hover:bg-primary/90 self-end"
               >
                 <PlusCircle className="h-4 w-4" />
               </Button>
@@ -98,7 +98,7 @@ export const PlayerCommentsModal: React.FC<PlayerCommentsModalProps> = ({
                         size="sm"
                         variant="ghost"
                         onClick={() => handleRemoveComment(comment.id)}
-                        className="absolute top-2 right-2 h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                        className="absolute top-2 right-2 h-8 w-8 p-0 text-destructive hover:text-destructive"
                       >
                         <Trash className="h-4 w-4" />
                       </Button>
@@ -120,7 +120,7 @@ export const PlayerCommentsModal: React.FC<PlayerCommentsModalProps> = ({
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={() => onSave(comments)} className="bg-puma-blue-500 hover:bg-puma-blue-600">
+          <Button onClick={() => onSave(comments)} className="bg-primary hover:bg-primary/90">
             Save Changes
           </Button>
         </DialogFooter>

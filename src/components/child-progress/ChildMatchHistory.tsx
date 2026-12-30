@@ -50,7 +50,7 @@ export const ChildMatchHistory: React.FC<ChildMatchHistoryProps> = ({ child }) =
                       </Badge>
                     )}
                     {match.playerOfTheMatch && (
-                      <Badge variant="default" className="text-xs bg-yellow-700 hover:bg-yellow-600">
+                      <Badge variant="default" className="text-xs bg-warning hover:bg-warning/90">
                         <Trophy className="h-3 w-3 mr-1" />
                         POTM
                       </Badge>
@@ -81,27 +81,27 @@ export const ChildMatchHistory: React.FC<ChildMatchHistoryProps> = ({ child }) =
                 match.matchStats?.redCards > 0) && (
                 <div className="flex items-center gap-2 flex-wrap mb-3">
                   {match.matchStats.goals > 0 && (
-                    <Badge variant="outline" className="text-xs bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-400">
+                    <Badge variant="outline" className="text-xs bg-success/15 border-success text-success dark:text-success">
                       ⚽ {match.matchStats.goals} goal{match.matchStats.goals > 1 ? 's' : ''}
                     </Badge>
                   )}
                   {match.matchStats.assists > 0 && (
-                    <Badge variant="outline" className="text-xs bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-400">
+                    <Badge variant="outline" className="text-xs bg-primary/15 border-primary text-primary dark:text-primary">
                       👟 {match.matchStats.assists} assist{match.matchStats.assists > 1 ? 's' : ''}
                     </Badge>
                   )}
                   {match.matchStats.saves > 0 && (
-                    <Badge variant="outline" className="text-xs bg-purple-500/10 border-purple-500/30 text-purple-700 dark:text-purple-400">
+                    <Badge variant="outline" className="text-xs bg-primary/15 border-primary text-primary dark:text-primary">
                       🧤 {match.matchStats.saves} save{match.matchStats.saves > 1 ? 's' : ''}
                     </Badge>
                   )}
                   {match.matchStats.yellowCards > 0 && (
-                    <Badge className="text-xs bg-yellow-400 text-yellow-900 hover:bg-yellow-400">
+                    <Badge className="text-xs bg-warning text-warning hover:bg-warning/90">
                       🟨 Yellow
                     </Badge>
                   )}
                   {match.matchStats.redCards > 0 && (
-                    <Badge className="text-xs bg-red-600 text-white hover:bg-red-500">
+                    <Badge className="text-xs bg-destructive text-primary-foreground hover:bg-destructive/90">
                       🟥 Red
                     </Badge>
                   )}
@@ -153,11 +153,11 @@ export const ChildMatchHistory: React.FC<ChildMatchHistoryProps> = ({ child }) =
               <div className="text-sm text-muted-foreground">Minutes</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-yellow-600">{child.stats.captainGames}</div>
+              <div className="text-2xl font-bold text-warning">{child.stats.captainGames}</div>
               <div className="text-sm text-muted-foreground">Captain</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">{child.stats.playerOfTheMatchCount}</div>
+              <div className="text-2xl font-bold text-success">{child.stats.playerOfTheMatchCount}</div>
               <div className="text-sm text-muted-foreground">POTM Awards</div>
             </div>
           </div>
@@ -167,31 +167,31 @@ export const ChildMatchHistory: React.FC<ChildMatchHistoryProps> = ({ child }) =
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-4 pt-4 border-t">
               {totalGoals > 0 && (
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">⚽ {totalGoals}</div>
+                  <div className="text-2xl font-bold text-success">⚽ {totalGoals}</div>
                   <div className="text-sm text-muted-foreground">Goals</div>
                 </div>
               )}
               {totalAssists > 0 && (
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">👟 {totalAssists}</div>
+                  <div className="text-2xl font-bold text-primary">👟 {totalAssists}</div>
                   <div className="text-sm text-muted-foreground">Assists</div>
                 </div>
               )}
               {totalSaves > 0 && (
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-purple-600">🧤 {totalSaves}</div>
+                  <div className="text-2xl font-bold text-primary">🧤 {totalSaves}</div>
                   <div className="text-sm text-muted-foreground">Saves</div>
                 </div>
               )}
               {totalYellowCards > 0 && (
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-yellow-500">🟨 {totalYellowCards}</div>
+                  <div className="text-2xl font-bold text-warning">🟨 {totalYellowCards}</div>
                   <div className="text-sm text-muted-foreground">Yellow Cards</div>
                 </div>
               )}
               {totalRedCards > 0 && (
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-red-500">🟥 {totalRedCards}</div>
+                  <div className="text-2xl font-bold text-destructive">🟥 {totalRedCards}</div>
                   <div className="text-sm text-muted-foreground">Red Cards</div>
                 </div>
               )}

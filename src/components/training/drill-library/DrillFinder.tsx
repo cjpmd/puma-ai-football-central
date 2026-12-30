@@ -19,7 +19,7 @@ export function DrillFinder({ subjects, search, onSearch, subject, onSubject, mi
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" aria-hidden="true" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input type="search" aria-label="Search drills" placeholder="Search drills" value={search} onChange={(event) => onSearch(event.target.value)} className="h-11 pl-10" />
       </div>
       {(subjects.length > 0 || mine) && (

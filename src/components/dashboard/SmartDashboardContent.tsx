@@ -1,254 +1,137 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { Link } from '@/lib/router-compat';
-import { useSmartView } from '@/contexts/SmartViewContext';
+import { addDays, format, subDays } from 'date-fns';
+import { CalendarPlus, ChevronRight } from 'lucide-react';
+
+import type { EventAction } from '@/components/events/EventActionButtons';
+import { EventCard, NextEvent } from '@/components/events/EventCard';
+import { alreadyPlayed, comingUp, EventGrid, useEventCards } from '@/components/events/ScheduleList';
 import { FamilyDashboard } from '@/components/family/FamilyToday';
+import { EmptyNote, PageHeader, SectionHeading } from '@/components/layout/PageHeader';
+import { Crest } from '@/components/layout/TeamPicker';
+import { useRunsTeam } from '@/components/training/useTrainingPlayers';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
-import { useSmartNavigation } from '@/hooks/useSmartNavigation';
+import { useSmartView } from '@/contexts/SmartViewContext';
+import { useTeamContext } from '@/contexts/TeamContext';
+import { supabase } from '@/integrations/supabase/client';
+import { isMatch } from '@/lib/event-scores';
+import { everyRow } from '@/lib/every-row';
+import { Link, useNavigate } from '@/lib/router-compat';
+import type { DatabaseEvent } from '@/types/event';
 import { getPersonalizedGreeting } from '@/utils/nameUtils';
-import { 
-  Heart, 
-  Users, 
-  Trophy, 
-  Building2, 
-  Settings,
-  Calendar,
-  Dumbbell,
-  BarChart3,
-  Plus
-} from 'lucide-react';
 
-export function SmartDashboardContent() {
-  const { currentView, getViewLabel, isMultiRoleUser } = useSmartView();
-  const { teams, clubs, connectedPlayers, profile, user } = useAuth();
-  const { quickActions } = useSmartNavigation();
-  const teamIds = teams.map((team) => team.id).sort();
-  const counted = useQuery({
-    queryKey: ['dashboard-player-count', teamIds],
+const COLUMNS = 'id,team_id,title,description,date,start_time,end_time,location,latitude,longitude,notes,event_type,opponent,is_home,scores,meeting_time,kit_selection,teams,created_at,updated_at';
+
+const SeeAll = ({ to, children }: { to: string; children: string }) => (
+  <Link to={to} className="flex items-center gap-1 rounded text-[15px] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">{children}<ChevronRight className="h-4 w-4" aria-hidden /></Link>
+);
+
+/** The teams someone works with, each with the size of its squad. Pressing one makes it the team every page is about. */
+function MyTeams() {
+  const { teams } = useAuth();
+  const { setCurrentTeam } = useTeamContext();
+  const navigate = useNavigate();
+  const ids = teams.map((team) => team.id).sort();
+  const sizes = useQuery({
+    queryKey: ['dashboard-player-count', ids],
+    enabled: ids.length > 0,
     queryFn: async () => {
-      const { count, error } = await supabase.from('players').select('id', { count: 'exact', head: true }).in('team_id', teamIds).neq('status', 'left');
-      if (error) throw error;
-      return count ?? 0;
+      const rows = await everyRow((from, to) => supabase.from('players').select('id, team_id').in('team_id', ids).neq('status', 'left').order('id').range(from, to));
+      const found: Record<string, number> = {};
+      for (const row of rows) found[row.team_id] = (found[row.team_id] ?? 0) + 1;
+      return found;
     },
-    enabled: teamIds.length > 0 && ['coach', 'team_manager', 'club_admin'].includes(currentView),
   });
-  const squadPlayers = counted.data ?? (teamIds.length === 0 ? 0 : '–');
-
-  // Get personalized greeting
-  // Get personalized greeting
-  const firstName = getPersonalizedGreeting(profile?.name ? { name: profile.name } : null, user?.email);
-
-  const getWelcomeMessage = () => {
-    const viewLabels = getViewLabel(currentView);
-    
-    switch (currentView) {
-      case 'parent':
-        return {
-          title: `Welcome back, ${firstName}!`,
-          description: `Track your ${connectedPlayers.length === 1 ? 'child\'s' : 'children\'s'} progress and stay updated with team activities.`,
-          stats: [
-            { label: 'Connected Children', value: connectedPlayers.length, icon: Heart },
-            { label: 'Active Teams', value: connectedPlayers.filter(p => p.team).length, icon: Trophy }
-          ]
-        };
-      
-      case 'coach':
-        return {
-          title: `Welcome back, ${firstName}!`,
-          description: `Focus on player development and training session management.`,
-          stats: [
-            { label: 'Your Teams', value: teams.length, icon: Trophy },
-            { label: 'Players to Develop', value: squadPlayers, icon: Users }
-          ]
-        };
-      
-      case 'team_manager':
-        return {
-          title: `Welcome back, ${firstName}!`,
-          description: `Comprehensive team management tools at your fingertips.`,
-          stats: [
-            { label: 'Teams Managed', value: teams.length, icon: Trophy },
-            { label: 'Total Players', value: squadPlayers, icon: Users }
-          ]
-        };
-      
-      case 'club_admin':
-        return {
-          title: `Welcome back, ${firstName}!`,
-          description: `Manage multiple teams and oversee club operations.`,
-          stats: [
-            { label: 'Clubs', value: clubs.length, icon: Building2 },
-            { label: 'Teams', value: teams.length, icon: Trophy },
-            { label: 'Total Players', value: squadPlayers, icon: Users }
-          ]
-        };
-      
-      case 'global_admin':
-        return {
-          title: `Welcome back, ${firstName}!`,
-          description: `Platform-wide management and oversight capabilities.`,
-          stats: [
-            { label: 'Total Clubs', value: clubs.length, icon: Building2 },
-            { label: 'Total Teams', value: teams.length, icon: Trophy },
-            { label: 'System Users', value: '∞', icon: Settings }
-          ]
-        };
-        
-      default:
-        return {
-          title: 'Welcome to Origin Sports',
-          description: 'Your sports management platform.',
-          stats: []
-        };
-    }
-  };
-
-  const welcomeData = getWelcomeMessage();
-
+  if (teams.length < 2) return null;
   return (
-    <div className="space-y-6">
-      {/* Welcome Section */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-primary/10 via-primary/5 to-transparent rounded-lg p-6">
-        <div className="flex items-start justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold">{welcomeData.title}</h1>
-              {isMultiRoleUser && (
-                <Badge variant="outline" className="text-xs">
-                  Multi-Role User
-                </Badge>
-              )}
-            </div>
-            <p className="text-white/60 max-w-2xl">
-              {welcomeData.description}
-            </p>
-          </div>
-        </div>
-        
-        {/* Quick Stats */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-          {welcomeData.stats.map((stat, index) => (
-            <div key={index} className="flex items-center gap-3 bg-background/50 rounded-lg p-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <stat.icon className="h-4 w-4 text-primary" />
-              </div>
-              <div>
-                <div className="text-sm text-white/60">{stat.label}</div>
-                <div className="font-semibold">{stat.value}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+    <section aria-label="Your teams">
+      <SectionHeading action={<SeeAll to="/teams">All teams</SeeAll>}>Your teams</SectionHeading>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {teams.slice(0, 8).map((team) => (
+          <li key={team.id}>
+            <button type="button" onClick={() => { setCurrentTeam(team); navigate('/players'); }} className="flex w-full items-center gap-3 rounded-lg bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+              <Crest name={team.name} src={team.logoUrl} size={40} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[17px] font-semibold leading-[22px]">{team.name}</span>
+                <span className="block text-[13px] leading-[18px] text-muted-foreground">{[team.ageGroup, sizes.data ? `${sizes.data[team.id] ?? 0} players` : null].filter(Boolean).join(' · ')}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
-      <FamilyDashboard />
+/** What is next for the teams someone works with, what follows, and how the last matches went. */
+function TeamWeek() {
+  const { teams } = useAuth();
+  const { currentTeam, viewMode } = useTeamContext();
+  const runs = useRunsTeam();
+  const navigate = useNavigate();
+  const ids = (viewMode === 'single' && currentTeam ? [currentTeam.id] : teams.map((team) => team.id)).sort();
+  const today = new Date();
+  const read = useQuery({
+    queryKey: ['dashboard-events', ids, format(today, 'yyyy-MM-dd')],
+    enabled: ids.length > 0,
+    queryFn: () => everyRow((from, to) => supabase.from('events').select(COLUMNS).in('team_id', ids)
+      .gte('date', format(subDays(today, 45), 'yyyy-MM-dd')).lte('date', format(addDays(today, 30), 'yyyy-MM-dd')).order('date').order('id').range(from, to)) as Promise<DatabaseEvent[]>,
+  });
+  const events = read.data ?? [];
+  const coming = comingUp(events).slice(0, 5), results = alreadyPlayed(events).filter((event) => isMatch(event)).slice(0, 4);
+  const act = (action: EventAction, event: DatabaseEvent) => navigate(action === 'gameday' ? `/game-day/${event.id}` : `/calendar?eventId=${event.id}&open=${action}`);
+  const card = useEventCards([...coming, ...results], act);
+  const [next, ...later] = coming;
+  if (ids.length === 0) return null;
+  if (read.isPending) return <div className="space-y-3" aria-busy="true"><Skeleton className="h-44 rounded-(--radius-panel)" /><Skeleton className="h-28 rounded-lg" /></div>;
+  if (read.isError) return <EmptyNote title="Your schedule didn't load" action={<Button variant="outline" onClick={() => void read.refetch()}>Try again</Button>}>Check your connection.</EmptyNote>;
+  return (
+    <>
+      <section aria-label="Next up">
+        <SectionHeading>Next up</SectionHeading>
+        {next ? <NextEvent {...card(next)} /> : (
+          <EmptyNote title="Nothing in the next month" action={ids.some((id) => runs?.(id)) ? <Button onClick={() => navigate('/calendar?add')}><CalendarPlus />Add event</Button> : null}>New matches and training appear here.</EmptyNote>
+        )}
+      </section>
+      {later.length ? (
+        <section aria-label="Coming up">
+          <SectionHeading action={<SeeAll to="/calendar">Full schedule</SeeAll>}>Coming up</SectionHeading>
+          <EventGrid>{later.map((event) => <EventCard key={event.id} {...card(event)} />)}</EventGrid>
+        </section>
+      ) : null}
+      {results.length ? (
+        <section aria-label="Recent results">
+          <SectionHeading action={<SeeAll to="/analytics">Analytics</SeeAll>}>Recent results</SectionHeading>
+          <EventGrid>{results.map((event) => <EventCard key={event.id} {...card(event)} />)}</EventGrid>
+        </section>
+      ) : null}
+    </>
+  );
+}
 
-      {/* Quick Actions */}
-      {quickActions.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Plus className="h-5 w-5" />
-              Quick Actions
-            </CardTitle>
-            <CardDescription>
-              Common tasks for your {getViewLabel(currentView).toLowerCase()} role
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {quickActions.map((action) => (
-                <Link key={action.name} to={action.href}>
-                  <Button variant="outline" className="w-full justify-start gap-2">
-                    <action.icon className="h-4 w-4" />
-                    {action.name}
-                  </Button>
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+/** Home on a computer, in the phone's order: what needs an answer, what is next, what is coming, how the last games went. */
+export function SmartDashboardContent() {
+  const { currentView } = useSmartView();
+  const { teams, connectedPlayers, profile, user } = useAuth();
+  const runs = useRunsTeam();
+  const navigate = useNavigate();
+  const name = getPersonalizedGreeting(profile?.name ? { name: profile.name } : null, user?.email);
+  // A parent who also coaches sees one or the other, by what they chose to see Origin as.
+  const family = connectedPlayers.length > 0 && (currentView === 'parent' || currentView === 'player');
+  const adds = !family && teams.some((team) => runs?.(team.id));
+  return (
+    <div className="space-y-8">
+      <PageHeader title={`Hello, ${name}`} detail={format(new Date(), 'EEEE d MMMM')} actions={adds ? <Button onClick={() => navigate('/calendar?add')}><CalendarPlus />Add event</Button> : null} />
+      {family ? <FamilyDashboard /> : (
+        <>
+          <TeamWeek />
+          <MyTeams />
+        </>
       )}
-
-      {/* Context-Specific Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent Activity */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5" />
-              Recent Activity
-            </CardTitle>
-            <CardDescription>
-              Latest updates relevant to your {getViewLabel(currentView).toLowerCase()} view
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {currentView === 'parent' && connectedPlayers.length > 0 && (
-                <div className="text-sm text-white/60">
-                  Check your children's recent training sessions and upcoming matches.
-                </div>
-              )}
-              {(currentView === 'coach' || currentView === 'team_manager') && teams.length > 0 && (
-                <div className="text-sm text-white/60">
-                  Recent team activities and upcoming training sessions will appear here.
-                </div>
-              )}
-              {currentView === 'club_admin' && clubs.length > 0 && (
-                <div className="text-sm text-white/60">
-                  Club-wide activities and administrative updates will be shown here.
-                </div>
-              )}
-              {currentView === 'global_admin' && (
-                <div className="text-sm text-white/60">
-                  System-wide activities and administrative alerts will appear here.
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Key Metrics */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" />
-              Key Metrics
-            </CardTitle>
-            <CardDescription>
-              Performance insights for your {getViewLabel(currentView).toLowerCase()} context
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {currentView === 'parent' && (
-                <div className="text-sm text-white/60">
-                  Your children's progress and participation rates will be displayed here.
-                </div>
-              )}
-              {(currentView === 'coach' || currentView === 'team_manager') && (
-                <div className="text-sm text-white/60">
-                  Team performance metrics and training effectiveness data.
-                </div>
-              )}
-              {currentView === 'club_admin' && (
-                <div className="text-sm text-white/60">
-                  Club-wide performance metrics and operational insights.
-                </div>
-              )}
-              {currentView === 'global_admin' && (
-                <div className="text-sm text-white/60">
-                  Platform usage statistics and system health metrics.
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {!family && connectedPlayers.length > 0 ? <FamilyDashboard /> : null}
+      {teams.length === 0 && connectedPlayers.length === 0 ? <EmptyNote title="No team here yet">Choose a place in the menu, or ask your club to add you to a team.</EmptyNote> : null}
     </div>
   );
 }

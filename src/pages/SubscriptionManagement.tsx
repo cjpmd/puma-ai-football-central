@@ -1,3 +1,4 @@
+import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -28,16 +29,11 @@ const SubscriptionManagement = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Subscription Management</h1>
-          <p className="text-muted-foreground">
-            Manage your platform and player subscriptions
-          </p>
-        </div>
+        <PageHeader title="Subscriptions" detail="Plans for the platform, and what each kind of player gets" />
 
         {/* Platform Subscriptions */}
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold">Platform Subscriptions</h2>
+          <SectionHeading className="mb-0">Platform subscriptions</SectionHeading>
           
           <div className="grid gap-6 md:grid-cols-2">
             {/* Free Plan */}
@@ -56,11 +52,11 @@ const SubscriptionManagement = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="text-3xl font-bold">£0<span className="text-sm font-normal">/month</span></div>
+                  <div className="font-display text-[40px] font-bold leading-[46px]">£0<span className="font-sans text-sm font-normal text-muted-foreground"> a month</span></div>
                   <ul className="space-y-2">
                     {subscriptionFeatures.free.map((feature, index) => (
                       <li key={index} className="flex items-center gap-2 text-sm">
-                        <div className="w-2 h-2 bg-green-500 rounded-full" />
+                        <div className="w-2 h-2 bg-success rounded-full" />
                         {feature}
                       </li>
                     ))}
@@ -70,11 +66,11 @@ const SubscriptionManagement = () => {
             </Card>
 
             {/* Analytics Plus Plan */}
-            <Card className="relative border-puma-blue-200">
+            <Card className="relative border-primary/30">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2">
-                    <Crown className="h-5 w-5 text-yellow-500" />
+                    <Crown className="h-5 w-5 text-warning" />
                     Analytics Plus
                   </CardTitle>
                   </div>
@@ -84,11 +80,11 @@ const SubscriptionManagement = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="text-3xl font-bold">£9.99<span className="text-sm font-normal">/month</span></div>
+                  <div className="font-display text-[40px] font-bold leading-[46px]">£9.99<span className="font-sans text-sm font-normal text-muted-foreground"> a month</span></div>
                   <ul className="space-y-2">
                     {subscriptionFeatures.analytics_plus.map((feature, index) => (
                       <li key={index} className="flex items-center gap-2 text-sm">
-                        <div className="w-2 h-2 bg-green-500 rounded-full" />
+                        <div className="w-2 h-2 bg-success rounded-full" />
                         {feature}
                       </li>
                     ))}
@@ -102,7 +98,7 @@ const SubscriptionManagement = () => {
 
         {/* Player Subscription Overview */}
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold">Player Subscription Types</h2>
+          <SectionHeading className="mb-0">Player subscription types</SectionHeading>
           
           <div className="grid gap-4 md:grid-cols-3">
             <Card>
@@ -118,19 +114,19 @@ const SubscriptionManagement = () => {
               <CardContent>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full" />
+                    <div className="w-2 h-2 bg-success rounded-full" />
                     Match selection eligibility
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full" />
+                    <div className="w-2 h-2 bg-success rounded-full" />
                     Performance tracking
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full" />
+                    <div className="w-2 h-2 bg-success rounded-full" />
                     Training sessions
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full" />
+                    <div className="w-2 h-2 bg-success rounded-full" />
                     Match statistics
                   </li>
                 </ul>
@@ -150,19 +146,19 @@ const SubscriptionManagement = () => {
               <CardContent>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full" />
+                    <div className="w-2 h-2 bg-success rounded-full" />
                     Training sessions
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full" />
+                    <div className="w-2 h-2 bg-success rounded-full" />
                     Basic performance tracking
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-red-600 rounded-full" />
+                    <div className="w-2 h-2 bg-destructive rounded-full" />
                     Match selection eligibility
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-red-600 rounded-full" />
+                    <div className="w-2 h-2 bg-destructive rounded-full" />
                     Match statistics
                   </li>
                 </ul>
@@ -182,23 +178,23 @@ const SubscriptionManagement = () => {
               <CardContent>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full" />
+                    <div className="w-2 h-2 bg-success rounded-full" />
                     Training sessions
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-yellow-500 rounded-full" />
+                    <div className="w-2 h-2 bg-warning rounded-full" />
                     Limited match selection
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-yellow-500 rounded-full" />
+                    <div className="w-2 h-2 bg-warning rounded-full" />
                     Basic performance tracking
                   </li>
                   <li className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-red-600 rounded-full" />
+                    <div className="w-2 h-2 bg-destructive rounded-full" />
                     Full match statistics
                   </li>
                 </ul>
-                <div className="mt-4 p-2 bg-blue-50 border border-blue-200 rounded text-xs">
+                <div className="mt-4 p-2 bg-primary/10 border border-primary/30 rounded text-xs">
                   <strong>Free for trial period</strong> - Convert to paid subscription for full access
                 </div>
               </CardContent>
@@ -209,7 +205,7 @@ const SubscriptionManagement = () => {
         {/* Team Subscriptions */}
         {teams.length > 0 && (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Team Subscriptions</h2>
+            <SectionHeading className="mb-0">Team subscriptions</SectionHeading>
             
             <div className="grid gap-4">
               {teams.map((team) => (
@@ -247,7 +243,7 @@ const SubscriptionManagement = () => {
         {/* Club Subscriptions */}
         {clubs.length > 0 && (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Club Subscriptions</h2>
+            <SectionHeading className="mb-0">Club subscriptions</SectionHeading>
             
             <div className="grid gap-4">
               {clubs.map((club) => (

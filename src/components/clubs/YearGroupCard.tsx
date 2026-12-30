@@ -26,11 +26,11 @@ export const YearGroupCard = ({
 }: YearGroupCardProps) => {
   const getFormatColor = (format?: string) => {
     switch (format) {
-      case "5-a-side": return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300";
-      case "7-a-side": return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300";
-      case "9-a-side": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300";
-      case "11-a-side": return "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300";
-      default: return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300";
+      case "5-a-side": return "bg-primary/10 text-primary dark:bg-primary dark:text-primary";
+      case "7-a-side": return "bg-success/10 text-success dark:bg-success dark:text-success";
+      case "9-a-side": return "bg-warning/10 text-warning dark:bg-warning dark:text-warning";
+      case "11-a-side": return "bg-primary/10 text-primary dark:bg-primary dark:text-primary";
+      default: return "bg-secondary text-muted-foreground dark:bg-gray-900 dark:text-gray-300";
     }
   };
 

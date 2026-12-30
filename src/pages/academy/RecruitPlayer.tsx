@@ -22,7 +22,7 @@ export function Letter({ title, body, onClose }: { title: string; body: string; 
     <Sheet title={title} detail="A draft to put in your own words. Send it from a club email address." onClose={onClose}>
       <Field id="letter" label="Letter"><Textarea id="letter" rows={16} value={words} onChange={(event) => { setWords(event.target.value); setCopied(null); }} /></Field>
       <Button className="min-h-11 w-full" onClick={() => void navigator.clipboard.writeText(words).then(() => setCopied(true), () => setCopied(false))}>{copied ? 'Copied' : 'Copy the letter'}</Button>
-      {copied === false ? <p role="alert" className="text-sm text-amber-300">It couldn't be copied. Select the words and copy them yourself.</p> : null}
+      {copied === false ? <p role="alert" className="text-sm text-warning">It couldn't be copied. Select the words and copy them yourself.</p> : null}
     </Sheet>
   );
 }
@@ -131,7 +131,7 @@ function ClubAndFamily({ academy, prospect }: { academy: Academy; prospect: Pros
     <section className="space-y-3">
       <h3 className="font-semibold">Their club and family</h3>
       <Field id="c-registered" label="Registered with"><Choice id="c-registered" value={row.registered} onChange={set('registered')} placeholder="Not known yet" options={optionsOf(registeredLabel)} /></Field>
-      {!open ? <p className="text-sm text-red-300">Nobody may contact this player or their family while they are registered there.</p> : null}
+      {!open ? <p className="text-sm text-destructive">Nobody may contact this player or their family while they are registered there.</p> : null}
       {club ? (
         <>
           <p className="text-sm text-muted-foreground">{agrees ? `Their ${theirs} agrees first, in writing. Only then the parents. Never the child.` : `Speak to the parents, never the child. Their club needs ${book.notice_days} days' written notice before a trial.`}</p>
@@ -313,7 +313,7 @@ export function PlayerSheet({ academy, prospect, reports, days, head, mayReport,
           <div className="mt-2 flex flex-wrap gap-2">
             <Button variant="outline" size="sm" className="min-h-11" onClick={() => setEditing(true)}>Change details</Button>
             {prospect.stage === 'signed' ? null : <Button variant="outline" size="sm" className="min-h-11" disabled={saving} onClick={() => void save(() => changeProspect(prospect.id, { delete_after: addDays(today, 365) }), 'Kept for another year')}>Keep for a year from today</Button>}
-            <Button variant="outline" size="sm" className="min-h-11 text-red-300" disabled={saving} onClick={() => (removing ? void save(() => removeProspect(prospect.id), 'Player deleted').then((ok) => ok && onClose()) : setRemoving(true))}>{removing ? 'Delete for good' : 'Delete this player'}</Button>
+            <Button variant="outline" size="sm" className="min-h-11 text-destructive" disabled={saving} onClick={() => (removing ? void save(() => removeProspect(prospect.id), 'Player deleted').then((ok) => ok && onClose()) : setRemoving(true))}>{removing ? 'Delete for good' : 'Delete this player'}</Button>
           </div>
         </section>
       ) : null}

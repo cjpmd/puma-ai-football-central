@@ -134,23 +134,23 @@ export const ClubSummaryReport: React.FC<ClubSummaryReportProps> = ({ clubId, cl
     <div className="space-y-3 sm:space-y-4">
       {/* Summary Cards - Mobile Optimized */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20">
+        <Card className="bg-gradient-to-br from-primary/10 to-primary/10 dark:from-primary/20 dark:to-primary/20">
           <CardContent className="p-3 sm:pt-4 sm:pb-4 text-center">
             <div className="flex items-center justify-center mb-1 sm:mb-2">
-              <Trophy className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
+              <Trophy className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-blue-700">{summary.totalTeams}</div>
-            <div className="text-xs sm:text-sm text-blue-600">Teams</div>
+            <div className="text-2xl sm:text-3xl font-bold text-primary">{summary.totalTeams}</div>
+            <div className="text-xs sm:text-sm text-primary">Teams</div>
           </CardContent>
         </Card>
         
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20">
+        <Card className="bg-gradient-to-br from-success/10 to-success/10 dark:from-success/20 dark:to-success/20">
           <CardContent className="p-3 sm:pt-4 sm:pb-4 text-center">
             <div className="flex items-center justify-center mb-1 sm:mb-2">
-              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
+              <Users className="h-5 w-5 sm:h-6 sm:w-6 text-success" />
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-green-700">{summary.totalPlayers}</div>
-            <div className="text-xs sm:text-sm text-green-600">Players</div>
+            <div className="text-2xl sm:text-3xl font-bold text-success">{summary.totalPlayers}</div>
+            <div className="text-xs sm:text-sm text-success">Players</div>
           </CardContent>
         </Card>
       </div>

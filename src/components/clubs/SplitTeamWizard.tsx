@@ -310,7 +310,7 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
               <div className={`flex items-center gap-2 ${step === n ? 'text-primary' : step > n ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${
                   step === n ? 'border-primary bg-primary text-primary-foreground' :
-                  step > n ? 'border-green-500 bg-green-500 text-white' : 'border-muted-foreground'
+                  step > n ? 'border-success bg-success text-primary-foreground' : 'border-muted-foreground'
                 }`}>
                   {step > n ? <CheckCircle2 className="h-5 w-5" /> : n}
                 </div>
@@ -514,7 +514,7 @@ export const SplitTeamWizard = ({ yearGroup, isOpen, onClose, onComplete }: Spli
                   </div>
                   <div className="flex items-center gap-2">
                     {unassignedStaff.length > 0 && (
-                      <Badge variant="outline" className="text-orange-600 border-orange-400">
+                      <Badge variant="outline" className="text-warning border-warning">
                         <AlertCircle className="h-3 w-3 mr-1" />{unassignedStaff.length} Unassigned
                       </Badge>
                     )}

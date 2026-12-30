@@ -174,7 +174,7 @@ export const PlayerKitSizes: React.FC<PlayerKitSizesProps> = ({
             <Button 
               onClick={handleSave} 
               disabled={saving}
-              className="bg-puma-blue-500 hover:bg-puma-blue-600"
+              className="bg-primary hover:bg-primary/90"
             >
               {saving ? 'Saving...' : 'Save Kit Sizes'}
             </Button>

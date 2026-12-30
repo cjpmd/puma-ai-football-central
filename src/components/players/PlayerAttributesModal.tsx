@@ -153,10 +153,10 @@ export const PlayerAttributesModal: React.FC<PlayerAttributesModalProps> = ({
   };
 
   const getAttributeColor = (value: number) => {
-    if (value >= 8) return 'text-green-600';
-    if (value >= 6) return 'text-blue-600';
-    if (value >= 4) return 'text-yellow-600';
-    return 'text-red-600';
+    if (value >= 8) return 'text-success';
+    if (value >= 6) return 'text-primary';
+    if (value >= 4) return 'text-warning';
+    return 'text-destructive';
   };
 
   return (
@@ -241,7 +241,7 @@ export const PlayerAttributesModal: React.FC<PlayerAttributesModalProps> = ({
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={handleSave} className="bg-puma-blue-500 hover:bg-puma-blue-600">
+          <Button onClick={handleSave} className="bg-primary hover:bg-primary/90">
             Save Changes
           </Button>
         </DialogFooter>

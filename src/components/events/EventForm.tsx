@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Calendar, MapPin, Clock, Users, Trophy, FileText, UserCheck, Repeat } from 'lucide-react';
@@ -663,14 +663,6 @@ export const EventForm: React.FC<EventFormProps> = ({
   ];
 
   return (
-    <Card className="w-full max-w-2xl mx-auto border-0 shadow-none bg-transparent sm:border sm:shadow-xs sm:bg-card">
-      <CardHeader className="max-sm:hidden">
-        <CardTitle className="flex items-center gap-2">
-          <Calendar className="h-5 w-5" />
-          {actualIsEditing ? 'Edit Event' : 'Create New Event'}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-0 sm:px-6">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1247,7 +1239,5 @@ export const EventForm: React.FC<EventFormProps> = ({
             </>
           )}
         </form>
-      </CardContent>
-    </Card>
   );
 };

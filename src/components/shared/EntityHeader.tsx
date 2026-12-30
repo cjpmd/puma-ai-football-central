@@ -13,7 +13,7 @@ export const EntityHeader: React.FC<EntityHeaderProps> = ({
   logoUrl, 
   entityName, 
   entityType,
-  textColor = "text-gray-900",
+  textColor = "text-muted-foreground",
   className = ""
 }) => {
   return (
@@ -25,7 +25,7 @@ export const EntityHeader: React.FC<EntityHeaderProps> = ({
           className="w-8 h-8 rounded-full object-cover"
         />
       ) : (
-        <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center">
           <span className={`text-sm font-medium ${textColor}`}>
             {entityName.charAt(0).toUpperCase()}
           </span>

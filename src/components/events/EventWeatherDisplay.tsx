@@ -45,7 +45,7 @@ export const EventWeatherDisplay: React.FC<EventWeatherDisplayProps> = ({
   
   if (loading) {
     return (
-      <div className="flex items-center gap-3 p-3 bg-sky-50 dark:bg-sky-950/30 rounded-lg">
+      <div className="flex items-center gap-3 p-3 bg-primary/10 dark:bg-primary/15 rounded-lg">
         <span className="text-xs text-muted-foreground">Loading weather...</span>
       </div>
     );

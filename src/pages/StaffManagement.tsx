@@ -3,11 +3,14 @@ import { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { StaffInvites } from '@/components/invitations/StaffInvites';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
-import { PlusCircle, User, UserPlus, X, Edit, Phone, Mail } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Edit, UserPlus, X } from 'lucide-react';
+import { EmptyNote, PageHeader } from '@/components/layout/PageHeader';
+import { Crest } from '@/components/layout/TeamPicker';
+import { TeamSelect } from '@/components/layout/TeamSelect';
+import { useChosenTeam } from '@/hooks/useChosenTeam';
+import { Link } from '@/lib/router-compat';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Team, Club, UserRole } from '@/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,9 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
 import { ClubStaffManagement } from '@/components/clubs/ClubStaffManagement';
-import { ClubTeamsOverview } from '@/components/clubs/ClubTeamsOverview';
 
 interface StaffMember {
   id: string;
@@ -30,12 +31,13 @@ interface StaffMember {
 
 const StaffManagement = () => {
   const { teams, clubs, refreshUserData } = useAuth();
-  const [selectedTeam, setSelectedTeam] = useState<string>('');
+  // The team chosen in the menu, so nothing has to be picked again here.
+  const { team: chosen, teams: mine, choose } = useChosenTeam();
+  const selectedTeam = chosen?.id ?? '';
   const [selectedClub, setSelectedClub] = useState<string>('');
   const [isAddStaffDialogOpen, setIsAddStaffDialogOpen] = useState(false);
   const [isEditStaffDialogOpen, setIsEditStaffDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'teams' | 'clubs'>('teams');
-  const [clubView, setClubView] = useState<'overview' | 'staff'>('staff');
   const [teamStaff, setTeamStaff] = useState<StaffMember[]>([]);
   const [clubStaff, setClubStaff] = useState<StaffMember[]>([]);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
@@ -63,13 +65,10 @@ const StaffManagement = () => {
 
   // Auto-select single team/club
   useEffect(() => {
-    if (teams.length === 1 && !selectedTeam) {
-      setSelectedTeam(teams[0]!.id);
-    }
-    if (clubs.length === 1 && !selectedClub) {
+    if (clubs.length > 0 && !selectedClub) {
       setSelectedClub(clubs[0]!.id);
     }
-  }, [teams, clubs, selectedTeam, selectedClub]);
+  }, [clubs, selectedClub]);
 
   useEffect(() => {
     if (selectedTeam) {
@@ -352,22 +351,13 @@ const StaffManagement = () => {
     try {
       logger.log('Removing team staff:', staffId);
       
-      // First try to remove from team_staff table
-      const { error: teamStaffError } = await supabase
-        .from('team_staff')
-        .delete()
-        .eq('id', staffId);
-
-      // If not found in team_staff, try user_teams table
-      if (teamStaffError) {
-        const { error: userTeamsError } = await supabase
-          .from('user_teams')
-          .delete()
-          .eq('id', staffId);
-
-        if (userTeamsError) {
-          throw userTeamsError;
-        }
+      // A person is listed from one of two tables. Deleting nothing is not an error to the database, so ask what went.
+      const listed = await supabase.from('team_staff').delete().eq('id', staffId).select('id');
+      if (listed.error) throw listed.error;
+      if (listed.data.length === 0) {
+        const placed = await supabase.from('user_teams').delete().eq('id', staffId).select('id');
+        if (placed.error) throw placed.error;
+        if (placed.data.length === 0) throw new Error("They couldn't be removed. Only a manager can change the team's staff.");
       }
 
       toast.success('Staff member removed successfully');
@@ -428,270 +418,72 @@ const StaffManagement = () => {
   };
 
   const formatRoleName = (role: string): string => {
-    return role
-      .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+    const words = role.replace(/^team_/, '').replace(/_/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
   };
 
-  const getRoleColor = (role: string) => {
-    switch (role) {
-      case 'manager': return 'bg-blue-700';
-      case 'assistant_manager': return 'bg-purple-700';
-      case 'coach': return 'bg-green-700';
-      case 'helper': return 'bg-orange-700';
-      case 'club_admin': return 'bg-red-600';
-      case 'club_chair': return 'bg-indigo-700';
-      case 'club_secretary': return 'bg-yellow-700';
-      default: return 'bg-gray-700';
-    }
+  const addToTeam = () => {
+    setFormData({ name: '', email: '', phone: '', role: '' });
+    setIsAddStaffDialogOpen(true);
   };
-
-  const uniqueTeams = Array.from(new Map(teams.map(t => [t.id, t])).values());
 
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Staff Management</h1>
-            <p className="text-muted-foreground">
-              Manage team and club staff members
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          title="Staff"
+          detail={activeTab === 'teams' ? chosen?.name : getClubName(selectedClub)}
+          actions={activeTab === 'teams' ? (
+            <>
+              <TeamSelect team={chosen} teams={mine} onChoose={choose} />
+              {selectedTeam ? <Button onClick={addToTeam}><UserPlus />Add staff</Button> : null}
+            </>
+          ) : clubs.length > 1 ? (
+            <Select value={selectedClub} onValueChange={setSelectedClub}>
+              <SelectTrigger className="w-60" aria-label="Club"><SelectValue placeholder="Choose a club" /></SelectTrigger>
+              <SelectContent>{clubs.map((club) => <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>)}</SelectContent>
+            </Select>
+          ) : null}
+        />
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'teams' | 'clubs')}>
-          <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="teams">Teams</TabsTrigger>
-            <TabsTrigger value="clubs">Clubs</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="teams" className="space-y-6">
-            {teams.length === 0 ? (
-              <Card>
-                <CardContent className="py-8 flex flex-col items-center justify-center text-center">
-                  <div className="rounded-full bg-muted p-3 mb-4">
-                    <User className="h-6 w-6 text-muted-foreground" />
-                  </div>
-                  <h3 className="font-semibold text-lg mb-1">No Teams Available</h3>
-                  <p className="text-muted-foreground mb-4 max-w-md">
-                    You need to create a team before you can manage team staff.
-                  </p>
-                  <Button
-                    onClick={() => window.location.href = '/teams'}
-                    className="bg-puma-blue-500 hover:bg-puma-blue-600"
-                  >
-                    Create Team
-                  </Button>
-                </CardContent>
-              </Card>
+          {clubs.length > 0 ? (
+            <TabsList>
+              <TabsTrigger value="teams">Team staff</TabsTrigger>
+              <TabsTrigger value="clubs">Club staff</TabsTrigger>
+            </TabsList>
+          ) : null}
+
+          <TabsContent value="teams" className="mt-5 space-y-5">
+            {!selectedTeam ? (
+              <EmptyNote title="No team yet" action={<Button asChild><Link to="/teams">Add a team</Link></Button>}>Staff belong to a team, so start with one.</EmptyNote>
             ) : (
               <>
-                <div className="flex justify-between items-end">
-                  {teams.length > 1 && (
-                    <div className="space-y-2 w-64">
-                      <Label htmlFor="team-select">Select Team</Label>
-                      <Select
-                        value={selectedTeam}
-                        onValueChange={setSelectedTeam}
-                      >
-                        <SelectTrigger id="team-select">
-                          <SelectValue placeholder="Select a team" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {uniqueTeams.map((team) => (
-                            <SelectItem key={team.id} value={team.id}>
-                              {team.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-
-                  {selectedTeam && (
-                    <Button
-                      onClick={() => {
-                        setFormData({ name: '', email: '', phone: '', role: '' });
-                        setIsAddStaffDialogOpen(true);
-                      }}
-                      className="bg-puma-blue-500 hover:bg-puma-blue-600"
-                    >
-                      <UserPlus className="mr-2 h-4 w-4" />
-                      Add Staff Member
-                    </Button>
-                  )}
-                </div>
-
-                {selectedTeam ? <StaffInvites key={selectedTeam} teamId={selectedTeam} teamName={getTeamName(selectedTeam)} /> : null}
-                {selectedTeam ? (
-                  teamStaff.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {teamStaff.map((staff) => (
-                        <Card key={staff.id} className="hover:shadow-md transition-shadow">
-                          <CardContent className="p-4">
-                            <div className="flex items-start justify-between mb-3">
-                              <div className="flex items-center gap-3">
-                                <Avatar>
-                                  <AvatarFallback className="bg-puma-blue-100 text-puma-blue-900">
-                                    {staff.name.substring(0, 2).toUpperCase()}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div>
-                                  <h4 className="font-semibold">{staff.name}</h4>
-                                  <Badge className={`text-white ${getRoleColor(staff.role)} text-xs`}>
-                                    {formatRoleName(staff.role)}
-                                  </Badge>
-                                </div>
-                              </div>
-                              <div className="flex gap-1">
-                                <Button aria-label="Edit"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => openEditDialog(staff)}
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                                <Button aria-label="Close"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    if (confirm(`Are you sure you want to remove ${staff.name}?`)) {
-                                      handleRemoveTeamStaff(staff.id);
-                                    }
-                                  }}
-                                  className="text-red-600 hover:text-red-700"
-                                >
-                                  <X className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </div>
-                            <div className="space-y-2 text-sm text-muted-foreground">
-                              <div className="flex items-center gap-2">
-                                <Mail className="h-3 w-3" />
-                                <span className="truncate">{staff.email}</span>
-                              </div>
-                              {staff.phone && (
-                                <div className="flex items-center gap-2">
-                                  <Phone className="h-3 w-3" />
-                                  <span>{staff.phone}</span>
-                                </div>
-                              )}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  ) : (
-                    <Card>
-                      <CardContent className="py-8 flex flex-col items-center justify-center text-center">
-                        <div className="rounded-full bg-muted p-3 mb-4">
-                          <UserPlus className="h-6 w-6 text-muted-foreground" />
+                {teamStaff.length > 0 ? (
+                  <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {teamStaff.map((staff) => (
+                      <li key={staff.id} className="flex items-center gap-3 rounded-lg bg-card p-3">
+                        <Crest name={staff.name} size={44} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[17px] font-semibold leading-[22px]">{staff.name}</p>
+                          <p className="text-[13px] leading-[18px] text-primary">{formatRoleName(staff.role)}</p>
+                          <p className="truncate text-[13px] leading-[18px] text-muted-foreground">{[staff.email, staff.phone].filter(Boolean).join(' · ')}</p>
                         </div>
-                        <h3 className="font-semibold text-lg mb-1">No Staff Members Yet</h3>
-                        <p className="text-muted-foreground mb-4 max-w-md">
-                          This team doesn't have any staff members yet. Add staff members to help manage the team.
-                        </p>
-                        <Button
-                          onClick={() => setIsAddStaffDialogOpen(true)}
-                          className="bg-puma-blue-500 hover:bg-puma-blue-600"
-                        >
-                          <PlusCircle className="mr-2 h-4 w-4" />
-                          Add Staff Member
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  )
+                        <Button size="sm" variant="ghost" className="w-9 px-0" aria-label={`Edit ${staff.name}`} onClick={() => openEditDialog(staff)}><Edit /></Button>
+                        <Button size="sm" variant="ghost" className="w-9 px-0 text-destructive" aria-label={`Remove ${staff.name}`} onClick={() => { if (confirm(`Remove ${staff.name} from the team's staff?`)) void handleRemoveTeamStaff(staff.id); }}><X /></Button>
+                      </li>
+                    ))}
+                  </ul>
                 ) : (
-                  <Card>
-                    <CardContent className="py-8 flex flex-col items-center justify-center text-center">
-                      <p className="text-muted-foreground">Please select a team to manage its staff</p>
-                    </CardContent>
-                  </Card>
+                  <EmptyNote title="No staff yet" action={<Button onClick={addToTeam}><UserPlus />Add staff</Button>}>Add the coaches and helpers who look after this team.</EmptyNote>
                 )}
+                <StaffInvites key={selectedTeam} teamId={selectedTeam} teamName={getTeamName(selectedTeam)} />
               </>
             )}
           </TabsContent>
 
-          <TabsContent value="clubs" className="space-y-6">
-            {clubs.length === 0 ? (
-              <Card>
-                <CardContent className="py-8 flex flex-col items-center justify-center text-center">
-                  <div className="rounded-full bg-muted p-3 mb-4">
-                    <User className="h-6 w-6 text-muted-foreground" />
-                  </div>
-                  <h3 className="font-semibold text-lg mb-1">No Clubs Available</h3>
-                  <p className="text-muted-foreground mb-4 max-w-md">
-                    You need to create a club before you can manage club staff.
-                  </p>
-                  <Button
-                    onClick={() => window.location.href = '/clubs'}
-                    className="bg-puma-blue-500 hover:bg-puma-blue-600"
-                  >
-                    Create Club
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : (
-              <>
-                <div className="flex justify-between items-end">
-                  {clubs.length > 1 && (
-                    <div className="space-y-2 w-64">
-                      <Label htmlFor="club-select">Select Club</Label>
-                      <Select
-                        value={selectedClub}
-                        onValueChange={setSelectedClub}
-                      >
-                        <SelectTrigger id="club-select">
-                          <SelectValue placeholder="Select a club" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {clubs.map((club) => (
-                            <SelectItem key={club.id} value={club.id}>
-                              {club.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-
-                  {selectedClub && (
-                    <div className="flex gap-2">
-                      <Tabs value={clubView} onValueChange={(v) => setClubView(v as 'overview' | 'staff')}>
-                        <TabsList>
-                          <TabsTrigger value="overview">Overview</TabsTrigger>
-                          <TabsTrigger value="staff">Staff Management</TabsTrigger>
-                        </TabsList>
-                      </Tabs>
-                    </div>
-                  )}
-                </div>
-
-                {selectedClub ? (
-                  <div className="space-y-6">
-                    {clubView === 'overview' ? (
-                      <ClubTeamsOverview
-                        clubId={selectedClub}
-                        clubName={getClubName(selectedClub)}
-                      />
-                    ) : (
-                      <ClubStaffManagement
-                        clubId={selectedClub}
-                        clubName={getClubName(selectedClub)}
-                      />
-                    )}
-                  </div>
-                ) : (
-                  <Card>
-                    <CardContent className="py-8 flex flex-col items-center justify-center text-center">
-                      <p className="text-muted-foreground">Please select a club to view its details</p>
-                    </CardContent>
-                  </Card>
-                )}
-              </>
-            )}
+          <TabsContent value="clubs" className="mt-5">
+            {selectedClub ? <ClubStaffManagement clubId={selectedClub} clubName={getClubName(selectedClub)} /> : null}
           </TabsContent>
         </Tabs>
 
@@ -700,7 +492,7 @@ const StaffManagement = () => {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                Add Staff to {activeTab === 'teams' ? getTeamName(selectedTeam) : getClubName(selectedClub)}
+                Add staff to {activeTab === 'teams' ? getTeamName(selectedTeam) : getClubName(selectedClub)}
               </DialogTitle>
               <DialogDescription>
                 Add a new staff member to the {activeTab === 'teams' ? 'team' : 'club'}.
@@ -773,9 +565,9 @@ const StaffManagement = () => {
               <div className="flex justify-end pt-4">
                 <Button
                   onClick={activeTab === 'teams' ? handleAddTeamStaff : handleAddClubStaff}
-                  className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                 
                 >
-                  Add Staff Member
+                  Add staff
                 </Button>
               </div>
             </div>
@@ -786,7 +578,7 @@ const StaffManagement = () => {
         <Dialog open={isEditStaffDialogOpen} onOpenChange={setIsEditStaffDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit Staff Member</DialogTitle>
+              <DialogTitle>Edit staff</DialogTitle>
               <DialogDescription>
                 Update staff member information.
               </DialogDescription>
@@ -846,9 +638,9 @@ const StaffManagement = () => {
               <div className="flex justify-end pt-4">
                 <Button
                   onClick={handleEditTeamStaff}
-                  className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                 
                 >
-                  Update Staff Member
+                  Save
                 </Button>
               </div>
             </div>

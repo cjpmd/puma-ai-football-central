@@ -306,7 +306,7 @@ export function SignUpForm({
           autoComplete="new-password"
         />
         {problems.form ? (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-destructive">
             {problems.form}
           </p>
         ) : null}

@@ -206,11 +206,11 @@ export const StaffManagementDashboard: React.FC = () => {
 
   const getRoleColor = (role: string) => {
     switch (role) {
-      case 'manager': return 'bg-blue-500 text-white';
-      case 'team_manager': return 'bg-blue-600 text-white';
-      case 'team_assistant_manager': return 'bg-purple-500 text-white';
-      case 'team_coach': return 'bg-green-500 text-white';
-      case 'team_helper': return 'bg-orange-500 text-white';
+      case 'manager': return 'bg-primary text-primary-foreground';
+      case 'team_manager': return 'bg-primary text-primary-foreground';
+      case 'team_assistant_manager': return 'bg-primary text-primary-foreground';
+      case 'team_coach': return 'bg-success text-primary-foreground';
+      case 'team_helper': return 'bg-warning text-primary-foreground';
       case 'staff': return 'bg-gray-500 text-white';
       default: return 'bg-slate-500 text-white';
     }
@@ -331,7 +331,7 @@ export const StaffManagementDashboard: React.FC = () => {
                     <p className="text-sm font-medium text-muted-foreground">Total Staff</p>
                     <p className="text-2xl font-bold">{staff.length}</p>
                   </div>
-                  <Users className="h-8 w-8 text-blue-600" />
+                  <Users className="h-8 w-8 text-primary" />
                 </div>
               </CardContent>
             </Card>
@@ -343,7 +343,7 @@ export const StaffManagementDashboard: React.FC = () => {
                     <p className="text-sm font-medium text-muted-foreground">Teams</p>
                     <p className="text-2xl font-bold">{uniqueTeams.length}</p>
                   </div>
-                  <Users className="h-8 w-8 text-green-600" />
+                  <Users className="h-8 w-8 text-success" />
                 </div>
               </CardContent>
             </Card>
@@ -357,7 +357,7 @@ export const StaffManagementDashboard: React.FC = () => {
                       {uniqueTeams.length > 0 ? Math.round((staff.length / uniqueTeams.length) * 10) / 10 : 0}
                     </p>
                   </div>
-                  <Users className="h-8 w-8 text-purple-600" />
+                  <Users className="h-8 w-8 text-primary" />
                 </div>
               </CardContent>
             </Card>
@@ -497,7 +497,7 @@ export const StaffManagementDashboard: React.FC = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => handleRemoveStaff(member.user_id, member.team_id, member.role)}
-                            className="text-red-600 hover:text-red-700"
+                            className="text-destructive hover:text-destructive"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>

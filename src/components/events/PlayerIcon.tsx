@@ -55,13 +55,13 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
     // Dark glass background — availability indicated by border colour only
     switch (player.availabilityStatus) {
       case 'available':
-        return `border-puma-purple-400 ${baseStyle}`;
+        return `border-primary ${baseStyle}`;
       case 'unavailable':
-        return `border-red-500 opacity-60 ${baseStyle}`;
+        return `border-destructive opacity-60 ${baseStyle}`;
       case 'maybe':
-        return `border-amber-400 ${baseStyle}`;
+        return `border-warning ${baseStyle}`;
       case 'pending':
-        return `border-orange-400 ${baseStyle}`;
+        return `border-warning ${baseStyle}`;
       default:
         return `border-white/20 ${baseStyle}`;
     }
@@ -91,7 +91,7 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
       >
         {/* Captain indicator */}
         {(isCaptain || player.squadRole === 'captain') && (
-          <div className={`absolute -top-1 -right-1 ${compact ? 'w-2.5 h-2.5 text-[6px]' : isLarger ? 'w-4 h-4 text-[8px]' : 'w-3 h-3 text-[7px]'} bg-yellow-500 rounded-full flex items-center justify-center`}>
+          <div className={`absolute -top-1 -right-1 ${compact ? 'w-2.5 h-2.5 text-[6px]' : isLarger ? 'w-4 h-4 text-[8px]' : 'w-3 h-3 text-[7px]'} bg-warning rounded-full flex items-center justify-center`}>
             <span className="font-bold text-white leading-none">C</span>
           </div>
         )}
@@ -99,7 +99,7 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
         {/* Multi-team selection indicator */}
         {isSelectedInOtherTeams && (
           <div className={`absolute -top-1 -left-1 ${compact ? 'h-2.5 w-2.5' : isLarger ? 'h-4 w-4' : 'h-3 w-3'}`}>
-            <Users className="h-full w-full text-blue-500" />
+            <Users className="h-full w-full text-primary" />
           </div>
         )}
         
@@ -143,7 +143,7 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
     >
       {/* Captain indicator */}
       {(isCaptain || player.squadRole === 'captain') && (
-        <div className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center">
+        <div className="absolute -top-1 -right-1 w-4 h-4 bg-warning rounded-full flex items-center justify-center">
           <span className="text-[8px] font-bold text-white leading-none">C</span>
         </div>
       )}
@@ -151,7 +151,7 @@ export const PlayerIcon: React.FC<PlayerIconProps> = ({
       {/* Multi-team selection indicator */}
       {isSelectedInOtherTeams && (
         <div className="absolute -top-1 -left-1 h-4 w-4">
-          <Users className="h-full w-full text-blue-500" />
+          <Users className="h-full w-full text-primary" />
         </div>
       )}
       

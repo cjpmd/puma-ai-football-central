@@ -37,6 +37,9 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --font-sans: Inter, sans-serif;
+  /* The phone app's display face, for titles, scores and squad numbers. */
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --radius-panel: 1.375rem;
   --spacing-safe-top: env(safe-area-inset-top);
   --spacing-safe-bottom: env(safe-area-inset-bottom);
   --spacing-safe-left: env(safe-area-inset-left);
@@ -57,6 +60,8 @@
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -170,49 +175,53 @@
 }
 
 @layer base {
+  /* The phone app's night: the same colours as expo/global.css. Change one with the other. There is one
+     appearance, so .dark needs no colours of its own. */
   :root {
-    /* Dark purple glass theme — applied app-wide so primitives (Card, Dialog, Sheet, Input)
-       that were converted to white-on-glass render with sufficient contrast everywhere. */
-    --background: 270 35% 6%;
-    --foreground: 0 0% 98%;
+    --background: 262 63% 8.4%;
+    --foreground: 268 62% 95.9%;
 
-    --card: 270 30% 9%;
-    --card-foreground: 0 0% 98%;
+    --card: 261 52% 13.9%;
+    --card-foreground: 268 62% 95.9%;
 
-    --popover: 270 30% 9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 261 48% 16%;
+    --popover-foreground: 268 62% 95.9%;
 
-    /* Purple primary — mirrors oklch(0.58 0.19 295) */
-    --primary: 270 63% 58%;
-    --primary-foreground: 0 0% 100%;
+    /* Floodlight lilac: what is chosen, and what to press. Words on it are the night ground. */
+    --primary: 265 78% 76.9%;
+    --primary-foreground: 262 63% 8.4%;
 
-    --secondary: 270 25% 16%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 263 37% 15.5%;
+    --secondary-foreground: 268 62% 95.9%;
 
-    --muted: 270 25% 14%;
-    --muted-foreground: 270 10% 70%;
+    --muted: 263 37% 15.5%;
+    --muted-foreground: 262 33% 74.7%;
 
-    /* Magenta accent — mirrors oklch(0.66 0.18 340) */
-    --accent: 320 55% 55%;
-    --accent-foreground: 0 0% 100%;
+    /* What the pointer is over. */
+    --accent: 263 28% 20.2%;
+    --accent-foreground: 268 62% 95.9%;
 
-    --destructive: 0 70% 55%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 100% 73.9%;
+    --destructive-foreground: 262 63% 8.4%;
 
-    --border: 270 20% 20%;
-    --input: 270 20% 18%;
-    --ring: 270 65% 60%;
+    /* Pitch green, only for "going", won and done. */
+    --success: 145 67% 66.3%;
+    --warning: 40 96% 70%;
+
+    --border: 263 28% 20.2%;
+    --input: 263 37% 15.5%;
+    --ring: 265 78% 76.9%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 270 30% 8%;
-    --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 270 65% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 270 20% 14%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 270 20% 18%;
-    --sidebar-ring: 270 65% 60%;
+    --sidebar-background: 262 60% 6.5%;
+    --sidebar-foreground: 268 62% 95.9%;
+    --sidebar-primary: 265 78% 76.9%;
+    --sidebar-primary-foreground: 262 63% 8.4%;
+    --sidebar-accent: 261 52% 13.9%;
+    --sidebar-accent-foreground: 268 62% 95.9%;
+    --sidebar-border: 263 28% 20.2%;
+    --sidebar-ring: 265 78% 76.9%;
 
     /* iOS liquid glass tokens */
     --ios-bg: #0A0511;
@@ -220,45 +229,6 @@
     --ios-purple-500: #7c4de8;
     --ios-purple-300: #b89fff;
     --ios-glass-blur: 24px;
-  }
-
-  .dark {
-    --background: 270 30% 5%;
-    --foreground: 270 10% 98%;
-
-    --card: 270 30% 5%;
-    --card-foreground: 270 10% 98%;
-
-    --popover: 270 30% 5%;
-    --popover-foreground: 270 10% 98%;
-
-    --primary: 270 65% 65%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 270 20% 15%;
-    --secondary-foreground: 270 10% 98%;
-
-    --muted: 270 20% 15%;
-    --muted-foreground: 270 10% 65%;
-
-    --accent: 320 60% 55%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 270 20% 15%;
-    --input: 270 20% 15%;
-    --ring: 270 65% 65%;
-
-    --sidebar-background: 270 30% 8%;
-    --sidebar-foreground: 270 10% 95%;
-    --sidebar-primary: 270 65% 65%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 270 20% 14%;
-    --sidebar-accent-foreground: 270 10% 95%;
-    --sidebar-border: 270 20% 14%;
-    --sidebar-ring: 270 65% 65%;
   }
 }
 
@@ -271,8 +241,9 @@
   body,
   #root {
     min-height: 100%;
-    background-color: #120823;
   }
+  /* The browser's own parts, such as the picture in a date box, are drawn for a dark page. */
+  html { background-color: #120823; color-scheme: dark; }
 
   @media (hover: none) and (pointer: coarse) {
     html, body {
@@ -285,11 +256,14 @@
   body {
     @apply text-foreground;
     /* No safe-area padding here: page roots own their insets via
-       .safe-area-root, fixed shells via their own header/nav. */
-    background:
-      radial-gradient(ellipse 1100px 900px at 80% -10%, oklch(0.50 0.20 275 / 0.85), transparent 55%),
-      radial-gradient(ellipse 800px 700px at 0% 60%, oklch(0.55 0.22 340 / 0.55), transparent 60%),
-      linear-gradient(180deg, #120823 0%, #070311 100%);
+       .safe-area-root, fixed shells via their own header/nav.
+       Floodlight from above the pitch, as on the phone. */
+    background: linear-gradient(180deg, hsl(var(--primary) / 0.2) 0, hsl(var(--primary) / 0) 360px) #120823;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
   }
 
   /* Re-enable text selection in inputs and textareas */
@@ -386,28 +360,9 @@
   }
 }
 
-/* iOS mobile wallpaper backgrounds */
-.ios-wallpaper-dawn {
-  background:
-    radial-gradient(ellipse 1200px 800px at 20% -10%, oklch(0.58 0.22 320 / 0.75), transparent 60%),
-    radial-gradient(ellipse 1000px 700px at 100% 20%, oklch(0.52 0.2 270 / 0.85), transparent 60%),
-    radial-gradient(ellipse 900px 800px at 50% 110%, oklch(0.45 0.2 295 / 0.9), transparent 65%),
-    linear-gradient(180deg, #15081f 0%, #0a0511 100%);
-}
-
-.ios-wallpaper-twilight {
-  background:
-    radial-gradient(ellipse 1100px 900px at 80% -10%, oklch(0.50 0.20 275 / 0.85), transparent 55%),
-    radial-gradient(ellipse 800px 700px at 0% 60%, oklch(0.55 0.22 340 / 0.55), transparent 60%),
-    linear-gradient(180deg, #120823 0%, #070311 100%);
-}
-
-.ios-wallpaper-aurora {
-  background:
-    radial-gradient(ellipse 1000px 800px at 70% 0%, oklch(0.60 0.20 300 / 0.8), transparent 55%),
-    radial-gradient(ellipse 900px 800px at 20% 40%, oklch(0.62 0.18 210 / 0.45), transparent 60%),
-    radial-gradient(ellipse 800px 700px at 60% 110%, oklch(0.40 0.22 295 / 0.9), transparent 60%),
-    linear-gradient(180deg, #0e0820 0%, #050310 100%);
+/* The ground behind the phone pages and signing in: the same floodlit night as everywhere else. */
+.ios-wallpaper-dawn, .ios-wallpaper-twilight, .ios-wallpaper-aurora {
+  background: linear-gradient(180deg, hsl(var(--primary) / 0.2) 0, hsl(var(--primary) / 0) 360px) #120823;
 }
 
 .pitch {
@@ -418,9 +373,28 @@
   background-size: 40px 40px, 40px 40px, 100% 100%;
 }
 
-/* Purple words on the dark pages need a lighter purple than the purple behind white words. */
-.text-primary:not(:hover) { color: hsl(270 80% 74%); }
-.bg-white .text-primary, .bg-white.text-primary, .print-sheet .text-primary { color: hsl(var(--primary)); }
+.bg-white .text-primary, .bg-white.text-primary, .print-sheet .text-primary { color: #5b2ea6; }
+
+/* What gets printed is dark ink on white paper, on the screen too: the same names, other colours, so every part
+   of a session plan or match pack follows. */
+.training-pack, .match-day-pack, .print-sheet, .paper {
+  --background: 0 0% 100%; --foreground: 262 50% 14%;
+  --card: 265 40% 97%; --card-foreground: 262 50% 14%;
+  --primary: 265 56% 42%; --primary-foreground: 0 0% 100%;
+  --secondary: 265 35% 93%; --secondary-foreground: 262 50% 14%;
+  --muted: 265 35% 93%; --muted-foreground: 262 15% 36%;
+  --accent: 265 35% 90%; --accent-foreground: 262 50% 14%;
+  --border: 265 20% 80%; --input: 0 0% 100%;
+  --success: 150 70% 26%; --warning: 32 90% 33%; --destructive: 0 70% 42%; --destructive-foreground: 0 0% 100%;
+  color: hsl(var(--foreground));
+  color-scheme: light;
+}
+
+/* A panel inside a panel is a step lighter, so it can still be told apart. */
+@layer base {
+  [data-slot="card"] { --panel: hsl(var(--card)); }
+  [data-slot="card"] [data-slot="card"], [role="dialog"] [data-slot="card"] { --panel: hsl(var(--accent) / 0.75); }
+}
 
 /* Pale panels sit on dark pages whose words are white: inside one, words are dark. */
 @layer base { [class~="bg-red-50"], [class~="bg-red-100"], [class~="bg-orange-50"], [class~="bg-orange-100"], [class~="bg-amber-50"], [class~="bg-amber-100"], [class~="bg-yellow-50"], [class~="bg-yellow-100"], [class~="bg-green-50"], [class~="bg-green-100"], [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class~="bg-sky-50"], [class~="bg-sky-100"], [class~="bg-blue-50"], [class~="bg-blue-100"], [class~="bg-indigo-50"], [class~="bg-indigo-100"], [class~="bg-purple-50"], [class~="bg-purple-100"], [class~="bg-pink-50"], [class~="bg-pink-100"], [class~="bg-slate-50"], [class~="bg-slate-100"], [class~="bg-gray-50"], [class~="bg-gray-100"] { color: #1e1b2e; } }

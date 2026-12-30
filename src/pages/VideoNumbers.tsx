@@ -29,7 +29,7 @@ export default function VideoNumbers() {
   const { read, clubs } = useMedia();
   const [picked, setPicked] = useState('');
   const body = (
-    <div className="mx-auto max-w-4xl space-y-5 pb-10">
+    <div className="space-y-5 pb-10">
       <PageTitle title="Video and numbers" />
       <Loaded read={read}>
         {({ family, teams }) => {

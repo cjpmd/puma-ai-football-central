@@ -10,15 +10,22 @@ const Shimmer = ({ className }: { className?: string }) => (
   />
 );
 
-/**
- * PageSkeleton — Suspense fallback for lazy-loaded routes.
- *
- * Renders a generic mobile-app layout skeleton (header + list rows) so the
- * screen is never blank.  0 ms delay, no spinner, matches the rough proportions
- * of every list-style screen in the app.
- */
-export const PageSkeleton = () => (
-  <div className="flex flex-col h-full w-full" aria-hidden="true">
+const DeskSkeleton = () => (
+  <div className="hidden h-dvh md:flex" aria-hidden="true">
+    <div className="hidden w-64 shrink-0 space-y-3 bg-sidebar p-5 lg:block">
+      <Shimmer className="mb-6 h-8 w-40" />
+      {Array.from({ length: 7 }, (_, i) => <Shimmer key={i} className="h-9 w-full" />)}
+    </div>
+    <div className="mx-auto w-full max-w-[1240px] space-y-4 px-8 pt-8">
+      <Shimmer className="h-11 w-56" />
+      <Shimmer className="h-40 w-full" />
+      <div className="grid grid-cols-2 gap-3">{Array.from({ length: 6 }, (_, i) => <Shimmer key={i} className="h-24" />)}</div>
+    </div>
+  </div>
+);
+
+const PhoneSkeleton = () => (
+  <div className="flex h-full w-full flex-col md:hidden" aria-hidden="true">
     {/* Top header bar */}
     <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10">
       <Shimmer className="h-8 w-8 rounded-full" />
@@ -60,3 +67,12 @@ export const PageSkeleton = () => (
     </div>
   </div>
 );
+
+/**
+ * PageSkeleton — Suspense fallback for lazy-loaded routes.
+ *
+ * Renders the frame of a page, a phone's or a computer's by width, so the
+ * screen is never blank.  0 ms delay, no spinner, matches the rough proportions
+ * of every list-style screen in the app.
+ */
+export const PageSkeleton = () => <><DeskSkeleton /><PhoneSkeleton /></>;

@@ -526,7 +526,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
       <div role="alert" className="flex flex-col items-center gap-4 px-6 py-16 text-center text-white">
         <div className="space-y-1">
           <p className="font-semibold">Couldn't load the training plan</p>
-          <p className="text-sm text-white/70">Nothing has been changed. Check your connection and try again.</p>
+          <p className="text-sm text-muted-foreground">Nothing has been changed. Check your connection and try again.</p>
         </div>
         <Button onClick={() => setLoadAttempt(attempt => attempt + 1)}>Try again</Button>
       </div>
@@ -539,7 +539,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
       <div className="space-y-3">
         <div>
           <h3 className="text-base font-semibold text-white">Training Plan</h3>
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-muted-foreground">
             {effectiveSquadPlayers.length} players • {sessionDrills.length} drills • {getTotalDuration()} mins total
           </p>
         </div>
@@ -580,7 +580,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
 
       {/* Session Instructions */}
       <div className="ios-card p-3 space-y-2">
-        <label className="text-xs font-semibold text-white/80 uppercase tracking-wider">Session Instructions</label>
+        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Session Instructions</label>
         <Textarea
           placeholder="Enter free-form instructions for this training session…"
           value={sessionInstructions}
@@ -599,8 +599,8 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
           className="w-full flex items-center justify-between px-3 py-2.5 text-white"
           onClick={() => setShowRecommendedDrills(prev => !prev)}
         >
-          <span className="text-xs font-semibold uppercase tracking-wider text-white/80">Recommended Drills</span>
-          <ChevronDown className={`h-4 w-4 text-white/60 transition-transform duration-200 ${showRecommendedDrills ? 'rotate-180' : ''}`} />
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recommended Drills</span>
+          <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${showRecommendedDrills ? 'rotate-180' : ''}`} />
         </button>
         {showRecommendedDrills && (
           <div className="border-t border-white/10 p-2">
@@ -614,7 +614,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
 
       {/* Drill Sequence */}
       <div>
-        <h4 className="text-sm font-semibold uppercase tracking-wider text-white/80 mb-3">Training Session Drills</h4>
+        <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">Training Session Drills</h4>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {sessionDrills.map((drill, index) => {
           const isExpanded = expandedDrills.has(drill.id);
@@ -853,7 +853,7 @@ export const TrainingPlanEditor = forwardRef<TrainingPlanEditorHandle, TrainingP
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-6 w-6 p-0 text-red-400 hover:text-red-600 shrink-0"
+                                  className="h-6 w-6 p-0 text-destructive hover:text-destructive shrink-0"
                                   onClick={() => updateSubgroup(drill.id, subgroup.id, { players: [] })}
                                   title="Clear players"
                                 >

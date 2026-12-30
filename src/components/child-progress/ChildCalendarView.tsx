@@ -90,9 +90,9 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
   const getEventColor = (eventType: string) => {
     switch (eventType) {
       case 'match':
-        return 'bg-blue-500';
+        return 'bg-primary';
       case 'training':
-        return 'bg-green-500';
+        return 'bg-success';
       default:
         return 'bg-gray-500';
     }
@@ -253,15 +253,15 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
               const getTypeColor = (type: string) => {
                 switch (type) {
                   case 'training':
-                    return 'text-green-600';
+                    return 'text-success';
                   case 'friendly':
-                    return 'text-blue-600';
+                    return 'text-primary';
                   case 'tournament':
-                    return 'text-orange-600';
+                    return 'text-warning';
                   case 'trial':
-                    return 'text-yellow-600';
+                    return 'text-warning';
                   default:
-                    return 'text-gray-600';
+                    return 'text-muted-foreground';
                 }
               };
 
@@ -280,7 +280,7 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
                     </div>
                   ))}
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-purple-600">
+                    <div className="text-2xl font-bold text-primary">
                       {nonMatchEvents.length}
                     </div>
                     <div className="text-sm text-muted-foreground">Total Events</div>

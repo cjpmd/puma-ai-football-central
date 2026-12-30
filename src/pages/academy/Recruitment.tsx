@@ -81,7 +81,7 @@ function RecruitmentBody({ academy, access }: AcademyContext) {
         return (
           <>
             <PageTitle title="Recruitment" detail={head ? (academy.book.academy_consent ? "Never contact another academy's player without its written consent." : 'Never contact a player registered with another academy.') : "You see the players you added, reported on or were sent to watch. You don't see other scouts' reports."} action={head || cleared ? <Button className="min-h-11" onClick={() => setAdding(true)}>Add a player</Button> : undefined} />
-            {!head && !cleared ? <p role="status" className="rounded-xl bg-amber-500/20 p-4 text-sm text-amber-200">You can't scout yet. Still needed: {(mine ? scoutMissing(mine, localDay(), academy.book) : ['your checks']).join(', ')}. Speak to the head of academy.</p> : null}
+            {!head && !cleared ? <p role="status" className="rounded-xl bg-warning/15 p-4 text-sm text-warning">You can't scout yet. Still needed: {(mine ? scoutMissing(mine, localDay(), academy.book) : ['your checks']).join(', ')}. Speak to the head of academy.</p> : null}
             <div role="group" aria-label="Recruitment" className="-mx-1 flex gap-1 overflow-x-auto px-1">
               {open.map((key) => <button key={key} type="button" aria-pressed={key === view} onClick={() => setView(key)} className={cn('min-h-11 shrink-0 rounded-lg px-3 text-sm', key === view ? 'bg-secondary font-semibold text-secondary-foreground' : 'text-muted-foreground hover:bg-accent')}>{views[key]}</button>)}
             </div>

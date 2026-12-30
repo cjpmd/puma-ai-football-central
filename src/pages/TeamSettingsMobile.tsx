@@ -217,7 +217,7 @@ export default function TeamSettingsMobile() {
     return (
       <MobileLayout headerTitle="Team Settings">
         <div className="flex flex-col items-center justify-center h-64 text-center">
-          <p className="text-white/60">Team not found</p>
+          <p className="text-muted-foreground">Team not found</p>
           <Button variant="link" onClick={() => navigate('/dashboard')}>
             Return to Dashboard
           </Button>
@@ -234,7 +234,7 @@ export default function TeamSettingsMobile() {
           {/* Back to Dashboard */}
           <button
             onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-2 text-sm text-white/70 hover:text-white"
+            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-white"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to Dashboard
@@ -244,7 +244,7 @@ export default function TeamSettingsMobile() {
           {Object.entries(groupedSections).map(([group, sections]) => (
             <div key={group} className="bg-white/[0.06] rounded-2xl shadow-xs overflow-hidden">
               <div className="px-4 py-2 border-b border-white/10">
-                <h2 className="text-xs font-medium text-white/60 uppercase tracking-wide">{group}</h2>
+                <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{group}</h2>
               </div>
               
               {sections.map((section, index) => (
@@ -255,15 +255,15 @@ export default function TeamSettingsMobile() {
                     className="w-full flex items-center justify-between px-4 py-3"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white/8 flex items-center justify-center text-white/70">
+                      <div className="w-10 h-10 rounded-xl bg-white/8 flex items-center justify-center text-muted-foreground">
                         {section.icon}
                       </div>
                       <div className="text-left">
                         <span className="text-sm font-medium text-white block">{section.label}</span>
-                        <span className="text-xs text-white/60">{section.description}</span>
+                        <span className="text-xs text-muted-foreground">{section.description}</span>
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-white/50" />
+                    <ChevronRight className="w-5 h-5 text-muted-foreground" />
                   </button>
                 </div>
               ))}

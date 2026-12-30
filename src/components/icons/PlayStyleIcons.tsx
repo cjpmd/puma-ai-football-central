@@ -592,7 +592,7 @@ export function PlayStyleIcon({
   if (!Icon) return null;
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-full ${isPlus ? 'ring-2 ring-yellow-400 ring-offset-1 ring-offset-transparent' : ''}`}
+      className={`inline-flex items-center justify-center rounded-full ${isPlus ? 'ring-2 ring-warning ring-offset-1 ring-offset-transparent' : ''}`}
       style={{ width: size, height: size }}
     >
       <Icon size={size} className={className} />

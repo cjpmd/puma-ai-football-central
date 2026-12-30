@@ -1,5 +1,6 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { EnhancedUserManagement } from "@/components/users/EnhancedUserManagement";
 import { StaffManagementDashboard } from "@/components/admin/StaffManagementDashboard";
@@ -7,10 +8,11 @@ import { StaffManagementDashboard } from "@/components/admin/StaffManagementDash
 const UserManagement = () => {
   return (
     <DashboardLayout>
-      <Tabs defaultValue="users" className="space-y-6">
+      <PageHeader title="People" detail="Everyone with an account, and what each of them can do" className="mb-6" />
+      <Tabs defaultValue="users" className="space-y-5">
         <TabsList>
-          <TabsTrigger value="users">User Management</TabsTrigger>
-          <TabsTrigger value="staff">Staff Management</TabsTrigger>
+          <TabsTrigger value="users">Accounts</TabsTrigger>
+          <TabsTrigger value="staff">Staff</TabsTrigger>
         </TabsList>
         <TabsContent value="users">
           <EnhancedUserManagement />

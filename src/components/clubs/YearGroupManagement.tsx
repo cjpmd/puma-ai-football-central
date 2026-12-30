@@ -542,10 +542,10 @@ const TeamManagementContent = ({
 
       {/* Unassigned Teams */}
       {unassignedTeams.length > 0 && (
-        <Card className="border-amber-400/30 bg-amber-500/5">
+        <Card className="border-warning bg-warning/15">
           <CardHeader className="p-3 pb-2">
             <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
-              <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-warning flex-shrink-0" />
               Unassigned Teams
             </CardTitle>
             <CardDescription className="text-xs">
@@ -563,7 +563,7 @@ const TeamManagementContent = ({
                     <span className="font-medium">{team.name}</span>
                     <span className="text-muted-foreground text-xs"> · {team.age_group}</span>
                   </div>
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5 border-amber-400/40 text-amber-300 flex-shrink-0 hidden sm:inline-flex">
+                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5 border-warning text-warning flex-shrink-0 hidden sm:inline-flex">
                     Unassigned
                   </Badge>
                   <Button

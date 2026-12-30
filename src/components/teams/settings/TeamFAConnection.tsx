@@ -217,7 +217,7 @@ export const TeamFAConnection: React.FC<TeamFAConnectionProps> = ({
 
           <div className="flex gap-2">
             {!faConnection.isConnected ? (
-              <Button onClick={handleConnect} className="bg-puma-blue-500 hover:bg-puma-blue-600">
+              <Button onClick={handleConnect} className="bg-primary hover:bg-primary/90">
                 <Wifi className="h-4 w-4 mr-2" />
                 Connect to FA
               </Button>
@@ -227,7 +227,7 @@ export const TeamFAConnection: React.FC<TeamFAConnectionProps> = ({
                   <Download className="h-4 w-4 mr-2" />
                   Sync Now
                 </Button>
-                <Button onClick={handleDisconnect} variant="outline" className="text-red-600">
+                <Button onClick={handleDisconnect} variant="outline" className="text-destructive">
                   Disconnect
                 </Button>
               </>

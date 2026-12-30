@@ -639,12 +639,12 @@ export default function PlayerManagementMobile() {
       <div className="space-y-4">
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-white/60" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by name or squad number..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-12 ios-card border-white/10 text-white placeholder:text-white/50 focus-visible:ring-white/30"
+            className="pl-10 h-12 ios-card border-white/10 text-white placeholder:text-muted-foreground focus-visible:ring-white/30"
           />
         </div>
 
@@ -696,7 +696,7 @@ export default function PlayerManagementMobile() {
               className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 viewModeSquad === 'cards'
                   ? 'bg-white/[0.06] text-primary shadow-xs'
-                  : 'text-white/70 hover:text-white'
+                  : 'text-muted-foreground hover:text-white'
               }`}
               aria-label="Card view"
             >
@@ -709,7 +709,7 @@ export default function PlayerManagementMobile() {
               className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                 viewModeSquad === 'list'
                   ? 'bg-white/[0.06] text-primary shadow-xs'
-                  : 'text-white/70 hover:text-white'
+                  : 'text-muted-foreground hover:text-white'
               }`}
               aria-label="List view"
             >
@@ -727,7 +727,7 @@ export default function PlayerManagementMobile() {
             </div>
           ) : filteredPlayers.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-white/60">No players found</p>
+              <p className="text-muted-foreground">No players found</p>
             </div>
           ) : viewModeSquad === 'cards' ? (
             <div className="grid grid-cols-1 gap-4">
@@ -761,9 +761,9 @@ export default function PlayerManagementMobile() {
             <div className="space-y-2">
               {filteredPlayers.map((player) => {
                 const availabilityColor =
-                  player.availability === 'green' ? 'bg-emerald-400' :
-                  player.availability === 'amber' ? 'bg-amber-400' :
-                  player.availability === 'red' ? 'bg-rose-400' : 'bg-white/40';
+                  player.availability === 'green' ? 'bg-success' :
+                  player.availability === 'amber' ? 'bg-warning' :
+                  player.availability === 'red' ? 'bg-destructive' : 'bg-white/40';
                 const isGK = player.type === 'goalkeeper';
                 return (
                   <button
@@ -779,20 +779,20 @@ export default function PlayerManagementMobile() {
                       />
                     ) : (
                       <div className={`w-12 h-12 rounded-full flex items-center justify-center text-base font-bold flex-shrink-0 ring-2 ring-white/20 ${
-                        isGK ? 'bg-yellow-400 text-yellow-950' : 'bg-white/15 text-white'
+                        isGK ? 'bg-warning text-warning' : 'bg-white/15 text-white'
                       }`}>
                         {player.squadNumber ?? '?'}
                       </div>
                     )}
                     <div className="flex-1 min-w-0 text-left">
                       <div className="font-semibold truncate text-white">{shownName(player)}</div>
-                      <div className="text-xs text-white/60 truncate">
+                      <div className="text-xs text-muted-foreground truncate">
                         #{player.squadNumber ?? '—'} · {isGK ? 'Goalkeeper' : 'Outfield'}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <span className={`w-2.5 h-2.5 rounded-full ${availabilityColor}`} aria-hidden />
-                      <ChevronRight className="h-5 w-5 text-white/50" />
+                      <ChevronRight className="h-5 w-5 text-muted-foreground" />
                     </div>
                   </button>
                 );
@@ -972,7 +972,7 @@ export default function PlayerManagementMobile() {
         <SheetContent side="bottom" className="h-[85vh] flex flex-col">
           <SheetHeader className="border-b pb-4">
             <SheetTitle className="flex items-center gap-2">
-              <Heart className="h-5 w-5 text-red-500" />
+              <Heart className="h-5 w-5 text-destructive" />
               Medical Conditions Summary
             </SheetTitle>
           </SheetHeader>
@@ -983,7 +983,7 @@ export default function PlayerManagementMobile() {
                 <LoadingSpinner size="md" message="Loading medical data..." />
               </div>
             ) : medicalData.length === 0 ? (
-              <div className="text-center py-8 text-white/60">
+              <div className="text-center py-8 text-muted-foreground">
                 <Heart className="h-12 w-12 mx-auto mb-2 opacity-50" />
                 <p>No players with medical conditions recorded</p>
               </div>
@@ -1000,20 +1000,20 @@ export default function PlayerManagementMobile() {
                     )}
                     <div>
                       <h4 className="font-semibold">{shownName(record)}</h4>
-                      <p className="text-sm text-white/60">#{record.squadNumber}</p>
+                      <p className="text-sm text-muted-foreground">#{record.squadNumber}</p>
                     </div>
                   </div>
 
                   {record.medicalConditions && (
                     <div>
-                      <p className="text-xs font-medium text-white/60">Conditions</p>
+                      <p className="text-xs font-medium text-muted-foreground">Conditions</p>
                       <p className="text-sm">{record.medicalConditions}</p>
                     </div>
                   )}
 
                   {record.medicalTreatment && (
                     <div>
-                      <p className="text-xs font-medium text-white/60">Treatment / Medicines</p>
+                      <p className="text-xs font-medium text-muted-foreground">Treatment / Medicines</p>
                       <p className="text-sm">{record.medicalTreatment}</p>
                     </div>
                   )}

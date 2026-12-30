@@ -557,8 +557,8 @@ export const GameDayView: React.FC = () => {
     <div className="game-day-container">
       {/* Offline stale data banner — only shown when serving cached data */}
       {staleBannerLabel && (
-        <div className="flex items-center justify-center gap-1.5 py-1 px-3 bg-amber-500/20 border-b border-amber-500/30">
-          <span className="text-xs text-amber-300">{staleBannerLabel} · Offline mode</span>
+        <div className="flex items-center justify-center gap-1.5 py-1 px-3 bg-warning/15 border-b border-warning">
+          <span className="text-xs text-warning">{staleBannerLabel} · Offline mode</span>
         </div>
       )}
 

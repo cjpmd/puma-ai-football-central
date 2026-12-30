@@ -60,21 +60,21 @@ export const AvailabilityStatusBadge: React.FC<AvailabilityStatusBadgeProps> = (
       case 'available':
         return {
           variant: 'default' as const,
-          className: 'bg-green-500 hover:bg-green-600 text-white',
+          className: 'bg-success hover:bg-success/90 text-primary-foreground',
           icon: CheckCircle,
           text: 'Available'
         };
       case 'unavailable':
         return {
           variant: 'destructive' as const,
-          className: 'bg-red-600 hover:bg-red-600 text-white',
+          className: 'bg-destructive hover:bg-destructive/90 text-primary-foreground',
           icon: XCircle,
           text: 'Unavailable'
         };
       default:
         return {
           variant: 'secondary' as const,
-          className: 'bg-amber-500 hover:bg-amber-600 text-white',
+          className: 'bg-warning hover:bg-warning/90 text-primary-foreground',
           icon: Clock,
           text: 'Pending'
         };
@@ -106,7 +106,7 @@ export const AvailabilityStatusBadge: React.FC<AvailabilityStatusBadgeProps> = (
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 w-6 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+          className="h-6 w-6 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
           onClick={() => updateAvailability('unavailable')}
           disabled={isUpdating}
           title="Change to unavailable"
@@ -119,7 +119,7 @@ export const AvailabilityStatusBadge: React.FC<AvailabilityStatusBadgeProps> = (
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 w-6 p-0 text-green-600 hover:text-green-700 hover:bg-green-50"
+          className="h-6 w-6 p-0 text-success hover:text-success hover:bg-success/10"
           onClick={() => updateAvailability('available')}
           disabled={isUpdating}
           title="Change to available"

@@ -21,7 +21,7 @@ export function PlayDownNotice({ players, day }: { players: { id: string; name: 
   const named = players.filter((player) => problems.has(player.id));
   if (named.length === 0) return null;
   return (
-    <ul role="status" className="mx-3 mt-2 flex-shrink-0 rounded-lg bg-amber-500/20 px-3 py-2 text-sm">
+    <ul role="status" className="mx-3 mt-2 flex-shrink-0 rounded-lg bg-warning/15 px-3 py-2 text-sm">
       {named.map((player) => <li key={player.id}><strong className="font-semibold">{shownName(player)}</strong> {problems.get(player.id)}.</li>)}
     </ul>
   );

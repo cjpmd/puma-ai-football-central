@@ -162,7 +162,7 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
                   disabled={!canEditSquadNumber}
                 />
                 {!canEditSquadNumber && (
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-muted-foreground">
                     Only managers and admins can edit squad numbers
                   </p>
                 )}
@@ -209,7 +209,7 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
               {/* Medical Information Section */}
               <div className="space-y-4 border-t pt-4 mt-4">
                 <h4 className="font-medium text-sm flex items-center gap-2">
-                  <Heart className="h-4 w-4 text-red-500" />
+                  <Heart className="h-4 w-4 text-destructive" />
                   Medical Information
                 </h4>
                 

@@ -148,10 +148,10 @@ export const TeamEquipmentSettings: React.FC<TeamEquipmentSettingsProps> = ({ te
 
   const getConditionColor = (condition: EquipmentItem['condition']) => {
     switch (condition) {
-      case 'excellent': return 'bg-green-500';
-      case 'good': return 'bg-blue-500';
-      case 'fair': return 'bg-yellow-500';
-      case 'poor': return 'bg-red-600';
+      case 'excellent': return 'bg-success';
+      case 'good': return 'bg-primary';
+      case 'fair': return 'bg-warning';
+      case 'poor': return 'bg-destructive';
       default: return 'bg-gray-500';
     }
   };
@@ -215,7 +215,7 @@ export const TeamEquipmentSettings: React.FC<TeamEquipmentSettingsProps> = ({ te
                   id="condition"
                   value={formData.condition}
                   onChange={(e) => setFormData({ ...formData, condition: e.target.value as EquipmentItem['condition'] })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="w-full px-3 py-2 border border-border rounded-md"
                 >
                   <option value="excellent">Excellent</option>
                   <option value="good">Good</option>
@@ -260,7 +260,7 @@ export const TeamEquipmentSettings: React.FC<TeamEquipmentSettingsProps> = ({ te
                       <Edit className="h-3 w-3" />
                     </Button>
                     <Button aria-label="Delete" variant="ghost" size="sm" onClick={() => handleDelete(item.id)}>
-                      <Trash2 className="h-3 w-3 text-red-500" />
+                      <Trash2 className="h-3 w-3 text-destructive" />
                     </Button>
                   </div>
                 </div>

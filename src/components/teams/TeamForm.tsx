@@ -280,7 +280,7 @@ export const TeamForm: React.FC<TeamFormProps> = ({ team, clubs, onSubmit, onCan
             <Button type="button" variant="outline" onClick={onCancel}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-puma-blue-500 hover:bg-puma-blue-600">
+            <Button type="submit" className="bg-primary hover:bg-primary/90">
               {team ? 'Update Team' : 'Create Team'}
             </Button>
           </div>

@@ -60,7 +60,7 @@ export function CallUpSheet({ event, onClose, onChanged }: { event: CallUpFor; o
                 <ul className="divide-y divide-border rounded-lg bg-secondary px-3">
                   {here.map((player) => (
                     <li key={player.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
-                      <span className="min-w-0 flex-1 basis-40"><span className="block font-semibold">{guestName(player)}</span><span className="block text-muted-foreground">{player.teamName}{player.answerNote ? `. "${player.answerNote}"` : ''}</span>{player.medical ? <span className="mt-1 block font-medium text-amber-300">Medical: {player.medical}</span> : null}</span>
+                      <span className="min-w-0 flex-1 basis-40"><span className="block font-semibold">{guestName(player)}</span><span className="block text-muted-foreground">{player.teamName}{player.answerNote ? `. "${player.answerNote}"` : ''}</span>{player.medical ? <span className="mt-1 block font-medium text-warning">Medical: {player.medical}</span> : null}</span>
                       <Tag tone={player.status === 'agreed' ? 'good' : player.status === 'declined' ? 'bad' : 'warn'}>{callUpLabel[player.status]}</Tag>
                       {player.status === 'declined' ? null : <Button variant="ghost" size="sm" className="min-h-11" disabled={saving} aria-label={`Call off ${guestName(player)}`} onClick={() => void save(() => endCallUp(player.id), 'Called off').then((ok) => { if (ok) onChanged?.(); })}>Call off</Button>}
                     </li>
@@ -89,7 +89,7 @@ export function CallUpSheet({ event, onClose, onChanged }: { event: CallUpFor; o
                               <span className="min-w-0 flex-1">
                                 <span className="block font-medium">{guestName(player)}{player.goalkeeper ? ', goalkeeper' : ''}</span>
                                 {player.atOnce ? <span className="block text-muted-foreground">{player.teamName}</span> : null}
-                                {player.approvalMissing ? <span className="block text-red-300">Too old for this squad until playing down is approved</span> : null}
+                                {player.approvalMissing ? <span className="block text-destructive">Too old for this squad until playing down is approved</span> : null}
                                 {clashes.map((clash) => <span key={clash.text} className={`block ${clash.sameTime ? 'text-red-300' : 'text-amber-300'}`}>{clash.text}</span>)}
                               </span>
                               <Button size="sm" variant={player.atOnce ? 'default' : 'outline'} className="min-h-11" disabled={saving || player.approvalMissing} aria-label={`${player.atOnce ? 'Call up' : 'Ask for'} ${guestName(player)}`} onClick={() => (player.atOnce ? void ask(player) : setAsking(player))}>{player.atOnce ? 'Call up' : 'Ask'}</Button>

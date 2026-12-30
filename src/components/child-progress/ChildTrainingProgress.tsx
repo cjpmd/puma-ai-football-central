@@ -56,7 +56,7 @@ export const ChildTrainingProgress: React.FC<ChildTrainingProgressProps> = ({ ch
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-blue-500" />
+            <Target className="h-5 w-5 text-primary" />
             Overall Training Progress
           </CardTitle>
         </CardHeader>
@@ -70,25 +70,25 @@ export const ChildTrainingProgress: React.FC<ChildTrainingProgressProps> = ({ ch
           {child.trainingAnalytics && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
               <div className="text-center">
-                <div className="text-xl font-bold text-green-600">
+                <div className="text-xl font-bold text-success">
                   {child.trainingAnalytics.sessions_completed || 0}
                 </div>
                 <div className="text-sm text-muted-foreground">Sessions Completed</div>
               </div>
               <div className="text-center">
-                <div className="text-xl font-bold text-blue-600">
+                <div className="text-xl font-bold text-primary">
                   {child.trainingAnalytics.total_sessions || 0}
                 </div>
                 <div className="text-sm text-muted-foreground">Total Sessions</div>
               </div>
               <div className="text-center">
-                <div className="text-xl font-bold text-purple-600">
+                <div className="text-xl font-bold text-primary">
                   {child.trainingAnalytics.average_session_rating || 0}
                 </div>
                 <div className="text-sm text-muted-foreground">Avg Rating</div>
               </div>
               <div className="text-center">
-                <div className="text-xl font-bold text-orange-600">
+                <div className="text-xl font-bold text-warning">
                   {child.trainingAnalytics.streak_count || 0}
                 </div>
                 <div className="text-sm text-muted-foreground">Current Streak</div>
@@ -103,7 +103,7 @@ export const ChildTrainingProgress: React.FC<ChildTrainingProgressProps> = ({ ch
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-green-500" />
+              <TrendingUp className="h-5 w-5 text-success" />
               Focus Areas Development
             </CardTitle>
           </CardHeader>
@@ -129,7 +129,7 @@ export const ChildTrainingProgress: React.FC<ChildTrainingProgressProps> = ({ ch
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-blue-500" />
+              <Calendar className="h-5 w-5 text-primary" />
               Training Plans
             </CardTitle>
           </CardHeader>
@@ -178,7 +178,7 @@ export const ChildTrainingProgress: React.FC<ChildTrainingProgressProps> = ({ ch
                           key={session.id}
                           className={`h-2 flex-1 rounded ${
                             session.individual_session_completions?.length > 0
-                              ? 'bg-green-500'
+                              ? 'bg-success'
                               : 'bg-muted'
                           }`}
                           title={`Session ${index + 1}: ${session.session_title}`}
@@ -203,7 +203,7 @@ export const ChildTrainingProgress: React.FC<ChildTrainingProgressProps> = ({ ch
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-purple-500" />
+            <Clock className="h-5 w-5 text-primary" />
             Recent Training Activity
           </CardTitle>
         </CardHeader>
@@ -214,9 +214,9 @@ export const ChildTrainingProgress: React.FC<ChildTrainingProgressProps> = ({ ch
                 <div key={index} className="flex items-center justify-between p-2 rounded-lg bg-muted/50">
                   <div className="flex items-center gap-3">
                     {activity.completed ? (
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <CheckCircle className="h-4 w-4 text-success" />
                     ) : (
-                      <XCircle className="h-4 w-4 text-red-500" />
+                      <XCircle className="h-4 w-4 text-destructive" />
                     )}
                     <div>
                       <p className="font-medium text-sm">{activity.title}</p>

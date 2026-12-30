@@ -58,7 +58,7 @@ export function AcceptInvitation({ code, onSignIn }: { code: string; onSignIn: (
   const title = `Join ${invitation.joins}`;
   const as = invitation.player ? (invitation.role === 'parent' ? `the parent or guardian of ${invitation.player}` : invitation.player) : wordsFor(invitation.role);
   const said = `You've been invited${invitation.club ? ` by ${invitation.club}` : ''} to join as ${as}.`;
-  const wrong = problem ? <p role="alert" className="mb-4 text-sm text-red-400">{problem}</p> : null;
+  const wrong = problem ? <p role="alert" className="mb-4 text-sm text-destructive">{problem}</p> : null;
 
   // The account may still be on its way after signing up here: the button stays busy until they are in.
   if (user || busy) {

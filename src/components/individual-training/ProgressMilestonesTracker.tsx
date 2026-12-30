@@ -140,7 +140,7 @@ export const ProgressMilestonesTracker: React.FC<ProgressMilestonesTrackerProps>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-blue-600" />
+            <Target className="h-5 w-5 text-primary" />
             Progress Milestones
           </CardTitle>
           
@@ -225,9 +225,9 @@ export const ProgressMilestonesTracker: React.FC<ProgressMilestonesTrackerProps>
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-2">
                     {isAchieved(milestone) ? (
-                      <Trophy className="h-5 w-5 text-yellow-500" />
+                      <Trophy className="h-5 w-5 text-warning" />
                     ) : (
-                      <TrendingUp className="h-5 w-5 text-blue-500" />
+                      <TrendingUp className="h-5 w-5 text-primary" />
                     )}
                     <div>
                       <div className="font-medium">{milestone.milestone_name}</div>
@@ -239,7 +239,7 @@ export const ProgressMilestonesTracker: React.FC<ProgressMilestonesTrackerProps>
                   
                   <div className="flex items-center gap-2">
                     {isAchieved(milestone) && (
-                      <Badge className="bg-green-100 text-green-700 border-green-200">
+                      <Badge className="bg-success/10 text-success border-success/30">
                         <CheckCircle className="h-3 w-3 mr-1" />
                         Achieved
                       </Badge>
@@ -290,8 +290,8 @@ export const ProgressMilestonesTracker: React.FC<ProgressMilestonesTrackerProps>
                 
                 {/* Achievement Date */}
                 {isAchieved(milestone) && (
-                  <div className="mb-3 p-2 bg-green-50 rounded-md">
-                    <div className="flex items-center gap-2 text-green-700">
+                  <div className="mb-3 p-2 bg-success/10 rounded-md">
+                    <div className="flex items-center gap-2 text-success">
                       <Calendar className="h-4 w-4" />
                       <span className="text-sm">
                         Achieved on {new Date(milestone.achieved_at!).toLocaleDateString()}

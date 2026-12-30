@@ -82,10 +82,10 @@ export const TeamSubscriptionSettings: React.FC<TeamSubscriptionSettingsProps> =
 
   const getStatusColor = (status: SubscriptionStatus) => {
     switch (status) {
-      case "active": return 'bg-green-500';
-      case "paused": return 'bg-yellow-500';
-      case "inactive": return 'bg-red-600';
-      case "pending": return 'bg-blue-500';
+      case "active": return 'bg-success';
+      case "paused": return 'bg-warning';
+      case "inactive": return 'bg-destructive';
+      case "pending": return 'bg-primary';
       default: return 'bg-gray-500';
     }
   };
@@ -167,7 +167,7 @@ export const TeamSubscriptionSettings: React.FC<TeamSubscriptionSettingsProps> =
             <Button 
               onClick={handleSaveSettings} 
               disabled={isSaving}
-              className="bg-puma-blue-500 hover:bg-puma-blue-600"
+              className="bg-primary hover:bg-primary/90"
             >
               <Save className="mr-2 h-4 w-4" />
               {isSaving ? 'Saving...' : 'Save Settings'}
@@ -187,7 +187,7 @@ export const TeamSubscriptionSettings: React.FC<TeamSubscriptionSettingsProps> =
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="text-center">
-              <p className="text-2xl font-bold text-green-600">£{totalMonthlyIncome}</p>
+              <p className="text-2xl font-bold text-success">£{totalMonthlyIncome}</p>
               <p className="text-sm text-muted-foreground">Monthly Income</p>
             </div>
             <div className="text-center">

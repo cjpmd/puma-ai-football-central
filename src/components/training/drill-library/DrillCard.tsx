@@ -31,7 +31,7 @@ export function DrillCard({ drill, onClick }: DrillCardProps) {
         <CardTitle className="text-base">{drill.name}</CardTitle>
         {facts.length > 0 ? <p className="text-sm text-white/85">{factLine(facts)}</p> : null}
         {drill.description && (
-          <p className="text-sm text-white/70 line-clamp-2">{drill.description}</p>
+          <p className="text-sm text-muted-foreground line-clamp-2">{drill.description}</p>
         )}
       </CardHeader>
       <CardContent className="space-y-3">
@@ -44,13 +44,13 @@ export function DrillCard({ drill, onClick }: DrillCardProps) {
           </div>
         )}
         {bring ? (
-          <p className="flex gap-1.5 text-sm text-white/70">
+          <p className="flex gap-1.5 text-sm text-muted-foreground">
             <Package className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="line-clamp-2"><span className="sr-only">You need: </span>{bring}</span>
           </p>
         ) : null}
         {hasVideo ? (
-          <p className="flex items-center gap-1.5 text-sm text-white/70">
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Video className="h-4 w-4" aria-hidden="true" />
             Video
           </p>

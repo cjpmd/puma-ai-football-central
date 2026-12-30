@@ -32,7 +32,9 @@ test("only whoever runs the team is offered its Edit, Delete and Add", async ({ 
     await expect(page.getByText(/E2E Rovers|Rovers/i).first()).toBeVisible({ timeout: 20_000 });
     if (size === DESK) {
       await expect(page.getByRole("button", { name: "Add Event" })).toHaveCount(runs ? 1 : 0);
-      if (runs) await expect(page.getByTitle("Delete Event").first()).toBeVisible(); else { await page.waitForTimeout(1500); await expect(page.getByTitle(/Edit Event|Delete Event|Match Report/)).toHaveCount(0); }
+const more = page.getByRole("button", { name: /^More for / });
+      if (runs) { await more.first().click(); await expect(page.getByRole("menuitem", { name: "Delete" })).toBeVisible(); await page.keyboard.press("Escape"); }
+      else { await page.waitForTimeout(1500); for (const button of await more.all()) { await button.click(); await expect(page.getByRole("menuitem", { name: /^(Edit|Delete|Match report)$/ })).toHaveCount(0); await page.keyboard.press("Escape"); } }
     } else await expect(page.getByRole("button", { name: "SETUP" })).toHaveCount(runs ? 1 : 0);
     expect(problems).toEqual([]);
     await context.close();

@@ -212,7 +212,7 @@ export function PlayersSheet({ trip, squad, onClose, onSaved }: { trip: Trip; sq
           </Tick>
         ))}
       </div>
-      {losing > 0 ? <p role="alert" className="text-sm text-amber-300">{losing === 1 ? 'One player you are taking off has replied. That reply will be deleted.' : `${losing} players you are taking off have replied. Those replies will be deleted.`}</p> : null}
+      {losing > 0 ? <p role="alert" className="text-sm text-warning">{losing === 1 ? 'One player you are taking off has replied. That reply will be deleted.' : `${losing} players you are taking off have replied. Those replies will be deleted.`}</p> : null}
       <Button className="w-full" disabled={saving} onClick={() => void change({ kind: 'players', playerIds: [...chosen] }, 'Players saved')}>
         {saving ? 'Saving…' : `Save ${chosen.size} ${chosen.size === 1 ? 'player' : 'players'}`}
       </Button>

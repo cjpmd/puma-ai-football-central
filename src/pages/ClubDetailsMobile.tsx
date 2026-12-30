@@ -99,8 +99,8 @@ export default function ClubDetailsMobile() {
     return (
       <MobileLayout headerTitle="Club Details">
         <div className="flex flex-col items-center justify-center h-64 text-center">
-          <Building2 className="h-12 w-12 text-white/60 mb-4" />
-          <p className="text-white/60">Club not found</p>
+          <Building2 className="h-12 w-12 text-muted-foreground mb-4" />
+          <p className="text-muted-foreground">Club not found</p>
           <Button variant="link" onClick={() => navigate('/clubs')}>
             Return to Clubs
           </Button>
@@ -115,7 +115,7 @@ export default function ClubDetailsMobile() {
         {/* Back Button */}
         <button
           onClick={() => navigate('/clubs')}
-          className="flex items-center gap-2 text-sm text-white/60 hover:text-white"
+          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-white"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Clubs

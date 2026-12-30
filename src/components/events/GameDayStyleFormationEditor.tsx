@@ -177,13 +177,13 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
   const getPositionGroupColor = (positionName: string): string => {
     const pos = positionName?.toLowerCase() || '';
     if (pos.includes('goalkeeper') || pos === 'gk') {
-      return 'border-yellow-400 bg-yellow-400/20';
+      return 'border-warning bg-warning/15';
     } else if (pos.includes('defender') || pos.startsWith('d')) {
-      return 'border-blue-400 bg-blue-400/20';
+      return 'border-primary bg-primary/15';
     } else if (pos.includes('midfielder') || pos.startsWith('m') || pos.includes('mid')) {
-      return 'border-green-400 bg-green-400/20';
+      return 'border-success bg-success/15';
     } else {
-      return 'border-red-400 bg-red-400/20';
+      return 'border-destructive bg-destructive/15';
     }
   };
 
@@ -526,7 +526,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
       >
         {/* Period indicator only - formation now controlled in header hero */}
         <div className={`flex items-center justify-end px-2 border-b border-white/10 shrink-0 bg-white/[0.04] ${isMobile ? 'py-1' : 'py-1.5'}`}>
-          <div className={`text-white/60 ${isMobile ? 'text-[10px]' : 'text-xs'}`}>
+          <div className={`text-muted-foreground ${isMobile ? 'text-[10px]' : 'text-xs'}`}>
             Period {activePeriodIndex + 1}/{periods.length}
           </div>
         </div>
@@ -600,7 +600,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
             <Button aria-label="Previous"
               variant="ghost"
               size="sm"
-              className={`${isMobile ? 'h-6 w-6' : 'h-7 w-7'} p-0 shrink-0 text-white/70 hover:text-white hover:bg-white/10`}
+              className={`${isMobile ? 'h-6 w-6' : 'h-7 w-7'} p-0 shrink-0 text-muted-foreground hover:text-white hover:bg-white/10`}
               onClick={() => setActivePeriodIndex(Math.max(0, activePeriodIndex - 1))}
               disabled={activePeriodIndex === 0}
             >
@@ -615,7 +615,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                 } ${
                   index === activePeriodIndex
                     ? 'bg-primary/30 border-primary/40 text-white'
-                    : 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10'
+                    : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10'
                 }`;
                 return readOnly ? (
                   <button
@@ -681,7 +681,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
             <Button aria-label="Next"
               variant="ghost"
               size="sm"
-              className={`${isMobile ? 'h-6 w-6' : 'h-7 w-7'} p-0 shrink-0 text-white/70 hover:text-white hover:bg-white/10`}
+              className={`${isMobile ? 'h-6 w-6' : 'h-7 w-7'} p-0 shrink-0 text-muted-foreground hover:text-white hover:bg-white/10`}
               onClick={() => setActivePeriodIndex(Math.min(periods.length - 1, activePeriodIndex + 1))}
               disabled={activePeriodIndex === periods.length - 1}
             >
@@ -705,10 +705,10 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
         {/* Substitutes Bench - glass */}
         <div className={`shrink-0 px-2 border-t border-white/10 bg-white/[0.03] ${isMobile ? 'py-1.5' : 'py-2'}`}>
           <div className={`flex items-center justify-between mb-1 ${isMobile ? 'text-[10px]' : 'text-xs'}`}>
-            <span className="font-semibold tracking-wider uppercase text-white/80">
+            <span className="font-semibold tracking-wider uppercase text-muted-foreground">
               Bench · {getSubstitutePlayers().length}
             </span>
-            <span className="text-white/40">drag to swap</span>
+            <span className="text-muted-foreground">drag to swap</span>
           </div>
           <SubstituteBench
             id={`substitutes-${currentPeriod.id}`}
@@ -722,7 +722,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
 
         {/* Playing Time Summary - glass */}
         <div className={`shrink-0 border-t border-white/10 bg-white/[0.03] px-2 ${isMobile ? 'py-1.5' : 'py-2'}`}>
-          <div className={`font-semibold uppercase tracking-wider text-white/70 flex items-center gap-1 ${isMobile ? 'text-[10px] mb-1' : 'text-xs mb-1.5'}`}>
+          <div className={`font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1 ${isMobile ? 'text-[10px] mb-1' : 'text-xs mb-1.5'}`}>
             <Clock className={isMobile ? 'h-3 w-3' : 'h-3 w-3'} />
             Time ({totalGameMinutes}')
           </div>
@@ -741,7 +741,7 @@ export const GameDayStyleFormationEditor: React.FC<GameDayStyleFormationEditorPr
                 }`}
               >
                 <span className="font-medium">{pickedName(player)}</span>
-                <span className="text-white/55">{minutes}'</span>
+                <span className="text-muted-foreground">{minutes}'</span>
               </div>
             ))}
           </div>

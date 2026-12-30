@@ -31,7 +31,7 @@ export const ProtectedComponent: React.FC<ProtectedComponentProps> = ({
   if (loading) {
     return (
       <div className="flex items-center justify-center p-4">
-        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-900"></div>
+        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -43,9 +43,9 @@ export const ProtectedComponent: React.FC<ProtectedComponentProps> = ({
     if (fallback) return <>{fallback}</>;
     
     return (
-      <Alert className="border-red-200 bg-red-50">
-        <Shield className="h-4 w-4 text-red-600" />
-        <AlertDescription className="text-red-800">
+      <Alert className="border-destructive/30 bg-destructive/10">
+        <Shield className="h-4 w-4 text-destructive" />
+        <AlertDescription className="text-destructive">
           You don't have permission to access this feature.
         </AlertDescription>
       </Alert>

@@ -157,8 +157,8 @@ const ResetPassword = () => {
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">
           <div className="flex justify-center mb-4">
-            <div className="h-12 w-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-              <CheckCircle className="h-6 w-6 text-emerald-300" />
+            <div className="h-12 w-12 rounded-full bg-success/15 flex items-center justify-center">
+              <CheckCircle className="h-6 w-6 text-success" />
             </div>
           </div>
             <CardTitle className="text-2xl text-center">Password Reset!</CardTitle>

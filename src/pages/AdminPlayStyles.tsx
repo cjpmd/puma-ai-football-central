@@ -3,6 +3,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
 import { useNavigate } from '@/lib/router-compat';
 import { PlayStyle, playStylesService, getIconDisplay } from '@/types/playStyles';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -210,26 +212,16 @@ export default function AdminPlayStyles() {
   }
 
   return (
-    <div className="safe-area-root container mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Play Styles Management</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage platform-wide play styles for all users
-          </p>
-        </div>
-        <Button onClick={() => handleOpenDialog()}>
-          <Plus className="w-4 h-4 mr-2" />
-          Add Play Style
-        </Button>
-      </div>
+    <SafeDashboardLayout>
+    <div className="space-y-6">
+      <PageHeader title="Play styles" detail="The badges players can choose for their cards" actions={<Button onClick={() => handleOpenDialog()}><Plus />Add play style</Button>} />
 
-      <Tabs defaultValue="attacker" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="attacker">Attacker</TabsTrigger>
-          <TabsTrigger value="midfielder">Midfielder</TabsTrigger>
-          <TabsTrigger value="defender">Defender</TabsTrigger>
-          <TabsTrigger value="goalkeeper">Goalkeeper</TabsTrigger>
+      <Tabs defaultValue="attacker">
+        <TabsList>
+          <TabsTrigger value="attacker">Attackers</TabsTrigger>
+          <TabsTrigger value="midfielder">Midfielders</TabsTrigger>
+          <TabsTrigger value="defender">Defenders</TabsTrigger>
+          <TabsTrigger value="goalkeeper">Goalkeepers</TabsTrigger>
         </TabsList>
 
         {(['attacker', 'midfielder', 'defender', 'goalkeeper'] as const).map(category => (
@@ -445,5 +437,6 @@ export default function AdminPlayStyles() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </SafeDashboardLayout>
   );
 }

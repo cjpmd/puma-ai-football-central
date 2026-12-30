@@ -91,8 +91,8 @@ function ListSheet({ academyId, teams, onClose }: { academyId: string; teams: Te
       {teams.length > 1 ? <Field id="l-team" label="Squad"><Choice id="l-team" value={only} placeholder="The list says which" options={teams.map((team) => ({ value: team.id, label: `All for ${team.name}` }))} onChange={setOnly} /></Field> : null}
       <Field id="l-text" label="Fixtures" hint="Headings can be Squad, Date, Time, Meet, Opponent, Home or away, Venue and Type."><Textarea id="l-text" rows={6} className="font-mono text-sm" value={text} placeholder={fixturesExample} onChange={(event) => setText(event.target.value)} /></Field>
       <div><label htmlFor="l-file" className="mb-2 block text-sm font-medium">Or choose a file saved as CSV</label><input id="l-file" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" className="block w-full text-sm file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-secondary file:px-4 file:text-secondary-foreground" onChange={(event) => void open(event.target.files?.[0])} /></div>
-      {badFile ? <p role="alert" className="text-sm text-amber-300">That file can't be read here. In your spreadsheet choose Save as, then CSV, or copy and paste the rows.</p> : null}
-      {read?.problem ? <p role="alert" className="text-sm text-amber-300">{read.problem}</p> : null}
+      {badFile ? <p role="alert" className="text-sm text-warning">That file can't be read here. In your spreadsheet choose Save as, then CSV, or copy and paste the rows.</p> : null}
+      {read?.problem ? <p role="alert" className="text-sm text-warning">{read.problem}</p> : null}
       {read && read.rows.length > 0 ? (
         <>
           <p className="text-sm font-medium" aria-live="polite">{good.length} ready{bad ? `, ${bad} left out until ${bad === 1 ? 'it is' : 'they are'} put right` : ''}</p>
@@ -101,7 +101,7 @@ function ListSheet({ academyId, teams, onClose }: { academyId: string; teams: Te
               <li key={row.line} className="py-2 text-sm">
                 <span className="font-medium">{row.date ? dayText(row.date, true) : `Line ${row.line}`}{row.startTime ? `, ${row.startTime}` : ''}</span>{' '}
                 {[teams.find((team) => team.id === row.teamId)?.name, row.opponent ? `v ${row.opponent}` : row.title ?? kindLabel[row.kind], row.home === null ? null : row.home ? 'home' : 'away', row.place].filter(Boolean).join(', ')}
-                {row.problems.length ? <span className="block text-amber-300">{row.problems.join('. ')}</span> : null}
+                {row.problems.length ? <span className="block text-warning">{row.problems.join('. ')}</span> : null}
               </li>
             ))}
           </ul>

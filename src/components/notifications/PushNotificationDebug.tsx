@@ -205,16 +205,16 @@ export const PushNotificationDebug: React.FC = () => {
       case 'subscribed':
       case 'found':
       case 'granted':
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <CheckCircle className="h-4 w-4 text-success" />;
       case 'not-registered':
       case 'not-subscribed':
       case 'not-found':
       case 'denied':
-        return <XCircle className="h-4 w-4 text-red-500" />;
+        return <XCircle className="h-4 w-4 text-destructive" />;
       case 'checking':
         return <RefreshCw className="h-4 w-4 text-muted-foreground animate-spin" />;
       default:
-        return <AlertCircle className="h-4 w-4 text-yellow-500" />;
+        return <AlertCircle className="h-4 w-4 text-warning" />;
     }
   };
 
@@ -270,8 +270,8 @@ export const PushNotificationDebug: React.FC = () => {
         </div>
 
         {/* iOS Notice */}
-        <div className="p-3 rounded bg-amber-500/10 border border-amber-500/20">
-          <p className="text-sm text-amber-700 dark:text-amber-300">
+        <div className="p-3 rounded bg-warning/15 border border-warning">
+          <p className="text-sm text-warning dark:text-warning">
             <strong>iOS Requirements:</strong> PWA must be added to Home Screen, iOS 16.4+, and permission granted via user interaction.
           </p>
         </div>
@@ -282,8 +282,8 @@ export const PushNotificationDebug: React.FC = () => {
             <div key={i} className="text-xs font-mono flex gap-2">
               <span className="text-muted-foreground">{log.time}</span>
               <span className={
-                log.type === 'success' ? 'text-green-600' :
-                log.type === 'error' ? 'text-red-600' : 'text-foreground'
+                log.type === 'success' ? 'text-success' :
+                log.type === 'error' ? 'text-destructive' : 'text-foreground'
               }>
                 {log.message}
               </span>

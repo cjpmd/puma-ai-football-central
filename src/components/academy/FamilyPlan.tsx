@@ -19,7 +19,7 @@ function PlanView({ plan, player }: { plan: Plan; player: { id: string; label: s
   const next = plan.nextReview;
   return (
     <div className="space-y-5">
-      {plan.change ? <div className="rounded-xl bg-amber-500/20 p-4"><p><strong className="font-semibold">Changed training until {dayText(plan.change.until)}.</strong> {plan.change.what}</p></div> : null}
+      {plan.change ? <div className="rounded-xl bg-warning/15 p-4"><p><strong className="font-semibold">Changed training until {dayText(plan.change.until)}.</strong> {plan.change.what}</p></div> : null}
       {next ? (
         <Panel title={`${next.dueOn < localDay() ? 'Review was due' : 'Next review:'} ${dayText(next.dueOn)}`}>
           <p className="text-sm text-muted-foreground">{[next.time, next.place].filter(Boolean).join(', ') || 'The coach will confirm the time and place.'}</p>

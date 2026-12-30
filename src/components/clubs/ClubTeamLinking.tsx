@@ -499,7 +499,7 @@ export const ClubTeamLinking: React.FC<ClubTeamLinkingProps> = ({
           <div className="space-y-3">
             {/* Unassigned Teams Warning - collapsible */}
             {unassignedTeams.length > 0 && (
-              <Card className="border-amber-400/30 bg-amber-500/5">
+              <Card className="border-warning bg-warning/15">
                 <Collapsible open={unassignedOpen} onOpenChange={setUnassignedOpen}>
                   <CollapsibleTrigger asChild>
                     <button
@@ -507,7 +507,7 @@ export const ClubTeamLinking: React.FC<ClubTeamLinkingProps> = ({
                       className="w-full flex items-center justify-between gap-2 p-3 text-left"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0" />
+                        <AlertTriangle className="h-4 w-4 text-warning flex-shrink-0" />
                         <span className="text-sm font-semibold truncate">
                           Unassigned Teams
                         </span>

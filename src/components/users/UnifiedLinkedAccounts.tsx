@@ -229,11 +229,11 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
 
   const getEntityBadgeColor = (type: string) => {
     switch (type) {
-      case 'team': return 'bg-blue-100 text-blue-800';
-      case 'club': return 'bg-green-100 text-green-800';
-      case 'player': return 'bg-purple-100 text-purple-800';
-      case 'staff': return 'bg-orange-100 text-orange-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'team': return 'bg-primary/10 text-primary';
+      case 'club': return 'bg-success/10 text-success';
+      case 'player': return 'bg-primary/10 text-primary';
+      case 'staff': return 'bg-warning/10 text-warning';
+      default: return 'bg-secondary text-muted-foreground';
     }
   };
 
@@ -256,7 +256,7 @@ export const UnifiedLinkedAccounts: React.FC<UnifiedLinkedAccountsProps> = ({
           <TabsContent value="current" className="space-y-4">
             {loading ? (
               <div className="flex items-center justify-center h-32">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               </div>
             ) : linkedEntities.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -161,11 +161,11 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
   const getAvailabilityIcon = (status: string) => {
     switch (status) {
       case 'available':
-        return <CheckCircle className="h-4 w-4 text-emerald-400" />;
+        return <CheckCircle className="h-4 w-4 text-success" />;
       case 'unavailable':
-        return <X className="h-4 w-4 text-red-400" />;
+        return <X className="h-4 w-4 text-destructive" />;
       default:
-        return <Clock className="h-4 w-4 text-amber-400" />;
+        return <Clock className="h-4 w-4 text-warning" />;
     }
   };
 
@@ -176,7 +176,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
       case 'unavailable':
         return 'bg-white/[0.03] border-white/10 opacity-60';
       default:
-        return 'bg-amber-500/[0.08] border-amber-300/20';
+        return 'bg-amber-500/[0.08] border-warning/30';
     }
   };
 
@@ -190,7 +190,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
     return (
       <div className="ios-card text-center py-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto mb-4"></div>
-        <p className="text-white/80">Loading squad data...</p>
+        <p className="text-muted-foreground">Loading squad data...</p>
       </div>
     );
   }
@@ -206,7 +206,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
           <Badge className="text-sm px-2 py-0.5 bg-primary/30 border-primary/40 text-white hover:bg-primary/30">
             {squadPlayers.length}/{availablePlayers.length + squadPlayers.length} selected
           </Badge>
-          <span className="text-xs sm:text-sm text-white/70">
+          <span className="text-xs sm:text-sm text-muted-foreground">
             {availableCount} available • {pendingCount} pending
           </span>
         </div>
@@ -224,7 +224,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
               {/* Captain Selection - Hidden for training events */}
               {!isTrainingEvent && (
                 <div className="pb-3 border-b border-white/10">
-                  <label className="text-xs font-medium mb-2 block text-white/70 uppercase tracking-wider">Captain</label>
+                  <label className="text-xs font-medium mb-2 block text-muted-foreground uppercase tracking-wider">Captain</label>
                   <Select value={localCaptainId || 'no-captain'} onValueChange={handleCaptainChange}>
                     <SelectTrigger className="w-full max-w-xs bg-white/10 border-white/15 text-white">
                       <SelectValue placeholder="Choose captain..." />
@@ -263,18 +263,18 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                           <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white/85 hover:bg-white/10">#{player.squadNumber}</Badge>
                           {player.fromTeam ? <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white hover:bg-white/10">{player.fromTeam}</Badge> : null}
                           {!isTrainingEvent && player.id === localCaptainId && (
-                            <Badge className="bg-amber-700 text-white text-[10px] px-1 h-4 hover:bg-amber-500">
+                            <Badge className="bg-warning text-primary-foreground text-[10px] px-1 h-4 hover:bg-warning/90">
                               <span className="font-bold">C</span>
                             </Badge>
                           )}
                           {isPlayerInOtherTeams(player.id) && (
-                            <Badge variant="outline" className="text-blue-300 border-blue-300/40 text-[10px] px-1 h-4">
+                            <Badge variant="outline" className="text-primary border-primary/30 text-[10px] px-1 h-4">
                               <Users className="h-2.5 w-2.5 sm:mr-0.5" />
                               <span className="hidden sm:inline">Multi</span>
                             </Badge>
                           )}
                         </div>
-                        <div className="flex items-center gap-1 text-[10px] sm:text-xs text-white/60 mt-0.5">
+                        <div className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-foreground mt-0.5">
                           {getAvailabilityIcon(player.availabilityStatus)}
                           <span className="capitalize">{player.availabilityStatus}</span>
                         </div>
@@ -284,7 +284,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                       variant="ghost"
                       size="sm"
                       onClick={() => handleRemoveFromSquad(player.id)}
-                      className="text-red-300 hover:text-red-200 hover:bg-red-500/15 shrink-0 h-8 w-8 sm:h-8 sm:w-auto sm:px-3 p-0"
+                      className="text-destructive hover:text-destructive hover:bg-destructive/15 shrink-0 h-8 w-8 sm:h-8 sm:w-auto sm:px-3 p-0"
                     >
                       <X className="h-3.5 w-3.5 sm:mr-1" />
                       <span className="hidden sm:inline text-xs">Remove</span>
@@ -294,7 +294,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
               </div>
             </div>
           ) : (
-            <div className="text-center py-4 text-white/60">
+            <div className="text-center py-4 text-muted-foreground">
               <p className="text-sm">No players selected yet. Add players from the list below.</p>
             </div>
           )}
@@ -340,13 +340,13 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                         <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white/85 hover:bg-white/10">#{player.squadNumber}</Badge>
                           {player.fromTeam ? <Badge className="text-[10px] px-1 h-4 bg-white/10 border-white/15 text-white hover:bg-white/10">{player.fromTeam}</Badge> : null}
                         {isPlayerInOtherTeams(player.id) && (
-                          <Badge variant="outline" className="text-blue-300 border-blue-300/40 text-[10px] px-1 h-4">
+                          <Badge variant="outline" className="text-primary border-primary/30 text-[10px] px-1 h-4">
                             <Users className="h-2.5 w-2.5 sm:mr-0.5" />
                             <span className="hidden sm:inline">Multi</span>
                           </Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-1 text-[10px] sm:text-xs text-white/60 mt-0.5">
+                      <div className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-foreground mt-0.5">
                         {getAvailabilityIcon(player.availabilityStatus)}
                         <span className="capitalize">{player.availabilityStatus}</span>
                       </div>
@@ -358,15 +358,15 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
                       size="sm"
                       onClick={() => handleAddToSquad(player)}
                       className={`shrink-0 h-8 w-8 sm:h-8 sm:w-auto sm:px-3 p-0 ${player.availabilityStatus === 'available' 
-                        ? "bg-emerald-500/85 hover:bg-emerald-500 text-white"
-                        : "bg-amber-500/85 hover:bg-amber-500 text-white"
+                        ? "bg-success/15 hover:bg-success text-white"
+                        : "bg-warning/15 hover:bg-warning text-white"
                       }`}
                     >
                       <UserPlus className="h-3.5 w-3.5 sm:mr-1" />
                       <span className="hidden sm:inline text-xs">Add</span>
                     </Button>
                   ) : (
-                    <div className="flex items-center gap-1 text-[10px] sm:text-xs text-white/55 shrink-0">
+                    <div className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-foreground shrink-0">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       <span className="hidden sm:inline capitalize">{player.availabilityStatus}</span>
                     </div>
@@ -375,7 +375,7 @@ export const AvailabilityDrivenSquadManagement: React.FC<AvailabilityDrivenSquad
               ))}
             </div>
           ) : (
-            <div className="text-center py-8 text-white/60">
+            <div className="text-center py-8 text-muted-foreground">
               <Clock className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p className="text-lg font-medium mb-2">No players found</p>
               <p className="text-sm">

@@ -1,6 +1,7 @@
 import { shownName } from '@/lib/playerNames';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
@@ -300,19 +301,19 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
 
   const getIntensityColor = (intensity?: string) => {
     switch (intensity) {
-      case 'high': return 'bg-red-50 text-red-700 border-red-200';
-      case 'medium': return 'bg-orange-50 text-orange-700 border-orange-200';
-      case 'low': return 'bg-green-50 text-green-700 border-green-200';
-      default: return 'bg-gray-50 text-gray-700 border-gray-200';
+      case 'high': return 'bg-destructive/10 text-destructive border-destructive/30';
+      case 'medium': return 'bg-warning/10 text-warning border-warning/30';
+      case 'low': return 'bg-success/10 text-success border-success/30';
+      default: return 'bg-secondary text-muted-foreground border-border';
     }
   };
 
   const getDrillCategoryColor = (difficulty?: string) => {
     switch (difficulty?.toLowerCase()) {
-      case 'beginner': return 'bg-green-50 text-green-700 border-green-300';
-      case 'intermediate': return 'bg-blue-50 text-blue-700 border-blue-300';
-      case 'advanced': return 'bg-purple-50 text-purple-700 border-purple-300';
-      default: return 'bg-gray-50 text-gray-700 border-gray-300';
+      case 'beginner': return 'bg-success/10 text-success border-success/30';
+      case 'intermediate': return 'bg-primary/10 text-primary border-primary/30';
+      case 'advanced': return 'bg-primary/10 text-primary border-primary/30';
+      default: return 'bg-secondary text-muted-foreground border-border';
     }
   };
 
@@ -330,30 +331,28 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
 
   if (!trainingSession) {
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>No Training Plan</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="mb-4">This training session doesn't have a plan yet. Please create a training plan first.</p>
-            <Button onClick={onClose}>Close</Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>No plan yet</DialogTitle>
+            <DialogDescription>Drills are added to this session under Edit, in the schedule. The plan to print then appears here.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter><Button onClick={onClose}>Close</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
     );
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-background">
       <div className="safe-area-root min-h-dvh py-8">
         {/* Control Bar */}
-        <div className="no-print sticky top-0 bg-white border-b shadow-xs p-4 mb-6 z-10">
+        <div className="no-print sticky top-0 z-10 mb-6 border-b border-border bg-card px-6 py-3">
           <div className="container mx-auto flex justify-between items-center">
-            <h2 className="text-xl font-bold">Training Pack - {event.title}</h2>
+            <h2 className="font-display text-2xl font-bold uppercase">Session plan</h2>
             <div className="flex gap-2">
-              <Button onClick={saveSessionData} variant="outline">
-                Save Changes
+              <Button onClick={saveSessionData}>
+                Save
               </Button>
               <Button onClick={handlePrint} variant="outline">
                 <Printer className="h-4 w-4 mr-2" />
@@ -376,11 +375,11 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
           {/* Page 1: Overview */}
           <div className="page">
             {/* Header */}
-            <div className="mb-6 pb-4 border-b-2 border-gray-300">
+            <div className="mb-6 pb-4 border-b-2 border-border">
               <div className="flex justify-between items-start">
                 <div>
                   <h1 className="text-3xl font-bold mb-2">{event.title}</h1>
-                  <div className="flex gap-4 text-sm text-gray-600">
+                  <div className="flex gap-4 text-sm text-muted-foreground">
                     <span>{new Date(event.date).toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
                     {event.start_time && <span>• {event.start_time}</span>}
                     {event.location && <span>• {event.location}</span>}
@@ -403,7 +402,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                 </CardHeader>
                 <CardContent>
                   <p className="text-2xl font-bold">{trainingSession.total_duration_minutes} mins</p>
-                  <p className="text-xs text-gray-600">{trainingDrills.length} drills planned</p>
+                  <p className="text-xs text-muted-foreground">{trainingDrills.length} drills planned</p>
                 </CardContent>
               </Card>
 
@@ -470,7 +469,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                     {assignedStaff.map((staff: any) => (
                       <div key={staff.id} className="text-sm border rounded p-2">
                         <p className="font-bold">{staff.name}</p>
-                        <p className="text-xs text-gray-600">{staff.role}</p>
+                        <p className="text-xs text-muted-foreground">{staff.role}</p>
                       </div>
                     ))}
                   </div>
@@ -498,17 +497,17 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                       {equipment.map((item) => (
                         <tr key={item.id} className="border-b">
                           <td className="py-2">
-                            <div className="w-4 h-4 border-2 border-gray-400 checkbox-print"></div>
+                            <div className="w-4 h-4 border-2 border-border checkbox-print"></div>
                           </td>
                           <td className="py-2 font-medium">{item.custom_equipment_name}</td>
                           <td className="py-2 text-center">{item.quantity_needed}</td>
-                          <td className="py-2 text-xs text-gray-600">{item.notes || '-'}</td>
+                          <td className="py-2 text-xs text-muted-foreground">{item.notes || '-'}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 ) : (
-                  <p className="text-sm text-gray-500">No equipment specified</p>
+                  <p className="text-sm text-muted-foreground">No equipment specified</p>
                 )}
               </CardContent>
             </Card>
@@ -524,12 +523,12 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
 
             return (
               <div key={drill.id} className="page">
-                <div className="drill-card border-2 border-gray-300 rounded-lg p-4">
+                <div className="drill-card border-2 border-border rounded-lg p-4">
                   {/* Drill Header */}
                   <div className="flex justify-between items-start mb-4 pb-3 border-b">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
-                        <Badge className="bg-gray-200 text-gray-800">Drill {index + 1}</Badge>
+                        <Badge className="bg-secondary text-muted-foreground">Drill {index + 1}</Badge>
                         {drill.drill?.difficulty_level && (
                           <Badge className={getDrillCategoryColor(drill.drill.difficulty_level)}>
                             {drill.drill.difficulty_level}
@@ -540,7 +539,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                     </div>
                     <div className="text-right text-sm">
                       <div className="font-bold text-lg">{startTime}-{endTime} min</div>
-                      <div className="text-gray-600">{drill.duration_minutes} minutes</div>
+                      <div className="text-muted-foreground">{drill.duration_minutes} minutes</div>
                     </div>
                   </div>
 
@@ -557,7 +556,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
 
                   {/* Drill Description */}
                   {drillDescription && (
-                    <div className="mb-4 p-3 bg-gray-50 rounded">
+                    <div className="mb-4 p-3 bg-secondary rounded">
                       <h3 className="font-bold mb-2">Description</h3>
                       <p className="text-sm whitespace-pre-wrap">{drillDescription}</p>
                     </div>
@@ -575,7 +574,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
 
                   {/* Session Notes */}
                   {drill.notes && (
-                    <div className="mb-4 p-3 bg-blue-50 rounded">
+                    <div className="mb-4 p-3 bg-primary/10 rounded">
                       <h3 className="font-bold mb-2">Session Notes</h3>
                       <p className="text-sm whitespace-pre-wrap">{drill.notes}</p>
                     </div>
@@ -618,7 +617,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                       <div>
                         <label className="text-xs font-medium block mb-1">Completed</label>
                         <div className="border rounded p-2 flex items-center gap-2">
-                          <div className="w-4 h-4 border-2 border-gray-400 checkbox-print"></div>
+                          <div className="w-4 h-4 border-2 border-border checkbox-print"></div>
                           <span className="text-xs">Yes</span>
                         </div>
                       </div>
@@ -638,7 +637,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
 
           {/* Final Page: Session Review */}
           <div className="page">
-            <h1 className="text-2xl font-bold mb-6 pb-3 border-b-2 border-gray-300">Session Review</h1>
+            <h1 className="text-2xl font-bold mb-6 pb-3 border-b-2 border-border">Session Review</h1>
 
             {/* Session Summary */}
             <Card className="mb-6">
@@ -662,7 +661,7 @@ export const TrainingPackView: React.FC<TrainingPackViewProps> = ({
                         <td className="text-center py-2">{drill.duration_minutes}m</td>
                         <td className="text-center py-2">{drill.actual_duration_minutes || '-'}</td>
                         <td className="text-center py-2">
-                          <div className="w-4 h-4 border-2 border-gray-400 checkbox-print inline-block"></div>
+                          <div className="w-4 h-4 border-2 border-border checkbox-print inline-block"></div>
                         </td>
                       </tr>
                     ))}

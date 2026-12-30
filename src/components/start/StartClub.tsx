@@ -83,13 +83,13 @@ export function StartClub({ onDone }: { onDone: () => void }) {
           }}
         />
         {unplaced ? (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-destructive">
             Choose where the club plays. It sets the heading limits for your
             teams.
           </p>
         ) : null}
         {failed ? (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-destructive">
             The club wasn't created. Check your connection and try again.
           </p>
         ) : null}

@@ -155,7 +155,7 @@ export function NewPlanDialog({ open, onOpenChange, players, onCreated }: NewPla
           <Collapsible>
             <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between text-left text-white">
               More details
-              <ChevronDown className="h-4 w-4 text-white/60 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-4 pt-2">
               <div className="space-y-2">

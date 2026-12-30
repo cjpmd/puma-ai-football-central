@@ -41,15 +41,15 @@ export const DirectCopyRebuilder: React.FC = () => {
   };
 
   return (
-    <Card className="border-green-200 bg-green-50">
+    <Card className="border-success/30 bg-success/10">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-green-800">
+        <CardTitle className="flex items-center gap-2 text-success">
           <Copy className="h-5 w-5" />
           Direct Copy Rebuilder
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="text-sm text-green-700">
+        <div className="text-sm text-success">
           <p className="font-medium mb-2">Zero Complexity Approach</p>
           <p className="mb-2">
             <strong>Principle:</strong> Direct 1:1 copy with ZERO transformations
@@ -68,7 +68,7 @@ export const DirectCopyRebuilder: React.FC = () => {
           <Button
             onClick={handleDirectCopyRebuild}
             disabled={isRebuilding}
-            className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+            className="flex items-center gap-2 bg-success hover:bg-success/90"
             variant="default"
           >
             <Copy className={`h-4 w-4 ${isRebuilding ? 'animate-spin' : ''}`} />
@@ -77,20 +77,20 @@ export const DirectCopyRebuilder: React.FC = () => {
         </div>
 
         {rebuildStatus === 'success' && (
-          <div className="flex items-center gap-2 text-green-700">
+          <div className="flex items-center gap-2 text-success">
             <CheckCircle className="h-4 w-4" />
             <span className="text-sm">Direct copy completed! Page will refresh shortly.</span>
           </div>
         )}
 
         {rebuildStatus === 'error' && (
-          <div className="flex items-center gap-2 text-red-700">
+          <div className="flex items-center gap-2 text-destructive">
             <AlertCircle className="h-4 w-4" />
             <span className="text-sm">Direct copy failed. Check console for details.</span>
           </div>
         )}
 
-        <Badge variant="outline" className="text-xs bg-green-100">
+        <Badge variant="outline" className="text-xs bg-success/10">
           Zero complexity - pure copy operation
         </Badge>
       </CardContent>

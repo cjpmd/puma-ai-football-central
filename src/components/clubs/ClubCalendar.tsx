@@ -120,10 +120,10 @@ export const ClubCalendar: React.FC<ClubCalendarProps> = ({
 
   const getEventTypeColor = (eventType: string) => {
     switch (eventType) {
-      case 'match': return 'bg-blue-500';
-      case 'training': return 'bg-green-500';
-      case 'tournament': return 'bg-purple-500';
-      case 'friendly': return 'bg-orange-500';
+      case 'match': return 'bg-primary';
+      case 'training': return 'bg-success';
+      case 'tournament': return 'bg-primary';
+      case 'friendly': return 'bg-warning';
       default: return 'bg-gray-500';
     }
   };
@@ -150,7 +150,7 @@ export const ClubCalendar: React.FC<ClubCalendarProps> = ({
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
           <p>Loading club calendar...</p>
         </div>
       </div>

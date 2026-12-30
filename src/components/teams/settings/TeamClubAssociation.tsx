@@ -188,8 +188,8 @@ export const TeamClubAssociation: React.FC<TeamClubAssociationProps> = ({ team, 
       <CardContent className="space-y-4">
         {linkedClub ? (
           <div className="space-y-4">
-            <Alert className="bg-green-50 border-green-200">
-              <CheckCircle className="h-4 w-4 text-green-600" />
+            <Alert className="bg-success/10 border-success/30">
+              <CheckCircle className="h-4 w-4 text-success" />
               <AlertDescription className="ml-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -205,8 +205,8 @@ export const TeamClubAssociation: React.FC<TeamClubAssociationProps> = ({ team, 
                       </div>
                     )}
                     <div>
-                      <p className="font-medium text-green-800">{linkedClub.name}</p>
-                      <p className="text-xs text-green-600">
+                      <p className="font-medium text-success">{linkedClub.name}</p>
+                      <p className="text-xs text-success">
                         Serial: {linkedClub.serial_number}
                       </p>
                     </div>
@@ -258,8 +258,8 @@ export const TeamClubAssociation: React.FC<TeamClubAssociationProps> = ({ team, 
 
             {searchResult && (
               <div className="space-y-3">
-                <Alert className="bg-blue-50 border-blue-200">
-                  <Building2 className="h-4 w-4 text-blue-600" />
+                <Alert className="bg-primary/10 border-primary/30">
+                  <Building2 className="h-4 w-4 text-primary" />
                   <AlertDescription className="ml-2">
                     <div className="flex items-center gap-3">
                       {searchResult.logo_url ? (
@@ -274,8 +274,8 @@ export const TeamClubAssociation: React.FC<TeamClubAssociationProps> = ({ team, 
                         </div>
                       )}
                       <div>
-                        <p className="font-medium text-blue-800">{searchResult.name}</p>
-                        <p className="text-xs text-blue-600">
+                        <p className="font-medium text-primary">{searchResult.name}</p>
+                        <p className="text-xs text-primary">
                           Serial: {searchResult.serial_number}
                         </p>
                       </div>

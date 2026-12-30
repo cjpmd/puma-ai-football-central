@@ -104,7 +104,7 @@ export function NewSessionDialog({ plan, onClose, onAdded }: NewSessionDialogPro
               {drills.map((drill) => (
                 <div key={drill.id} className="flex min-h-11 items-center justify-between gap-3 border-b border-white/10 text-white">
                   {drill.name}
-                  <button type="button" aria-label={`Take out ${drill.name}`} onClick={() => setDrills(drills.filter((one) => one.id !== drill.id))} className="flex h-11 w-11 items-center justify-center text-white/60 hover:text-white">
+                  <button type="button" aria-label={`Take out ${drill.name}`} onClick={() => setDrills(drills.filter((one) => one.id !== drill.id))} className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-white">
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -116,7 +116,7 @@ export function NewSessionDialog({ plan, onClose, onAdded }: NewSessionDialogPro
             <Collapsible>
               <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between text-left text-white">
                 More details
-                <ChevronDown className="h-4 w-4 text-white/60 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
               </CollapsibleTrigger>
               <CollapsibleContent className="space-y-4 pt-2">
                 <div className="space-y-2">

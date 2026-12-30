@@ -222,7 +222,7 @@ export const EventAvailabilitySection: React.FC<EventAvailabilitySectionProps> =
       {/* Summary badges - Always visible */}
       <div className="flex flex-wrap gap-1.5">
         {stats.availableCount > 0 && (
-          <Badge variant="default" className="bg-green-700 text-xs">
+          <Badge variant="default" className="bg-success text-xs">
             {stats.availableCount} available
           </Badge>
         )}

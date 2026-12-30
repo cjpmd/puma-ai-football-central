@@ -311,11 +311,11 @@ export const ComprehensiveDataIntegrityChecker: React.FC = () => {
   const getSeverityIcon = (severity: string) => {
     switch (severity) {
       case 'critical':
-        return <XCircle className="h-4 w-4 text-red-600" />;
+        return <XCircle className="h-4 w-4 text-destructive" />;
       case 'warning':
-        return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
+        return <AlertTriangle className="h-4 w-4 text-warning" />;
       default:
-        return <CheckCircle className="h-4 w-4 text-blue-600" />;
+        return <CheckCircle className="h-4 w-4 text-primary" />;
     }
   };
 
@@ -361,7 +361,7 @@ export const ComprehensiveDataIntegrityChecker: React.FC = () => {
             <CardTitle>Debug Logs</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="bg-gray-100 p-4 rounded-lg max-h-64 overflow-y-auto">
+            <div className="bg-secondary p-4 rounded-lg max-h-64 overflow-y-auto">
               <pre className="text-xs whitespace-pre-wrap">
                 {debugLogs.join('\n')}
               </pre>
@@ -378,19 +378,19 @@ export const ComprehensiveDataIntegrityChecker: React.FC = () => {
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">{summary.totalPlayers}</div>
+                <div className="text-2xl font-bold text-primary">{summary.totalPlayers}</div>
                 <div className="text-sm text-muted-foreground">Total Players</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">{summary.totalPlayerReferences}</div>
+                <div className="text-2xl font-bold text-success">{summary.totalPlayerReferences}</div>
                 <div className="text-sm text-muted-foreground">Player References</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-red-600">{summary.orphanedReferences}</div>
+                <div className="text-2xl font-bold text-destructive">{summary.orphanedReferences}</div>
                 <div className="text-sm text-muted-foreground">Orphaned References</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-purple-600">{summary.totalEventPlayerStats}</div>
+                <div className="text-2xl font-bold text-primary">{summary.totalEventPlayerStats}</div>
                 <div className="text-sm text-muted-foreground">Event Player Stats</div>
               </div>
             </div>

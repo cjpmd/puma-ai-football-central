@@ -241,7 +241,7 @@ export const PlayerTransferForm: React.FC<PlayerTransferFormProps> = ({
         <Button 
           type="submit" 
           disabled={!selectedTeamId || isLoading}
-          className="bg-puma-blue-500 hover:bg-puma-blue-600"
+          className="bg-primary hover:bg-primary/90"
         >
           Initiate Transfer
         </Button>

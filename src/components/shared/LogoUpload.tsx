@@ -173,7 +173,7 @@ export const LogoUpload: React.FC<LogoUploadProps> = ({
             size="sm"
             onClick={handleRemoveLogo}
             disabled={uploading}
-            className="text-red-600 hover:text-red-700"
+            className="text-destructive hover:text-destructive"
           >
             <X className="h-4 w-4 mr-1" />
             Remove
@@ -205,7 +205,7 @@ export const LogoUpload: React.FC<LogoUploadProps> = ({
           />
           <p className="text-sm text-muted-foreground">
             Upload JPEG, PNG, WebP, or SVG. Maximum 5MB.
-            {uploading && <span className="text-blue-600 font-medium"> Uploading...</span>}
+            {uploading && <span className="text-primary font-medium"> Uploading...</span>}
           </p>
         </div>
       </div>
