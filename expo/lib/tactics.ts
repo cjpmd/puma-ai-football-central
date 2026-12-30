@@ -18,3 +18,11 @@ export type Jobs = LibraryTactic["jobs"];
 export const jobLines = (jobs: Jobs) => LINES.flatMap(({ key, name }) => (jobs[key] ? [{ line: key, name, text: jobs[key] }] : []));
 /** First names by shirt, which come only while the line-up may be seen. */
 export const namesOf = (tactic: MatchTactic): Record<string, string> => Object.fromEntries(Object.entries(tactic.names).flatMap(([id, name]) => (name ? [[id, name]] : [])));
+
+// The list just looked at, so opening one of its tactics doesn't wait for the server again.
+let library: { teamId: string; found: ListTacticsOutput } | null = null;
+export const keepLibrary = (teamId: string, found: ListTacticsOutput) => {
+  library = { teamId, found };
+};
+export const keptLibrary = (teamId: string, format?: string, ours?: string, theirs?: string) =>
+  library?.teamId === teamId && library.found.format === format && library.found.ours === ours && library.found.theirs === theirs ? library.found : null;

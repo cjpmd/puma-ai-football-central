@@ -1,22 +1,16 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TacticStill } from "@/components/DrillDrawing";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
-import { TacticView } from "@/components/TacticView";
 import { Button } from "@/components/ui/Button";
-import { useToast } from "@/components/ui/Toast";
-import { changeMatchTactics, listTactics, type ListTacticsOutput, removeTactic } from "@/lib/api.gen";
+import { listTactics, type ListTacticsOutput } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
-import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { reasonOrSignal } from "@/lib/problem";
-import { boardOf, jobLines, type LibraryTactic } from "@/lib/tactics";
+import { boardOf, keepLibrary, type LibraryTactic } from "@/lib/tactics";
 import { space } from "@/lib/theme";
-
-declare const confirm: (question: string) => boolean;
 
 function Choices({ label, value, options, onChange }: { label: string; value: string; options: { id: string; name: string }[]; onChange: (id: string) => void }) {
   return (
@@ -36,25 +30,25 @@ function Choices({ label, value, options, onChange }: { label: string; value: st
   );
 }
 
-/** The ready-made tactics in the team's shapes, and the team's own. Opened from a match (`event`), one is picked for it. */
+/** The ready-made tactics in the team's shapes, and the team's own. Each opens on a screen of its own, so Back comes here. From a match (`event`), one is picked for it. */
 export default function TacticsScreen() {
   const { event, team: forTeam, format: forFormat, shape } = useLocalSearchParams<{ event?: string; team?: string; format?: string; shape?: string }>();
   const insets = useSafeAreaInsets();
-  const toast = useToast();
   const { team } = useClub();
   const teamId = forTeam ?? team?.id ?? null;
   const [found, setFound] = useState<ListTacticsOutput | null>(null);
   const [failed, setFailed] = useState(false);
   const [want, setWant] = useState<{ format?: string; ours?: string; theirs?: string }>({ ...(forFormat ? { format: forFormat } : {}), ...(shape ? { ours: shape } : {}) });
-  const [open, setOpen] = useState<{ tactic: LibraryTactic; own: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
     if (!teamId) return undefined;
     let live = true;
     setFailed(false);
     listTactics({ teamId, ...want, ...(event ? { eventId: event } : {}) })
-      .then((next) => live && setFound(next))
+      .then((next) => {
+        keepLibrary(teamId, next);
+        if (live) setFound(next);
+      })
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
@@ -62,60 +56,15 @@ export default function TacticsScreen() {
   }, [teamId, want, event]);
   useFocusEffect(load);
 
-  const add = async (tactic: LibraryTactic, own: boolean) => {
-    if (!event || !found) return;
-    setBusy(true);
-    try {
-      await changeMatchTactics({ eventId: event, change: { kind: "add", name: tactic.name, message: tactic.message, jobs: tactic.jobs, format: found.format, shape: tactic.shape, ready: own ? null : tactic.id, against: own ? null : found.theirs, drawing: tactic.drawing } });
-      success();
-      toast.show({ message: "Added. Only coaches can see it until you share it." });
-      router.back();
-    } catch (error) {
-      toast.show({ message: `Not added. ${reasonOrSignal(error)}.` });
-      setBusy(false);
-    }
-  };
-  const remove = (tactic: LibraryTactic) => {
-    const go = async () => {
-      try {
-        await removeTactic({ teamId: teamId!, id: tactic.id });
-        setOpen(null);
-        load();
-      } catch (error) {
-        toast.show({ message: `Not removed. ${reasonOrSignal(error)}.` });
-      }
-    };
-    if (Platform.OS === "web") return void (confirm(`Remove ${tactic.name}? Matches it was added to keep their copy.`) && void go());
-    Alert.alert(`Remove ${tactic.name}?`, "Matches it was added to keep their copy.", [{ text: "Keep it", style: "cancel" }, { text: "Remove", style: "destructive", onPress: () => void go() }]);
-  };
-
   const page = [readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group, paddingHorizontal: space.margin }];
   if (!teamId) return <View className="flex-1 bg-background" style={{ padding: space.margin }}><Text className="text-[17px] leading-[24px] text-muted-foreground">Tactics are for a team's coaches.</Text></View>;
   if (!found) return <View className="flex-1 bg-background" style={{ paddingTop: space.inset }}>{failed ? <LoadFailed what="the tactics" unavailable={false} onRetry={load} /> : <ListSkeleton hero={false} />}</View>;
   const draw = { team: teamId, format: found.format, ours: found.ours, theirs: found.theirs };
 
-  if (open) {
-    const { tactic, own } = open;
-    return (
-      <ScrollView key="open" className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={page}>
-        <TacticView name={tactic.name} message={tactic.message} drawing={tactic.drawing} jobs={jobLines(tactic.jobs)} />
-        <View className="mt-group gap-stack">
-          {event ? <Button className="min-h-[52px]" disabled={busy} onPress={() => void add(tactic, own)}>{busy ? "Adding…" : "Add to this match"}</Button> : null}
-          {event ? null : (
-            <Button variant="tinted" className="min-h-[52px]" onPress={() => { setOpen(null); router.push({ pathname: "/tactic-draw", params: { ...draw, ...(own ? { id: tactic.id } : { ready: tactic.id }) } }); }}>
-              {own ? "Change it" : "Make my own version"}
-            </Button>
-          )}
-          <Button variant="ghost" onPress={() => setOpen(null)}>Back to all tactics</Button>
-          {own && !event ? <Button variant="ghost" onPress={() => remove(tactic)}>Remove it</Button> : null}
-        </View>
-      </ScrollView>
-    );
-  }
   const row = (tactic: LibraryTactic, own: boolean) => {
     const board = boardOf(tactic.drawing);
     return (
-      <Pressable key={tactic.id} accessibilityRole="button" accessibilityLabel={`${tactic.name}. ${tactic.message}`} onPress={() => setOpen({ tactic, own })} className="flex-row items-center gap-item rounded-control bg-card p-stack active:bg-secondary">
+      <Pressable key={tactic.id} accessibilityRole="button" accessibilityLabel={`${tactic.name}. ${tactic.message}`} onPress={() => router.push({ pathname: "/tactic/[id]", params: { ...draw, id: tactic.id, ...(own ? { own: "1" } : {}), ...(event ? { event } : {}) } })} className="flex-row items-center gap-item rounded-control bg-card p-stack active:bg-secondary">
         {board ? <TacticStill board={board} /> : null}
         <View className="flex-1">
           <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{tactic.name}</Text>
