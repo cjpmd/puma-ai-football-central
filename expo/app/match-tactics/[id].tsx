@@ -1,19 +1,19 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useRef, useState } from "react";
-import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TacticStill } from "@/components/DrillDrawing";
 import { Toggle } from "@/components/native";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
-import { TacticView } from "@/components/TacticView";
+import { MatchTacticViewer } from "@/components/TacticView";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { changeMatchTactics, type ChangeMatchTacticsInput, getMatchTactics, type GetMatchTacticsOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { reasonOrSignal } from "@/lib/problem";
-import { boardOf, type MatchTactic, namesOf } from "@/lib/tactics";
+import { boardOf, type MatchTactic } from "@/lib/tactics";
 import { space } from "@/lib/theme";
 
 type Change = ChangeMatchTacticsInput["change"];
@@ -55,9 +55,6 @@ export default function MatchTacticsScreen() {
   const toast = useToast();
   const [plan, setPlan] = useState<GetMatchTacticsOutput | null>(null);
   const [failed, setFailed] = useState(false);
-  const [at, setAt] = useState(0);
-  const [watching, setWatching] = useState<"shared" | string | null>(null);
-  const scroll = useRef<ScrollViewInstance>(null);
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -85,30 +82,7 @@ export default function MatchTacticsScreen() {
   const { tactics } = plan;
   const shared = tactics.filter((one) => one.shared);
 
-  if (!plan.canManage || watching) {
-    const shown = plan.canManage ? (watching === "shared" ? shared : tactics.filter((one) => one.id === watching)) : tactics;
-    const index = Math.max(0, Math.min(at, shown.length - 1));
-    const tactic = shown[index];
-    const go = (to: number) => {
-      setAt(to);
-      scroll.current?.scrollTo({ y: 0, animated: false });
-    };
-    return (
-      <ScrollView key="watch" ref={scroll} className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={page}>
-        <Text className="text-[15px] leading-[20px] text-muted-foreground">{[plan.title, shown.length > 1 ? `${index + 1} of ${shown.length}` : null].filter(Boolean).join("  ·  ")}</Text>
-        {tactic ? <TacticView key={tactic.id} name={tactic.name} message={tactic.message} drawing={tactic.shown} jobs={tactic.jobs} names={namesOf(tactic)} mine={tactic.mine} ownJobs={tactic.ownJobs} /> : <Text className="mt-inset text-[17px] leading-[24px] text-foreground">Nothing is shared for this match yet.</Text>}
-        <View className="mt-group gap-stack">
-          {shown.length > 1 ? (
-            <View className="flex-row gap-stack">
-              <Button variant="tinted" className="min-h-[52px] flex-1" disabled={index === 0} onPress={() => go(index - 1)}>Back</Button>
-              <Button className="min-h-[52px] flex-1" disabled={index === shown.length - 1} onPress={() => go(index + 1)}>Next</Button>
-            </View>
-          ) : null}
-          {plan.canManage ? <Button variant="ghost" onPress={() => { setWatching(null); setAt(0); }}>Back to the coaches' view</Button> : null}
-        </View>
-      </ScrollView>
-    );
-  }
+  if (!plan.canManage) return <MatchTacticViewer title={plan.title} tactics={tactics} />;
   const up = (index: number) => {
     const ids = tactics.map((one) => one.id);
     ids.splice(index - 1, 0, ...ids.splice(index, 1));
@@ -122,7 +96,7 @@ export default function MatchTacticsScreen() {
       </Text>
       <View className="mt-inset gap-stack">
         <Button className="min-h-[52px]" onPress={() => router.push({ pathname: "/tactics", params: { event: id, team: plan.teamId, format: plan.format, ...(plan.lineupShape ? { shape: plan.lineupShape } : {}) } })}>Add a tactic</Button>
-        {shared.length > 0 ? <Button variant="tinted" className="min-h-[52px]" onPress={() => { setAt(0); setWatching("shared"); }}>See what players see</Button> : null}
+        {shared.length > 0 ? <Button variant="tinted" className="min-h-[52px]" onPress={() => router.push({ pathname: "/match-tactics/watch", params: { event: id } })}>See what players see</Button> : null}
       </View>
       {plan.toRedraw > 0 && plan.lineupShape ? (
         <View className="mt-inset gap-item rounded-card bg-primary/15 p-inset">
@@ -132,7 +106,7 @@ export default function MatchTacticsScreen() {
       ) : null}
       <View className="mt-group gap-item">
         {tactics.map((tactic, index) => (
-          <Item key={tactic.id} tactic={tactic} first={index === 0} onChange={(what) => void change(what)} onWatch={() => { setAt(0); setWatching(tactic.id); }} onDraw={() => router.push({ pathname: "/tactic-draw", params: { team: plan.teamId, event: id, matchTactic: tactic.id } })} onUp={() => up(index)} />
+          <Item key={tactic.id} tactic={tactic} first={index === 0} onChange={(what) => void change(what)} onWatch={() => router.push({ pathname: "/match-tactics/watch", params: { event: id, only: tactic.id } })} onDraw={() => router.push({ pathname: "/tactic-draw", params: { team: plan.teamId, event: id, matchTactic: tactic.id } })} onUp={() => up(index)} />
         ))}
       </View>
       {tactics.length > 0 ? (
