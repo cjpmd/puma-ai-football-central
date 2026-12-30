@@ -10,7 +10,7 @@ import { dayText, localDay } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
 import { Link } from '@/lib/router-compat';
 import { loadPlayers, type AcademyPlayer } from '@/services/academyService';
-import { answerCallUp, endCallUp, loadCallUps, loadOtherSquads, loadTeams, setOtherSquad, type CallUpRow, type TeamRow } from '@/services/academySquadsService';
+import { answerCallUp, endCallUp, loadCallUps, loadOtherSquads, loadPathwayTeams, loadTeams, setOtherSquad, type CallUpRow, type TeamRow } from '@/services/academySquadsService';
 
 const when = (row: CallUpRow) => `${dayText(row.date)}${row.startTime ? ` at ${row.startTime}` : ''}`;
 
@@ -29,7 +29,7 @@ function AnswerSheet({ row, onClose }: { row: CallUpRow; onClose: () => void }) 
   );
 }
 
-function AvailableSheet({ players, teams, onClose }: { players: AcademyPlayer[]; teams: TeamRow[]; onClose: () => void }) {
+function AvailableSheet({ players, teams, onClose }: { players: AcademyPlayer[]; teams: Pick<TeamRow, 'id' | 'name'>[]; onClose: () => void }) {
   const { save, saving } = useSave();
   const [playerId, setPlayerId] = useState('');
   const [teamId, setTeamId] = useState('');
@@ -52,13 +52,13 @@ function CallUpsBody({ academy, access }: AcademyContext) {
   const read = useQuery({
     queryKey: ['academy', academy.id, 'callups'],
     queryFn: async () => {
-      const [rows, others, players, teams] = await Promise.all([loadCallUps(academy.id), loadOtherSquads(academy.id), loadPlayers(academy.id), loadTeams(academy.id)]);
-      return { rows, others, players, teams };
+      const [rows, others, players, teams, upstairs] = await Promise.all([loadCallUps(academy.id), loadOtherSquads(academy.id), loadPlayers(academy.id), loadTeams(academy.id), loadPathwayTeams(academy.id)]);
+      return { rows, others, players, teams, upstairs };
     },
   });
   return (
     <Loaded read={read}>
-      {({ rows, others, players, teams }) => {
+      {({ rows, others, players, teams, upstairs }) => {
         const mine = rows.filter((row) => row.mayAnswer);
         const rest = rows.filter((row) => !row.mayAnswer);
         const answering = rows.find((row) => row.id === open);
@@ -66,7 +66,7 @@ function CallUpsBody({ academy, access }: AcademyContext) {
         const known = others.filter((row) => byPlayer.has(row.playerId));
         return (
           <>
-            <PageTitle title="Call-ups" detail="A player has one main squad, and can play for another for a match, a session or a trip." />
+            <PageTitle title="Call-ups" detail="A player has one main squad, and can play for another for a match, a session or a trip. Going up to a club team, such as the First Team, needs whoever leads the academy to agree." />
             {mine.length ? (
               <Panel title="Waiting for you">
                 <ul className="divide-y divide-border">
@@ -92,7 +92,7 @@ function CallUpsBody({ academy, access }: AcademyContext) {
                 </ul>
               )}
             </Panel>
-            <Panel title="Also available to another squad" action={access.head && teams.length > 1 ? <Button variant="outline" size="sm" className="min-h-11" onClick={() => setOpen('available')}>Make a player available</Button> : null}>
+            <Panel title="Also available to another squad" action={access.head && teams.length + upstairs.length > 1 ? <Button variant="outline" size="sm" className="min-h-11" onClick={() => setOpen('available')}>Make a player available</Button> : null}>
               {known.length === 0 ? <Empty>{access.head ? 'Nobody. Use this for a player who regularly turns out for two squads.' : 'Nobody. The head of academy decides this.'}</Empty> : (
                 <ul className="divide-y divide-border">
                   {known.map((row) => {
@@ -108,7 +108,7 @@ function CallUpsBody({ academy, access }: AcademyContext) {
               )}
             </Panel>
             {answering ? <AnswerSheet row={answering} onClose={() => setOpen(null)} /> : null}
-            {open === 'available' ? <AvailableSheet players={players} teams={teams} onClose={() => setOpen(null)} /> : null}
+            {open === 'available' ? <AvailableSheet players={players} teams={[...teams, ...upstairs.map((team) => ({ id: team.teamId, name: team.teamName }))]} onClose={() => setOpen(null)} /> : null}
           </>
         );
       }}

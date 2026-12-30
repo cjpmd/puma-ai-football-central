@@ -9,8 +9,7 @@ import { LocationInput } from '@/components/ui/location-input';
 import { Team } from '@/types/team';
 import { YearGroup } from '@/types/index';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Info } from 'lucide-react';
+import { TeamPlace } from '@/components/academy/TeamPlace';
 import { useAuth } from '@/contexts/AuthContext';
 import { localDay } from '@/lib/academy/rules';
 import { associationLabel, formatFor, nationOf } from '@/lib/nations';
@@ -201,15 +200,7 @@ export const TeamBasicSettings: React.FC<TeamBasicSettingsProps> = ({
                   Age group is managed by the year group: <strong>{yearGroup.name}</strong>
                 </p>
               )}
-              {isClubTeam && !yearGroup && (
-                <Alert className="mt-2">
-                  <Info className="h-4 w-4" />
-                  <AlertDescription>
-                    This team is part of a club but not assigned to a year group. 
-                    Contact your club administrator to assign this team to a year group for standardized age group management.
-                  </AlertDescription>
-                </Alert>
-              )}
+              {isClubTeam ? <TeamPlace teamId={team.id} clubName={clubs.find((club) => club.id === team.clubId)?.name ?? null} inYearGroup={!!(yearGroup || team.yearGroupId)} /> : null}
             </div>
 
             <div>
