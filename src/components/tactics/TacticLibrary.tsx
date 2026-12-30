@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { DrillPlayer } from '@/components/training/drill-board/DrillPlayer';
@@ -14,7 +14,7 @@ import { useChosenTeam } from '@/hooks/useChosenTeam';
 import { supabase } from '@/integrations/supabase/client';
 import { headlineOf } from '@/lib/event-scores';
 import { logger } from '@/lib/logger';
-import { useNavigate } from '@/lib/router-compat';
+import { useNavigate, useSearchParams } from '@/lib/router-compat';
 import { lineupKits } from '@/lib/phone-rules';
 import { buildTactic, formatFor, readyFor, shapesFor, TACTIC_FORMATS, type TacticKit, wear } from '@/lib/tactics';
 import { addToMatch, lastShape, loadTactics, removeTactic, type SavedTactic, type TacticDraft } from '@/lib/tactics-data';
@@ -72,7 +72,11 @@ export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; t
   const [size, setSize] = useState<string | null>(null);
   const [ours, setOurs] = useState<string | null>(match?.shape ?? null);
   const [theirs, setTheirs] = useState<string | null>(null);
-  const [open, setOpen] = useState<Shown | null>(null);
+  const [params, setParams] = useSearchParams();
+  // On its own page an open tactic is a step in the browser's history, so Back closes it and stays in Tactics.
+  const wanted = match ? null : params.get('open');
+  const pushed = useRef(false);
+  const [picked, setPicked] = useState<Shown | null>(null);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const game = size ?? formatFor(match?.format ?? team?.gameFormat);
@@ -84,6 +88,20 @@ export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; t
   const kit = useMemo(() => match?.kit ?? lineupKits(designs, 'home'), [match?.kit, designs]);
   const ready = useMemo(() => readyFor(game).map(({ name, tactics }) => ({ name, tactics: tactics.map((one): Shown => ({ key: one.id, ready: one.id, against: them, name: one.name, message: one.message, jobs: one.jobs, format: game, shape: us, board: wear(buildTactic(one, game, us, them), kit) })) })), [game, us, them, kit]);
   const own = useQuery({ queryKey: ['tactics', teamId], enabled: !!teamId, queryFn: () => loadTactics(supabase, teamId) });
+  const ownShown = (own.data ?? []).map((one: SavedTactic): Shown => ({ ...one, board: wear(one.board, kit), key: one.id, savedId: one.id }));
+
+  const open = match ? picked : wanted ? (ready.flatMap((group) => group.tactics).find((one) => one.key === wanted) ?? ownShown.find((one) => one.key === wanted) ?? null) : null;
+  const setOpen = (one: Shown | null) => {
+    if (match) return setPicked(one);
+    if (one) {
+      pushed.current = true;
+      return setParams({ view: 'tactics', open: one.key });
+    }
+    if (!wanted) return;
+    if (pushed.current) navigate(-1);
+    else setParams({ view: 'tactics' }, { replace: true });
+    pushed.current = false;
+  };
 
   if (!runs) return <LoadingSpinner size="md" />;
   if (!teamId) return <p className="text-muted-foreground">Tactics are for a team's coaches.</p>;
@@ -94,7 +112,7 @@ export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; t
       await addToMatch(supabase, eventId, tactic);
       void client.invalidateQueries({ queryKey: ['match-plan', eventId] });
       toast.success('Added. Only coaches can see it until you share it.');
-      setOpen(null);
+      if (match) setOpen(null);
       if (onAdded) onAdded();
       else navigate(`/match-tactics?event=${eventId}`);
     } catch (error) {
@@ -140,7 +158,7 @@ export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; t
       <section className="space-y-3" aria-labelledby="own-tactics">
         <h2 id="own-tactics" className="font-display text-[22px] font-bold uppercase leading-7">Your team's own</h2>
         {own.data?.length ? (
-          <div className={grid}>{own.data.map((one: SavedTactic) => card({ ...one, board: wear(one.board, kit), key: one.id, savedId: one.id }))}</div>
+          <div className={grid}>{ownShown.map(card)}</div>
         ) : (
           <p className="text-[15px] text-muted-foreground">{own.isPending ? 'Loading…' : own.isError ? "Your tactics didn't load. Check your connection and refresh." : 'None yet. Open one below and change it, or draw your own. Only your team\'s staff can see them.'}</p>
         )}
@@ -160,13 +178,13 @@ export function TacticLibrary({ match, onAdded }: { match?: { eventId: string; t
                 <DialogTitle>{open.name}</DialogTitle>
                 <DialogDescription className="text-[17px] text-foreground">{open.message || 'No message yet.'}</DialogDescription>
               </DialogHeader>
-              <DrillPlayer key={open.key} board={open.board} autoPlay talk={{ about: open.message }} tactic={{ names: {}, mine: [] }} />
-              <JobLines jobs={open.jobs} />
               <div className="flex flex-wrap gap-2">
                 {match ? <Button className="h-11" disabled={busy} onClick={() => void add(match.eventId, open)}>Add to this match</Button> : <AddToMatch teamId={teamId} onPick={(event) => void add(event.id, open)} />}
                 {match ? null : <Button variant="outline" className="h-11" onClick={() => navigate(open.savedId ? `/tactic?tactic=${open.savedId}` : `/tactic?ready=${open.ready}&${from}`)}>{open.savedId ? 'Change it' : 'Make my own version'}</Button>}
                 {open.savedId && !match ? <Button variant="ghost" className="h-11 text-destructive" onClick={() => setRemoving(true)}>Remove</Button> : null}
               </div>
+              <DrillPlayer key={open.key} board={open.board} autoPlay talk={{ about: open.message }} tactic={{ names: {}, mine: [] }} />
+              <JobLines jobs={open.jobs} />
             </>
           ) : null}
         </DialogContent>

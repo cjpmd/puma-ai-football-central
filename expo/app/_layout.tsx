@@ -96,7 +96,9 @@ function Screens() {
         <Stack.Screen name="match/report" options={pushed("Back")} />
         <Stack.Screen name="selection/[id]" options={pushed("Back")} />
         <Stack.Screen name="match-tactics/[id]" options={pushed("Back")} />
+        <Stack.Screen name="match-tactics/watch" options={pushed("Back")} />
         <Stack.Screen name="tactics" options={pushed("Back")} />
+        <Stack.Screen name="tactic/[id]" options={pushed("Tactics")} />
         <Stack.Screen name="tactic-draw" options={{ gestureEnabled: false }} />
         <Stack.Screen name="calendar" options={pushed("Back")} />
         <Stack.Screen name="player/[id]" options={pushed("Back")} />
