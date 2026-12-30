@@ -1,10 +1,9 @@
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
-// Card primitives no longer needed (glass surface uses .ios-card)
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Heading } from '@/components/lineup/chips';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Users, Check, X, Clock, AlertCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { multiRoleAvailabilityService } from '@/services/multiRoleAvailabilityService';
 import { toast } from 'sonner';
@@ -26,6 +25,7 @@ interface EventStaffAssignmentSectionProps {
   selectedStaff: string[];
   onStaffChange: (staffIds: string[]) => void;
   refreshToken?: number;
+  readOnly?: boolean;
 }
 
 export const EventStaffAssignmentSection: React.FC<EventStaffAssignmentSectionProps> = ({
@@ -33,7 +33,8 @@ export const EventStaffAssignmentSection: React.FC<EventStaffAssignmentSectionPr
   teamId,
   selectedStaff,
   onStaffChange,
-  refreshToken
+  refreshToken,
+  readOnly = false,
 }) => {
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -310,35 +311,7 @@ useEffect(() => {
     }
   };
 
-  const getAvailabilityIcon = (status?: string) => {
-    switch (status) {
-      case 'available':
-        return <Check className="h-4 w-4 text-success" />;
-      case 'unavailable':
-        return <X className="h-4 w-4 text-destructive" />;
-      case 'pending':
-        return <Clock className="h-4 w-4 text-warning" />;
-      case 'no_account':
-        return <AlertCircle className="h-4 w-4 text-warning" />;
-      default:
-        return <Clock className="h-4 w-4 text-muted-foreground" />;
-    }
-  };
-
-  const getAvailabilityLabel = (status?: string) => {
-    switch (status) {
-      case 'available':
-        return 'Available';
-      case 'unavailable':
-        return 'Unavailable';
-      case 'pending':
-        return 'Pending';
-      case 'no_account':
-        return 'No linked account';
-      default:
-        return 'Unknown';
-    }
-  };
+  const replyOf = (status?: string) => (status === 'available' ? 'Going' : status === 'unavailable' ? "Can't make it" : status === 'no_account' ? 'No Origin account' : 'No reply');
 
   const formatRole = (role: string) => {
     const roleMap: { [key: string]: string } = {
@@ -359,106 +332,31 @@ useEffect(() => {
   };
 
   if (loading) {
-    return (
-      <div className="ios-card p-4 text-center text-muted-foreground">Loading staff...</div>
-    );
+    return <p role="status" className="py-6 text-[15px] text-muted-foreground">Loading staff…</p>;
   }
 
   return (
-    <div className="ios-card p-3 sm:p-4 text-white">
-      <div className="flex items-center gap-2 mb-1">
-        <Users className="h-4 w-4" />
-        <h3 className="text-sm font-semibold uppercase tracking-wider">Staff Assignment</h3>
-      </div>
-      <p className="text-xs text-muted-foreground mb-3">
-        Select staff members for this event and track their availability
-      </p>
-      <div className="space-y-3 overflow-x-hidden">
-        {staff.length === 0 ? (
-          <div className="text-center py-4 text-muted-foreground text-sm">
-            No staff members found for this team.
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {staff.map((staffMember) => (
-              <div key={staffMember.id} className={`flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 rounded-xl border gap-2 ${
-                staffMember.availabilityStatus === 'available' && selectedStaff.includes(staffMember.id) 
-                  ? 'bg-emerald-500/[0.08] border-success/30' 
-                  : 'bg-white/5 border-white/10'
-              }`}>
-                <div className="flex items-center gap-3 min-w-0">
-                  <Checkbox
-                    id={`staff-${staffMember.id}`}
-                    checked={selectedStaff.includes(staffMember.id)}
-                    onCheckedChange={() => handleStaffToggle(staffMember.id)}
-                    className="shrink-0 border-white/30 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <label 
-                        htmlFor={`staff-${staffMember.id}`} 
-                        className="font-medium cursor-pointer truncate text-white text-sm"
-                      >
-                        {formatPlayerName(staffMember.name, 'firstName')}
-                      </label>
-                      <Badge className="text-[10px] px-1.5 h-4 shrink-0 bg-white/10 border-white/15 text-white/85 hover:bg-white/10">
-                        {formatRole(staffMember.role)}
-                      </Badge>
-                    </div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {staffMember.email}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 sm:gap-3 flex-wrap sm:flex-nowrap sm:shrink-0 ml-7 sm:ml-0">
-                  {/* Availability Status */}
-                  <div className="flex items-center gap-1 sm:gap-2">
-                    {getAvailabilityIcon(staffMember.availabilityStatus)}
-                    <span className="text-xs text-muted-foreground">
-                      {getAvailabilityLabel(staffMember.availabilityStatus)}
-                    </span>
-                  </div>
-
-                  {/* Action Button */}
-                  {staffMember.isLinked ? (
-                    selectedStaff.includes(staffMember.id) && 
-                    staffMember.availabilityStatus === 'pending' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => sendAvailabilityNotification(staffMember)}
-                        className="text-xs px-2 bg-white/5 border-white/15 text-white hover:bg-white/10"
-                      >
-                        Remind
-                      </Button>
-                    )
-                  ) : (
-                    <Badge className="text-[10px] px-1.5 h-4 bg-warning/15 border-warning/30 text-warning hover:bg-warning/15">
-                      Not Linked
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {staff.some(s => !s.isLinked) && (
-          <div className="mt-2 p-3 rounded-xl bg-orange-500/[0.08] border border-warning/30">
-            <div className="flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
-              <div className="text-xs">
-                <p className="font-medium text-warning">Some staff members need account linking</p>
-                <p className="text-warning">
-                  Staff members without linked accounts won't receive availability notifications. 
-                  Use the "Manage Staff Links" feature to link them.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+    <section>
+      <Heading className="mb-2">Staff · {staff.filter((member) => selectedStaff.includes(member.id)).length} of {staff.length} coming along</Heading>
+      {staff.length === 0 ? <p className="text-[15px] text-muted-foreground">No staff in this team yet. Add them on the Staff page.</p> : null}
+      <ul className="space-y-2">
+        {staff.map((member) => {
+          const picked = selectedStaff.includes(member.id);
+          const going = member.availabilityStatus === 'available';
+          return (
+            <li key={member.id} className={cn('flex min-h-16 flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-2', picked ? 'border-primary' : 'border-transparent')}>
+              <Checkbox id={`staff-${member.id}`} checked={picked} disabled={readOnly} onCheckedChange={() => handleStaffToggle(member.id)} className="h-6 w-6 shrink-0" />
+              <label htmlFor={`staff-${member.id}`} className="min-w-0 flex-1 cursor-pointer py-1">
+                <span className="block truncate text-[17px] leading-[22px]">{formatPlayerName(member.name, 'firstName')}</span>
+                <span className="block truncate text-[13px] text-muted-foreground">{formatRole(member.role)}</span>
+              </label>
+              <span className={cn('text-[15px]', going ? 'text-success' : member.availabilityStatus === 'unavailable' ? 'text-destructive' : 'text-muted-foreground')}>{replyOf(member.availabilityStatus)}</span>
+              {!readOnly && member.isLinked && picked && member.availabilityStatus === 'pending' ? <Button variant="outline" onClick={() => sendAvailabilityNotification(member)}>Remind</Button> : null}
+            </li>
+          );
+        })}
+      </ul>
+      {staff.some((member) => !member.isLinked) ? <p className="mt-3 text-[13px] leading-5 text-muted-foreground">Anyone without an Origin account can't be asked or reminded here. Invite them from the Staff page.</p> : null}
+    </section>
   );
 };

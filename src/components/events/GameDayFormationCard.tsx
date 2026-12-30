@@ -3,13 +3,14 @@ import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { useLongPress } from '@/hooks/useLongPress';
 import { GameDayPlayerEventMenu } from './GameDayPlayerEventMenu';
-import { FPLPlayerToken } from './FPLPlayerToken';
+import { PitchBoard } from '@/components/lineup/Pitch';
+import { lookFor } from '@/lib/line-up-look';
+import { positionShort } from '@/lib/phone-rules';
 import { KitDesign } from '@/types/team';
 import { MatchEvent, MatchEventType, PlayerCardStatus } from '@/types/matchEvent';
 import { matchEventService } from '@/services/matchEventService';
 import { playerMatchStatsService } from '@/services/stats/playerMatchStatsService';
 import { toast } from 'sonner';
-import FPLPitch from './FPLPitch';
 
 interface PlayerPosition {
   playerId: string;
@@ -46,10 +47,7 @@ interface PitchPlayerProps {
   onEventSelect: (playerId: string, eventType: MatchEventType) => void;
   onEventDelete: () => void;
   onSubstitution: (playerOffId: string, playerOnId: string, playerOffName: string, playerOnName: string) => void;
-  kitDesign?: KitDesign | undefined;
-  goalkeeperKitDesign?: KitDesign | undefined;
-  gameFormat?: string | undefined;
-  isMobile?: boolean | undefined;
+  children: React.ReactNode;
 }
 
 // Separate component to properly use hooks for each player
@@ -63,10 +61,7 @@ const PitchPlayer: React.FC<PitchPlayerProps> = ({
   onEventSelect,
   onEventDelete,
   onSubstitution,
-  kitDesign,
-  goalkeeperKitDesign,
-  gameFormat,
-  isMobile,
+  children,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isGoalkeeper = pos.positionGroup === 'goalkeeper';
@@ -93,40 +88,19 @@ const PitchPlayer: React.FC<PitchPlayerProps> = ({
         tabIndex={0}
         aria-label={`${pos.playerName}: record a match event`}
         onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.click(); } }}
-        className="absolute"
-        style={{
-          left: `${pos.x}%`,
-          top: `${pos.y}%`,
-          transform: 'translate(-50%, -50%)',
-          zIndex: 20,
-          touchAction: 'none',
-        }}
+        className="relative flex w-full cursor-pointer flex-col items-center rounded-lg focus-visible:outline-2 focus-visible:outline-white"
+        style={{ touchAction: 'manipulation' }}
         {...longPressHandlers}
       >
         {/* Show replaced player name label */}
         {pos.replacedPlayerName && (
-          <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-warning text-black text-[8px] font-bold px-2 py-0.5 rounded whitespace-nowrap z-30">
+          <div className="absolute -top-3 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded bg-warning px-2 text-[11px] font-bold leading-4 text-black">
             {pickedName({ id: pos.replacedPlayerId, name: pos.replacedPlayerName })}
           </div>
         )}
         
-        {/* FPL-style player token */}
-        <div className="relative">
-          {/* Event Badges */}
-          {renderPlayerBadges(pos.playerId)}
-          
-          <FPLPlayerToken
-            name={pickedName({ id: pos.playerId, name: pos.playerName })}
-            squadNumber={pos.squadNumber}
-            positionGroup={pos.positionGroup}
-            {...(pos.isCaptain !== undefined ? { isCaptain: pos.isCaptain } : {})}
-            size="pitch"
-            {...(kitDesign !== undefined ? { kitDesign } : {})}
-            {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
-            {...(gameFormat !== undefined ? { gameFormat } : {})}
-            {...(isMobile !== undefined ? { isMobile } : {})}
-          />
-        </div>
+        {renderPlayerBadges(pos.playerId)}
+        {children}
       </div>
     </GameDayPlayerEventMenu>
   );
@@ -147,7 +121,9 @@ interface GameDayFormationCardProps {
   kitDesign?: KitDesign;
   goalkeeperKitDesign?: KitDesign;
   gameFormat?: string;
-  isMobile?: boolean;
+  teamName: string;
+  /** How wide to draw the pitch. */
+  width: number;
 }
 
 export const GameDayFormationCard: React.FC<GameDayFormationCardProps> = ({
@@ -165,7 +141,8 @@ export const GameDayFormationCard: React.FC<GameDayFormationCardProps> = ({
   kitDesign,
   goalkeeperKitDesign,
   gameFormat,
-  isMobile,
+  teamName,
+  width,
 }) => {
   const [playerCardStatuses, setPlayerCardStatuses] = useState<Record<string, PlayerCardStatus>>({});
 
@@ -291,44 +268,42 @@ export const GameDayFormationCard: React.FC<GameDayFormationCardProps> = ({
     ) : null;
   };
 
-  return (
-    <div className="period-card flex flex-col flex-1 min-h-0">
-      <div className="text-center py-1 shrink-0">
-        <p className="text-xs font-semibold text-muted-foreground">
-          {formation}
-        </p>
-      </div>
+  const look = lookFor({ name: teamName, kit_designs: { home: kitDesign, goalkeeper: goalkeeperKitDesign } }, gameFormat ?? '', 'home');
 
-      <div className="formation-pitch flex-1 min-h-0">
-        {/* FPL-Style SVG Pitch with Perspective */}
-        <FPLPitch />
-        
-        {/* Player positions container - above pitch */}
-        <div className="formation-players-container">
-          {positions.map((pos) => {
-            const cardStatus = playerCardStatuses[pos.playerId] || { hasYellow: false, hasRed: false };
-            
-            return (
-              <PitchPlayer
-                key={pos.playerId}
-                pos={pos}
-                eventId={eventId}
-                teamId={teamId}
-                cardStatus={cardStatus}
-                substitutes={substitutes}
-                renderPlayerBadges={renderPlayerBadges}
-                onEventSelect={handleEventSelect}
-                onEventDelete={handleEventDelete}
-                onSubstitution={handleSubstitution}
-                kitDesign={kitDesign}
-                goalkeeperKitDesign={goalkeeperKitDesign}
-                gameFormat={gameFormat}
-                isMobile={isMobile}
-              />
-            );
-          })}
-        </div>
-      </div>
+  return (
+    <div className="flex flex-col items-center gap-1 pb-3">
+      <p className="text-[13px] font-semibold text-muted-foreground">{formation}</p>
+      <PitchBoard
+        look={look}
+        width={width}
+        players={positions.map((pos) => ({
+          key: pos.playerId,
+          x: pos.x,
+          y: pos.y,
+          position: positionShort(pos.position),
+          keeper: pos.positionGroup === 'goalkeeper',
+          player: { name: pickedName({ id: pos.playerId, name: pos.playerName }), number: pos.squadNumber, captain: pos.isCaptain ?? false },
+        }))}
+      >
+        {(_, index, drawn) => {
+          const pos = positions[index]!;
+          return (
+            <PitchPlayer
+              pos={pos}
+              eventId={eventId}
+              teamId={teamId}
+              cardStatus={playerCardStatuses[pos.playerId] || { hasYellow: false, hasRed: false }}
+              substitutes={substitutes}
+              renderPlayerBadges={renderPlayerBadges}
+              onEventSelect={handleEventSelect}
+              onEventDelete={handleEventDelete}
+              onSubstitution={handleSubstitution}
+            >
+              {drawn()}
+            </PitchPlayer>
+          );
+        }}
+      </PitchBoard>
     </div>
   );
 };

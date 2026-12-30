@@ -18,7 +18,7 @@ import { GameDayFormationCard } from './GameDayFormationCard';
 import { GameDayTimeline } from './GameDayTimeline';
 import { GameDaySubstituteBench } from './GameDaySubstituteBench';
 import { useSharedMatchTimer } from '@/hooks/useSharedMatchTimer';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useSize } from '@/hooks/useSize';
 import { useGameDayRealtime } from '@/hooks/useGameDayRealtime';
 import { matchEventService } from '@/services/matchEventService';
 import { MatchEvent } from '@/types/matchEvent';
@@ -174,7 +174,7 @@ export const GameDayView: React.FC = () => {
     setCurrentPeriodIndex(0);
   }, [selectedTeamNumber]);
 
-  const isMobile = useIsMobile();
+  const [contentRef, content] = useSize();
   const timerSnapshot = event ? {
     startedAt: (event as any).match_timer_started_at ?? null,
     pausedElapsedSeconds: (event as any).match_timer_paused_elapsed_seconds ?? 0,
@@ -417,9 +417,6 @@ export const GameDayView: React.FC = () => {
             const previousPlayerId = previousPositionMap.get(posKey);
             const wasReplaced = previousPlayerId && previousPlayerId !== pos.playerId;
             
-            const isGoalkeeper = pos.positionGroup === 'goalkeeper';
-            const adjustedY = isGoalkeeper ? pos.y : Math.min(pos.y + 8, 92);
-            
             return {
               playerId: pos.playerId,
               playerName: playerInfo?.name || pos.playerName || 'Unknown',
@@ -427,7 +424,7 @@ export const GameDayView: React.FC = () => {
               position: pos.positionName || pos.position || 'Unknown',
               positionGroup: pos.positionGroup || 'midfielder',
               x: pos.x || 50,
-              y: adjustedY || 50,
+              y: pos.y || 50,
               isCaptain: pos.playerId === currentSelection.captain_id,
               replacedPlayerId: wasReplaced ? previousPlayerId : undefined,
               replacedPlayerName: wasReplaced ? playerMap.get(previousPlayerId)?.name : undefined,
@@ -779,7 +776,7 @@ export const GameDayView: React.FC = () => {
         ) : (
           /* ——— PITCH VIEW ——— */
           <>
-            <div className="formation-wrapper">
+            <div ref={contentRef} className="flex min-h-0 flex-1 flex-wrap content-start items-start justify-center gap-x-8 overflow-y-auto">
               <GameDayFormationCard
                 eventId={eventId!}
                 teamId={event.team_id}
@@ -795,18 +792,17 @@ export const GameDayView: React.FC = () => {
                 kitDesign={kitDesign}
                 goalkeeperKitDesign={goalkeeperKitDesign}
                 gameFormat={(event as any).game_format}
-                isMobile={isMobile}
+                teamName={team?.name ?? ''}
+                width={Math.min(480, content.width, content.width < 768 ? 480 : Math.max(340, (content.height - 48) / 1.6))}
               />
-            </div>
-
             {substitutes.length > 0 && (
               <GameDaySubstituteBench
                 substitutes={substitutes}
                 onPlayerLongPress={handlePlayerLongPress}
                 kitDesign={kitDesign}
-                goalkeeperKitDesign={goalkeeperKitDesign}
               />
             )}
+            </div>
           </>
         )}
       </div>
