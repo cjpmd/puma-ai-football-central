@@ -48,6 +48,8 @@ export interface FixtureInput {
   home: boolean | null;
   notes?: string | null;
 }
+/** A club team outside the academy that it sends players up to, such as a first team. */
+export interface PathwayTeam { teamId: string; teamName: string; ageGroup: string; /** 16 for under 16s and older. */ youngest: number; coaches: string[] }
 export interface CallUpChoice {
   playerId: string;
   name: string;
@@ -212,6 +214,16 @@ export function squadsDb(supabase: SupabaseClient<Database>) {
     },
     async loadOtherSquads(academyId: string): Promise<OtherSquad[]> {
       return must(await supabase.rpc('academy_other_squads', { p_academy: academyId })).map((row) => ({ playerId: row.player_id, teamId: row.team_id, teamName: row.team_name, until: maybe(row.until) }));
+    },
+    async loadPathwayTeams(academyId: string): Promise<PathwayTeam[]> {
+      return must(await supabase.rpc('academy_pathway_list', { p_academy: academyId })).map((row) => ({ teamId: row.team_id, teamName: row.team_name, ageGroup: row.age_group, youngest: row.youngest, coaches: row.coaches }));
+    },
+    /** For whoever leads the academy. Closing it also ends what was only asked for; what was agreed stands. */
+    async setPathwayTeam(academyId: string, teamId: string, open: boolean, youngest = 16): Promise<void> {
+      done(await supabase.rpc('set_pathway_team', { p_academy: academyId, p_team: teamId, p_on: open, p_youngest: youngest }));
+    },
+    async loadMyPathwayTeams(): Promise<{ teamId: string; academyName: string }[]> {
+      return must(await supabase.rpc('my_pathway_teams')).map((row) => ({ teamId: row.team_id, academyName: row.academy_name }));
     },
     async setOtherSquad(playerId: string, teamId: string, included: boolean, until: string | null): Promise<void> {
       done(await supabase.rpc('set_other_squad', { p_player: playerId, p_team: teamId, p_on: included, ...(until ? { p_until: until } : {}) }));
