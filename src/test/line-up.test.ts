@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pickedFor, readPeriod, readTeams, rowsFor, type SavedPeriod } from '@/lib/line-up';
+import { replacedBy, underName } from '@/lib/pitch';
 import { type PickedPeriod, withFormation, withoutPeriod, withPeriod } from '@/lib/selection';
 import { formations as every } from '@/utils/formationUtils';
 
@@ -20,6 +21,23 @@ describe('the drawn pitch', () => {
     const moves = (file: string) => read(file).slice(read(file).indexOf('/** Where a player stands in a period'));
     expect(moves('src/lib/selection.ts')).toBe(moves('expo/lib/selection.ts'));
     expect(moves('src/lib/selection.ts').length).toBeGreaterThan(1000);
+  });
+});
+
+describe('who a player came on for', () => {
+  const at = (text: string) => text.split(' ').map((one) => { const [playerId, x, y] = one.split(','); return { playerId: playerId!, x: Number(x), y: Number(y) }; });
+  const said = (before: string, now: string) => Object.fromEntries(replacedBy(at(before), at(now)));
+
+  it('is whoever stood in their place', () => expect(said('a,20,50 b,50,50 c,80,50', 'a,20,50 x,50,50 c,80,50')).toEqual({ x: 'b' }));
+  it('is whoever went off when others moved up', () => expect(said('a,20,50 b,50,50 c,80,50', 'x,20,50 a,50,50 c,80,50')).toEqual({ x: 'b' }));
+  it('is nobody when two only swapped', () => expect(said('a,20,50 b,50,50', 'b,20,50 a,50,50')).toEqual({}));
+  it('is whoever stood nearest after a change of shape', () => expect(said('a,20,50 b,80,50', 'x,30,40 y,70,60')).toEqual({ x: 'a', y: 'b' }));
+  it('is nobody for a player filling an empty place', () => expect(said('a,20,50', 'a,20,50 x,50,50')).toEqual({}));
+
+  it('leaves out the position when there is no room for both', () => {
+    expect(underName('DL', null, 100)).toBe('DL');
+    expect(underName('DL', 'Jack', 100)).toBe('DL · for Jack');
+    expect(underName('DL', 'Alexander M', 70)).toBe('for Alexander M');
   });
 });
 

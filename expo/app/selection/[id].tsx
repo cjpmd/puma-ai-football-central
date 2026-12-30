@@ -13,6 +13,7 @@ import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { ApiError, getSelection, saveSelection } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { replacedBy } from "@/lib/pitch";
 import { type Drop, dropPlayer, minutesOf, type PickedPeriod, type PickedTeam, placeOf, type Selection, toggleBench, withFormation, withoutPeriod, withPeriod } from "@/lib/selection";
 import { hairline, space } from "@/lib/theme";
 import { serverReason } from "@/lib/problem";
@@ -146,6 +147,14 @@ export default function SelectionScreen() {
     }
   };
 
+  /** Where everyone stands in a period, to tell who has come on since the one before. */
+  const standing = (one: PickedPeriod | undefined) => {
+    const positions = selection.formations.find((option) => option.id === one?.formation)?.positions ?? [];
+    return (one?.starters ?? []).flatMap(({ slot, playerId }) => (positions[slot] ? [{ playerId, x: positions[slot].x, y: positions[slot].y }] : []));
+  };
+  const earlier = team.periods[team.periods.indexOf(period) - 1];
+  const replaced = earlier ? replacedBy(standing(earlier), standing(period)) : new Map<string, string>();
+
   /** Whatever comes next takes its place, so the same spot stays chosen; Undo puts it back. */
   const removePeriod = () => {
     const at = team.periods.indexOf(period);
@@ -245,7 +254,7 @@ export default function SelectionScreen() {
               x: position.x,
               y: position.y,
               position: position.short,
-              player: player ? { name: player.name, number: player.squadNumber, captain: team.captainId === player.id } : null,
+              player: player ? { name: player.name, number: player.squadNumber, captain: team.captainId === player.id, replaced: replaced.has(player.id) ? nameOf(replaced.get(player.id)!) : null } : null,
             };
           })}
         />

@@ -5,6 +5,7 @@ import type { Database, Json } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
 import { loadCaller, playerNames, requireTeamStaff } from "./phone-data.server";
+import { lineupKits } from "./phone-rules";
 import { squadFor } from "./squad";
 
 type Db = SupabaseClient<Database>;
@@ -15,6 +16,8 @@ interface Placed {
   position?: string;
   abbreviation?: string;
   isSubstitute?: boolean;
+  x?: number;
+  y?: number;
 }
 
 const num = (value: unknown) => {
@@ -27,7 +30,7 @@ export async function loadMatchEvent(supabase: Db, userId: string, eventId: stri
   const found = await supabase
     .from("events")
     .select(
-      "id, team_id, title, opponent, event_type, date, scores, coach_notes, event_staff_notes(notes), match_timer_started_at, match_timer_paused_elapsed_seconds, match_timer_is_running",
+      "id, team_id, title, opponent, event_type, date, scores, coach_notes, event_staff_notes(notes), match_timer_started_at, match_timer_paused_elapsed_seconds, match_timer_is_running, game_format, kit_selection",
     )
     .eq("id", eventId)
     .maybeSingle();
@@ -39,20 +42,22 @@ export async function loadMatchEvent(supabase: Db, userId: string, eventId: stri
 
 export async function loadMatch(supabase: Db, userId: string, eventId: string) {
   const event = await loadMatchEvent(supabase, userId, eventId);
-  const [selections, squad, recorded, shown] = await Promise.all([
+  const [selections, squad, recorded, shown, team] = await Promise.all([
     supabase
       .from("event_selections")
-      .select("team_id, team_number, period_number, formation, player_positions, substitute_players, duration_minutes, performance_category_id")
+      .select("team_id, team_number, period_number, formation, player_positions, substitute_players, captain_id, duration_minutes, performance_category_id")
       .eq("event_id", eventId)
       .order("team_number")
       .order("period_number"),
-    squadFor(supabase, event.team_id, eventId).then((squad) => supabase.from("players").select("id, name, squad_number, team_id").in("id", squad.all)),
+    squadFor(supabase, event.team_id, eventId).then((squad) => supabase.from("players").select("id, name, squad_number, team_id, type").in("id", squad.all)),
     supabase.from("match_events").select("id, player_id, event_type, minute, period_number, notes, created_at").eq("event_id", eventId).order("created_at"),
     playerNames(supabase, [event.team_id], "picking"),
+    supabase.from("teams").select("name, game_format, kit_designs").eq("id", event.team_id).maybeSingle(),
   ]);
   if (selections.error) throw selections.error;
   if (squad.error) throw squad.error;
   if (recorded.error) throw recorded.error;
+  if (team.error) throw team.error;
 
   const categoryIds = [...new Set(selections.data.map((row) => row.performance_category_id).filter((id): id is string => !!id))];
   const categories = categoryIds.length > 0 ? await supabase.from("performance_categories").select("id, name").in("id", categoryIds) : { data: [], error: null };
@@ -79,14 +84,14 @@ export async function loadMatch(supabase: Db, userId: string, eventId: string) {
         const starters = placed.flatMap((spot) => {
           const player = byId.get(spot.playerId ?? spot.player_id ?? "");
           return player && !spot.isSubstitute
-            ? [{ id: player.id, name: player.name, squadNumber: player.squad_number, position: spot.abbreviation ?? spot.position ?? "" }]
+            ? [{ id: player.id, name: player.name, squadNumber: player.squad_number, position: spot.abbreviation ?? spot.position ?? "", x: typeof spot.x === "number" ? spot.x : 50, y: typeof spot.y === "number" ? spot.y : 50, goalkeeper: player.type === "goalkeeper" }]
             : [];
         });
         const substitutes = (Array.isArray(row.substitute_players) ? (row.substitute_players as unknown[]) : []).flatMap((id) => {
           const player = typeof id === "string" ? byId.get(id) : undefined;
-          return player ? [{ id: player.id, name: player.name, squadNumber: player.squad_number, position: "" }] : [];
+          return player ? [{ id: player.id, name: player.name, squadNumber: player.squad_number, position: "", x: 50, y: 50, goalkeeper: player.type === "goalkeeper" }] : [];
         });
-        return { number: row.period_number, formation: row.formation, minutes: row.duration_minutes, starters, substitutes };
+        return { number: row.period_number, formation: row.formation, minutes: row.duration_minutes, captainId: row.captain_id, starters, substitutes };
       }),
     };
   });
@@ -102,6 +107,11 @@ export async function loadMatch(supabase: Db, userId: string, eventId: string) {
     },
     // The server's clock at the moment it answered, so a phone whose own clock is off still shows the right minute.
     serverTime: new Date().toISOString(),
+    look: {
+      teamName: team.data?.name ?? "",
+      gameFormat: event.game_format ?? team.data?.game_format ?? null,
+      ...lineupKits(team.data?.kit_designs, event.kit_selection),
+    },
     teams,
     // With no team picked yet, the report can still name anyone in the squad.
     squad: [...byId.values()].map((player) => ({ id: player.id, name: player.name, squadNumber: player.squad_number })).sort((a, b) => a.squadNumber - b.squadNumber),

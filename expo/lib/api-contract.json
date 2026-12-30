@@ -10118,6 +10118,17 @@
                             },
                             "captain": {
                               "type": "boolean"
+                            },
+                            "replaced": {
+                              "default": null,
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -10127,7 +10138,8 @@
                             "position",
                             "x",
                             "y",
-                            "captain"
+                            "captain",
+                            "replaced"
                           ],
                           "additionalProperties": false
                         }
@@ -10709,6 +10721,173 @@
           "serverTime": {
             "type": "string"
           },
+          "look": {
+            "type": "object",
+            "properties": {
+              "teamName": {
+                "type": "string"
+              },
+              "gameFormat": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              },
+              "keeperKit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "teamName",
+              "gameFormat",
+              "kit",
+              "keeperKit"
+            ],
+            "additionalProperties": false
+          },
           "teams": {
             "type": "array",
             "items": {
@@ -10780,6 +10959,17 @@
                           }
                         ]
                       },
+                      "captainId": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "starters": {
                         "type": "array",
                         "items": {
@@ -10798,13 +10988,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -10827,13 +11032,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -10843,6 +11063,7 @@
                       "number",
                       "formation",
                       "minutes",
+                      "captainId",
                       "starters",
                       "substitutes"
                     ],
@@ -10985,6 +11206,7 @@
           "date",
           "timer",
           "serverTime",
+          "look",
           "teams",
           "squad",
           "events",
@@ -18195,6 +18417,173 @@
           "serverTime": {
             "type": "string"
           },
+          "look": {
+            "type": "object",
+            "properties": {
+              "teamName": {
+                "type": "string"
+              },
+              "gameFormat": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              },
+              "keeperKit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "teamName",
+              "gameFormat",
+              "kit",
+              "keeperKit"
+            ],
+            "additionalProperties": false
+          },
           "teams": {
             "type": "array",
             "items": {
@@ -18266,6 +18655,17 @@
                           }
                         ]
                       },
+                      "captainId": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "starters": {
                         "type": "array",
                         "items": {
@@ -18284,13 +18684,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -18313,13 +18728,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -18329,6 +18759,7 @@
                       "number",
                       "formation",
                       "minutes",
+                      "captainId",
                       "starters",
                       "substitutes"
                     ],
@@ -18471,6 +18902,7 @@
           "date",
           "timer",
           "serverTime",
+          "look",
           "teams",
           "squad",
           "events",
@@ -18598,6 +19030,173 @@
           "serverTime": {
             "type": "string"
           },
+          "look": {
+            "type": "object",
+            "properties": {
+              "teamName": {
+                "type": "string"
+              },
+              "gameFormat": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              },
+              "keeperKit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "teamName",
+              "gameFormat",
+              "kit",
+              "keeperKit"
+            ],
+            "additionalProperties": false
+          },
           "teams": {
             "type": "array",
             "items": {
@@ -18669,6 +19268,17 @@
                           }
                         ]
                       },
+                      "captainId": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "starters": {
                         "type": "array",
                         "items": {
@@ -18687,13 +19297,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -18716,13 +19341,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -18732,6 +19372,7 @@
                       "number",
                       "formation",
                       "minutes",
+                      "captainId",
                       "starters",
                       "substitutes"
                     ],
@@ -18874,6 +19515,7 @@
           "date",
           "timer",
           "serverTime",
+          "look",
           "teams",
           "squad",
           "events",
@@ -19564,6 +20206,173 @@
           "serverTime": {
             "type": "string"
           },
+          "look": {
+            "type": "object",
+            "properties": {
+              "teamName": {
+                "type": "string"
+              },
+              "gameFormat": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              },
+              "keeperKit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "teamName",
+              "gameFormat",
+              "kit",
+              "keeperKit"
+            ],
+            "additionalProperties": false
+          },
           "teams": {
             "type": "array",
             "items": {
@@ -19635,6 +20444,17 @@
                           }
                         ]
                       },
+                      "captainId": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "starters": {
                         "type": "array",
                         "items": {
@@ -19653,13 +20473,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -19682,13 +20517,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -19698,6 +20548,7 @@
                       "number",
                       "formation",
                       "minutes",
+                      "captainId",
                       "starters",
                       "substitutes"
                     ],
@@ -19840,6 +20691,7 @@
           "date",
           "timer",
           "serverTime",
+          "look",
           "teams",
           "squad",
           "events",
@@ -21873,6 +22725,173 @@
           "serverTime": {
             "type": "string"
           },
+          "look": {
+            "type": "object",
+            "properties": {
+              "teamName": {
+                "type": "string"
+              },
+              "gameFormat": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              },
+              "keeperKit": {
+                "type": "object",
+                "properties": {
+                  "shirtColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "sleeveColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "stripeColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "shortsColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "socksColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "stripes",
+                      "hoops",
+                      "halves",
+                      "sash",
+                      "pinstripes",
+                      "band",
+                      "chevron",
+                      "shoulders",
+                      "fade"
+                    ]
+                  },
+                  "numberColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "collarStyle": {
+                    "type": "string",
+                    "enum": [
+                      "crew",
+                      "v"
+                    ]
+                  },
+                  "longSleeves": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "shirtColor",
+                  "sleeveColor",
+                  "stripeColor",
+                  "shortsColor",
+                  "socksColor",
+                  "collarColor",
+                  "pattern",
+                  "numberColor",
+                  "collarStyle",
+                  "longSleeves"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "teamName",
+              "gameFormat",
+              "kit",
+              "keeperKit"
+            ],
+            "additionalProperties": false
+          },
           "teams": {
             "type": "array",
             "items": {
@@ -21944,6 +22963,17 @@
                           }
                         ]
                       },
+                      "captainId": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "starters": {
                         "type": "array",
                         "items": {
@@ -21962,13 +22992,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -21991,13 +23036,28 @@
                             },
                             "position": {
                               "type": "string"
+                            },
+                            "x": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "y": {
+                              "default": 50,
+                              "type": "number"
+                            },
+                            "goalkeeper": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "id",
                             "name",
                             "squadNumber",
-                            "position"
+                            "position",
+                            "x",
+                            "y",
+                            "goalkeeper"
                           ],
                           "additionalProperties": false
                         }
@@ -22007,6 +23067,7 @@
                       "number",
                       "formation",
                       "minutes",
+                      "captainId",
                       "starters",
                       "substitutes"
                     ],
@@ -22149,6 +23210,7 @@
           "date",
           "timer",
           "serverTime",
+          "look",
           "teams",
           "squad",
           "events",
@@ -22536,8 +23598,8 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/family.ts": "sha256:538baddca45a0b418110661f5e50da4eed14ade0957d42254cca3f0efb3bae81",
-    "src/lib/api-schemas/match.ts": "sha256:d7a71aaaa9058f66e553ada362c978a6cfe4801088742790eff96b5a9d731124",
-    "src/lib/api-schemas/phone.ts": "sha256:303491d023e83a8a89417decaaa0d1f610b9c7ff22bf6e719a7acc060942d146",
+    "src/lib/api-schemas/match.ts": "sha256:1f9da857057ba2faaf2e3691c4431abe04d60222b2b30184af0156489cf23963",
+    "src/lib/api-schemas/phone.ts": "sha256:14afc2c8f1cf619df8ba3b809e186695ea8708bd5a55ff5a3bd0032723679dd8",
     "src/lib/api-schemas/session-care.ts": "sha256:3bebb05145b5a5629ef71eceec52867c1f000deefd5570492bd32af0e4834321",
     "src/lib/drill-board-schema.ts": "sha256:e975b177c880006760a5276c706072da1c52547ecfebd5ed166c29246b6cbba5",
     "src/lib/drill-board.ts": "sha256:ddd8f154cb4e646fd3843e0994add3c461b37163a7f4066de04197b4e40ffa14",
@@ -22554,8 +23616,9 @@
     "src/lib/nations.ts": "sha256:20b14d28e3cf58eebd6a5015dfb8145e465178c44748a37574df3609d281efc6",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
     "src/lib/phone-data.server.ts": "sha256:173478641d69d042ec00ed2a170a4101f5b334a1627b32540caffa80c78e01d1",
-    "src/lib/phone-match.server.ts": "sha256:d8eb7d76fe43ce6c18d4f7f26e518e3e79a16ee0f5426860fd90af7151e3c9cd",
+    "src/lib/phone-match.server.ts": "sha256:c910c0e7fa5dfc23256ef47a330c59186760c675595008836cf74cac086fa95d",
     "src/lib/phone-rules.ts": "sha256:8f58712ab3cf5d53af38e3a06ca1f2eb895c196c118e8512d4ef5757d9daaf54",
+    "src/lib/pitch.ts": "sha256:5a8b3e8769b434cc990d32030143d784874ab3a80a33bc84c10e0dbbf3398ea0",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
     "src/lib/privacy-policy.ts": "sha256:1da76ab398b3397959fbe04532f87f056d494de309b58c784c95f89a3f6768f3",
@@ -22590,7 +23653,7 @@
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/family.ts": "sha256:1b356096b0f5d9439e981336f77a9be473c0ae619190e308988212985aa2f9fb",
     "src/routes/api/public/fixtures-past.ts": "sha256:742798f74e995e03a1791cd512e180b68ed0a3bcb9d5ae1ec2bdfaee07983da2",
-    "src/routes/api/public/fixtures.$id.ts": "sha256:ede30fab1027d555ec384855a95377364a74c7ef22c4857eb780fccecd6f35dc",
+    "src/routes/api/public/fixtures.$id.ts": "sha256:0577a33824e5e3213fb3160b3f651bfbd86d1dfb04ac6ebe86763bc88801ae83",
     "src/routes/api/public/fixtures.ts": "sha256:baa466848deb0fa157a98e39300c67557d63288df06f4c0631cfcf5c0e015e02",
     "src/routes/api/public/invite.ts": "sha256:078eff43d904b0b8d3c9bcbbf96775f0b5b0332943d08ad6e3bd3094f3a6ed46",
     "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",

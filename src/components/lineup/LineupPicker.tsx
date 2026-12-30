@@ -22,7 +22,7 @@ import { eventName } from '@/lib/academy/squads';
 import { emptyPeriod, pickedFor, type TeamPick } from '@/lib/line-up';
 import { logger } from '@/lib/logger';
 import { positionShort } from '@/lib/phone-rules';
-import { PITCH_HEIGHT, PITCH_WIDTH } from '@/lib/pitch';
+import { PITCH_HEIGHT, PITCH_WIDTH, replacedBy } from '@/lib/pitch';
 import { plainError } from '@/lib/plain-error';
 import { pickedName } from '@/lib/playerNames';
 import { type Drop, dropPlayer, minutesOf, type PickedPeriod, placeOf, toggleBench, withFormation, withoutPeriod, withPeriod } from '@/lib/selection';
@@ -186,6 +186,13 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
     };
 
     const holders = formation.positions.map((_, index) => period.starters.find((entry) => entry.slot === index)?.playerId ?? null);
+    /** Where everyone stands in a period, to tell who has come on since the one before. */
+    const standing = (one: PickedPeriod | undefined) => {
+      const positions = lineUp.formations.find((option) => option.id === one?.formation)?.positions ?? [];
+      return (one?.starters ?? []).flatMap(({ slot, playerId }) => (positions[slot] ? [{ playerId, x: positions[slot].x, y: positions[slot].y }] : []));
+    };
+    const earlier = team.periods[team.periods.indexOf(period) - 1];
+    const replaced = earlier ? replacedBy(standing(earlier), standing(period)) : new Map<string, string>();
     const players: PitchPlayer[] = formation.positions.map((position, index) => {
       const holder = holders[index];
       return {
@@ -194,7 +201,7 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
         y: position.y,
         position: positionShort(position.position),
         keeper: /goalkeeper/i.test(position.position),
-        player: holder ? { name: nameOf(holder), number: byId.get(holder)?.squadNumber ?? null, captain: team.captainId === holder } : null,
+        player: holder ? { name: nameOf(holder), number: byId.get(holder)?.squadNumber ?? null, captain: team.captainId === holder, replaced: replaced.has(holder) ? nameOf(replaced.get(holder)!) : null } : null,
       };
     });
     const bench: BenchPlayer[] = period.substitutes.map((id) => ({ id, shown: nameOf(id), number: byId.get(id)?.squadNumber ?? null, goalkeeper: byId.get(id)?.goalkeeper ?? false }));

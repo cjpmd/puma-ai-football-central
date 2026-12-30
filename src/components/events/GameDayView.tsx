@@ -18,6 +18,7 @@ import { GameDayFormationCard } from './GameDayFormationCard';
 import { GameDayTimeline } from './GameDayTimeline';
 import { GameDaySubstituteBench } from './GameDaySubstituteBench';
 import { useSharedMatchTimer } from '@/hooks/useSharedMatchTimer';
+import { replacedBy, type Standing } from '@/lib/pitch';
 import { useSize } from '@/hooks/useSize';
 import { useGameDayRealtime } from '@/hooks/useGameDayRealtime';
 import { matchEventService } from '@/services/matchEventService';
@@ -401,22 +402,16 @@ export const GameDayView: React.FC = () => {
         const previousSelection = currentPeriodIndex > 0 ? eventSelections[currentPeriodIndex - 1] : null;
         const previousPositions = previousSelection?.player_positions || [];
         
-        const previousPositionMap = new Map();
-        if (Array.isArray(previousPositions)) {
-          previousPositions.forEach((pos: any) => {
-            const posKey = `${pos.positionGroup}-${Math.round(pos.x)}-${Math.round(pos.y)}`;
-            previousPositionMap.set(posKey, pos.playerId);
-          });
-        }
-        
+        const cameOnFor = Array.isArray(playerPositions) && Array.isArray(previousPositions) && previousPositions.length > 0
+          ? replacedBy(previousPositions as unknown as Standing[], playerPositions as unknown as Standing[])
+          : new Map<string, string>();
+
         if (Array.isArray(playerPositions)) {
           return playerPositions.map((pos: any) => {
             const playerInfo = playerMap.get(pos.playerId);
             
-            const posKey = `${pos.positionGroup}-${Math.round(pos.x)}-${Math.round(pos.y)}`;
-            const previousPlayerId = previousPositionMap.get(posKey);
-            const wasReplaced = previousPlayerId && previousPlayerId !== pos.playerId;
-            
+            const replacedPlayerId = cameOnFor.get(pos.playerId);
+
             return {
               playerId: pos.playerId,
               playerName: playerInfo?.name || pos.playerName || 'Unknown',
@@ -426,8 +421,8 @@ export const GameDayView: React.FC = () => {
               x: pos.x || 50,
               y: pos.y || 50,
               isCaptain: pos.playerId === currentSelection.captain_id,
-              replacedPlayerId: wasReplaced ? previousPlayerId : undefined,
-              replacedPlayerName: wasReplaced ? playerMap.get(previousPlayerId)?.name : undefined,
+              replacedPlayerId,
+              replacedPlayerName: replacedPlayerId ? playerMap.get(replacedPlayerId)?.name : undefined,
               minutesPlayed: pos.minutesPlayed
             };
           });
@@ -451,6 +446,8 @@ export const GameDayView: React.FC = () => {
         playerId: sub.playerOnId,
         playerName: playerOnInfo?.name || 'Unknown',
         squadNumber: playerOnInfo?.squadNumber || 0,
+        replacedPlayerId: sub.playerOffId,
+        replacedPlayerName: playerMap.get(sub.playerOffId)?.name,
       };
     }
   });
