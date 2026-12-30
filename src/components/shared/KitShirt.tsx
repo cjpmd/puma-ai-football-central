@@ -29,6 +29,8 @@ export interface KitShirtProps {
   squadNumber?: number | string;
   /** Render size in px (square). Drives the SVG width/height. */
   size?: number;
+  /** Sized by the shirt's own width instead, with no empty space beside it; the height follows. */
+  width?: number;
   /** Optional: pass a full KitDesign and we'll normalise it. Overrides individual props. */
   design?: Partial<KitDesign> | null;
   className?: string;
@@ -54,6 +56,7 @@ export const KitShirt: React.FC<KitShirtProps> = ({
   pattern = 'solid',
   squadNumber,
   size = 56,
+  width,
   design,
   className = '',
   hideNumber = false,
@@ -107,8 +110,8 @@ export const KitShirt: React.FC<KitShirtProps> = ({
 
   return (
     <svg
-      width={size}
-      height={size}
+      width={width ?? size}
+      height={width ? (width * SHIRT_HEIGHT) / SHIRT_WIDTH : size}
       viewBox={`0 0 ${SHIRT_WIDTH} ${SHIRT_HEIGHT}`}
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"

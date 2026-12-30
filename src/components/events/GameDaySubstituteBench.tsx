@@ -1,7 +1,7 @@
-import { pickedName } from '@/lib/playerNames';
-import React from 'react';
 import { useLongPress } from '@/hooks/useLongPress';
-import { FPLPlayerToken } from './FPLPlayerToken';
+import { KitShirt } from '@/components/shared/KitShirt';
+import { lookFor } from '@/lib/line-up-look';
+import { pickedName } from '@/lib/playerNames';
 import { KitDesign } from '@/types/team';
 
 interface SubstitutePlayer {
@@ -18,75 +18,26 @@ interface GameDaySubstituteBenchProps {
   substitutes: SubstitutePlayer[];
   onPlayerLongPress: (playerId: string) => void;
   kitDesign?: KitDesign | undefined;
-  goalkeeperKitDesign?: KitDesign | undefined;
 }
 
-const getPositionGroup = (position: string): 'goalkeeper' | 'defender' | 'midfielder' | 'forward' => {
-  const pos = position?.toLowerCase() || '';
-  if (pos.includes('keeper') || pos === 'gk') return 'goalkeeper';
-  if (pos.includes('back') || pos.includes('defender') || pos === 'cb' || pos === 'lb' || pos === 'rb') return 'defender';
-  if (pos.includes('mid') || pos === 'cm' || pos === 'dm' || pos === 'am') return 'midfielder';
-  return 'forward';
-};
-
-// Enhanced substitute card using FPL token
-const SubstituteCard: React.FC<{
-  player: SubstitutePlayer;
-  onLongPress: () => void;
-  kitDesign?: KitDesign | undefined;
-  goalkeeperKitDesign?: KitDesign | undefined;
-}> = ({ player, onLongPress, kitDesign, goalkeeperKitDesign }) => {
-  const longPressHandlers = useLongPress(onLongPress);
-  const positionGroup = getPositionGroup(player.position);
-  
+function Substitute({ player, design, onLongPress }: { player: SubstitutePlayer; design: Partial<KitDesign>; onLongPress: () => void }) {
   return (
-    <div
-      className="relative opacity-60 cursor-pointer"
-      {...longPressHandlers}
-    >
-      {player.replacedPlayerName && (
-        <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-destructive text-primary-foreground text-[6px] px-1 py-0.5 rounded whitespace-nowrap z-10">
-          {player.replacedPlayerName.split(' ')[0]}
-        </div>
-      )}
-      
-      <FPLPlayerToken
-        name={pickedName(player)}
-        squadNumber={player.squad_number}
-        positionGroup={positionGroup}
-        size="bench"
-        {...(kitDesign !== undefined ? { kitDesign } : {})}
-        {...(goalkeeperKitDesign !== undefined ? { goalkeeperKitDesign } : {})}
-      />
-    </div>
+    <li className="flex cursor-pointer flex-col items-center" {...useLongPress(onLongPress)}>
+      <KitShirt design={design} width={46} side="back" squadNumber={player.squad_number} />
+      <span className="max-w-full truncate text-xs font-semibold leading-5">{pickedName(player)}</span>
+    </li>
   );
-};
+}
 
-export const GameDaySubstituteBench: React.FC<GameDaySubstituteBenchProps> = ({
-  substitutes,
-  onPlayerLongPress,
-  kitDesign,
-  goalkeeperKitDesign,
-}) => {
-  if (substitutes.length === 0) {
-    return (
-      <div className="substitute-bench">
-        <span className="substitute-bench-empty">No subs</span>
-      </div>
-    );
-  }
-
+/** The bench on match day, each in the shirt they will wear. */
+export function GameDaySubstituteBench({ substitutes, onPlayerLongPress, kitDesign }: GameDaySubstituteBenchProps) {
+  const { kit } = lookFor({ name: '', kit_designs: { home: kitDesign } }, '', 'home');
   return (
-    <div className="substitute-bench">
-      {substitutes.map((player) => (
-        <SubstituteCard
-          key={player.id}
-          player={player}
-          onLongPress={() => onPlayerLongPress(player.id)}
-          kitDesign={kitDesign}
-          goalkeeperKitDesign={goalkeeperKitDesign}
-        />
-      ))}
-    </div>
+    <section aria-label="Bench" className="mb-4 mt-6 w-full max-w-[480px] rounded-xl bg-card px-4 pb-3 pt-2 lg:w-80">
+      <h3 className="flex min-h-9 items-center font-display text-[17px] font-semibold tracking-wide">BENCH · {substitutes.length}</h3>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-y-2">
+        {substitutes.map((player) => <Substitute key={player.id} player={player} design={kit} onLongPress={() => onPlayerLongPress(player.id)} />)}
+      </ul>
+    </section>
   );
-};
+}

@@ -178,12 +178,12 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
   }, [loading, isRecovering, recoveredSquadPlayers, contextId]);
 
   // Someone replied: update the answers shown, and leave who is picked alone
-  const shownIds = useRef<string[]>([]);
-  shownIds.current = [...availablePlayers, ...squadPlayers].map(p => p.id);
+  const everyone = useRef<AvailablePlayer[]>([]);
+  everyone.current = [...availablePlayers, ...squadPlayers];
   useEffect(() => {
     if (!eventId || repliesVersion === 0) return;
     let latestAsk = true;
-    loadAnswers(eventId, shownIds.current)
+    loadAnswers(eventId, everyone.current.map(p => p.id))
       .then(latest => {
         if (!latestAsk) return;
         answers.current = latest;
@@ -251,18 +251,11 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
       }
 
       // Update local state immediately
-      setAvailablePlayers(prev => {
-        const playerToMove = prev.find(p => p.id === playerId);
-        if (playerToMove) {
-          setSquadPlayers(squadPrev => [...squadPrev, { 
-            ...playerToMove, 
-            isAssignedToSquad: true, 
-            squadRole: squadRole 
-          }]);
-          return prev.filter(p => p.id !== playerId);
-        }
-        return prev;
-      });
+      const moving = everyone.current.find(p => p.id === playerId);
+      if (moving) {
+        setAvailablePlayers(prev => prev.filter(p => p.id !== playerId));
+        setSquadPlayers(prev => [...prev.filter(p => p.id !== playerId), { ...moving, isAssignedToSquad: true, squadRole }]);
+      }
 
       logger.log(`[${contextId}] Successfully assigned player ${playerId}`);
     } catch (error) {
@@ -295,18 +288,11 @@ export const useAvailabilityBasedSquad = (teamId: string, eventId?: string, curr
       }
 
       // Update local state immediately
-      setSquadPlayers(prev => {
-        const playerToMove = prev.find(p => p.id === playerId);
-        if (playerToMove) {
-          setAvailablePlayers(availPrev => [...availPrev, { 
-            ...playerToMove, 
-            isAssignedToSquad: false, 
-            squadRole: 'player' 
-          }]);
-          return prev.filter(p => p.id !== playerId);
-        }
-        return prev;
-      });
+      const moving = everyone.current.find(p => p.id === playerId);
+      if (moving) {
+        setSquadPlayers(prev => prev.filter(p => p.id !== playerId));
+        setAvailablePlayers(prev => [...prev.filter(p => p.id !== playerId), { ...moving, isAssignedToSquad: false, squadRole: 'player' }]);
+      }
 
       logger.log(`[${contextId}] Successfully removed player ${playerId}`);
     } catch (error) {

@@ -1,0 +1,69 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { pickedFor, readPeriod, readTeams, rowsFor, type SavedPeriod } from '@/lib/line-up';
+import { withFormation } from '@/lib/selection';
+import { formations as every } from '@/utils/formationUtils';
+
+const read = (file: string) => readFileSync(path.resolve(__dirname, '../..', file), 'utf8');
+const formations = every['7-a-side']!;
+const row = (more: Partial<SavedPeriod> = {}): SavedPeriod => ({
+  team_number: 1, period_number: 1, formation: '1-2-3-1', duration_minutes: 25, captain_id: null, performance_category_id: null,
+  player_positions: [], substitute_players: [], staff_selection: [], ...more,
+});
+const teams = (rows: SavedPeriod[], eventTeams: unknown = null, squads: { player_id: string; team_number: number | null }[] = []) =>
+  readTeams({ rows, squads, eventTeams, formations, startWith: '1-2-3-1', minutes: 50 });
+
+describe('the drawn pitch', () => {
+  it('is laid out, and played on, as on the phone', () => {
+    expect(read('src/lib/pitch.ts')).toBe(read('expo/lib/pitch.ts'));
+    const moves = (file: string) => read(file).slice(read(file).indexOf('/** Where a player stands in a period'));
+    expect(moves('src/lib/selection.ts')).toBe(moves('expo/lib/selection.ts'));
+    expect(moves('src/lib/selection.ts').length).toBeGreaterThan(1000);
+  });
+});
+
+describe('a saved line-up', () => {
+  it('puts players in the positions they were saved in', () => {
+    const period = readPeriod(row({ player_positions: [{ playerId: 'a', position: 'Goalkeeper' }, { player_id: 'b', position: 'Striker Centre' }], substitute_players: ['c', 'a'] }), formations);
+    expect(period.starters).toEqual([{ slot: 0, playerId: 'a' }, { slot: 6, playerId: 'b' }]);
+    expect(period.substitutes).toEqual(['c']);
+  });
+
+  it('never loses a player whose position or formation is gone', () => {
+    const spots = Array.from({ length: 9 }, (_, i) => ({ playerId: `p${i}`, position: `Old name ${i}`, x: 10 * i, y: 50 }));
+    const period = readPeriod(row({ formation: 'from another format', player_positions: spots }), formations);
+    expect(new Set(period.starters.map((one) => one.slot)).size).toBe(7);
+    expect([...period.starters.map((one) => one.playerId), ...period.substitutes].sort()).toEqual(spots.map((spot) => spot.playerId));
+  });
+
+  it('comes back the same after saving', () => {
+    const [team] = teams([row({ captain_id: 'a', player_positions: [{ playerId: 'a', position: 'Goalkeeper' }], substitute_players: ['c'], staff_selection: [{ staffId: 's' }] })]);
+    const again = teams(rowsFor(team!, 'e', 't', formations) as SavedPeriod[]);
+    expect(again).toEqual([team]);
+  });
+
+  it('keeps a team out once it has been taken out, and shows one that was planned', () => {
+    expect(teams([row({ team_number: 2 })], ['2']).map((team) => team.number)).toEqual([2]);
+    expect(teams([row()], ['cat-a', 'cat-b']).map((team) => team.number)).toEqual([1, 2]);
+    expect(teams([], null).map((team) => team.number)).toEqual([1]);
+  });
+
+  it('benches a squad put together before any team was saved, and leaves a picked team as it was picked', () => {
+    const squad = [{ player_id: 'x', team_number: 1 }];
+    expect(pickedFor(teams([], null, squad)[0]!)).toEqual(['x']);
+    expect(pickedFor(teams([row({ substitute_players: ['c'] })], null, squad)[0]!)).toEqual(['c']);
+  });
+
+  it('does not save a captain who is out of the team', () => {
+    const [team] = teams([row({ captain_id: 'gone', substitute_players: ['c'] })]);
+    expect(rowsFor(team!, 'e', 't', formations)[0]!.captain_id).toBeNull();
+  });
+
+  it('gives every position of every formation a place on the pitch', () => {
+    for (const list of Object.values(every)) for (const formation of list) {
+      expect(new Set(formation.positions.map((one) => one.position)).size, formation.id).toBe(formation.positions.length);
+      expect(withFormation(readPeriod(row(), formations), formation.id, formation.positions.length).formation).toBe(formation.id);
+    }
+  });
+});
