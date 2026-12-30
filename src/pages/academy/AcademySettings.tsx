@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AcademyShell, areaPath, type AcademyContext } from '@/components/academy/AcademyShell';
 import { Choice, Field, Loaded, PageTitle, Panel, useSave } from '@/components/academy/parts';
+import { LogoUpload } from '@/components/shared/LogoUpload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -12,6 +13,7 @@ import { addPerson, changeAcademy, loadRulebooks, loadSettings, removePerson } f
 
 function SettingsBody({ academy }: AcademyContext) {
   const { save, saving } = useSave();
+  const client = useQueryClient();
   const [name, setName] = useState(academy.name);
   const [signedBy, setSignedBy] = useState(academy.dpia_signed_by ?? '');
   const [signedOn, setSignedOn] = useState(academy.dpia_signed_on ?? '');
@@ -46,6 +48,10 @@ function SettingsBody({ academy }: AcademyContext) {
           {levelsOf(academy.book).length > 0 ? <Field id="s-level" label={academy.book.level_label!} hint="Sets which standards are shown">
             <Choice id="s-level" value={academy.level ?? ''} onChange={(value) => void save(() => changeAcademy(academy.id, { level: value || null }), 'Level changed')} placeholder="Choose" options={levelsOf(academy.book)} />
           </Field> : null}
+        </div>
+        <div className="mt-5 border-t border-border pt-5">
+          <LogoUpload entityType="academy" entityId={academy.id} entityName={academy.name} currentLogoUrl={academy.logo_url} onLogoChange={() => void client.invalidateQueries({ queryKey: ['academy', academy.id] })} />
+          {!academy.logo_url ? <p className="mt-3 text-sm text-muted-foreground">{academy.club?.logo_url ? "The club's logo is shown until the academy has its own." : 'Shown at the top of every academy page and in the phone app.'}</p> : null}
         </div>
       </Panel>
       <Panel title="Data protection">

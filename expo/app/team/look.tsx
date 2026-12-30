@@ -1,6 +1,4 @@
 import { Image } from "expo-image";
-import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import * as ImagePicker from "expo-image-picker";
 import { SymbolView } from "expo-symbols";
 import { Pressable, Text, View } from "react-native";
 
@@ -8,6 +6,7 @@ import { RemoveButton, SetupFrame, SetupLabel, SetupProblem, useTeamSetup } from
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { symbolProps } from "@/lib/symbols";
+import { pickPicture } from "@/lib/picture";
 import { useThemeColors } from "@/lib/theme";
 
 const DISPLAYS = [
@@ -16,18 +15,6 @@ const DISPLAYS = [
   { value: "none", label: "Nothing" },
   { value: "custom_image", label: "A picture of your own" },
 ] as const;
-
-/** A picture from the photo library, no larger than 1024 pixels, as a JPEG the server can store. */
-async function pickPicture(aspect: [number, number]): Promise<string | null> {
-  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect, quality: 1 });
-  const asset = result.canceled ? undefined : result.assets[0];
-  if (!asset) return null;
-  const wide = asset.width >= asset.height;
-  const resize = Math.max(asset.width, asset.height) > 1024 ? [{ resize: wide ? { width: 1024 } : { height: 1024 } }] : [];
-  const small = await manipulateAsync(asset.uri, resize, { compress: 0.85, format: SaveFormat.JPEG, base64: true });
-  if (!small.base64) throw new Error("unreadable");
-  return small.base64;
-}
 
 /** The team's logo, and what the website shows at the top of its pages for this team. */
 export default function TeamLookScreen() {

@@ -11,10 +11,13 @@ import { Upload, X, AlertCircle } from 'lucide-react';
 interface LogoUploadProps {
   currentLogoUrl?: string | null;
   onLogoChange: (logoUrl: string | null) => void;
-  entityType: 'team' | 'club';
+  entityType: 'team' | 'club' | 'academy';
   entityId: string;
   entityName: string;
 }
+
+const TABLES = { team: 'teams', club: 'clubs', academy: 'academies' } as const;
+const WORDS = { team: 'Team', club: 'Club', academy: 'Academy' } as const;
 
 export const LogoUpload: React.FC<LogoUploadProps> = ({
   currentLogoUrl,
@@ -55,21 +58,10 @@ export const LogoUpload: React.FC<LogoUploadProps> = ({
 
     setUploading(true);
     try {
-      // Delete old logo if it exists
-      if (currentLogoUrl && currentLogoUrl.includes('/storage/v1/object/public/logos/')) {
-        const urlParts = currentLogoUrl.split('/');
-        const oldFileName = urlParts[urlParts.length - 1];
-        if (oldFileName && oldFileName !== 'undefined') {
-          await supabase.storage
-            .from('logos')
-            .remove([`${entityType}s/${oldFileName}`]);
-        }
-      }
-
       // Upload new logo
       const fileExt = file.name.split('.').pop();
       const fileName = `${entityId}-${Date.now()}.${fileExt}`;
-      const filePath = `${entityType}s/${fileName}`;
+      const filePath = `${TABLES[entityType]}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('logos')
@@ -90,14 +82,28 @@ export const LogoUpload: React.FC<LogoUploadProps> = ({
       const logoUrl = urlData.publicUrl;
 
       // Update entity in database
-      const tableName = entityType === 'team' ? 'teams' : 'clubs';
-      const { error: updateError } = await supabase
+      const tableName = TABLES[entityType];
+      const { data: changed, error: updateError } = await supabase
         .from(tableName)
         .update({ logo_url: logoUrl })
-        .eq('id', entityId);
+        .eq('id', entityId)
+        .select('id');
 
       if (updateError) {
         throw new Error(`Database update failed: ${updateError.message}`);
+      }
+
+      if (!changed?.length) throw new Error("You can't change this logo");
+
+      // The old file goes once the new one is in place
+      if (currentLogoUrl && currentLogoUrl.includes('/storage/v1/object/public/logos/')) {
+        const urlParts = currentLogoUrl.split('/');
+        const oldFileName = urlParts[urlParts.length - 1];
+        if (oldFileName && oldFileName !== 'undefined') {
+          await supabase.storage
+            .from('logos')
+            .remove([`${TABLES[entityType]}/${oldFileName}`]);
+        }
       }
 
       onLogoChange(logoUrl);
@@ -131,18 +137,21 @@ export const LogoUpload: React.FC<LogoUploadProps> = ({
         if (fileName && fileName !== 'undefined') {
           await supabase.storage
             .from('logos')
-            .remove([`${entityType}s/${fileName}`]);
+            .remove([`${TABLES[entityType]}/${fileName}`]);
         }
       }
 
       // Update database
-      const tableName = entityType === 'team' ? 'teams' : 'clubs';
-      const { error: updateError } = await supabase
+      const tableName = TABLES[entityType];
+      const { data: changed, error: updateError } = await supabase
         .from(tableName)
         .update({ logo_url: null })
-        .eq('id', entityId);
+        .eq('id', entityId)
+        .select('id');
 
       if (updateError) throw updateError;
+
+      if (!changed?.length) throw new Error("You can't change this logo");
 
       onLogoChange(null);
       toast({
@@ -165,7 +174,7 @@ export const LogoUpload: React.FC<LogoUploadProps> = ({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <Label htmlFor={`logo-upload-${entityId}`} className="text-base font-semibold">
-          {entityType === 'team' ? 'Team' : 'Club'} Logo
+          {WORDS[entityType]} logo
         </Label>
         {currentLogoUrl && (
           <Button

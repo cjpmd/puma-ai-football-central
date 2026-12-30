@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { Fixture, KitDesign, Lineup, LineupLook, SquadAnswer, SquadReplies, TeamTime } from "@/lib/api-schemas/phone";
+import { staffFor, staffIds } from "@/lib/match-staff";
 import { squadFor } from "@/lib/squad";
 import { EVENT_COLUMNS, loadCaller, loadReplies, playerNames, requireEventAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
 import { goingFromStatus, isMatchType, lineupKits, lineupSeenBy, teamTimes } from "@/lib/phone-rules";
@@ -39,6 +40,11 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           // The team's own shirt for this match; null for training, or when the team has never set its kits.
           kitLook: KitDesign.nullable().default(null),
           times: z.array(TeamTime).default([]),
+          // The team's staff only: who is put down for this event, group by group, and who could be.
+          staffing: z
+            .object({ people: z.array(z.object({ id: z.uuid(), name: z.string(), roleLabel: z.string(), going: z.boolean().nullable() })), groups: z.array(z.object({ number: z.number(), label: z.string(), staff: z.array(z.uuid()) })) })
+            .nullable()
+            .default(null),
           // The team's staff may change or remove the event.
           canManage: z.boolean().default(false),
           // The event as it was typed, for the staff's edit form.
@@ -59,7 +65,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
           const needSquad = view.staff || view.lineup;
           const people = needSquad ? await squadFor(supabase, event.team_id, event.id) : null;
           const pickable = new Set(people?.pickable);
-          const [answers, squad, selections, team, shown, picked, teamRows, privacy] = await Promise.all([
+          const [answers, squad, selections, team, shown, picked, teamRows, privacy, staff] = await Promise.all([
             view.staff
               ? supabase.from("event_availability").select("player_id, status").eq("event_id", event.id).eq("role", "player")
               : Promise.resolve({ data: [], error: null }),
@@ -69,8 +75,9 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             view.lineup
               ? supabase
                   .from("event_selections")
-                  .select("team_number, period_number, formation, player_positions, substitute_players, captain_id, performance_category_id, duration_minutes")
+                  .select("team_number, period_number, formation, player_positions, substitute_players, captain_id, performance_category_id, duration_minutes, staff_selection")
                   .eq("event_id", event.id)
+                  .eq("team_id", event.team_id)
                   .order("team_number")
                   .order("period_number")
               : Promise.resolve({ data: [], error: null }),
@@ -81,6 +88,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             view.staff && isMatchType(event.event_type)
               ? supabase.from("team_privacy_settings").select("hide_formation_from_parents, hide_formation_from_players").eq("team_id", event.team_id).maybeSingle()
               : null,
+            view.staff ? staffFor(supabase, event.team_id, event.id) : null,
           ]);
           if (answers.error) throw answers.error;
           if (squad.error) throw squad.error;
@@ -158,7 +166,13 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             }
           }
 
+          const groups = new Map<number, string[]>();
+          for (const row of selections.data) if (!groups.has(row.team_number ?? 1)) groups.set(row.team_number ?? 1, staffIds(row.staff_selection));
+          if (groups.size === 0) groups.set(1, []);
+          const group = isMatchType(event.event_type) ? "Team" : "Group";
+
           return {
+            staffing: staff ? { people: staff.map(({ userId: _account, ...one }) => one), groups: [...groups].map(([number, ids]) => ({ number, label: teamLabels.get(number) ?? `${group} ${number}`, staff: ids })) } : null,
             fixture: toFixture(event, caller, replies, view.scores),
             squadReplies,
             squadAnswers,

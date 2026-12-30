@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Crest } from '@/components/layout/TeamPicker';
 import { MobileLayout } from '@/components/layout/MobileLayout';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
@@ -46,11 +47,16 @@ export function AcademyShell({ area, children }: { area: Area; children: (contex
         return (
           <div className="space-y-5 pb-10">
             <div>
-              <p className="text-sm font-semibold">{context.academy.name}</p>
+              <div className="flex items-center gap-3">
+              <Crest name={context.academy.name} src={context.academy.logo_url ?? context.academy.club?.logo_url} size={44} />
+              <div className="min-w-0">
+              <p className="text-[17px] font-semibold">{context.academy.name}</p>
               <p className="text-xs text-muted-foreground">
                 {context.academy.book.name}
                 {context.academy.level ? `, ${levelName(context.academy.book, context.academy.level)}` : ''}
               </p>
+              </div>
+              </div>
               <nav aria-label="Academy" className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1">
                 {groups.map((group) => (
                   <Link key={group.label} to={areaPath(id, group.areas[0]!)} {...(group === here ? { 'aria-current': 'true' as const, ref: showTab } : {})} className={tab(group === here)}>

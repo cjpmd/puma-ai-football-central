@@ -9,6 +9,7 @@ import { LineupSharing, useLineupSeenBy } from '@/components/events/LineupSharin
 import { Chip, ChoiceMenu, Heading, SquadRow, Stepper } from '@/components/lineup/chips';
 import { Bench, type BenchPlayer, DragArea, type Held, Movable, PickPitch } from '@/components/lineup/LineupBoard';
 import { PitchBoard, type PitchPlayer } from '@/components/lineup/Pitch';
+import { PeriodBar } from '@/components/lineup/PeriodBar';
 import { KitShirt } from '@/components/shared/KitShirt';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
@@ -212,7 +213,7 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
       setHeld(one);
     };
 
-    const teamsAndPeriods = (
+    const teamChips = (
       <div className="flex flex-wrap gap-2">
         {teams.length > 1 || !readOnly ? teams.map((option, index) => <Chip key={option.number} on={option === team} onClick={() => show(index, 0)}>{teamName(option)}</Chip>) : null}
         {!readOnly && teams.length < 8 ? (
@@ -230,22 +231,21 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
       </div>
     );
     const periods = (
-      <div className="flex flex-wrap gap-2">
-        {team.periods.map((option, index) => <Chip key={option.number} on={option === period} onClick={() => show(teamIndex, index)}>Period {option.number}</Chip>)}
-        {!readOnly && team.periods.length < 12 ? (
-          <Chip
-            quiet
-            onClick={() => {
-              const last = team.periods[team.periods.length - 1] ?? period;
-              // The next period starts as a copy of the last one: most of the team stays where it was.
-              editTeam((current) => ({ ...current, periods: [...current.periods, { ...last, number: last.number + 1 }] }));
-              show(teamIndex, team.periods.length);
-            }}
-          >
-            Add period
-          </Chip>
-        ) : null}
-      </div>
+      <PeriodBar
+        periods={team.periods}
+        index={team.periods.indexOf(period)}
+        onChange={(index) => show(teamIndex, index)}
+        onAdd={
+          readOnly || team.periods.length >= 12
+            ? undefined
+            : () => {
+                const last = team.periods[team.periods.length - 1] ?? period;
+                // The next period starts as a copy of the last one: most of the team stays where it was.
+                editTeam((current) => ({ ...current, periods: [...current.periods, { ...last, number: last.number + 1 }] }));
+                show(teamIndex, team.periods.length);
+              }
+        }
+      />
     );
 
     const minutes = minutesOf(team);
@@ -269,7 +269,7 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
         <div className={cn('flex min-h-0 flex-1 overflow-y-auto', beside ? 'gap-8 px-6 py-5' : 'flex-col gap-5 pb-8')}>
           <PitchBoard look={lineUp.look} players={players} width={pitchWidth} />
           <div className={cn('min-w-0 flex-1 space-y-6', !beside && 'px-4')}>
-            {teams.length > 1 ? teamsAndPeriods : null}
+            {teams.length > 1 ? teamChips : null}
             {team.periods.length > 1 ? periods : null}
             <section>
               <Heading className="mb-2">Substitutes</Heading>
@@ -318,8 +318,8 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
 
     const controls = (
       <div className="space-y-3">
-        {teamsAndPeriods}
-        {periods}
+        {teamChips}
+        {beside ? periods : null}
         <div className="flex flex-wrap gap-2">
           <ChoiceMenu title="Formation" value={formation.name} choices={lineUp.formations.map((option) => ({ key: option.id, label: option.name, onPick: () => { editPeriod((current) => withFormation(current, option.id, option.positions.length)); setHeld(null); } }))} />
           <ChoiceMenu
@@ -368,7 +368,7 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
         <LineupSharing eventId={event.id} teamId={teamId} />
         {team.periods.length > 1 || teams.length > 1 ? (
           <div className="flex flex-wrap gap-2">
-            {team.periods.length > 1 ? <Button variant="ghost" onClick={() => { editTeam((current) => ({ ...current, periods: current.periods.filter((entry) => entry.number !== period.number) })); show(teamIndex, 0); }}>Remove period {period.number}</Button> : null}
+            {team.periods.length > 1 ? <Button variant="ghost" onClick={() => { editTeam((current) => ({ ...current, periods: current.periods.filter((entry) => entry.number !== period.number) })); show(teamIndex, Math.max(0, periodIndex - 1)); }}>Remove period {period.number}</Button> : null}
             {teams.length > 1 ? <Button variant="ghost" onClick={() => { setTeams((before) => before.filter((entry) => entry.number !== team.number)); show(0, 0); }}>Remove {teamName(team)}</Button> : null}
           </div>
         ) : null}
@@ -380,7 +380,7 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
       return (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
           <div className="mx-auto max-w-3xl space-y-5">
-            {teams.length > 1 ? teamsAndPeriods : null}
+            {teams.length > 1 ? teamChips : null}
             <EventStaffAssignmentSection eventId={event.id} teamId={teamId} selectedStaff={team.staff} onStaffChange={(staff) => editTeam((current) => ({ ...current, staff }))} />
           </div>
         </div>
@@ -406,6 +406,7 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
             </div>
           </div>
         ) : (
+          <>
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pb-8 pt-4">
             <div className="px-4">{controls}</div>
             <div className="flex flex-col items-center">
@@ -419,6 +420,9 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
               {after}
             </div>
           </div>
+          {/* By the thumb, and always there: the pitch stays on screen while the periods are looked through. */}
+          <div className="shrink-0 border-t border-border bg-card px-4 py-2">{periods}</div>
+          </>
         )}
       </DragArea>
     );
