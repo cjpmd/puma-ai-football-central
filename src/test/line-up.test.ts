@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pickedFor, readPeriod, readTeams, rowsFor, type SavedPeriod } from '@/lib/line-up';
-import { withFormation } from '@/lib/selection';
+import { type PickedPeriod, withFormation, withoutPeriod, withPeriod } from '@/lib/selection';
 import { formations as every } from '@/utils/formationUtils';
 
 const read = (file: string) => readFileSync(path.resolve(__dirname, '../..', file), 'utf8');
@@ -20,6 +20,21 @@ describe('the drawn pitch', () => {
     const moves = (file: string) => read(file).slice(read(file).indexOf('/** Where a player stands in a period'));
     expect(moves('src/lib/selection.ts')).toBe(moves('expo/lib/selection.ts'));
     expect(moves('src/lib/selection.ts').length).toBeGreaterThan(1000);
+  });
+});
+
+describe('taking out a period', () => {
+  const periods: PickedPeriod[] = [1, 2, 3].map((number) => ({ number, formation: `f${number}`, minutes: 10, starters: [], substitutes: [] }));
+  const shapes = (list: PickedPeriod[]) => list.map((period) => `${period.number}${period.formation}`);
+
+  it('numbers the rest again, and never takes the first', () => {
+    expect(shapes(withoutPeriod(periods, 1))).toEqual(['1f1', '2f3']);
+    expect(withoutPeriod(periods, 0)).toBe(periods);
+  });
+
+  it('can be undone', () => {
+    expect(withPeriod(withoutPeriod(periods, 1), 1, periods[1]!)).toEqual(periods);
+    expect(withPeriod(withoutPeriod(periods, 2), 2, periods[2]!)).toEqual(periods);
   });
 });
 

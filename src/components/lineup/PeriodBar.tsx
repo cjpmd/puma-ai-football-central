@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PeriodBarProps {
@@ -8,10 +8,12 @@ interface PeriodBarProps {
   onChange: (index: number) => void;
   /** Leave out where periods can only be looked at. */
   onAdd?: (() => void) | undefined;
+  /** Takes out the chosen period. Greyed out on the first, which a team always keeps. */
+  onRemove?: (() => void) | undefined;
 }
 
 /** The match from start to finish on one line, as on the phone: each period as wide as it is long, sliding sideways once there are too many to fit. */
-export function PeriodBar({ periods, index, onChange, onAdd }: PeriodBarProps) {
+export function PeriodBar({ periods, index, onChange, onAdd, onRemove }: PeriodBarProps) {
   const chosen = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     chosen.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -39,10 +41,18 @@ export function PeriodBar({ periods, index, onChange, onAdd }: PeriodBarProps) {
           </button>
         ))}
       </div>
-      {onAdd ? (
-        <button type="button" aria-label="Add period" onClick={onAdd} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary transition-colors hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-ring">
-          <Plus className="h-5 w-5" />
-        </button>
+      {onAdd || onRemove ? (
+        // Always both, so that nothing moves as periods come and go.
+        <div className="flex shrink-0 overflow-hidden rounded-lg bg-secondary text-primary">
+          {[
+            { Icon: Minus, label: index > 0 ? `Remove period ${periods[index]?.number}` : 'Remove period', press: index > 0 ? onRemove : undefined },
+            { Icon: Plus, label: 'Add period', press: onAdd },
+          ].map(({ Icon, label, press }) => (
+            <button key={label === 'Add period' ? 'add' : 'remove'} type="button" aria-label={label} title={label} disabled={!press} onClick={press} className="flex h-12 w-11 items-center justify-center transition-colors enabled:hover:bg-primary/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-30">
+              <Icon className="h-5 w-5" />
+            </button>
+          ))}
+        </div>
       ) : null}
     </div>
   );

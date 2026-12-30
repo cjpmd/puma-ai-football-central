@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,11 +9,11 @@ import { PeriodBar } from "@/components/PeriodBar";
 import { ListSkeleton } from "@/components/ScreenStates";
 import { StaffPicks } from "@/components/StaffPicks";
 import { Button } from "@/components/ui/Button";
-import { useToast } from "@/components/ui/Toast";
+import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { ApiError, getSelection, saveSelection } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { type Drop, dropPlayer, minutesOf, type PickedPeriod, type PickedTeam, placeOf, type Selection, toggleBench, withFormation } from "@/lib/selection";
+import { type Drop, dropPlayer, minutesOf, type PickedPeriod, type PickedTeam, placeOf, type Selection, toggleBench, withFormation, withoutPeriod, withPeriod } from "@/lib/selection";
 import { hairline, space } from "@/lib/theme";
 import { serverReason } from "@/lib/problem";
 
@@ -38,6 +38,17 @@ export default function SelectionScreen() {
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  /** The message offering a removed period back. */
+  const undo = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (undo.current !== null) toast.dismiss(undo.current);
+    },
+    [toast],
+  );
+  // The timeline stays at the foot of the screen, by the thumb, with the whole pitch above it.
+  const dock = 48 + space.stack * 2 + Math.max(insets.bottom, space.stack);
+  useToastClearance(dock - insets.bottom);
 
   useEffect(() => {
     let live = true;
@@ -135,8 +146,29 @@ export default function SelectionScreen() {
     }
   };
 
-  // The timeline stays at the foot of the screen, by the thumb, with the whole pitch above it.
-  const dock = 48 + space.stack * 2 + Math.max(insets.bottom, space.stack);
+  /** Whatever comes next takes its place, so the same spot stays chosen; Undo puts it back. */
+  const removePeriod = () => {
+    const at = team.periods.indexOf(period);
+    if (at < 1) return;
+    const { number } = team;
+    const change = (patch: (current: PickedTeam) => PickedTeam) => setTeams((before) => before.map((entry) => (entry.number === number ? patch(entry) : entry)));
+    change((current) => ({ ...current, periods: withoutPeriod(current.periods, at) }));
+    setPeriodIndex(Math.min(at, team.periods.length - 2));
+    setHeld(null);
+    if (undo.current !== null) toast.dismiss(undo.current);
+    undo.current = toast.show({
+      message: `Period ${period.number} removed`,
+      action: {
+        label: "Undo",
+        onPress: () => {
+          change((current) => ({ ...current, periods: withPeriod(current.periods, at, period) }));
+          setTeamIndex(teams.indexOf(team));
+          setPeriodIndex(at);
+          setHeld(null);
+        },
+      },
+    });
+  };
 
   const header = (
     <View className="px-margin">
@@ -286,18 +318,6 @@ export default function SelectionScreen() {
 
   const footer = (
     <View className="mt-group gap-stack px-margin">
-      {team.periods.length > 1 ? (
-        <Button
-          variant="ghost"
-          onPress={() => {
-            editTeam((current) => ({ ...current, periods: current.periods.filter((entry) => entry.number !== period.number) }));
-            setPeriodIndex((before) => Math.max(0, before - 1));
-            setHeld(null);
-          }}
-        >
-          {`Remove period ${period.number}`}
-        </Button>
-      ) : null}
       {teams.length > 1 ? (
         <Button
           variant="ghost"
@@ -380,6 +400,7 @@ export default function SelectionScreen() {
               setHeld(null);
             }}
             onAdd={team.periods.length < 12 ? addPeriod : undefined}
+            onRemove={removePeriod}
           />
         </View>
       </View>

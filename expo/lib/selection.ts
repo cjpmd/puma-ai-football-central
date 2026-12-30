@@ -68,3 +68,12 @@ export function withFormation(period: PickedPeriod, formation: string, slots: nu
   const dropped = period.starters.filter((entry) => entry.slot >= slots).map((entry) => entry.playerId);
   return { ...period, formation, starters: kept, substitutes: [...period.substitutes, ...dropped] };
 }
+
+/** The periods in order, numbered from one with no gaps. */
+const numbered = (periods: PickedPeriod[]): PickedPeriod[] => periods.map((period, index) => ({ ...period, number: index + 1 }));
+
+/** Takes out one period; the ones after it move up. A team always keeps its first. */
+export const withoutPeriod = (periods: PickedPeriod[], index: number): PickedPeriod[] => (index < 1 ? periods : numbered(periods.filter((_, at) => at !== index)));
+
+/** Puts a period back where it was, whatever has been changed in the others since. */
+export const withPeriod = (periods: PickedPeriod[], index: number, period: PickedPeriod): PickedPeriod[] => numbered([...periods.slice(0, index), period, ...periods.slice(index)]);
