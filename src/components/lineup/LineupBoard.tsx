@@ -104,7 +104,7 @@ export function PickPitch({ look, players, holders, width, chosen, onTap }: Pick
               <button
                 type="button"
                 aria-pressed={on}
-                aria-label={`${spot.position}, ${spot.player ? `${spot.player.name}${spot.player.captain ? ', captain' : ''}` : 'empty'}`}
+                aria-label={`${spot.position}, ${spot.player ? `${spot.player.name}${spot.player.captain ? ', captain' : ''}${spot.player.replaced ? `, on for ${spot.player.replaced}` : ''}` : 'empty'}`}
                 onClick={() => onTap({ slot: index })}
                 className="flex w-full flex-col items-center rounded-lg focus-visible:outline-2 focus-visible:outline-white"
               >

@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { KitShirt } from '@/components/shared/KitShirt';
 import type { LineupLook } from '@/lib/line-up-look';
-import { layoutPitch, PITCH_HEIGHT, PITCH_WIDTH, type Spot } from '@/lib/pitch';
+import { layoutPitch, PITCH_HEIGHT, PITCH_WIDTH, type Spot, underName } from '@/lib/pitch';
 import { cn } from '@/lib/utils';
 
 // The phone app's pitch (expo/components/Pitch.tsx) drawn for the website: the same picture, colours and places.
@@ -64,7 +64,7 @@ export interface PitchPlayer {
   position: string;
   keeper: boolean;
   /** Null for a position nobody has been picked for. */
-  player: { name: string; number: number | null; captain: boolean } | null;
+  player: { name: string; number: number | null; captain: boolean; /** Who they have just come on for. */ replaced?: string | null } | null;
 }
 
 /** One position as it stands on the grass: the shirt, the captain's mark, the name and the position. */
@@ -80,8 +80,8 @@ export function PitchSpot({ spot, at, shirt, scale, look, on = false }: { spot: 
           {spot.player ? spot.player.name : spot.position}
         </span>
         {spot.player ? (
-          <span className="block font-medium" style={{ fontSize: Math.max(11, 11 * scale), lineHeight: `${Math.max(12, 13 * scale)}px` }}>
-            {spot.position}
+          <span className="block truncate font-medium" style={{ fontSize: Math.max(11, 11 * scale), lineHeight: `${Math.max(12, 13 * scale)}px` }}>
+            {underName(spot.position, spot.player.replaced, at.caption)}
           </span>
         ) : null}
       </span>

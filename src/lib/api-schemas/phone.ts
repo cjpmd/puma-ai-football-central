@@ -79,7 +79,7 @@ export const LineupPeriod = z.object({
   minutes: z.number().nullable(),
   captain: z.string().nullable(),
   // x and y are percentages of the pitch, 0,0 top left, the team's own goal at the bottom.
-  starters: z.array(LineupPlayer.extend({ position: z.string(), x: z.number(), y: z.number(), captain: z.boolean() })),
+  starters: z.array(LineupPlayer.extend({ position: z.string(), x: z.number(), y: z.number(), captain: z.boolean(), replaced: z.string().nullable().default(null) })),
   substitutes: z.array(LineupPlayer),
 });
 

@@ -22,10 +22,10 @@ import { eventName } from '@/lib/academy/squads';
 import { emptyPeriod, pickedFor, type TeamPick } from '@/lib/line-up';
 import { logger } from '@/lib/logger';
 import { positionShort } from '@/lib/phone-rules';
-import { PITCH_HEIGHT, PITCH_WIDTH } from '@/lib/pitch';
+import { PITCH_HEIGHT, PITCH_WIDTH, replacedBy } from '@/lib/pitch';
 import { plainError } from '@/lib/plain-error';
 import { pickedName } from '@/lib/playerNames';
-import { type Drop, dropPlayer, minutesOf, type PickedPeriod, placeOf, toggleBench, withFormation } from '@/lib/selection';
+import { type Drop, dropPlayer, minutesOf, type PickedPeriod, placeOf, toggleBench, withFormation, withoutPeriod, withPeriod } from '@/lib/selection';
 import { cn } from '@/lib/utils';
 import { type LineUp, loadLineUp, loadPickable, saveLineUp, type SquadMember } from '@/services/lineUpService';
 import type { DatabaseEvent } from '@/types/event';
@@ -41,6 +41,8 @@ interface LineupPickerProps {
 /** Room for the pitch beside everything else, from this width. */
 const BESIDE = 900;
 const WIDEST = 560;
+/** One way back at a time, and none once the picker is closed. */
+const UNDO = 'period-removed';
 
 /** Picking the team for a match: the pitch, the bench and the squad together, as on the phone. */
 export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex }: LineupPickerProps) {
@@ -87,6 +89,7 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
       });
     return () => {
       live = false;
+      toast.dismiss(UNDO);
     };
   }, [isOpen, event.id, teamId, attempt, initialTeamIndex]);
 
@@ -183,6 +186,13 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
     };
 
     const holders = formation.positions.map((_, index) => period.starters.find((entry) => entry.slot === index)?.playerId ?? null);
+    /** Where everyone stands in a period, to tell who has come on since the one before. */
+    const standing = (one: PickedPeriod | undefined) => {
+      const positions = lineUp.formations.find((option) => option.id === one?.formation)?.positions ?? [];
+      return (one?.starters ?? []).flatMap(({ slot, playerId }) => (positions[slot] ? [{ playerId, x: positions[slot].x, y: positions[slot].y }] : []));
+    };
+    const earlier = team.periods[team.periods.indexOf(period) - 1];
+    const replaced = earlier ? replacedBy(standing(earlier), standing(period)) : new Map<string, string>();
     const players: PitchPlayer[] = formation.positions.map((position, index) => {
       const holder = holders[index];
       return {
@@ -191,7 +201,7 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
         y: position.y,
         position: positionShort(position.position),
         keeper: /goalkeeper/i.test(position.position),
-        player: holder ? { name: nameOf(holder), number: byId.get(holder)?.squadNumber ?? null, captain: team.captainId === holder } : null,
+        player: holder ? { name: nameOf(holder), number: byId.get(holder)?.squadNumber ?? null, captain: team.captainId === holder, replaced: replaced.has(holder) ? nameOf(replaced.get(holder)!) : null } : null,
       };
     });
     const bench: BenchPlayer[] = period.substitutes.map((id) => ({ id, shown: nameOf(id), number: byId.get(id)?.squadNumber ?? null, goalkeeper: byId.get(id)?.goalkeeper ?? false }));
@@ -230,11 +240,35 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
         ) : null}
       </div>
     );
+    /** Whatever comes next takes its place, so the same spot stays chosen; Undo puts it back. */
+    const removePeriod = () => {
+      const at = team.periods.indexOf(period);
+      if (at < 1) return;
+      const { number, captainId } = team;
+      const change = (patch: (current: TeamPick) => TeamPick) => setTeams((before) => before.map((entry) => (entry.number === number ? patch(entry) : entry)));
+      editTeam((current) => ({ ...current, periods: withoutPeriod(current.periods, at) }));
+      show(teamIndex, Math.min(at, team.periods.length - 2));
+      toast(`Period ${period.number} removed`, {
+        id: UNDO,
+        duration: 6000,
+        // The open window turns off presses on everything outside it.
+        style: { pointerEvents: 'auto' },
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            // The captain may have gone with the period.
+            change((current) => ({ ...current, captainId: current.captainId ?? captainId, periods: withPeriod(current.periods, at, period) }));
+            show(teams.indexOf(team), at);
+          },
+        },
+      });
+    };
     const periods = (
       <PeriodBar
         periods={team.periods}
         index={team.periods.indexOf(period)}
         onChange={(index) => show(teamIndex, index)}
+        onRemove={readOnly ? undefined : removePeriod}
         onAdd={
           readOnly || team.periods.length >= 12
             ? undefined
@@ -366,9 +400,8 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
           onChanged={() => setVersion((before) => before + 1)}
         />
         <LineupSharing eventId={event.id} teamId={teamId} />
-        {team.periods.length > 1 || teams.length > 1 ? (
+        {teams.length > 1 ? (
           <div className="flex flex-wrap gap-2">
-            {team.periods.length > 1 ? <Button variant="ghost" onClick={() => { editTeam((current) => ({ ...current, periods: current.periods.filter((entry) => entry.number !== period.number) })); show(teamIndex, Math.max(0, periodIndex - 1)); }}>Remove period {period.number}</Button> : null}
             {teams.length > 1 ? <Button variant="ghost" onClick={() => { setTeams((before) => before.filter((entry) => entry.number !== team.number)); show(0, 0); }}>Remove {teamName(team)}</Button> : null}
           </div>
         ) : null}
@@ -432,6 +465,10 @@ export function LineupPicker({ event, teamId, isOpen, onClose, initialTeamIndex 
     <>
       <Dialog open={isOpen} onOpenChange={(open) => (open ? undefined : close())}>
         <DialogContent
+          onInteractOutside={(press) => {
+            // Undo floats over the page, outside this window.
+            if ((press.target as Element | null)?.closest('[data-sonner-toaster]')) press.preventDefault();
+          }}
           onEscapeKeyDown={(press) => {
             if (!held) return;
             press.preventDefault();

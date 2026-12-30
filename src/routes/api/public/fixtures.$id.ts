@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { Fixture, KitDesign, Lineup, LineupLook, SquadAnswer, SquadReplies, TeamTime } from "@/lib/api-schemas/phone";
 import { staffFor, staffIds } from "@/lib/match-staff";
+import { replacedBy, type Standing } from "@/lib/pitch";
 import { squadFor } from "@/lib/squad";
 import { EVENT_COLUMNS, loadCaller, loadReplies, playerNames, requireEventAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
 import { goingFromStatus, isMatchType, lineupKits, lineupSeenBy, teamTimes } from "@/lib/phone-rules";
@@ -126,8 +127,17 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
                 : { data: [], error: null };
             if (categories.error) throw categories.error;
             const several = new Set(selections.data.map((row) => row.team_number)).size > 1;
+            // Where each team stood in the period before, to say who has come on for whom.
+            const stood = new Map<number | null, Standing[]>();
             for (const row of selections.data) {
               const placed = (Array.isArray(row.player_positions) ? row.player_positions : []) as Placed[];
+              const standing = placed.flatMap((spot) => {
+                const playerId = spot.playerId ?? spot.player_id;
+                return playerId && !spot.isSubstitute ? [{ playerId, x: typeof spot.x === "number" ? spot.x : 50, y: typeof spot.y === "number" ? spot.y : 50 }] : [];
+              });
+              const earlier = stood.get(row.team_number);
+              const cameOnFor = earlier ? replacedBy(earlier, standing) : new Map<string, string>();
+              if (standing.length > 0) stood.set(row.team_number, standing);
               const starters = placed.flatMap((spot) => {
                 const id = spot.playerId ?? spot.player_id;
                 const who = person(id);
@@ -139,6 +149,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
                     x: typeof spot.x === "number" ? spot.x : 50,
                     y: typeof spot.y === "number" ? spot.y : 50,
                     captain: id === row.captain_id,
+                    replaced: person(id ? cameOnFor.get(id) : null)?.name ?? null,
                   },
                 ];
               });

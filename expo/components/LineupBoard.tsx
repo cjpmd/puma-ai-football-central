@@ -4,7 +4,7 @@ import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { Boards, Grass, isKeeper, type LineupLook, type PitchPlayer, PitchSpot, spotWidth, WIDEST } from "@/components/Pitch";
+import { Boards, Grass, isKeeper, type LineupLook, NARROWEST, type PitchPlayer, PitchSpot, spotLabel, spotWidth, WIDEST } from "@/components/Pitch";
 import { Shirt } from "@/components/Shirt";
 import { tick } from "@/lib/haptics";
 import { CAPTION_HEIGHT, layoutPitch, PITCH_HEIGHT, PITCH_WIDTH } from "@/lib/pitch";
@@ -14,8 +14,6 @@ import { space, useThemeColors } from "@/lib/theme";
 const BENCH_ROW = 88;
 const BENCH_ACROSS = 5;
 const BENCH_HEAD = 36;
-/** Shirts smaller than this pitch gives them are too small to press. */
-const NARROWEST = 300;
 /** Held this long, a shirt lifts; a quicker drag still scrolls the page. A mouse has nothing to scroll, so it lifts at once. */
 const LIFT = Platform.OS === "web" ? { minDistance: 6 } : { activateAfterLongPress: 160 };
 
@@ -230,7 +228,7 @@ export function LineupBoard({ look, players, bench, chosen, onTap, onMove, onDra
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  accessibilityLabel={`${spot.position}, ${spot.player ? `${spot.player.name}${spot.player.captain ? ", captain" : ""}` : "empty"}`}
+                  accessibilityLabel={spotLabel(spot)}
                   accessibilityHint={spot.player ? "Tap, then tap who or where to swap with" : "Tap, then tap who plays here"}
                   onPress={() => tap({ slot: index })}
                   style={{ alignItems: "center" }}
