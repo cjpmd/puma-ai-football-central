@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sessionsToShow } from '@/lib/academy/phone/curriculum';
-import { REPEAT_DAYS, repeatText, samePlaceBefore } from '@/lib/academy/care';
+import { injuryHistory, REPEAT_DAYS, repeatText, samePlaceBefore } from '@/lib/academy/care';
 import { checkLines, checksDue, checksNote, checksSummary, checksToDo, type StaffChecks } from '@/lib/academy/checks';
 import { coverageOf, differenceIn, listFor, newTitles, viewAnswerLabel, type Topic, type TrainingSession, type ViewAnswers } from '@/lib/academy/curriculum';
 import { accessFrom, addDays, areasFor, CORNERS, problemText } from '@/lib/academy/rules';
@@ -97,6 +97,20 @@ describe('an injury in the same place', () => {
     expect(before.backOn).toBe('2026-12-01');
     expect(repeatText(before)).toMatch(/1 December/);
     expect(repeatText(before)).not.toMatch(/risk|likely|predict/i);
+  });
+});
+
+describe("a player's injuries", () => {
+  const injury = (id: string, day: string, resolved: string | null, part = 'Hamstring') => ({ id, player_id: 'p', body_part: part, injury_type: 'Muscle strain', injury_date: day, resolved_at: resolved, rtp_phase: 1, notes: null });
+  it('keeps those they have now apart from those they came back from, newest first', () => {
+    const { now, before } = injuryHistory([injury('old', '2025-03-01', '2025-03-11T12:00:00Z', 'Ankle'), injury('open', '2026-12-10', null), injury('last', '2026-11-01', '2026-12-01T12:00:00Z')]);
+    expect(now.map((entry) => entry.id)).toEqual(['open']);
+    expect(now[0]!.repeat).toMatch(/1 December/);
+    expect(before.map((entry) => entry.id)).toEqual(['last', 'old']);
+    expect(before[1]).toMatchObject({ title: 'Ankle, muscle strain', when: '1 March 2025. Back playing 11 March 2025, after 10 days', step: null, repeat: null });
+  });
+  it('is only read for a physio', () => {
+    expect(accessFrom(['head_of_academy'], true, true).physio).toBe(false);
   });
 });
 

@@ -139,6 +139,28 @@ export function samePlaceBefore<T extends PastInjury>(injury: Pick<PastInjury, '
   });
   return found.sort((one, two) => two.backOn.localeCompare(one.backOn))[0] ?? null;
 }
+type AnyInjury = PastInjury & { id: string; rtp_phase: number; notes: string | null };
+export interface InjuryLine { id: string; title: string; when: string; step: string | null; repeat: string | null; notes: string | null }
+/** One player's injuries for their physio, newest first: those they still have, then those they came back from. No totals or patterns drawn from them. */
+export function injuryHistory(injuries: AnyInjury[]): { now: InjuryLine[]; before: InjuryLine[] } {
+  const lines = [...injuries].sort((one, two) => two.injury_date.localeCompare(one.injury_date)).map((injury) => {
+    const backOn = injury.resolved_at ? localDay(new Date(injury.resolved_at)) : null;
+    const days = backOn ? Math.max(0, Math.round((Date.parse(backOn) - Date.parse(injury.injury_date)) / 86_400_000)) : 0;
+    const same = samePlaceBefore(injury, injuries);
+    return {
+      over: backOn !== null,
+      line: {
+        id: injury.id, title: `${injury.body_part}, ${injury.injury_type.toLowerCase()}`,
+        when: backOn ? `${dayText(injury.injury_date, true)}. Back playing ${dayText(backOn, true)}, after ${days} ${days === 1 ? 'day' : 'days'}` : `Since ${dayText(injury.injury_date, true)}`,
+        step: backOn ? null : stepName(injury.rtp_phase, injury.injury_type === 'Concussion'),
+        repeat: same ? (backOn ? `Same place as before. They had come back from the last one on ${dayText(same.backOn, true)}.` : repeatText(same)) : null, notes: injury.notes,
+      },
+    };
+  });
+  return { now: lines.filter((entry) => !entry.over).map((entry) => entry.line), before: lines.filter((entry) => entry.over).map((entry) => entry.line) };
+}
+/** What anyone else who works with the player reads in place of the list. */
+export const injuriesKept = 'Injuries are kept to the physio and the family. When something in training has to change, it shows at the top of this page.';
 export function repeatText(before: { body_part: string; injury_type: string; backOn: string }): string {
   return `Same place as before. They came back from their last ${before.body_part.toLowerCase()} injury, ${before.injury_type.toLowerCase()}, on ${dayText(before.backOn)}. Check whether it is the same side, and look again at how they came back.`;
 }

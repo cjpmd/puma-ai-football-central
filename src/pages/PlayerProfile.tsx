@@ -162,7 +162,7 @@ export default function PlayerProfile() {
               <CardHeader><CardTitle className="text-base">Injury History</CardTitle></CardHeader>
               <CardContent className="space-y-2">
                 {(injuries as any[]).length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No injury records.</p>
+                  <p className="text-sm text-muted-foreground">No injuries that you can see. An academy player's are kept to the physio and the family.</p>
                 ) : (
                   (injuries as any[]).map((inj: any) => (
                     <div key={inj.id} className="flex items-center justify-between text-sm border-t border-border/50 pt-2 first:border-0 first:pt-0">

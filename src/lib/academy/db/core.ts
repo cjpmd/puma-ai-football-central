@@ -200,6 +200,13 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     if (playerIds.length === 0) return [];
     return everyRowFor([...new Set(playerIds)], (some, from, to) => supabase.from('injury_record').select('*').in('player_id', some).gte('resolved_at', since).order('resolved_at').order('id').range(from, to));
   }
+  /** Every injury one player has had, or null when this person isn't their physio, so an empty list only ever means none. */
+  async function loadInjuryHistory(playerId: string): Promise<Injury[] | null> {
+    const treats = await supabase.rpc('treats_academy_player', { p_player: playerId });
+    if (treats.error) throw treats.error;
+    if (!treats.data) return null;
+    return must(await supabase.from('injury_record').select('*').eq('player_id', playerId).order('injury_date', { ascending: false }));
+  }
   async function addInjury(row: Pick<TablesInsert<'injury_record'>, 'player_id' | 'injury_date' | 'body_part' | 'injury_type' | 'severity' | 'notes'>): Promise<void> {
     mustChange(await supabase.from('injury_record').insert(row).select('id'));
   }
@@ -331,6 +338,7 @@ export function coreDb(supabase: SupabaseClient<Database>) {
     answerPlayDown,
     loadInjuries,
     loadPastInjuries,
+    loadInjuryHistory,
     addInjury,
     moveInjury,
     loadProspects,
