@@ -85,26 +85,9 @@ export const getPlayerMatchHistory = async (playerId: string) => {
     logger.log('=== FETCHING MATCH HISTORY FROM AUTHORITATIVE SOURCE ===');
     logger.log('Player ID:', playerId);
 
-    // Fetch event_selections and match_events in parallel
+    // Only this player's own part in each line-up, from matches that are over: the rest may be kept to the staff.
     const [selectionsResult, matchEventsResult] = await Promise.all([
-      supabase
-        .from('event_selections')
-        .select(`
-          *,
-          events!inner(
-            id,
-            date,
-            opponent,
-            title,
-            start_time,
-            player_of_match_id,
-            event_type,
-            end_time
-          ),
-          performance_categories(name)
-        `)
-        .order('events(date)', { ascending: false })
-        .order('events(start_time)', { ascending: false }),
+      supabase.rpc('player_match_history', { p_player: playerId }),
       
       supabase
         .from('match_events')
@@ -147,57 +130,27 @@ export const getPlayerMatchHistory = async (playerId: string) => {
     // Group selections by event_id to aggregate positions
     const eventMap = new Map<string, any>();
     
-    for (const selection of eventSelections) {
-      // Only process completed events
-      if (!isEventCompleted(selection.events?.date, selection.events?.end_time)) {
-        continue;
-      }
-
-      const playerPositions = selection.player_positions as any[];
-      if (!Array.isArray(playerPositions)) continue;
-
-      // Find this player in the selection
-      const playerInSelection = playerPositions.find((pp: any) => 
-        pp.playerId === playerId || pp.player_id === playerId
-      );
-
-      if (playerInSelection) {
-        const eventId = selection.event_id;
-        const minutes = playerInSelection.minutes || selection.duration_minutes || 90;
-        const position = playerInSelection.position;
-        
-        // Check if we already have this event
-        if (eventMap.has(eventId)) {
-          // Add this position to the existing event
-          const existingEvent = eventMap.get(eventId);
-          existingEvent.minutesByPosition[position] = 
-            (existingEvent.minutesByPosition[position] || 0) + minutes;
-          existingEvent.totalMinutes += minutes;
-          
-          // Update captain/POTM flags if needed
-          if (selection.captain_id === playerId) {
-            existingEvent.captain = true;
-          }
-        } else {
-          // Create new event entry with match stats
-          const isCaptain = selection.captain_id === playerId;
-          const isPlayerOfTheMatch = selection.events?.player_of_match_id === playerId;
-          const matchStats = matchEventsByEventId.get(eventId) || { goals: 0, assists: 0, saves: 0, yellowCards: 0, redCards: 0 };
-          
-          eventMap.set(eventId, {
-            id: eventId,
-            date: selection.events?.date,
-            opponent: selection.events?.opponent || 'Training',
-            eventType: selection.events?.event_type,
-            performanceCategory: selection.performance_categories?.name,
-            totalMinutes: minutes,
-            minutesByPosition: { [position]: minutes },
-            captain: isCaptain,
-            playerOfTheMatch: isPlayerOfTheMatch,
-            wasSubstitute: playerInSelection.isSubstitute || false,
-            matchStats,
-          });
-        }
+    for (const part of eventSelections) {
+      const position = part.position ?? '';
+      const existing = eventMap.get(part.event_id);
+      if (existing) {
+        existing.minutesByPosition[position] = (existing.minutesByPosition[position] || 0) + part.minutes;
+        existing.totalMinutes += part.minutes;
+        if (part.captain) existing.captain = true;
+      } else {
+        eventMap.set(part.event_id, {
+          id: part.event_id,
+          date: part.day,
+          opponent: part.opponent || 'Training',
+          eventType: part.event_type,
+          performanceCategory: part.category_name ?? undefined,
+          totalMinutes: part.minutes,
+          minutesByPosition: { [position]: part.minutes },
+          captain: part.captain,
+          playerOfTheMatch: part.player_of_match,
+          wasSubstitute: part.substitute,
+          matchStats: matchEventsByEventId.get(part.event_id) || { goals: 0, assists: 0, saves: 0, yellowCards: 0, redCards: 0 },
+        });
       }
     }
 
@@ -218,25 +171,3 @@ export const getPlayerMatchHistory = async (playerId: string) => {
     return [];
   }
 };
-
-function isEventCompleted(eventDate: string, endTime?: string | null): boolean {
-  const today = new Date();
-  const eventDateObj = new Date(eventDate);
-  
-  // If event date is in the past, it's completed
-  if (eventDateObj.toDateString() < today.toDateString()) {
-    return true;
-  }
-  
-  // If event is today and has an end time, check if end time has passed
-  if (eventDateObj.toDateString() === today.toDateString() && endTime) {
-    const now = new Date();
-    const [hours, minutes] = endTime.split(':').map(Number);
-    const eventEndTime = new Date();
-    eventEndTime.setHours(hours ?? NaN, minutes ?? NaN, 0, 0);
-    
-    return now > eventEndTime;
-  }
-  
-  return false;
-}

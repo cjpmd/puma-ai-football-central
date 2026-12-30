@@ -1,4 +1,5 @@
 
+import { matchTeamNames } from '@/lib/match-teams';
 import { pressable } from '@/lib/pressable';
 import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
@@ -119,17 +120,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
 
       // Get performance category names for these events
       const eventIds = events.map(event => event.id);
-      const selections = await everyRowFor(eventIds, (some, from, to) => supabase
-        .from('event_selections')
-        .select(`
-          event_id,
-          team_number,
-          performance_category_id,
-          performance_categories!inner(name)
-        `)
-        .in('event_id', some)
-        .order('id')
-        .range(from, to))
+      const selections = await matchTeamNames(eventIds)
         .catch((selectionsError) => {
           logger.error('Error loading performance categories:', selectionsError);
           return [];
@@ -143,7 +134,7 @@ export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }
           eventCategoryMap = {};
           categoryMap[selection.event_id] = eventCategoryMap;
         }
-        const categoryName = (selection.performance_categories as any)?.name;
+        const categoryName = selection.category_name;
         if (categoryName && selection.team_number !== null) {
           eventCategoryMap[selection.team_number.toString()] = categoryName;
         }

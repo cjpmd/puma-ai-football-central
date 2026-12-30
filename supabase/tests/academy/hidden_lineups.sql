@@ -1,0 +1,26 @@
+-- Follows hidden_lineups_before.sql, which says who is who.
+TRUNCATE t.passed;
+CREATE FUNCTION t.sees(p int, wanted int, why text) RETURNS text LANGUAGE sql AS $$ SELECT t.rows(p, format('SELECT 1 FROM event_selections WHERE event_id = %L', t.id(5702)), wanted, why) $$;
+SELECT t.sees(p, 2, 'staff ' || p || ' always see it') FROM unnest(ARRAY[51, 58]) p;
+SELECT t.sees(p, 0, 'person ' || p || ' does not, when nobody has said') FROM unnest(ARRAY[52, 53, 54, 55, 56, 57]) p;
+INSERT INTO team_privacy_settings (team_id, hide_formation_from_parents, hide_formation_from_players) VALUES (t.id(551), false, true);
+SELECT t.sees(p, 2, 'the settings show it to parent ' || p) FROM unnest(ARRAY[52, 54]) p;
+SELECT t.sees(p, 0, 'and not to person ' || p) FROM unnest(ARRAY[53, 55, 56, 57]) p;
+UPDATE events SET lineup_shared = false WHERE id = t.id(5702);
+SELECT t.sees(p, 0, 'kept back for this match from person ' || p) FROM unnest(ARRAY[52, 53, 54, 56]) p;
+SELECT t.sees(51, 2, 'but not from the coach');
+SELECT t.rows(52, format('SELECT 1 FROM event_selections WHERE event_id = %L', t.id(5701)), 2, 'other matches still follow the settings');
+SELECT t.gives(52, format('SELECT string_agg(player_id::text, '','') FROM team_squads WHERE event_id = %L', t.id(5702)), t.id(5551)::text, 'a parent sees their own child is in the squad, and nobody else');
+SELECT t.rows(51, format('SELECT 1 FROM team_squads WHERE event_id = %L', t.id(5702)), 2, 'the coach sees the squad');
+SELECT t.gives(p, format('SELECT string_agg(team_number || category_name, '','') FROM match_team_names(ARRAY[%L]::uuid[])', t.id(5702)), '1Reds', 'person ' || p || ' still sees what the team is called') FROM unnest(ARRAY[51, 52, 53, 54, 55]) p;
+SELECT t.rows(56, format('SELECT * FROM match_team_names(ARRAY[%L]::uuid[])', t.id(5702)), 0, 'a stranger does not');
+UPDATE events SET lineup_shared = true WHERE id = t.id(5702);
+SELECT t.sees(p, 2, 'shown for this match to person ' || p) FROM unnest(ARRAY[52, 53, 54, 57]) p;
+SELECT t.sees(p, 0, 'never to person ' || p) FROM unnest(ARRAY[55, 56]) p;
+SELECT t.rows(52, format('SELECT 1 FROM team_squads WHERE event_id = %L', t.id(5702)), 2, 'and the squad with it');
+SELECT t.rows(p, format('SELECT 1 FROM event_selections WHERE event_id = %L', t.id(5703)), 2, 'training groups are as they were for person ' || p) FROM unnest(ARRAY[52, 53, 55]) p;
+SELECT t.rows(p, format('SELECT 1 FROM event_selections WHERE event_id = %L', t.id(5703)), 0, 'and closed to person ' || p) FROM unnest(ARRAY[54, 56]) p;
+UPDATE events SET lineup_shared = false;
+SELECT t.gives(p, format('SELECT string_agg(opponent || "position" || minutes || captain, '','') FROM player_match_history(%L)', t.id(5551)), 'PastGK25true,PastST25true', 'person ' || p || ' reads the child''s own part, once it is over') FROM unnest(ARRAY[51, 52]) p;
+SELECT t.rows(p, format('SELECT * FROM player_match_history(%L)', t.id(5551)), 0, 'person ' || p || ' does not') FROM unnest(ARRAY[53, 54, 55, 56, 57]) p;
+SELECT count(*) || ' line-up checks passed' FROM t.passed;

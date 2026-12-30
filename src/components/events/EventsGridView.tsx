@@ -1,3 +1,4 @@
+import { matchTeamNames } from '@/lib/match-teams';
 import { CallUpNote } from '@/components/events/CallUpNote';
 import { everyRowFor } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
@@ -144,17 +145,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
       const eventIds = events.map(event => event.id);
       if (eventIds.length === 0) return;
 
-      const selections = await everyRowFor(eventIds, (some, from, to) => supabase
-        .from('event_selections')
-        .select(`
-          event_id,
-          team_number,
-          performance_category_id,
-          performance_categories!inner(name)
-        `)
-        .in('event_id', some)
-        .order('id')
-        .range(from, to));
+      const selections = await matchTeamNames(eventIds);
 
       const categoryMap: { [eventId: string]: { [teamNumber: string]: string } } = {};
       
@@ -162,7 +153,7 @@ export const EventsGridView: React.FC<EventsGridViewProps> = ({
         if (!categoryMap[selection.event_id]) {
           categoryMap[selection.event_id] = {};
         }
-        const categoryName = (selection.performance_categories as any)?.name;
+        const categoryName = selection.category_name;
         if (categoryName) {
           categoryMap[selection.event_id]![selection.team_number!.toString()] = categoryName;
         }
