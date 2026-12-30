@@ -14,6 +14,8 @@ import { space, useThemeColors } from "@/lib/theme";
 const BENCH_ROW = 88;
 const BENCH_ACROSS = 5;
 const BENCH_HEAD = 36;
+/** Shirts smaller than this pitch gives them are too small to press. */
+const NARROWEST = 300;
 /** Held this long, a shirt lifts; a quicker drag still scrolls the page. A mouse has nothing to scroll, so it lifts at once. */
 const LIFT = Platform.OS === "web" ? { minDistance: 6 } : { activateAfterLongPress: 160 };
 
@@ -109,10 +111,12 @@ interface LineupBoardProps {
   onMove: (from: Held, to: Drop) => void;
   /** True while a shirt is in the air, so the page under it can hold still. */
   onDragging: (dragging: boolean) => void;
+  /** The most room there is for the pitch from top to bottom, so that the whole of it can be seen at once. */
+  tallest?: number;
 }
 
 /** The team being picked: the pitch with its bench below. Hold a shirt and drag it, or tap one and then where it goes. */
-export function LineupBoard({ look, players, bench, chosen, onTap, onMove, onDragging }: LineupBoardProps) {
+export function LineupBoard({ look, players, bench, chosen, onTap, onMove, onDragging, tallest = Infinity }: LineupBoardProps) {
   const c = useThemeColors();
   const window = useWindowDimensions();
   const [measured, setMeasured] = useState<number | null>(null);
@@ -123,7 +127,7 @@ export function LineupBoard({ look, players, bench, chosen, onTap, onMove, onDra
   const y = useSharedValue(0);
   const under = useSharedValue("");
 
-  const width = Math.min(measured ?? window.width, WIDEST);
+  const width = Math.min(measured ?? window.width, WIDEST, Math.max(NARROWEST, (tallest * PITCH_WIDTH) / PITCH_HEIGHT));
   const scale = width / PITCH_WIDTH;
   const { width: shirt, spots } = layoutPitch(players, look.gameFormat);
   const shirtHigh = shirt * 1.2 * scale;

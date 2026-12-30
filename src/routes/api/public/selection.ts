@@ -5,6 +5,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { playDownProblems } from "@/lib/academy/playDown";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { LineupLook } from "@/lib/api-schemas/phone";
+import { askStaff, staffFor, staffIds } from "@/lib/match-staff";
 import { squadFor } from "@/lib/squad";
 import { loadCaller, playerNames, requireTeamStaff } from "@/lib/phone-data.server";
 import { goingFromStatus, lineupKits, periodProblem, positionGroup, positionShort } from "@/lib/phone-rules";
@@ -20,7 +21,7 @@ const Period = z.object({
   starters: z.array(z.object({ slot: z.number(), playerId: z.uuid() })),
   substitutes: z.array(z.uuid()),
 });
-const Team = z.object({ number: z.number(), categoryId: z.uuid().nullable(), captainId: z.uuid().nullable(), periods: z.array(Period) });
+const Team = z.object({ number: z.number(), categoryId: z.uuid().nullable(), captainId: z.uuid().nullable(), periods: z.array(Period), staff: z.array(z.uuid()).default([]) });
 
 const Selection = z.object({
   eventId: z.uuid(),
@@ -33,6 +34,8 @@ const Selection = z.object({
   // down an age group on the day; null when nothing stands in the way or nothing is recorded.
   squad: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), goalkeeper: z.boolean(), going: z.boolean().nullable(), fitness: z.string().nullable(), playDown: z.string().nullable().default(null) })),
   teams: z.array(Team),
+  // Who from the team's staff can be put down for the match.
+  staff: z.array(z.object({ id: z.uuid(), name: z.string(), roleLabel: z.string(), going: z.boolean().nullable() })).default([]),
   look: LineupLook,
 });
 
@@ -53,19 +56,20 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
   requireTeamStaff(await loadCaller(supabase, userId), event.team_id);
 
   const people = await squadFor(supabase, event.team_id, eventId);
-  const [team, players, replies, rows, categories, shown] = await Promise.all([
+  const [team, players, replies, rows, categories, shown, staff] = await Promise.all([
     supabase.from("teams").select("name, game_format, game_duration, kit_designs").eq("id", event.team_id).maybeSingle(),
     supabase.from("players").select("id, name, squad_number, type, status, availability, team_id").in("id", people.pickable).order("squad_number").limit(300),
     supabase.from("event_availability").select("player_id, status").eq("event_id", eventId).eq("role", "player"),
     supabase
       .from("event_selections")
-      .select("team_number, period_number, formation, player_positions, substitute_players, captain_id, performance_category_id, duration_minutes")
+      .select("team_number, period_number, formation, player_positions, substitute_players, captain_id, performance_category_id, duration_minutes, staff_selection")
       .eq("event_id", eventId)
       .eq("team_id", event.team_id)
       .order("team_number")
       .order("period_number"),
     supabase.from("performance_categories").select("id, name").eq("team_id", event.team_id).order("name"),
     playerNames(supabase, [event.team_id], "picking"),
+    staffFor(supabase, event.team_id, eventId),
   ]);
   for (const result of [team, players, replies, rows, categories]) if (result.error) throw result.error;
 
@@ -89,7 +93,7 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
     const number = row.team_number ?? 1;
     let entry = teams.find((existing) => existing.number === number);
     if (!entry) {
-      entry = { number, categoryId: row.performance_category_id, captainId: row.captain_id && inSquad.has(row.captain_id) ? row.captain_id : null, periods: [] };
+      entry = { number, categoryId: row.performance_category_id, captainId: row.captain_id && inSquad.has(row.captain_id) ? row.captain_id : null, periods: [], staff: staffIds(row.staff_selection) };
       teams.push(entry);
     }
     const formation = formations.find((option) => option.id === row.formation) ?? fallback;
@@ -141,6 +145,7 @@ async function loadSelection(supabase: Db, userId: string, eventId: string): Pro
       playDown: playDown.get(player.id) ?? null,
     })),
     teams,
+    staff: staff.map(({ userId: _account, ...person }) => person),
     look: { teamName: team.data?.name ?? "", gameFormat, ...lineupKits(team.data?.kit_designs, event.kit_selection) },
   };
 }
@@ -166,6 +171,8 @@ export const Route = createFileRoute("/api/public/selection")({
                 number: z.number().int().min(1).max(8),
                 categoryId: z.uuid().nullable(),
                 captainId: z.uuid().nullable(),
+                // Left out by builds from before staff could be put down: what was saved then stays.
+                staff: z.array(z.uuid()).max(40).optional(),
                 periods: z
                   .array(
                     z.object({
@@ -191,10 +198,17 @@ export const Route = createFileRoute("/api/public/selection")({
           const teamId = found.data.team_id;
           const squad = new Set(current.squad.map((player) => player.id));
 
+          const listed = await staffFor(supabase, teamId, input.eventId);
+          const staffBefore = new Map(current.teams.map((team) => [team.number, team.staff ?? []]));
+          // Somebody put down who has since left the team stays in the record.
+          const staffKnown = new Set([...listed.map((person) => person.id), ...[...staffBefore.values()].flat()]);
+
           const rows = [];
           const keep = new Set<string>();
           for (const team of input.teams) {
             if (input.teams.filter((other) => other.number === team.number).length > 1) throw apiError(400, "Two teams have the same number");
+            const staff = [...new Set(team.staff ?? staffBefore.get(team.number) ?? [])];
+            if (staff.some((id) => !staffKnown.has(id))) throw apiError(400, "Someone who is not on this team's staff was put down");
             for (const period of team.periods) {
               if (team.periods.filter((other) => other.number === period.number).length > 1) throw apiError(400, "Two periods have the same number");
               const formation = current.formations.find((option) => option.id === period.formation);
@@ -227,6 +241,7 @@ export const Route = createFileRoute("/api/public/selection")({
                   };
                 }) as NonNullable<Json>,
                 substitute_players: period.substitutes as Json,
+                staff_selection: staff.map((staffId) => ({ staffId })) as Json,
               });
             }
           }
@@ -243,6 +258,9 @@ export const Route = createFileRoute("/api/public/selection")({
             const removed = await supabase.from("event_selections").delete().in("id", gone);
             if (removed.error) throw removed.error;
           }
+          const had = new Set([...staffBefore.values()].flat());
+          const joining = new Set(input.teams.flatMap((team) => team.staff ?? []).filter((id) => !had.has(id)));
+          await askStaff(supabase, input.eventId, listed.filter((person) => joining.has(person.id)));
           const noted = await supabase.from("events").update({ teams: input.teams.map((team) => String(team.number)) as Json }).eq("id", input.eventId);
           if (noted.error) console.error("event team list not updated", noted.error.message);
 

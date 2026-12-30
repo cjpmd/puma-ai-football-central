@@ -2099,6 +2099,19 @@ export interface GetFixtureOutput {
     meetTime: string | null;
     startTime: string | null;
   }[];
+  staffing: {
+    people: {
+      id: string;
+      name: string;
+      roleLabel: string;
+      going: boolean | null;
+    }[];
+    groups: {
+      number: number;
+      label: string;
+      staff: string[];
+    }[];
+  } | null;
   canManage: boolean;
   entered: {
     type: string;
@@ -2663,6 +2676,13 @@ export interface GetSelectionOutput {
       }[];
       substitutes: string[];
     }[];
+    staff: string[];
+  }[];
+  staff: {
+    id: string;
+    name: string;
+    roleLabel: string;
+    going: boolean | null;
   }[];
   look: {
     teamName: string;
@@ -3320,6 +3340,8 @@ export interface ListMyAcademiesOutput {
   academies: {
     id: string;
     name: string;
+    logoUrl: string | null;
+    canChangeLogo: boolean;
   }[];
 }
 /** The academies the caller works in: those they hold a role in, those whose squads they coach, and for an admin every academy */
@@ -3965,6 +3987,10 @@ export interface SaveSelectionInput {
     categoryId: string | null;
     captainId: string | null;
     /**
+     * @maxItems 40
+     */
+    staff?: string[];
+    /**
      * @minItems 1
      * @maxItems 12
      */
@@ -4027,6 +4053,13 @@ export interface SaveSelectionOutput {
       }[];
       substitutes: string[];
     }[];
+    staff: string[];
+  }[];
+  staff: {
+    id: string;
+    name: string;
+    roleLabel: string;
+    going: boolean | null;
   }[];
   look: {
     teamName: string;
@@ -4219,6 +4252,18 @@ export function saveTeamSettings(input: SaveTeamSettingsInput): Promise<SaveTeam
   return api.post<SaveTeamSettingsOutput>(`/api/public/team-settings`, input);
 }
 
+export interface SetAcademyLogoInput {
+  academyId: string;
+  photoBase64: string | null;
+}
+export interface SetAcademyLogoOutput {
+  logoUrl: string | null;
+}
+/** An academy's own logo, or none, so that it shows its club's again; its head and administrators only */
+export function setAcademyLogo(input: SetAcademyLogoInput): Promise<SetAcademyLogoOutput> {
+  return api.post<SetAcademyLogoOutput>(`/api/public/academies`, input);
+}
+
 export interface SetAvailabilityInput {
   eventId: string;
   playerId?: string | null;
@@ -4230,6 +4275,22 @@ export interface SetAvailabilityOutput {
 /** Saves whether a linked player, or the caller as staff, is going to an event */
 export function setAvailability(input: SetAvailabilityInput): Promise<SetAvailabilityOutput> {
   return api.post<SetAvailabilityOutput>(`/api/public/availability`, input);
+}
+
+export interface SetEventStaffInput {
+  eventId: string;
+  group: number;
+  /**
+   * @maxItems 40
+   */
+  staff: string[];
+}
+export interface SetEventStaffOutput {
+  staff: string[];
+}
+/** Puts staff down for one group of an event, kept in the same record as on the website; the team's staff only */
+export function setEventStaff(input: SetEventStaffInput): Promise<SetEventStaffOutput> {
+  return api.post<SetEventStaffOutput>(`/api/public/event-staff`, input);
 }
 
 export interface SetMatchTimerInput {

@@ -1,25 +1,67 @@
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { ScreenFailed, SectionView, useDo } from "@/components/academy/Parts";
 import { Picks } from "@/components/CareScreen";
 import { FormScreen, Heading, Problem } from "@/components/FormScreen";
 import { ListSkeleton } from "@/components/ScreenStates";
+import { useToast } from "@/components/ui/Toast";
 import { useAcademyScreen, useOpen, type Failed } from "@/lib/academy-app";
-import { listMyAcademies, type ListMyAcademiesOutput } from "@/lib/api.gen";
+import { listMyAcademies, type ListMyAcademiesOutput, setAcademyLogo } from "@/lib/api.gen";
 import { BackendUnavailableError } from "@/lib/lovable-api";
+import { pickPicture } from "@/lib/picture";
+import { reasonOrSignal } from "@/lib/problem";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, useThemeColors } from "@/lib/theme";
 
-function Home({ academyId, academies, onChoose }: { academyId: string; academies: ListMyAcademiesOutput["academies"]; onChoose: (id: string) => void }) {
+/** The academy's logo, or its club's. Whoever runs the academy presses it to choose another. */
+function Logo({ academy, onChanged }: { academy: ListMyAcademiesOutput["academies"][number]; onChanged: () => void }) {
+  const c = useThemeColors();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  if (!academy.logoUrl && !academy.canChangeLogo) return null;
+  const choose = async () => {
+    try {
+      const photoBase64 = await pickPicture([1, 1], { most: 512, png: true });
+      if (!photoBase64) return;
+      setBusy(true);
+      await setAcademyLogo({ academyId: academy.id, photoBase64 });
+      toast.show({ message: "Logo updated" });
+      onChanged();
+    } catch (error) {
+      toast.show({ message: `The logo wasn't saved. ${reasonOrSignal(error)}.` });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const picture = academy.logoUrl ? (
+    <Image source={{ uri: academy.logoUrl }} accessibilityLabel={`${academy.name} logo`} contentFit="contain" transition={200} style={{ width: 64, height: 64 }} />
+  ) : (
+    <View className="h-[64px] w-[64px] items-center justify-center rounded-control border border-dashed border-border">
+      <SymbolView {...symbolProps("plus")} size={20} tintColor={c.primary} />
+    </View>
+  );
+  if (!academy.canChangeLogo) return <View className="mt-item">{picture}</View>;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={academy.logoUrl ? "Change the academy's logo" : "Add the academy's logo"} disabled={busy} onPress={() => void choose()} className="mt-item flex-row items-center gap-item active:opacity-60">
+      {busy ? <View className="h-[64px] w-[64px] items-center justify-center"><ActivityIndicator color={c.primary} /></View> : picture}
+      <Text className="text-[15px] font-semibold leading-[20px] text-primary">{academy.logoUrl ? "Change logo" : "Add your logo"}</Text>
+    </Pressable>
+  );
+}
+
+function Home({ academyId, academies, onChoose, onChanged }: { onChanged: () => void;  academyId: string; academies: ListMyAcademiesOutput["academies"]; onChoose: (id: string) => void }) {
   const c = useThemeColors();
   const { found, failed, load } = useAcademyScreen(academyId, "overview", null);
   const { press, busy, problem } = useDo(academyId, load);
   const open = useOpen(academyId);
+  const here = academies.find((academy) => academy.id === academyId);
   return (
-    <FormScreen title={(found?.academyName ?? academies.find((academy) => academy.id === academyId)?.name ?? "Academy").toUpperCase()}>
+    <FormScreen title={(found?.academyName ?? here?.name ?? "Academy").toUpperCase()}>
+      {here ? <Logo academy={here} onChanged={onChanged} /> : null}
       {academies.length > 1 ? (
         <View className="mt-group">
           <Picks label="Academy" options={academies.map((academy) => ({ value: academy.id, label: academy.name }))} value={academyId} onChange={onChoose} />
@@ -79,7 +121,7 @@ export default function AcademyHomeScreen() {
     }, [load]),
   );
   const current = picked || academies?.[0]?.id;
-  if (current) return <Home key={current} academyId={current} academies={academies ?? []} onChoose={setPicked} />;
+  if (current) return <Home key={current} academyId={current} academies={academies ?? []} onChoose={setPicked} onChanged={() => void load()} />;
   return (
     <FormScreen title="ACADEMY">
       {academies ? (

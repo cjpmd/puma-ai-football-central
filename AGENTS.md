@@ -89,3 +89,6 @@
 - A coach reads another coach's view of a player only after giving their own, held by `review_views()`, and neither changes after that. Answers are words, never numbers, never added up and never shown to a family. Why: people who read a view first tend to agree with it.
 - A player's academy record lists current and past injuries for their physio only (`injuryHistory`); everyone else, the head included, reads where they are kept. Why: an empty list would say "never injured", and the detail is a promise to families.
 - An injury to the same part within eight weeks of coming back is pointed out to the physio alone, as something to look at. Why: it is a fact about the past, not a prediction.
+- A match's periods are one line, `PeriodBar` (the website and the phone each have one), and on the phone it stays at the foot of the picker. Never a wrapping row of chips. Why: with two teams and six periods the choices filled the screen and the pitch couldn't be seen while changing period.
+- Who from the staff takes an event is `staff_selection` on every period of its team, read and written on the phone through `src/lib/match-staff.ts`. An installed app from before December 2026 sends no staff, and what was saved stays.
+- An academy without a logo of its own shows its club's (`academies.logo_url`, then `clubs.logo_url`).

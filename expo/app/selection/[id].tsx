@@ -1,27 +1,33 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MenuButton, Stepper } from "@/components/native";
 import { type Held, LineupBoard } from "@/components/LineupBoard";
+import { PeriodBar } from "@/components/PeriodBar";
 import { ListSkeleton } from "@/components/ScreenStates";
+import { StaffPicks } from "@/components/StaffPicks";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, getSelection, saveSelection } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { type Drop, dropPlayer, minutesOf, type PickedPeriod, type PickedTeam, placeOf, type Selection, toggleBench, withFormation } from "@/lib/selection";
-import { space } from "@/lib/theme";
+import { hairline, space } from "@/lib/theme";
 import { serverReason } from "@/lib/problem";
 
 const chipOn = "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-primary px-4";
 const chipOff = "min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-secondary px-4 active:bg-primary/15";
 
+/** The bar with the way back, at the top of the screen. */
+const BAR = 52;
+
 /** Picking the team for an event: the shape, who plays where in each period, the bench and the captain. */
 export default function SelectionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
   const router = useRouter();
   const toast = useToast();
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -43,7 +49,7 @@ export default function SelectionScreen() {
         setTeams(
           found.teams.length > 0 && found.teams.every((team) => team.periods.length > 0)
             ? found.teams
-            : [{ number: 1, categoryId: null, captainId: null, periods: [{ number: 1, formation: first?.id ?? "", minutes: found.defaultMinutes, starters: [], substitutes: [] }] }],
+            : [{ number: 1, categoryId: null, captainId: null, staff: [], periods: [{ number: 1, formation: first?.id ?? "", minutes: found.defaultMinutes, starters: [], substitutes: [] }] }],
         );
       })
       .catch((error: unknown) => {
@@ -101,7 +107,7 @@ export default function SelectionScreen() {
 
   const addTeam = () => {
     const number = Math.max(...teams.map((entry) => entry.number)) + 1;
-    setTeams((before) => [...before, { number, categoryId: null, captainId: null, periods: [{ number: 1, formation: formation.id, minutes: selection.defaultMinutes, starters: [], substitutes: [] }] }]);
+    setTeams((before) => [...before, { number, categoryId: null, captainId: null, staff: [], periods: [{ number: 1, formation: formation.id, minutes: selection.defaultMinutes, starters: [], substitutes: [] }] }]);
     setTeamIndex(teams.length);
     setPeriodIndex(0);
     setHeld(null);
@@ -129,6 +135,9 @@ export default function SelectionScreen() {
     }
   };
 
+  // The timeline stays at the foot of the screen, by the thumb, with the whole pitch above it.
+  const dock = 48 + space.stack * 2 + Math.max(insets.bottom, space.stack);
+
   const header = (
     <View className="px-margin">
       <Text accessibilityRole="header" className="font-display text-[40px] leading-[46px] text-foreground">
@@ -138,7 +147,8 @@ export default function SelectionScreen() {
         {selection.title} · {selection.gameFormat}
       </Text>
 
-      <View className="mt-group flex-row flex-wrap gap-stack">
+      {/* One line however many teams there are: it slides sideways, past the page's margins. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" className="mt-inset" style={{ marginHorizontal: -space.margin }} contentContainerStyle={{ gap: space.stack, paddingHorizontal: space.margin }}>
         {teams.map((option, index) => (
           <Pressable
             key={option.number}
@@ -161,30 +171,9 @@ export default function SelectionScreen() {
             <Text className="text-[15px] text-primary">Add team</Text>
           </Pressable>
         ) : null}
-      </View>
-      <View className="mt-item flex-row flex-wrap gap-stack">
-        {team.periods.map((option, index) => (
-          <Pressable
-            key={option.number}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: option === period }}
-            onPress={() => {
-              setPeriodIndex(index);
-              setHeld(null);
-            }}
-            className={option === period ? chipOn : chipOff}
-          >
-            <Text className={option === period ? "text-[15px] font-semibold text-primary-foreground" : "text-[15px] text-foreground"}>Period {option.number}</Text>
-          </Pressable>
-        ))}
-        {team.periods.length < 12 ? (
-          <Pressable accessibilityRole="button" onPress={addPeriod} className={chipOff}>
-            <Text className="text-[15px] text-primary">Add period</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      </ScrollView>
 
-      <View className="mt-item flex-row flex-wrap items-center gap-inset" style={{ zIndex: 1 }}>
+      <View className="mt-stack flex-row flex-wrap items-center gap-inset" style={{ zIndex: 1 }}>
         <MenuButton
           label={`Formation ${formation.id}`}
           actions={selection.formations.map((option) => ({
@@ -202,17 +191,7 @@ export default function SelectionScreen() {
             { label: "No captain", onPress: () => editTeam((current) => ({ ...current, captainId: null })) },
           ]}
         />
-        {selection.categories.length > 0 ? (
-          <MenuButton
-            label={selection.categories.find((category) => category.id === team.categoryId)?.name ?? "Category"}
-            actions={[
-              ...selection.categories.map((category) => ({ label: category.name, onPress: () => editTeam((current) => ({ ...current, categoryId: category.id })) })),
-              { label: "No category", onPress: () => editTeam((current) => ({ ...current, categoryId: null })) },
-            ]}
-          />
-        ) : null}
       </View>
-      <Stepper label="Minutes in this period" value={period.minutes} min={1} max={200} step={5} onChange={(minutes) => editPeriod((current) => ({ ...current, minutes }))} />
 
       <View className="mt-item">
         <LineupBoard
@@ -221,6 +200,7 @@ export default function SelectionScreen() {
           onTap={tapped}
           onMove={move}
           onDragging={setDragging}
+          tallest={window.height - insets.top - BAR - dock}
           bench={period.substitutes.flatMap((playerId) => {
             const player = selection.squad.find((entry) => entry.id === playerId);
             return player ? [{ id: player.id, name: player.name, number: player.squadNumber, goalkeeper: player.goalkeeper }] : [];
@@ -259,6 +239,23 @@ export default function SelectionScreen() {
         </Button>
       ) : null}
 
+      <View className="mt-item">
+        <Stepper label={`Minutes in period ${period.number}`} value={period.minutes} min={1} max={200} step={5} onChange={(minutes) => editPeriod((current) => ({ ...current, minutes }))} />
+        <StaffPicks people={selection.staff} chosen={team.staff} onChange={(staff) => editTeam((current) => ({ ...current, staff }))} />
+        {selection.categories.length > 0 ? (
+          <View className="min-h-[52px] flex-row items-center justify-between gap-item" style={{ zIndex: 1 }}>
+            <Text className="text-[17px] leading-[22px] text-foreground">Category</Text>
+            <MenuButton
+              label={selection.categories.find((category) => category.id === team.categoryId)?.name ?? "Choose"}
+              actions={[
+                ...selection.categories.map((category) => ({ label: category.name, onPress: () => editTeam((current) => ({ ...current, categoryId: category.id })) })),
+                { label: "No category", onPress: () => editTeam((current) => ({ ...current, categoryId: null })) },
+              ]}
+            />
+          </View>
+        ) : null}
+      </View>
+
       {minutes.length > 0 ? (
         <View className="mt-group">
           <Text accessibilityRole="header" className="mb-stack font-display-semi text-[15px] leading-[20px] text-muted-foreground">
@@ -294,7 +291,7 @@ export default function SelectionScreen() {
           variant="ghost"
           onPress={() => {
             editTeam((current) => ({ ...current, periods: current.periods.filter((entry) => entry.number !== period.number) }));
-            setPeriodIndex(0);
+            setPeriodIndex((before) => Math.max(0, before - 1));
             setHeld(null);
           }}
         >
@@ -326,6 +323,7 @@ export default function SelectionScreen() {
   );
 
   return (
+    <View className="flex-1 bg-background">
     <FlatList
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
@@ -334,7 +332,7 @@ export default function SelectionScreen() {
       extraData={[period, held, team.captainId]}
       // A shirt in the air moves over a page that holds still.
       scrollEnabled={!dragging}
-      contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group }]}
+      contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: space.group }]}
       ListHeaderComponent={header}
       ListFooterComponent={footer}
       renderItem={({ item: player }) => {
@@ -372,5 +370,19 @@ export default function SelectionScreen() {
         );
       }}
     />
+      <View className="border-border bg-card" style={{ borderTopWidth: hairline, paddingTop: space.stack, paddingBottom: Math.max(insets.bottom, space.stack) + space.stack }}>
+        <View style={[readable, { paddingHorizontal: space.margin }]}>
+          <PeriodBar
+            periods={team.periods}
+            index={Math.min(periodIndex, team.periods.length - 1)}
+            onChange={(next) => {
+              setPeriodIndex(next);
+              setHeld(null);
+            }}
+            onAdd={team.periods.length < 12 ? addPeriod : undefined}
+          />
+        </View>
+      </View>
+    </View>
   );
 }

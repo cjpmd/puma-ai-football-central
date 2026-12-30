@@ -10506,6 +10506,88 @@
               "additionalProperties": false
             }
           },
+          "staffing": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "people": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "roleLabel": {
+                          "type": "string"
+                        },
+                        "going": {
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "roleLabel",
+                        "going"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "number": {
+                          "type": "number"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "staff": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "number",
+                        "label",
+                        "staff"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "people",
+                  "groups"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "canManage": {
             "default": false,
             "type": "boolean"
@@ -10554,6 +10636,7 @@
           "lineupLook",
           "kitLook",
           "times",
+          "staffing",
           "canManage",
           "entered"
         ],
@@ -13506,13 +13589,60 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "staff": {
+                  "default": [],
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
                 }
               },
               "required": [
                 "number",
                 "categoryId",
                 "captainId",
-                "periods"
+                "periods",
+                "staff"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "staff": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "roleLabel": {
+                  "type": "string"
+                },
+                "going": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "roleLabel",
+                "going"
               ],
               "additionalProperties": false
             }
@@ -13694,6 +13824,7 @@
           "categories",
           "squad",
           "teams",
+          "staff",
           "look"
         ],
         "additionalProperties": false
@@ -17016,11 +17147,28 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "logoUrl": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "canChangeLogo": {
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
                 "id",
-                "name"
+                "name",
+                "logoUrl",
+                "canChangeLogo"
               ],
               "additionalProperties": false
             }
@@ -20233,6 +20381,15 @@
                     }
                   ]
                 },
+                "staff": {
+                  "maxItems": 40,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                },
                 "periods": {
                   "minItems": 1,
                   "maxItems": 12,
@@ -20542,13 +20699,60 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "staff": {
+                  "default": [],
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
                 }
               },
               "required": [
                 "number",
                 "categoryId",
                 "captainId",
-                "periods"
+                "periods",
+                "staff"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "staff": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "roleLabel": {
+                  "type": "string"
+                },
+                "going": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "roleLabel",
+                "going"
               ],
               "additionalProperties": false
             }
@@ -20730,6 +20934,7 @@
           "categories",
           "squad",
           "teams",
+          "staff",
           "look"
         ],
         "additionalProperties": false
@@ -21418,6 +21623,61 @@
       }
     },
     {
+      "name": "setAcademyLogo",
+      "method": "POST",
+      "path": "/api/public/academies",
+      "file": "src/routes/api/public/academies.ts",
+      "summary": "An academy's own logo, or none, so that it shows its club's again; its head and administrators only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "academyId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "photoBase64": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 100,
+                "maxLength": 1500000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "academyId",
+          "photoBase64"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "logoUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "setAvailability",
       "method": "POST",
       "path": "/api/public/availability",
@@ -21478,6 +21738,62 @@
         },
         "required": [
           "going"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setEventStaff",
+      "method": "POST",
+      "path": "/api/public/event-staff",
+      "file": "src/routes/api/public/event-staff.ts",
+      "summary": "Puts staff down for one group of an event, kept in the same record as on the website; the team's staff only",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "group": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "staff": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
+          }
+        },
+        "required": [
+          "eventId",
+          "group",
+          "staff"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "staff": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
+          }
+        },
+        "required": [
+          "staff"
         ],
         "additionalProperties": false
       }
@@ -22188,11 +22504,11 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/data/fifaPlayStyles.ts": "sha256:0cd0ecb21eb80f09dc587b54bb409e30dae1ad526004d452a63fe2fba5dd6ab4",
     "src/lib/academy/alert.ts": "sha256:4ae1e401aaf2d3d66ffad4bb2c70fc3555b8e1437c0c5e9396142a06c558d942",
-    "src/lib/academy/care.ts": "sha256:44ce700712277e40bb80ed7c61c0256013ad26001b57c73334d7b23f9f1ec9fd",
+    "src/lib/academy/care.ts": "sha256:4bde0934aefba0dc1292eddaeb24ffe396f31c5ae52cb1fd158f941a48f5260a",
     "src/lib/academy/checks.ts": "sha256:952c986eac5a8e63d71168d26d9df7ca0f6a363a8b26bcc8d3c88ce6f2860f36",
     "src/lib/academy/curriculum.ts": "sha256:4de5be938a5842ff043d3a9c982f33bca4f8271caaeb23ccde7c2d4dd4ce7d31",
     "src/lib/academy/db/care.ts": "sha256:f558726182525d5cf563cb4c10ce7ed767d572093996e4c31d0829bc64890286",
-    "src/lib/academy/db/core.ts": "sha256:98e575cba7427c1379c98a32155aaa04bf32b4d45bcb24763699f4648f632109",
+    "src/lib/academy/db/core.ts": "sha256:c334d93bd18b9f8583af0f41bcdfad11eacf5f40cb003d3d4682e8c9e209d21d",
     "src/lib/academy/db/curriculum.ts": "sha256:31807f9061d52e7e9fa4a02c3e8c34d15c665e2bbfa1d12268c3c7f954a241c4",
     "src/lib/academy/db/growing.ts": "sha256:663d0dd497e3d89850ba6662bf6221cce9f42d1d684d8f6ae3c1f03787139c5e",
     "src/lib/academy/db/scouting.ts": "sha256:556aa887dd01c97c7d1eec9702af33472db7c95e037a1ffb663b790afcc85bfe",
@@ -22205,7 +22521,7 @@
     "src/lib/academy/phone/body.ts": "sha256:9e90e645fbca4e174e6f445c66a724c7df8bae13f533373568bf27a683fb582f",
     "src/lib/academy/phone/club.ts": "sha256:46d66c23d950c7f6b3df7b4ee908df1bb41fe390f14448f80030cb6f277dc5da",
     "src/lib/academy/phone/curriculum.ts": "sha256:835c3943e3aa67524a4371064b9a370d300c4f4327b5ea57189803e5b5a79f79",
-    "src/lib/academy/phone/development.ts": "sha256:ce708e858148731cbd8ad08642bdd7abc42f7de27bb341f14a7e091d9a8f2b55",
+    "src/lib/academy/phone/development.ts": "sha256:173d6983905e0da72560200e81aa0a38d3d1f6409009c28f16fff78a3670b3ad",
     "src/lib/academy/phone/index.server.ts": "sha256:52397c60a3342a287e2639a07213aa43687777bc244a9bf29a8bff5abd653fd7",
     "src/lib/academy/phone/kit.ts": "sha256:dce8d3672b1df9edd53e29c879e787f8a0084aa01bcd7609ebe8ef8d8d3e73bb",
     "src/lib/academy/phone/scouting.ts": "sha256:bd47f03dccaca541a134debca0c0f5d67383583e7b6f50abb52a7dcd5e338791",
@@ -22232,6 +22548,7 @@
     "src/lib/family-children.ts": "sha256:e87019792a17659659da2b6cdc9b8e9059d4182ba26991a5fed5612445d8fd7c",
     "src/lib/invitations.ts": "sha256:bcecfe7358703e3f00f8b9a30ac7ec5f88f4993f328157770b14f151550123fd",
     "src/lib/joining.ts": "sha256:e91b572bacb3767031580efbadf3f8c10b44597bb14726a161104b6554261097",
+    "src/lib/match-staff.ts": "sha256:77f70d59387debe02ded779bd25cb5db73a4af498b4d51909078987e7d8d1754",
     "src/lib/media-phone.server.ts": "sha256:06c6dd562b03114c12647389803b95a4ca188dbb7877ff03539c50a4b730d805",
     "src/lib/media.ts": "sha256:3fbb018d2651e0d26a43f1cdd1d4d086e0923ded9bb61369e8cec6b9409dfe8d",
     "src/lib/nations.ts": "sha256:20b14d28e3cf58eebd6a5015dfb8145e465178c44748a37574df3609d281efc6",
@@ -22248,7 +22565,7 @@
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/tracker-file.ts": "sha256:df80e8d70dd8de9a3aa655dc7806bf9fde7844c888017cc835a72ade782031a5",
     "src/lib/trips.ts": "sha256:557ff6e76a3da906188c160cbf55cd469116c6d6a708a77469e421c60edc1545",
-    "src/routes/api/public/academies.ts": "sha256:9a3395bca20420b4ba9156ed11b0d7b8d04729f5a587524581d52d327ea09621",
+    "src/routes/api/public/academies.ts": "sha256:fdc9503b40ee40ab7de70b98e914e11d600e26f9bb7f929e0290df38511d2bcc",
     "src/routes/api/public/academy-app.ts": "sha256:0775f4cc1b9d6ee77d88660be73bd0ce8d9af44390678ee6180d75a561ad75d8",
     "src/routes/api/public/academy-care.ts": "sha256:9c9e0d87995c07ed1aa24c53181de5ee9cc544a2b4f9e8cc182c81509e501a33",
     "src/routes/api/public/academy-concern.ts": "sha256:6ddd520efb046c3dc94f07f13de5b56f9bd8b9e31a63ec4e3e040292db7ecbb9",
@@ -22268,11 +22585,12 @@
     "src/routes/api/public/devices.ts": "sha256:8d04c6cca4850410c83c3b92781d12bc1177942e27fb0b5ff5583d2d4ff848fa",
     "src/routes/api/public/drill-video.ts": "sha256:6da6b69c05e303782a437b920f52251e073d87af05f94912adac70579dba9a95",
     "src/routes/api/public/drills.ts": "sha256:ab61fa85bf3380b02b28e0fa88058d28c03cc1301797719ddf9a5a3d0a1337ed",
+    "src/routes/api/public/event-staff.ts": "sha256:dba6064f441a26b905ea6e6740f18c3518365c5eaa6681181f1622c0bbcaa341",
     "src/routes/api/public/events.ts": "sha256:22f461c5123d40c601c26e7e27b81074e30bc0e670e6fe5732c231069a95b258",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/family.ts": "sha256:1b356096b0f5d9439e981336f77a9be473c0ae619190e308988212985aa2f9fb",
     "src/routes/api/public/fixtures-past.ts": "sha256:742798f74e995e03a1791cd512e180b68ed0a3bcb9d5ae1ec2bdfaee07983da2",
-    "src/routes/api/public/fixtures.$id.ts": "sha256:1872ddeff51e82b0abed1217a7f6777f04d92363f29e6945892b3ce289e4a465",
+    "src/routes/api/public/fixtures.$id.ts": "sha256:ede30fab1027d555ec384855a95377364a74c7ef22c4857eb780fccecd6f35dc",
     "src/routes/api/public/fixtures.ts": "sha256:baa466848deb0fa157a98e39300c67557d63288df06f4c0631cfcf5c0e015e02",
     "src/routes/api/public/invite.ts": "sha256:078eff43d904b0b8d3c9bcbbf96775f0b5b0332943d08ad6e3bd3094f3a6ed46",
     "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",
@@ -22293,7 +22611,7 @@
     "src/routes/api/public/players.ts": "sha256:314b885453a4d28fef8c1318708d11c5aee044a96c2a2d3db1672435cca84fbe",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:a30f7e1524f4bacc0d580b37395edc949c51fb4b5c9cc3489660dc5759c9193e",
-    "src/routes/api/public/selection.ts": "sha256:f18d0d2c9b4d0a974504f605ff878a1a31a885044134bc42f833743c3c0e926f",
+    "src/routes/api/public/selection.ts": "sha256:0525c41099e708e39538627724152b20e50ac398ec799eafccabc3780cb8d6ed",
     "src/routes/api/public/session-care.ts": "sha256:ff6ad5b51ea53cb96233b7e6645b2c41ddc7517d6d6f488004bbf12bdb550d50",
     "src/routes/api/public/session-plan.ts": "sha256:98e15a2151f30f02be98c9695b0405c30f0b68355a0aa1e4cad229414c746872",
     "src/routes/api/public/squad.ts": "sha256:0b4bdd36772feead335bfcf40421e3f8260053941c28aede0dea44b1c2c70f9f",
