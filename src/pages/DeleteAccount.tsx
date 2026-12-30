@@ -58,7 +58,7 @@ export default function DeleteAccount() {
                   <label htmlFor="confirm-email" className="mb-1 block text-sm font-medium">Type your email to confirm</label>
                   <Input id="confirm-email" type="email" autoComplete="off" autoCapitalize="none" className="h-11 text-base" value={typed} onChange={(event) => setTyped(event.target.value)} />
                 </div>
-                {problem ? <p role="alert" className="text-sm text-red-300">{problem}</p> : null}
+                {problem ? <p role="alert" className="text-sm text-destructive">{problem}</p> : null}
                 <div className="flex flex-wrap gap-3">
                   <Button type="submit" variant="destructive" className="min-h-11" disabled={!matches || busy}>{busy ? 'Deleting…' : 'Delete my account'}</Button>
                   <Button asChild variant="outline" className="min-h-11"><Link to="/dashboard">Keep it</Link></Button>

@@ -11,10 +11,10 @@ import { cn } from '@/lib/utils';
 
 export function Panel({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-xl bg-card p-4 text-card-foreground sm:p-6', className)}>
+    <section className={cn('rounded-lg bg-card p-4 text-card-foreground sm:p-5', className)}>
       {title || action ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title ? <h2 className="text-lg font-semibold">{title}</h2> : <span />}
+          {title ? <h2 className="font-display text-[22px] font-bold uppercase leading-7">{title}</h2> : <span />}
           {action}
         </div>
       ) : null}
@@ -27,8 +27,8 @@ export function PageTitle({ title, detail, action }: { title: string; detail?: R
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0 max-w-2xl">
-        <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{title}</h1>
-        {detail ? <p className="mt-1 text-sm text-muted-foreground">{detail}</p> : null}
+        <h1 className="text-[32px] uppercase leading-9 sm:text-[40px] sm:leading-[46px]">{title}</h1>
+        {detail ? <p className="mt-0.5 text-[15px] leading-5 text-muted-foreground">{detail}</p> : null}
       </div>
       {action ? <div className="flex flex-wrap gap-2">{action}</div> : null}
     </header>
@@ -133,6 +133,6 @@ export function Sheet({ title, detail, onClose, children }: { title: string; det
 }
 
 export function Tag({ tone = 'plain', children }: { tone?: 'plain' | 'good' | 'warn' | 'bad'; children: ReactNode }) {
-  const tones = { plain: 'bg-secondary text-secondary-foreground', good: 'bg-emerald-500/20 text-emerald-300', warn: 'bg-amber-500/20 text-amber-300', bad: 'bg-red-500/20 text-red-300' };
+  const tones = { plain: 'bg-secondary text-secondary-foreground', good: 'bg-success/15 text-success', warn: 'bg-warning/15 text-warning', bad: 'bg-destructive/15 text-destructive' };
   return <span className={cn('inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium', tones[tone])}>{children}</span>;
 }

@@ -444,7 +444,7 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-4" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4" />
           <p className="text-sm text-muted-foreground">Loading club staff...</p>
         </div>
       </div>
@@ -464,17 +464,17 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
   return (
     <div className="space-y-4">
       {/* Club-level staff */}
-      <Card className="border-purple-200 dark:border-purple-800">
+      <Card className="border-primary/30 dark:border-primary">
         <CardHeader className="pb-2 p-3 sm:p-4">
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-purple-600" />
+                <Building2 className="h-5 w-5 text-primary" />
                 Club Staff
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm">Staff with club-wide permissions</CardDescription>
             </div>
-            <Button size="sm" onClick={() => setShowInviteModal(true)} className="bg-purple-700 hover:bg-purple-800">
+            <Button size="sm" onClick={() => setShowInviteModal(true)} className="bg-primary hover:bg-primary/90">
               <Plus className="h-4 w-4 mr-1" />
               Add
             </Button>
@@ -529,11 +529,11 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
                     <div className="text-muted-foreground text-xs">Staff</div>
                   </div>
                   <div className="text-center">
-                    <div className="font-semibold text-green-600">{summary.pvgCheckedCount}</div>
+                    <div className="font-semibold text-success">{summary.pvgCheckedCount}</div>
                     <div className="text-muted-foreground text-xs">PVG ✓</div>
                   </div>
                   <div className="text-center">
-                    <div className="font-semibold text-orange-600">{summary.totalStaff - summary.pvgCheckedCount}</div>
+                    <div className="font-semibold text-warning">{summary.totalStaff - summary.pvgCheckedCount}</div>
                     <div className="text-muted-foreground text-xs">Pending</div>
                   </div>
                 </div>
@@ -589,7 +589,7 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
                   key={`${member.id}-${member.teamId}`}
                   className={`flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 p-3 border rounded-lg transition-colors ${
                     member.suspended
-                      ? 'border-orange-300 bg-orange-50 dark:border-orange-800 dark:bg-orange-950/30 opacity-75'
+                      ? 'border-warning/30 bg-warning/10 dark:border-warning dark:bg-warning/15 opacity-75'
                       : 'hover:bg-muted/50'
                   }`}
                 >
@@ -597,18 +597,18 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     <div className="flex-shrink-0 mt-0.5">
                       {member.suspended ? (
-                        <PauseCircle className="h-5 w-5 text-orange-500" />
+                        <PauseCircle className="h-5 w-5 text-warning" />
                       ) : member.pvgChecked ? (
-                        <CheckCircle className="h-5 w-5 text-green-600" />
+                        <CheckCircle className="h-5 w-5 text-success" />
                       ) : (
-                        <Shield className="h-5 w-5 text-orange-500" />
+                        <Shield className="h-5 w-5 text-warning" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="font-medium text-sm truncate">{member.name}</h4>
                         {member.suspended && (
-                          <Badge variant="outline" className="text-orange-600 border-orange-400 text-xs h-5">Suspended</Badge>
+                          <Badge variant="outline" className="text-warning border-warning text-xs h-5">Suspended</Badge>
                         )}
                       </div>
                       <div className="text-xs text-muted-foreground truncate">{member.email}</div>
@@ -662,9 +662,9 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
                         )}
                         <DropdownMenuItem onClick={() => toggleSuspend(member)}>
                           {member.suspended ? (
-                            <><PlayCircle className="h-4 w-4 mr-2 text-green-600" />Reinstate</>
+                            <><PlayCircle className="h-4 w-4 mr-2 text-success" />Reinstate</>
                           ) : (
-                            <><PauseCircle className="h-4 w-4 mr-2 text-orange-500" />Suspend</>
+                            <><PauseCircle className="h-4 w-4 mr-2 text-warning" />Suspend</>
                           )}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
@@ -715,7 +715,7 @@ export const ClubStaffManagement: React.FC<ClubStaffManagementProps> = ({
             <Button
               onClick={handleAssignOrTransfer}
               disabled={!assignTargetTeamId || actionLoading}
-              className="bg-purple-700 hover:bg-purple-800"
+              className="bg-primary hover:bg-primary/90"
             >
               {actionLoading ? 'Saving...' : assignDialog.mode === 'transfer' ? 'Transfer' : 'Assign'}
             </Button>

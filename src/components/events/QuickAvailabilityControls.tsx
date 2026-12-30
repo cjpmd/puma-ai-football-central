@@ -6,20 +6,21 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { type EventReply, loadEventReplies, saveEventReply } from '@/lib/event-replies';
 import { logger } from '@/lib/logger';
+import { cn } from '@/lib/utils';
 import { wholeName } from '@/lib/playerNames';
 import { formatPlayerName } from '@/utils/nameUtils';
 
 interface QuickAvailabilityControlsProps {
   eventId: string;
   size?: 'sm' | 'md';
-  /** Write "Going" and "Not going" beside the ticks. */
+  /** Words in place of ticks. */
   labels?: boolean;
   onStatusChange?: (status: 'available' | 'unavailable') => void;
 }
 
 const answers = [
-  { status: 'available', label: 'Going', Icon: Check, on: 'bg-teal-500 hover:bg-teal-600 text-white border-teal-500', off: 'hover:border-teal-400 hover:text-teal-600 hover:bg-teal-50' },
-  { status: 'unavailable', label: 'Not going', Icon: X, on: 'bg-red-600 hover:bg-red-600 text-white border-red-500', off: 'hover:border-red-300 hover:text-red-500 hover:bg-red-50' },
+  { status: 'available', label: 'Going', words: 'Going', Icon: Check, on: 'bg-success hover:bg-success text-primary-foreground' },
+  { status: 'unavailable', label: 'Not going', words: "Can't make it", Icon: X, on: 'bg-destructive hover:bg-destructive text-primary-foreground' },
 ] as const;
 
 /** A row for each child, and for staff themselves, who was asked to an event. */
@@ -77,23 +78,22 @@ export const QuickAvailabilityControls: React.FC<QuickAvailabilityControlsProps>
                 <span className="text-xs text-muted-foreground">{reply.role === 'staff' ? 'Coach' : 'Player'}</span>
               </div>
             </div>
-            <div className="flex gap-1 flex-shrink-0">
-              {answers.map(({ status, label, Icon, on, off }) => {
+            <div className={cn('flex flex-shrink-0 gap-2', labels && 'w-64 max-w-[60%]')}>
+              {answers.map(({ status, label, words, Icon, on }) => {
                 const chosen = reply.status === status;
                 return (
                   <Button
                     key={status}
                     size="sm"
-                    variant={chosen ? 'default' : 'outline'}
+                    variant="secondary"
                     aria-label={`${label}: ${name}`}
                     aria-pressed={chosen}
-                    className={`${labels ? 'h-7 px-2.5 text-xs' : 'h-6 w-6 p-0 rounded-full'} ${chosen ? on : `border-muted-foreground/30 text-muted-foreground ${off}`}`}
+                    className={cn(labels ? 'h-11 flex-1 px-4 md:h-9' : 'h-8 w-8 rounded-full p-0 md:h-8', chosen && on)}
                     onClick={() => answer(reply, status)}
                     // Not disabled, which would drop the keyboard's place on the page while a reply is saved. `answer` ignores a second press.
                     aria-disabled={saving}
                   >
-                    <Icon className={labels ? 'h-3 w-3 mr-1' : 'h-3.5 w-3.5'} />
-                    {labels && label}
+                    {labels ? words : <Icon className="h-3.5 w-3.5" />}
                   </Button>
                 );
               })}

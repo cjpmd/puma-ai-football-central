@@ -284,7 +284,7 @@ export const AITeamBuilderDialog: React.FC<AITeamBuilderDialogProps> = ({
           {previewData && (
             <div className="space-y-3 p-4 bg-accent/50 rounded-lg">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
+                <CheckCircle2 className="h-4 w-4 text-success" />
                 <p className="text-sm font-medium">Generated {previewData.periods?.length || 0} period(s)</p>
               </div>
               

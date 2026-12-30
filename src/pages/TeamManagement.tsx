@@ -4,8 +4,7 @@ import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -21,12 +20,21 @@ import { useToast } from '@/hooks/use-toast';
 import { startTeam } from '@/lib/joining';
 import { supabase } from '@/integrations/supabase/client';
 import { Team, Club, SubscriptionType, GameFormat } from '@/types/index';
-import { PlusCircle, Settings, UserPlus, Users, QrCode, Search, Filter, Crown, Building2 } from 'lucide-react';
+import { Plus, QrCode, Search, Settings, UserPlus } from 'lucide-react';
+import { EmptyNote, PageHeader } from '@/components/layout/PageHeader';
+import { Crest } from '@/components/layout/TeamPicker';
+import { EnhancedKitAvatar } from '@/components/shared/EnhancedKitAvatar';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 interface ExtendedTeam extends Team {
-  clubName?: string;
+  clubName?: string | undefined;
   playerCount?: number;
 }
+
+const seasonOf = (team: Team) => {
+  const from = team.seasonStart?.slice(0, 4), to = team.seasonEnd?.slice(2, 4);
+  return from && to ? `${from}/${to} season` : null;
+};
 
 const TeamManagement = () => {
   const { clubs, refreshUserData, user } = useAuth();
@@ -141,7 +149,7 @@ const TeamManagement = () => {
         gameDuration: team.game_duration || 90,
         createdAt: team.created_at as string,
         updatedAt: team.updated_at as string,
-        clubName: team.clubs?.name || 'Independent',
+        clubName: team.clubs?.name,
         playerCount: (team.players ?? []).filter((player) => player.status !== 'left').length,
         isReadOnly: false // Club admins can edit all teams in their clubs
       }));
@@ -235,7 +243,7 @@ const TeamManagement = () => {
         gameDuration: team.game_duration || 90,
         createdAt: team.created_at as string,
         updatedAt: team.updated_at as string,
-        clubName: team.clubs?.name || 'Independent',
+        clubName: team.clubs?.name,
         playerCount: (team.players ?? []).filter((player) => player.status !== 'left').length,
         isReadOnly: isGlobalAdmin ? false : !isUserTeamAdmin(team.id)
       }));
@@ -313,40 +321,6 @@ const TeamManagement = () => {
     return true; // If user has the team, they can manage it
   };
 
-  const getRoleTitle = () => {
-    switch (currentView) {
-      case 'global_admin':
-        return 'Team Management - Global Admin';
-      case 'club_admin':
-        return 'Team Management - Club Admin';
-      case 'team_manager':
-        return 'Team Management - My Teams';
-      case 'coach':
-        return 'Team Management - Coach View';
-      case 'parent':
-        return 'Team Management - Parent View';
-      default:
-        return 'Team Management';
-    }
-  };
-
-  const getRoleDescription = () => {
-    switch (currentView) {
-      case 'global_admin':
-        return `Manage all teams across the platform (${filteredTeams.length} teams)`;
-      case 'club_admin':
-        return `Manage teams in your clubs (${filteredTeams.length} teams)`;
-      case 'team_manager':
-        return `Manage your teams (${filteredTeams.length} teams)`;
-      case 'coach':
-        return `View and manage teams you coach (${filteredTeams.length} teams)`;
-      case 'parent':
-        return `View teams for your children (${filteredTeams.length} teams)`;
-      default:
-        return 'Manage your teams and their settings';
-    }
-  };
-
   const shouldShowFilters = () => {
     return currentView === 'global_admin' || currentView === 'club_admin';
   };
@@ -378,10 +352,11 @@ const TeamManagement = () => {
     setFilteredTeams(filtered);
   };
 
-  const getClubName = (clubId?: string) => {
-    if (!clubId) return 'Independent';
+  /** Undefined for a club this person doesn't belong to: a team's manager may never have been added to its club. */
+  const getClubName = (clubId?: string): string | undefined => {
+    if (!clubId) return undefined;
     const club = allClubs.find(c => c.id === clubId) || clubs?.find(c => c.id === clubId);
-    return club?.name || 'Unknown Club';
+    return club?.name;
   };
 
   const getUniqueAgeGroups = () => {
@@ -433,100 +408,29 @@ const TeamManagement = () => {
   };
 
   const TeamCard = ({ team, isLinked = false }: { team: ExtendedTeam; isLinked?: boolean }) => (
-    <Card key={team.id} className={`${isLinked ? 'border-dashed opacity-75' : ''} hover:shadow-lg transition-shadow`}>
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          {isAdminUser && (
-            <Crown className="h-4 w-4 text-yellow-600" />
-          )}
-          <div className="w-8 h-8 flex items-center justify-center rounded bg-muted overflow-hidden">
-            {team.logoUrl ? (
-              <img 
-                src={team.logoUrl} 
-                alt={`${team.name} logo`}
-                className="w-full h-full object-cover rounded"
-              />
-            ) : (
-              <Users className="h-5 w-5 text-muted-foreground" />
-            )}
-          </div>
-          <div className="flex-1">
-            <CardTitle className="flex items-center gap-2">
-              {team.name}
-              <AcademyMark teamId={team.id} />
-              {isLinked && (
-                <Badge variant="outline">Linked</Badge>
-              )}
-              {team.isReadOnly && (
-                <Badge variant="secondary">View Only</Badge>
-              )}
-            </CardTitle>
-            <CardDescription>
-              {team.ageGroup} • {team.gameFormat}
-            </CardDescription>
-          </div>
+    <article className="flex flex-col rounded-lg bg-card p-4">
+      <div className="flex items-center gap-3">
+        <Crest name={team.name} src={team.logoUrl} size={44} />
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[17px] font-semibold leading-[22px]">{team.name}</h3>
+          <p className="truncate text-[13px] leading-[18px] text-muted-foreground">
+            {[team.ageGroup, team.gameFormat, team.playerCount !== undefined ? `${team.playerCount} players` : null].filter(Boolean).join(' · ')}
+          </p>
         </div>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-2">
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-muted-foreground">Club:</span>
-            <div className="flex items-center gap-1">
-              <Building2 className="h-3 w-3" />
-              <span className="font-medium">{team.clubName}</span>
-            </div>
-          </div>
-          {team.playerCount !== undefined && (
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-muted-foreground">Players:</span>
-              <Badge variant="outline">{team.playerCount}</Badge>
-            </div>
-          )}
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-muted-foreground">Season:</span>
-            <span className="font-medium text-xs">
-              {new Date(team.seasonStart).toLocaleDateString()} - {new Date(team.seasonEnd).toLocaleDateString()}
-            </span>
-          </div>
-        </div>
-      </CardContent>
-      <CardFooter className="flex flex-wrap gap-2">
-        <Button 
-          variant="outline" 
-          size="sm" 
-          onClick={() => {
-            setSelectedTeam(team);
-            setIsStaffModalOpen(true);
-          }}
-        >
-          <UserPlus className="mr-2 h-4 w-4" />
-          Staff {team.isReadOnly ? '(View)' : ''}
-        </Button>
-        <Button 
-          size="sm" 
-          onClick={() => {
-            setSelectedTeam(team);
-            setIsSettingsModalOpen(true);
-          }}
-        >
-          <Settings className="mr-2 h-4 w-4" />
-          Settings {team.isReadOnly ? '(View)' : ''}
-        </Button>
-        {!team.isReadOnly && (
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => {
-              setCodeManagementTeamId(team.id);
-              setIsCodeManagementModalOpen(true);
-            }}
-          >
-            <QrCode className="mr-2 h-4 w-4" />
-            Codes
-          </Button>
-        )}
-      </CardFooter>
-    </Card>
+        {team.kitDesigns?.home ? <EnhancedKitAvatar design={team.kitDesigns.home} size="md" /> : null}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+        <span>{[team.clubName, seasonOf(team)].filter(Boolean).join(' · ')}</span>
+        <AcademyMark teamId={team.id} />
+        {isLinked ? <Badge variant="outline">Linked</Badge> : null}
+        {team.isReadOnly ? <Badge variant="secondary">View only</Badge> : null}
+      </div>
+      <div className="mt-auto flex gap-1.5 border-t border-border pt-3 [&>*]:flex-1" style={{ marginTop: 12 }}>
+        <Button variant="outline" size="sm" onClick={() => { setSelectedTeam(team); setIsSettingsModalOpen(true); }}><Settings />Settings</Button>
+        <Button variant="ghost" size="sm" onClick={() => { setSelectedTeam(team); setIsStaffModalOpen(true); }}><UserPlus />Staff</Button>
+        {!team.isReadOnly ? <Button variant="ghost" size="sm" onClick={() => { setCodeManagementTeamId(team.id); setIsCodeManagementModalOpen(true); }}><QrCode />Codes</Button> : null}
+      </div>
+    </article>
   );
 
   if (loading) {
@@ -534,7 +438,7 @@ const TeamManagement = () => {
       <SafeDashboardLayout>
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
             <p>Loading teams...</p>
           </div>
         </div>
@@ -545,30 +449,17 @@ const TeamManagement = () => {
   return (
     <SafeDashboardLayout>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-              {currentView === 'global_admin' && <Crown className="h-6 w-6 text-yellow-600" />}
-              {getRoleTitle()}
-              {currentView === 'global_admin' && <Badge variant="outline">Global Admin</Badge>}
-              {currentView === 'club_admin' && <Badge variant="outline">Club Admin</Badge>}
-            </h1>
-            <p className="text-muted-foreground">
-              {getRoleDescription()}
-            </p>
-          </div>
-          <Dialog open={isTeamDialogOpen} onOpenChange={setIsTeamDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={() => setSelectedTeam(null)}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Team
-              </Button>
-            </DialogTrigger>
+        <PageHeader
+          title="Teams"
+          detail={`${filteredTeams.length} ${filteredTeams.length === 1 ? 'team' : 'teams'}`}
+          actions={<Button onClick={() => { setSelectedTeam(null); setIsTeamDialogOpen(true); }}><Plus />Add team</Button>}
+        />
+        <Dialog open={isTeamDialogOpen} onOpenChange={setIsTeamDialogOpen}>
             <DialogContent className="sm:max-w-[600px]">
               <DialogHeader>
-                <DialogTitle>Create New Team</DialogTitle>
+                <DialogTitle>Add a team</DialogTitle>
                 <DialogDescription>
-                  Add a new team to your account.
+                  You become its manager, and can invite the rest of the staff.
                 </DialogDescription>
               </DialogHeader>
               <TeamForm 
@@ -579,83 +470,44 @@ const TeamManagement = () => {
               />
             </DialogContent>
           </Dialog>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {shouldShowFilters() && allTeams.length > 3 ? (
+            <>
+              <div className="relative w-72">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input aria-label="Find a team" placeholder="Name, age group or club" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
+              </div>
+              {allClubs.length > 1 || currentView === 'global_admin' ? (
+                <Select value={selectedClub} onValueChange={setSelectedClub}>
+                  <SelectTrigger className="w-52" aria-label="Club"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All clubs</SelectItem>
+                    <SelectItem value="independent">No club</SelectItem>
+                    {allClubs.map((club) => <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : null}
+              <Select value={selectedAgeGroup} onValueChange={setSelectedAgeGroup}>
+                <SelectTrigger className="w-44" aria-label="Age group"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Every age</SelectItem>
+                  {getUniqueAgeGroups().map((ageGroup) => <SelectItem key={ageGroup} value={ageGroup}>{ageGroup}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </>
+          ) : null}
+          <TeamKindFilter teams={filteredTeams} value={kind} onChange={setKind} />
         </div>
 
-        {/* Search and Filters */}
-        {shouldShowFilters() && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Filter className="h-5 w-5" />
-                Filters & Search
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    placeholder="Search teams by name, age group, or club..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-                <Select value={selectedClub} onValueChange={setSelectedClub}>
-                  <SelectTrigger className="w-[200px]">
-                    <SelectValue placeholder="Filter by club" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Clubs</SelectItem>
-                    <SelectItem value="independent">Independent Teams</SelectItem>
-                    {allClubs.map((club) => (
-                      <SelectItem key={club.id} value={club.id}>
-                        {club.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={selectedAgeGroup} onValueChange={setSelectedAgeGroup}>
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Filter by age group" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Age Groups</SelectItem>
-                    {getUniqueAgeGroups().map((ageGroup) => (
-                      <SelectItem key={ageGroup} value={ageGroup}>
-                        {ageGroup}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Teams Grid */}
-        <TeamKindFilter teams={filteredTeams} value={kind} onChange={setKind} />
         {filteredTeams.length === 0 ? (
-          <Card>
-            <CardContent className="py-8 text-center">
-              <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="font-semibold mb-2">
-                {isAdminUser ? 'No Teams Found' : 'No Teams Yet'}
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                {isAdminUser 
-                  ? 'No teams match your current filters. Try adjusting your search criteria.'
-                  : "You haven't created any teams yet. Get started by adding your first team!"
-                }
-              </p>
-              <Button onClick={() => setIsTeamDialogOpen(true)}>
-                <PlusCircle className="h-4 w-4 mr-2" />
-                {isAdminUser ? 'Create Team' : 'Add Your First Team'}
-              </Button>
-            </CardContent>
-          </Card>
+          allTeams.length ? (
+            <EmptyNote title="No team matches" action={<Button variant="outline" onClick={() => { setSearchTerm(''); setSelectedClub('all'); setSelectedAgeGroup('all'); }}>Show every team</Button>} />
+          ) : (
+            <EmptyNote title="No teams yet" action={<Button onClick={() => setIsTeamDialogOpen(true)}><Plus />Add team</Button>}>Start with one: its squad, schedule and training all belong to it.</EmptyNote>
+          )
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {filteredTeams.filter(ofKind(kind, academyTeams)).map((team) => (
               <TeamCard key={team.id} team={team} />
             ))}

@@ -121,10 +121,10 @@ export const ClubEquipmentOverview: React.FC<ClubEquipmentOverviewProps> = ({
 
   const getConditionColor = (condition: string) => {
     switch (condition) {
-      case 'excellent': return 'bg-green-500';
-      case 'good': return 'bg-blue-500';
-      case 'fair': return 'bg-yellow-500';
-      case 'poor': return 'bg-red-600';
+      case 'excellent': return 'bg-success';
+      case 'good': return 'bg-primary';
+      case 'fair': return 'bg-warning';
+      case 'poor': return 'bg-destructive';
       default: return 'bg-gray-500';
     }
   };
@@ -137,7 +137,7 @@ export const ClubEquipmentOverview: React.FC<ClubEquipmentOverviewProps> = ({
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
           <p>Loading club equipment...</p>
         </div>
       </div>

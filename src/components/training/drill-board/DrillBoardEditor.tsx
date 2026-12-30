@@ -56,7 +56,7 @@ function Stepper({ label, value, step = 1, min, max, unit = '', onChange }: { la
   const set = (to: number) => onChange(Math.min(max, Math.max(min, Math.round(to * 10) / 10)));
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-sm text-white/80">{label}</span>
+      <span className="text-sm text-muted-foreground">{label}</span>
       <div className="flex items-center">
         <Button type="button" variant="outline" className="h-11 w-11 p-0" aria-label={`Less: ${label}`} disabled={value <= min} onClick={() => set(value - step)}><Minus className="h-4 w-4" aria-hidden="true" /></Button>
         <span className="min-w-16 text-center text-sm font-semibold tabular-nums text-white" aria-live="polite">{value}{unit}</span>
@@ -428,12 +428,12 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
   );
   const movePanel = step ? (
           <Panel title={`Move ${stage}`}>
-            <label className="block space-y-1.5 text-sm text-white/80">
+            <label className="block space-y-1.5 text-sm text-muted-foreground">
               <span>What happens</span>
               <Input value={step.note} maxLength={300} placeholder="Pass, then overlap" onChange={(event) => setStep({ note: event.target.value }, `note-${step.id}`)} />
             </label>
             <Stepper label="Lasts" value={step.seconds} step={0.2} min={0.6} max={20} unit=" s" onChange={(seconds) => setStep({ seconds }, `seconds-${step.id}`)} />
-            <Button type="button" variant="ghost" className="h-11 w-full justify-start text-red-300" onClick={() => { onChange({ ...saved, steps: saved.steps.filter((one) => one.id !== step.id) }); go(stage - 1); }}>
+            <Button type="button" variant="ghost" className="h-11 w-full justify-start text-destructive" onClick={() => { onChange({ ...saved, steps: saved.steps.filter((one) => one.id !== step.id) }); go(stage - 1); }}>
               <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
               Delete this move
             </Button>
@@ -469,7 +469,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
             ) : null}
             {item.kind === 'line' ? (
               <>
-                <p className="text-sm text-white/80">About {Math.round(Math.hypot(item.dx, item.dy))} m long. Drag either end to change it.</p>
+                <p className="text-sm text-muted-foreground">About {Math.round(Math.hypot(item.dx, item.dy))} m long. Drag either end to change it.</p>
                 <div className="grid grid-cols-2 gap-2">
                   <Choice on={item.dotted} onClick={() => change(item.id, { dotted: true })}>Dotted</Choice>
                   <Choice on={!item.dotted} onClick={() => change(item.id, { dotted: false })}>Solid</Choice>
@@ -491,7 +491,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
                 <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
                 Copy
               </Button>
-              <Button type="button" variant="outline" className="h-11 flex-1 text-red-300" onClick={() => remove(item.id)}>
+              <Button type="button" variant="outline" className="h-11 flex-1 text-destructive" onClick={() => remove(item.id)}>
                 <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
                 Remove
               </Button>
@@ -521,7 +521,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
         <Panel title="Shirts">
           {TEAM_NAMES.map((name, team) => (
             <div key={name}>
-              <p className="text-sm text-white/80">{name}</p>
+              <p className="text-sm text-muted-foreground">{name}</p>
               <Swatches label={name} value={board.teams[team]!} onChange={(colour) => onChange({ ...saved, teams: saved.teams.map((one, index) => (index === team ? colour : one)) })} />
             </div>
           ))}
@@ -571,7 +571,7 @@ export function DrillBoardEditor({ board: saved, onChange, undo, redo, canUndo, 
                 <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
                 Change
               </Button>
-              <Button type="button" variant="outline" className="h-11 w-11 shrink-0 p-0 text-red-300" aria-label={`Remove ${nameOf(item)}`} onClick={() => remove(item.id)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
+              <Button type="button" variant="outline" className="h-11 w-11 shrink-0 p-0 text-destructive" aria-label={`Remove ${nameOf(item)}`} onClick={() => remove(item.id)}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
               <Button type="button" variant="ghost" className="h-11 shrink-0 px-3" onClick={() => setSelected(null)}>Done</Button>
             </div>
           ) : (

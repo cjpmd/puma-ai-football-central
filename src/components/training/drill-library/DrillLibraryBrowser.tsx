@@ -26,9 +26,9 @@ export function DrillLibraryBrowser({ canBuild = false }: { canBuild?: boolean }
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12">
-          <BookOpen className="w-12 h-12 mx-auto text-white/40 mb-3" />
+          <BookOpen className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
           <h3 className="font-semibold text-white">No drills found</h3>
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-muted-foreground">
             {drills.length === 0
               ? 'No drills available yet.'
               : mineOnly && !some

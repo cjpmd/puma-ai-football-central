@@ -179,7 +179,7 @@ export const PlayerForm: React.FC<PlayerFormProps> = ({
         {/* Medical Information Section */}
         <div className="border-t pt-4 mt-4">
           <h4 className="font-medium mb-3 flex items-center gap-2">
-            <Heart className="h-4 w-4 text-red-500" />
+            <Heart className="h-4 w-4 text-destructive" />
             Medical Information
           </h4>
           
@@ -212,7 +212,7 @@ export const PlayerForm: React.FC<PlayerFormProps> = ({
           <Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit" className="bg-puma-blue-500 hover:bg-puma-blue-600">
+          <Button type="submit" className="bg-primary hover:bg-primary/90">
             {player ? 'Update Player' : 'Add Player'}
           </Button>
         </div>

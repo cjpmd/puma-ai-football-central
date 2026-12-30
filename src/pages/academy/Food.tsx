@@ -20,7 +20,7 @@ function GuideSheet({ academyId, guide, onClose }: { academyId: string; guide: F
       <Field id="f-moment" label="When it's for"><Choice id="f-moment" value={moment} onChange={(value) => setMoment(value as FoodMoment)} options={foodMoments.map((value) => ({ value, label: momentLabel[value] }))} /></Field>
       <Field id="f-title" label="Title"><Input id="f-title" className="h-11 text-base" maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} /></Field>
       <Field id="f-body" label="Guide"><Textarea id="f-body" rows={12} maxLength={6000} value={body} onChange={(event) => setBody(event.target.value)} /></Field>
-      {avoid.length ? <p role="alert" className="text-sm text-amber-300">Think again about: {avoid.join(', ')}. Targets, weight and "good or bad" food can harm young players' eating, so keep them out.</p> : null}
+      {avoid.length ? <p role="alert" className="text-sm text-warning">Think again about: {avoid.join(', ')}. Targets, weight and "good or bad" food can harm young players' eating, so keep them out.</p> : null}
       <Button className="min-h-11 w-full" disabled={saving || !title.trim() || !body.trim()} onClick={() => void save(() => saveFood(academyId, guide?.id ?? null, { moment, title, body }), 'Guide saved').then((ok) => ok && onClose())}>{saving ? 'Saving…' : 'Save'}</Button>
       {guide ? <Button variant="ghost" className="min-h-11 w-full text-destructive" disabled={saving} onClick={() => void save(() => removeFood(guide.id), 'Guide removed').then((ok) => ok && onClose())}>Remove this guide</Button> : null}
     </Sheet>

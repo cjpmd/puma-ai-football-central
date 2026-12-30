@@ -201,7 +201,7 @@ export function UserSignupModal({ isOpen, onClose, onSignup, onSwitchToLogin }: 
           </div>
           <Button
             type="submit"
-            className="w-full bg-puma-blue-500 hover:bg-puma-blue-600"
+            className="w-full bg-primary hover:bg-primary/90"
             disabled={isLoading}
           >
             {isLoading ? "Creating account..." : "Sign up"}
@@ -211,7 +211,7 @@ export function UserSignupModal({ isOpen, onClose, onSignup, onSwitchToLogin }: 
             <button
               type="button"
               onClick={handleSwitchToLogin}
-              className="text-puma-blue-500 hover:text-puma-blue-600 underline"
+              className="text-primary hover:text-primary underline"
             >
               Sign in
             </button>

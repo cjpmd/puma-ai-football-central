@@ -376,16 +376,16 @@ const PlayerManagementTab = () => {
 
   const renderPerformanceIcon = (playerId: string) => {
     const trend = performanceTrends.get(playerId);
-    if (!trend) return <Minus className="h-4 w-4 text-gray-400" />;
+    if (!trend) return <Minus className="h-4 w-4 text-muted-foreground" />;
     
     switch (trend) {
       case 'improving':
-        return <TrendingUp className="h-4 w-4 text-green-600" />;
+        return <TrendingUp className="h-4 w-4 text-success" />;
       case 'needs-work':
-        return <TrendingDown className="h-4 w-4 text-red-600" />;
+        return <TrendingDown className="h-4 w-4 text-destructive" />;
       case 'maintaining':
       default:
-        return <Minus className="h-4 w-4 text-gray-600" />;
+        return <Minus className="h-4 w-4 text-muted-foreground" />;
     }
   };
 
@@ -497,7 +497,7 @@ const PlayerManagementTab = () => {
             <div className="space-y-4">
               <div className="flex items-center gap-4">
                 <div className="relative flex-1 max-w-sm">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
                     placeholder="Search players..."
                     value={searchTerm}

@@ -96,7 +96,7 @@ function PlayerPage({ player, data, context }: { player: AcademyPlayer; data: Da
       <Panel title={shownName(player)} action={trains || access.officer ? <Button asChild variant="outline" size="sm" className="min-h-11"><Link to={`/academy/${academy.id}/players/${player.id}`}>Open full record</Link></Button> : null}>
         <div className="grid gap-6 lg:grid-cols-2">
           <dl className="divide-y divide-border">
-            {facts.length === 0 ? <Empty>Nothing to show for this player yet.</Empty> : facts.map((fact) => <div key={fact.label} className="grid grid-cols-[9rem_1fr] gap-3 py-2.5 text-sm"><dt className="text-muted-foreground">{fact.label}</dt><dd className={fact.warn ? 'font-semibold text-amber-300' : ''}>{fact.value}</dd></div>)}
+            {facts.length === 0 ? <Empty>Nothing to show for this player yet.</Empty> : facts.map((fact) => <div key={fact.label} className="grid grid-cols-[9rem_1fr] gap-3 py-2.5 text-sm"><dt className="text-muted-foreground">{fact.label}</dt><dd className={fact.warn ? 'font-semibold text-warning' : ''}>{fact.value}</dd></div>)}
           </dl>
           {trains ? <div><h3 className="mb-2 text-sm font-semibold">Working on</h3>{goals.length === 0 ? <p className="text-sm text-muted-foreground">No goals yet.</p> : <ul className="space-y-2">{goals.map((goal) => <li key={goal.id} className="flex items-baseline justify-between gap-3 text-sm"><span>{goal.title}</span><Tag>{goalStatusLabel[goal.status as GoalStatus]}</Tag></li>)}</ul>}</div> : null}
         </div>

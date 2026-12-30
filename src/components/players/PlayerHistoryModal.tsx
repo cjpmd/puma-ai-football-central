@@ -190,7 +190,7 @@ export const PlayerHistoryModal: React.FC<PlayerHistoryModalProps> = ({
                             <div className="flex items-center gap-2">
                               {match.captain && (
                                 <div className="flex items-center gap-1">
-                                  <div className="w-3 h-3 bg-yellow-500 rounded-full flex items-center justify-center">
+                                  <div className="w-3 h-3 bg-warning rounded-full flex items-center justify-center">
                                     <span className="text-[6px] font-bold text-white">C</span>
                                   </div>
                                   <span className="text-xs">Captain</span>
@@ -264,9 +264,9 @@ export const PlayerHistoryModal: React.FC<PlayerHistoryModalProps> = ({
                           </TableCell>
                           <TableCell>
                             <span className={
-                              transfer.status === 'accepted' ? 'text-green-600' : 
-                              transfer.status === 'pending' ? 'text-yellow-600' : 
-                              'text-red-600'
+                              transfer.status === 'accepted' ? 'text-success' : 
+                              transfer.status === 'pending' ? 'text-warning' : 
+                              'text-destructive'
                             }>
                               {transfer.status.charAt(0).toUpperCase() + transfer.status.slice(1)}
                             </span>

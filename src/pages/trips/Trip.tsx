@@ -30,7 +30,7 @@ function Details({ person }: { person: TripPerson }) {
     <div className="mt-2 space-y-1 text-sm">
       {details.medical ? <p><span className="text-muted-foreground">Health: </span><span className="whitespace-pre-line">{details.medical}</span></p> : null}
       {details.dietary ? <p><span className="text-muted-foreground">Food: </span>{details.dietary}</p> : null}
-      {details.treatmentOk === false ? <p className="text-amber-300">Staff may not agree to treatment. Keep calling the family.</p> : null}
+      {details.treatmentOk === false ? <p className="text-warning">Staff may not agree to treatment. Keep calling the family.</p> : null}
       <ul className="flex flex-wrap gap-x-4">{contact(details.contactOneName, details.contactOnePhone)}{contact(details.contactTwoName, details.contactTwoPhone)}</ul>
     </div>
   );

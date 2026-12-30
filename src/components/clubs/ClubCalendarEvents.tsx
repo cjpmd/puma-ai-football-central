@@ -92,11 +92,11 @@ export const ClubCalendarEvents: React.FC<ClubCalendarEventsProps> = ({
     const status = getAvailabilityStatus(eventId);
     switch (status) {
       case 'available':
-        return 'border-l-green-500 border-l-4';
+        return 'border-l-success border-l-4';
       case 'unavailable':
-        return 'border-l-red-500 border-l-4';
+        return 'border-l-destructive border-l-4';
       case 'pending':
-        return 'border-l-amber-500 border-l-4';
+        return 'border-l-warning border-l-4';
       default:
         return '';
     }
@@ -220,15 +220,15 @@ export const ClubCalendarEvents: React.FC<ClubCalendarEventsProps> = ({
     switch (eventType) {
       case 'fixture':
       case 'match':
-        return 'bg-blue-500';
+        return 'bg-primary';
       case 'friendly':
-        return 'bg-green-500';
+        return 'bg-success';
       case 'training':
-        return 'bg-purple-500';
+        return 'bg-primary';
       case 'tournament':
-        return 'bg-orange-500';
+        return 'bg-warning';
       case 'festival':
-        return 'bg-pink-500';
+        return 'bg-primary';
       default:
         return 'bg-gray-500';
     }
@@ -308,7 +308,7 @@ export const ClubCalendarEvents: React.FC<ClubCalendarEventsProps> = ({
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
           <p>Loading club events...</p>
         </div>
       </div>

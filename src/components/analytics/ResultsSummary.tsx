@@ -1,636 +1,131 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
-import { matchTeamNames } from '@/lib/match-teams';
-import { pressable } from '@/lib/pressable';
-import { everyRowFor } from '@/lib/every-row';
-import { logger } from '@/lib/logger';
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DayBlock, ScoreMark } from '@/components/events/EventCard';
+import { EmptyNote, SectionHeading, Stat } from '@/components/layout/PageHeader';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trophy, Calendar, Users, Filter, BarChart3 } from 'lucide-react';
-import { format } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
+import { everyRow } from '@/lib/every-row';
+import { headlineOf, kindOf, scoresOf } from '@/lib/event-scores';
+import { logger } from '@/lib/logger';
+import { matchTeamNames } from '@/lib/match-teams';
+import { useNavigate } from '@/lib/router-compat';
+import { PostGameAnalysisService } from '@/services/postGameAnalysisService';
+import type { DatabaseEvent } from '@/types/event';
+import { parseISO } from 'date-fns';
+import { AnalyticsEventDetails } from './AnalyticsEventDetails';
 import { PerformanceAnalytics } from './PerformanceAnalytics';
 import { TrainingRecommendationsCard } from './TrainingRecommendationsCard';
-import { PostGameAnalysisService } from '@/services/postGameAnalysisService';
-import { AnalyticsEventDetails } from './AnalyticsEventDetails';
 
-interface ResultsSummaryProps {
-  selectedTeamId: string;
-}
+const AT_ONCE = 12;
 
-interface EventResult {
-  id: string;
-  date: string;
-  title: string;
-  opponent?: string | null;
-  eventType: string;
-  teams: Array<{
-    teamNumber: number;
-    teamName: string;
-    ourScore: number;
-    opponentScore: number;
-    outcome: 'win' | 'loss' | 'draw';
-    outcomeIcon: string;
-  }>;
-}
+/** A team's results: the season in numbers, what the match reports keep saying, then every match, newest first. */
+export function ResultsSummary({ selectedTeamId }: { selectedTeamId: string }) {
+  const navigate = useNavigate();
+  const [kind, setKind] = useState('all');
+  const [side, setSide] = useState('all');
+  const [most, setMost] = useState(AT_ONCE);
+  const [open, setOpen] = useState<string | null>(null);
+  const read = useQuery({
+    queryKey: ['team-results', selectedTeamId],
+    enabled: !!selectedTeamId,
+    queryFn: async () => {
+      const events = (await everyRow((from, to) => supabase.from('events').select('id, team_id, date, title, opponent, event_type, is_home, scores, created_at, updated_at').eq('team_id', selectedTeamId).not('scores', 'is', null).order('date', { ascending: false }).order('id').range(from, to))) as DatabaseEvent[];
+      const called = events.length ? await matchTeamNames(events.map((event) => event.id)).catch((error) => { logger.error('Team names were not read:', error); return []; }) : [];
+      const names: Record<string, Record<string, string>> = {};
+      for (const row of called) if (row.category_name) (names[row.event_id] ??= {})[String(row.team_number)] = row.category_name;
+      return events.map((event) => ({ event, scores: scoresOf(event, names[event.id]) })).filter((result) => result.scores.length > 0);
+    },
+  });
+  const insight = useQuery({
+    queryKey: ['team-insight', selectedTeamId],
+    enabled: !!read.data?.length,
+    queryFn: async () => {
+      const [trends, recent, drills] = await Promise.all([
+        PostGameAnalysisService.getPerformanceTrends(selectedTeamId, 60),
+        PostGameAnalysisService.getTeamPerformanceHistory(selectedTeamId, 30),
+        PostGameAnalysisService.getRecommendedDrillsFromChallenges(selectedTeamId, { recentGames: 3, maxRecommendations: 8 }),
+      ]);
+      return { trends: { ...trends, recentGamesCount: recent.length }, drills };
+    },
+  });
 
-interface TeamStats {
-  teamName: string;
-  wins: number;
-  draws: number;
-  losses: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  totalGames: number;
-}
+  if (read.isPending) return <div className="grid grid-cols-3 gap-3 lg:grid-cols-6" aria-busy="true">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-20 rounded-lg" />)}</div>;
+  if (read.isError) return <EmptyNote title="The results didn't load" action={<Button variant="outline" onClick={() => void read.refetch()}>Try again</Button>}>Check your connection.</EmptyNote>;
+  if (read.data.length === 0) return <EmptyNote title="No results yet">Scores appear here once a match report has been filled in.</EmptyNote>;
 
-interface EventTypeStats {
-  eventType: string;
-  teams: { [teamName: string]: TeamStats };
-  totalGames: number;
-  totalWins: number;
-  totalDraws: number;
-  totalLosses: number;
-  totalGoalsFor: number;
-  totalGoalsAgainst: number;
-}
-
-export const ResultsSummary: React.FC<ResultsSummaryProps> = ({ selectedTeamId }) => {
-  const [results, setResults] = useState<EventResult[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedEventType, setSelectedEventType] = useState<string>('all');
-  const [selectedTeam, setSelectedTeam] = useState<string>('all');
-  const [eventTypeStats, setEventTypeStats] = useState<{ [eventType: string]: EventTypeStats }>({});
-  const [performanceData, setPerformanceData] = useState<{
-    improvingAreas: string[];
-    persistentChallenges: string[];
-    recentPositives: string[];
-    recentGamesCount: number;
-  } | null>(null);
-  const [trainingRecommendations, setTrainingRecommendations] = useState<any[]>([]);
-  const [analyticsLoading, setAnalyticsLoading] = useState(false);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
-  const [eventDetailsOpen, setEventDetailsOpen] = useState(false);
-  const [teamName, setTeamName] = useState<string>('Team 1');
-
-  useEffect(() => {
-    if (selectedTeamId) {
-      loadResults();
-    }
-  }, [selectedTeamId]);
-
-  useEffect(() => {
-    calculateStats();
-    if (results.length > 0) {
-      loadPerformanceAnalytics();
-    }
-  }, [results]);
-
-  const loadResults = async () => {
-    try {
-      setLoading(true);
-
-      // Fetch team name
-      const { data: teamData } = await supabase
-        .from('teams')
-        .select('name')
-        .eq('id', selectedTeamId)
-        .single();
-      
-      if (teamData?.name) {
-        setTeamName(teamData.name);
-      }
-
-      // Get events with scores for the selected team
-      const { data: events, error: eventsError } = await supabase
-        .from('events')
-        .select('id, date, title, opponent, event_type, scores')
-        .eq('team_id', selectedTeamId)
-        .not('scores', 'is', null)
-        .order('date', { ascending: false });
-
-      if (eventsError) throw eventsError;
-
-      if (!events || events.length === 0) {
-        setResults([]);
-        return;
-      }
-
-      // Get performance category names for these events
-      const eventIds = events.map(event => event.id);
-      const selections = await matchTeamNames(eventIds)
-        .catch((selectionsError) => {
-          logger.error('Error loading performance categories:', selectionsError);
-          return [];
-        });
-
-      // Create category map
-      const categoryMap: { [eventId: string]: { [teamNumber: string]: string } } = {};
-      selections.forEach(selection => {
-        let eventCategoryMap = categoryMap[selection.event_id];
-        if (!eventCategoryMap) {
-          eventCategoryMap = {};
-          categoryMap[selection.event_id] = eventCategoryMap;
-        }
-        const categoryName = selection.category_name;
-        if (categoryName && selection.team_number !== null) {
-          eventCategoryMap[selection.team_number.toString()] = categoryName;
-        }
-      });
-
-      // Process events into results
-      const processedResults: EventResult[] = events.map(event => {
-        const scoresData = event.scores as any;
-        const eventCategories = categoryMap[event.id] || {};
-        const teams: EventResult['teams'] = [];
-
-        // Process multi-team format
-        let teamNumber = 1;
-        while (scoresData[`team_${teamNumber}`] !== undefined) {
-          const ourScore = parseInt(scoresData[`team_${teamNumber}`]) || 0;
-          const opponentScore = parseInt(scoresData[`opponent_${teamNumber}`]) || 0;
-          const rawOutcome = scoresData[`outcome_${teamNumber}`];
-          const teamName = eventCategories[teamNumber.toString()] || `Team ${teamNumber}`;
-          
-          // Calculate outcome if not provided or invalid
-          let outcome: 'win' | 'loss' | 'draw';
-          if (rawOutcome === 'win' || rawOutcome === 'loss' || rawOutcome === 'draw') {
-            outcome = rawOutcome;
-          } else {
-            outcome = ourScore > opponentScore ? 'win' : ourScore < opponentScore ? 'loss' : 'draw';
-          }
-          
-          let outcomeIcon = '';
-          if (outcome === 'win') outcomeIcon = '🏆';
-          else if (outcome === 'loss') outcomeIcon = '❌';
-          else if (outcome === 'draw') outcomeIcon = '🤝';
-          
-          teams.push({
-            teamNumber,
-            teamName,
-            ourScore,
-            opponentScore,
-            outcome,
-            outcomeIcon
-          });
-          
-          teamNumber++;
-        }
-
-        // Process simple home/away format if no multi-team data
-        if (teams.length === 0 && scoresData.home !== undefined && scoresData.away !== undefined) {
-          const ourScore = parseInt(scoresData.home) || 0;
-          const opponentScore = parseInt(scoresData.away) || 0;
-          
-          let outcomeIcon = '';
-          if (ourScore > opponentScore) outcomeIcon = '🏆';
-          else if (ourScore < opponentScore) outcomeIcon = '❌';
-          else outcomeIcon = '🤝';
-          
-          const displayTeamName = eventCategories['1'] || teamName;
-          
-          teams.push({
-            teamNumber: 1,
-            teamName: displayTeamName,
-            ourScore,
-            opponentScore,
-            outcome: ourScore > opponentScore ? 'win' : ourScore < opponentScore ? 'loss' : 'draw',
-            outcomeIcon
-          });
-        }
-
-        return {
-          id: event.id,
-          date: event.date,
-          title: event.title,
-          opponent: event.opponent,
-          eventType: event.event_type || 'match', // Provide default value
-          teams
-        };
-      }).filter(result => result.teams.length > 0);
-
-      setResults(processedResults);
-    } catch (error) {
-      logger.error('Error loading results:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadPerformanceAnalytics = async () => {
-    try {
-      setAnalyticsLoading(true);
-      
-      // Load performance trends
-      const trends = await PostGameAnalysisService.getPerformanceTrends(selectedTeamId, 60);
-      
-      // Count recent games with performance data
-      const recentPerformance = await PostGameAnalysisService.getTeamPerformanceHistory(selectedTeamId, 30);
-      
-      setPerformanceData({
-        ...trends,
-        recentGamesCount: recentPerformance.length
-      });
-
-      // Load training recommendations
-      const recommendations = await PostGameAnalysisService.getRecommendedDrillsFromChallenges(
-        selectedTeamId,
-        { recentGames: 3, maxRecommendations: 8 }
-      );
-      setTrainingRecommendations(recommendations);
-
-    } catch (error) {
-      logger.error('Error loading performance analytics:', error);
-    } finally {
-      setAnalyticsLoading(false);
-    }
-  };
-
-  const calculateStats = () => {
-    const stats: { [eventType: string]: EventTypeStats } = {};
-
-    results.forEach(result => {
-      // Ensure eventType is defined and not null
-      const eventType = result.eventType || 'match';
-      
-      if (!stats[eventType]) {
-        stats[eventType] = {
-          eventType: eventType,
-          teams: {},
-          totalGames: 0,
-          totalWins: 0,
-          totalDraws: 0,
-          totalLosses: 0,
-          totalGoalsFor: 0,
-          totalGoalsAgainst: 0
-        };
-      }
-      const eventStats = stats[eventType];
-      if (!eventStats) return;
-
-      result.teams.forEach(team => {
-        if (!eventStats.teams[team.teamName]) {
-          eventStats.teams[team.teamName] = {
-            teamName: team.teamName,
-            wins: 0,
-            draws: 0,
-            losses: 0,
-            goalsFor: 0,
-            goalsAgainst: 0,
-            totalGames: 0
-          };
-        }
-
-        const teamStats = eventStats.teams[team.teamName];
-        if (!teamStats) return;
-        teamStats.totalGames++;
-        teamStats.goalsFor += team.ourScore;
-        teamStats.goalsAgainst += team.opponentScore;
-
-        if (team.outcome === 'win') {
-          teamStats.wins++;
-          eventStats.totalWins++;
-        } else if (team.outcome === 'loss') {
-          teamStats.losses++;
-          eventStats.totalLosses++;
-        } else if (team.outcome === 'draw') {
-          teamStats.draws++;
-          eventStats.totalDraws++;
-        }
-
-        eventStats.totalGames++;
-        eventStats.totalGoalsFor += team.ourScore;
-        eventStats.totalGoalsAgainst += team.opponentScore;
-      });
-    });
-
-    setEventTypeStats(stats);
-  };
-
-  const getEventTypeBadgeColor = (eventType: string) => {
-    // Add null check for eventType
-    if (!eventType) return 'bg-blue-500';
-    
-    switch (eventType.toLowerCase()) {
-      case 'match': 
-      case 'fixture': 
-      case 'friendly': 
-        return 'bg-red-600';
-      case 'tournament': 
-        return 'bg-purple-500';
-      case 'festival': 
-        return 'bg-orange-500';
-      default: 
-        return 'bg-blue-500';
-    }
-  };
-
-  const getFilteredResults = () => {
-    return results.filter(result => {
-      const eventType = result.eventType || 'match';
-      const eventTypeMatch = selectedEventType === 'all' || eventType === selectedEventType;
-      const teamMatch = selectedTeam === 'all' || result.teams.some(team => team.teamName === selectedTeam);
-      return eventTypeMatch && teamMatch;
-    });
-  };
-
-  const getUniqueEventTypes = () => {
-    return Array.from(new Set(results.map(result => result.eventType || 'match').filter(Boolean)));
-  };
-
-  const getUniqueTeams = () => {
-    const teams = new Set<string>();
-    results.forEach(result => {
-      result.teams.forEach(team => teams.add(team.teamName));
-    });
-    return Array.from(teams);
-  };
-
-  const calculateSummaryStats = () => {
-    const filteredResults = getFilteredResults();
-    let totalWins = 0;
-    let totalLosses = 0;
-    let totalDraws = 0;
-    let totalGames = 0;
-
-    filteredResults.forEach(result => {
-      result.teams.forEach(team => {
-        if (selectedTeam === 'all' || team.teamName === selectedTeam) {
-          totalGames++;
-          if (team.outcome === 'win') totalWins++;
-          else if (team.outcome === 'loss') totalLosses++;
-          else if (team.outcome === 'draw') totalDraws++;
-        }
-      });
-    });
-
-    return { totalWins, totalLosses, totalDraws, totalGames };
-  };
-
-  const summaryStats = calculateSummaryStats();
-  const filteredResults = getFilteredResults();
-
-  if (loading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Trophy className="h-5 w-5" />
-            Results Summary
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-4">Loading results...</div>
-        </CardContent>
-      </Card>
-    );
-  }
-
+  const kinds = [...new Set(read.data.map(({ event }) => event.event_type))];
+  const sides = [...new Set(read.data.flatMap(({ scores }) => scores.flatMap((score) => score.name ?? [])))].sort();
+  const shown = read.data
+    .filter(({ event }) => kind === 'all' || event.event_type === kind)
+    .map((result) => ({ ...result, scores: result.scores.filter((score) => side === 'all' || score.name === side) }))
+    .filter(({ scores }) => scores.length > 0);
+  const every = shown.flatMap(({ scores }) => scores);
+  const count = (outcome: string) => every.filter((score) => score.outcome === outcome).length;
+  const scored = every.reduce((sum, score) => sum + score.ours, 0), conceded = every.reduce((sum, score) => sum + score.theirs, 0);
+  const says = insight.data && (insight.data.trends.improvingAreas.length || insight.data.trends.persistentChallenges.length || insight.data.trends.recentPositives.length || insight.data.drills.length);
   return (
-    <div className="space-y-6">
-      {/* Performance Analytics */}
-      {(performanceData || trainingRecommendations.length > 0) && (
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Performance Insights</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <PerformanceAnalytics 
-              teamId={selectedTeamId} 
-              {...(performanceData ? { data: performanceData } : {})}
-            />
-            <TrainingRecommendationsCard 
-              recommendations={trainingRecommendations}
-              loading={analyticsLoading}
-              onCreateTrainingSession={() => {
-                // Navigate to training page or open training creator
-                window.location.href = '/training';
-              }}
-            />
-          </div>
+    <div className="space-y-8">
+      <section aria-label="Results">
+        <SectionHeading
+          action={kinds.length > 1 || sides.length > 1 ? (
+            <div className="flex gap-2">
+              {kinds.length > 1 ? (
+                <Select value={kind} onValueChange={setKind}>
+                  <SelectTrigger className="w-44" aria-label="Kind of match"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="all">All matches</SelectItem>{kinds.map((entry) => <SelectItem key={entry} value={entry}>{kindOf(entry)}</SelectItem>)}</SelectContent>
+                </Select>
+              ) : null}
+              {sides.length > 1 ? (
+                <Select value={side} onValueChange={setSide}>
+                  <SelectTrigger className="w-44" aria-label="Which side of the squad"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="all">Every side</SelectItem>{sides.map((entry) => <SelectItem key={entry} value={entry}>{entry}</SelectItem>)}</SelectContent>
+                </Select>
+              ) : null}
+            </div>
+          ) : null}
+        >
+          Results
+        </SectionHeading>
+        <div className="grid grid-cols-3 gap-3 lg:grid-cols-6">
+          <Stat label="Played" value={every.length} />
+          <Stat label="Won" value={count('win')} tone="good" />
+          <Stat label="Drawn" value={count('draw')} />
+          <Stat label="Lost" value={count('loss')} tone="bad" />
+          <Stat label="Goals for" value={scored} />
+          <Stat label="Goals against" value={conceded} />
         </div>
-      )}
+        <ul className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {shown.slice(0, most).map(({ event, scores }) => (
+            <li key={event.id}>
+              <button type="button" onClick={() => setOpen(event.id)} className="flex h-full w-full items-center gap-3 rounded-lg bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                <DayBlock date={parseISO(event.date.slice(0, 10))} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[17px] font-semibold leading-[22px]">{headlineOf(event)}</span>
+                  <span className="block text-[13px] leading-[18px] text-muted-foreground">{kindOf(event.event_type)}</span>
+                </span>
+                <span className="space-y-1">
+                  {scores.map((score) => <span key={score.teamNumber} className="flex items-center justify-end gap-3">{scores.length > 1 && score.name ? <span className="text-[13px] text-muted-foreground">{score.name}</span> : null}<ScoreMark score={score} large={scores.length === 1} /></span>)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {shown.length > most ? <Button variant="outline" className="mt-4" onClick={() => setMost((now) => now + AT_ONCE)}>Show more ({shown.length - most} left)</Button> : null}
+      </section>
 
-      {/* Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="h-5 w-5" />
-            Filters
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-2 block">Event Type</label>
-              <Select value={selectedEventType} onValueChange={setSelectedEventType}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All Event Types" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Event Types</SelectItem>
-                  {getUniqueEventTypes().map(eventType => (
-                    <SelectItem key={eventType} value={eventType}>
-                      {eventType && eventType.charAt(0).toUpperCase() + eventType.slice(1)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-2 block">Team / Performance Category</label>
-              <Select value={selectedTeam} onValueChange={setSelectedTeam}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All Teams" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Teams</SelectItem>
-                  {getUniqueTeams().map(team => (
-                    <SelectItem key={team} value={team}>
-                      {team}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+      {says ? (
+        <section aria-label="From the match reports">
+          <SectionHeading>From the match reports</SectionHeading>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <PerformanceAnalytics teamId={selectedTeamId} data={insight.data.trends} />
+            <TrainingRecommendationsCard recommendations={insight.data.drills} loading={false} onCreateTrainingSession={() => navigate('/training')} />
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Statistics Summary */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5" />
-            Statistics Summary
-          </CardTitle>
-          <CardDescription>
-            Performance breakdown by event type and team
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-6">
-            {Object.values(eventTypeStats).map(eventStat => (
-              <div key={eventStat.eventType} className="border rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <Badge className={`text-white text-sm ${getEventTypeBadgeColor(eventStat.eventType)}`}>
-                    {(eventStat.eventType || 'MATCH').toUpperCase()}
-                  </Badge>
-                  <span className="text-sm text-muted-foreground">
-                    {eventStat.totalGames} games • {eventStat.totalWins}W {eventStat.totalDraws}D {eventStat.totalLosses}L • 
-                    {eventStat.totalGoalsFor} goals for, {eventStat.totalGoalsAgainst} against
-                  </span>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {Object.values(eventStat.teams).map(team => (
-                    <div key={team.teamName} className="bg-muted/30 rounded p-3">
-                      <div className="font-medium text-sm mb-2">{team.teamName}</div>
-                      <div className="text-xs space-y-1">
-                        <div>Games: {team.totalGames}</div>
-                        <div className="text-green-600">Wins: {team.wins}</div>
-                        <div className="text-white/70">Draws: {team.draws}</div>
-                        <div className="text-red-400">Losses: {team.losses}</div>
-                        <div>Goals: {team.goalsFor} for, {team.goalsAgainst} against</div>
-                        <div>Goal Diff: {team.goalsFor - team.goalsAgainst > 0 ? '+' : ''}{team.goalsFor - team.goalsAgainst}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Results Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Trophy className="h-5 w-5" />
-            Results Summary
-          </CardTitle>
-          <CardDescription>
-            {selectedEventType !== 'all' || selectedTeam !== 'all' ? 'Filtered r' : 'R'}esults 
-            {selectedEventType !== 'all' && ` for ${selectedEventType} events`}
-            {selectedTeam !== 'all' && ` for ${selectedTeam}`}
-          </CardDescription>
-          
-          {summaryStats.totalGames > 0 && (
-            <div className="flex gap-4 mt-4">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">{summaryStats.totalWins}</div>
-                <div className="text-xs text-muted-foreground">Wins</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-gray-600">{summaryStats.totalDraws}</div>
-                <div className="text-xs text-muted-foreground">Draws</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-red-600">{summaryStats.totalLosses}</div>
-                <div className="text-xs text-muted-foreground">Losses</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold">{summaryStats.totalGames}</div>
-                <div className="text-xs text-muted-foreground">Total Games</div>
-              </div>
-            </div>
-          )}
-        </CardHeader>
-        
-        <CardContent>
-          {filteredResults.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>No events match the selected filters.</p>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Event</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Team</TableHead>
-                  <TableHead>Score</TableHead>
-                  <TableHead>Opponent</TableHead>
-                  <TableHead>Result</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredResults.map((result) => (
-                  result.teams
-                    .filter(team => selectedTeam === 'all' || team.teamName === selectedTeam)
-                    .map((team, teamIndex) => (
-                    <TableRow 
-                      key={`${result.id}-${team.teamNumber}`}
-                      className="cursor-pointer hover:bg-muted/50"
-                      {...pressable(() => {
-                        setSelectedEventId(result.id);
-                        setEventDetailsOpen(true);
-                      }, null)}
-                    >
-                      {teamIndex === 0 && (
-                        <>
-                          <TableCell rowSpan={selectedTeam === 'all' ? result.teams.length : 1} className="border-r">
-                            <div className="font-medium">
-                              {format(new Date(result.date), 'd MMM yyyy')}
-                            </div>
-                          </TableCell>
-                          <TableCell rowSpan={selectedTeam === 'all' ? result.teams.length : 1} className="border-r">
-                            <div className="font-medium">{result.title}</div>
-                          </TableCell>
-                          <TableCell rowSpan={selectedTeam === 'all' ? result.teams.length : 1} className="border-r">
-                            <Badge className={`text-white text-xs ${getEventTypeBadgeColor(result.eventType)}`}>
-                              {(result.eventType || 'match').toUpperCase()}
-                            </Badge>
-                          </TableCell>
-                        </>
-                      )}
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Users className="h-4 w-4 text-muted-foreground" />
-                          <span className="font-medium">{team.teamName}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-mono font-bold">
-                          {team.ourScore} - {team.opponentScore}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        {result.opponent && (
-                          <span className="text-muted-foreground">vs {result.opponent}</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">{team.outcomeIcon}</span>
-                          <Badge 
-                            variant={team.outcome === 'win' ? 'default' : team.outcome === 'loss' ? 'destructive' : 'secondary'}
-                            className={team.outcome === 'win' ? 'bg-green-700 hover:bg-green-600' : ''}
-                          >
-                            {team.outcome.toUpperCase()}
-                          </Badge>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Event Details Dialog */}
-      {selectedEventId && (
-        <AnalyticsEventDetails
-          eventId={selectedEventId}
-          open={eventDetailsOpen}
-          onOpenChange={setEventDetailsOpen}
-        />
-      )}
+        </section>
+      ) : null}
+      {open ? <AnalyticsEventDetails eventId={open} open onOpenChange={(next) => { if (!next) setOpen(null); }} /> : null}
     </div>
   );
-};
+}

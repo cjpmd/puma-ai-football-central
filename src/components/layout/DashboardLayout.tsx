@@ -1,250 +1,87 @@
+import { Menu } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 
-import { logger } from '@/lib/logger';
-import { useState, useEffect } from 'react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Badge } from '@/components/ui/badge';
-import { useAuth } from '@/contexts/AuthContext';
-import { useSmartView } from '@/contexts/SmartViewContext';
-import { HeaderEntitySwitcher } from './HeaderEntitySwitcher';
-import { RoleContextSwitcher } from './RoleContextSwitcher';
-import { useSmartNavigation } from '@/hooks/useSmartNavigation';
-import { supabase } from '@/integrations/supabase/client';
-import { 
-  Menu,
-  LogOut,
-  Zap,
-  BookOpen
-} from 'lucide-react';
-import { Link, useLocation, useNavigate } from '@/lib/router-compat';
 import { RoleDebugPanel } from '@/components/debug/RoleDebugPanel';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useAuthorization } from '@/contexts/AuthorizationContext';
+import { useSmartNavigation } from '@/hooks/useSmartNavigation';
+import { Link, useLocation } from '@/lib/router-compat';
+import { cn } from '@/lib/utils';
+import { AccountMenu } from './AccountMenu';
+import { TeamPicker } from './TeamPicker';
 
-interface DashboardLayoutProps {
-  children: React.ReactNode;
-}
+const Wordmark = () => (
+  <span className="flex items-center gap-2.5">
+    <img src="/brand/stopwatch-mark.svg" alt="" className="h-8 w-8" />
+    <span className="font-display text-2xl font-bold uppercase leading-none text-foreground">Origin Sports</span>
+  </span>
+);
 
-// Navigation is now handled by useSmartNavigation hook
-
-export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, signOut, teams, clubs, connectedPlayers, profile } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
-  
-  // Handle case where contexts might not be available
-  let currentView: string = 'parent';
-  let isMultiRoleUser = false;
-  let navigation: any[] = [];
-  let quickActions: any[] = [];
-  let isGlobalAdmin = false;
-  
-  try {
-    const authorization = useAuthorization();
-    isGlobalAdmin = authorization.isGlobalAdmin;
-    
-    const smartView = useSmartView();
-    currentView = smartView.currentView;
-    isMultiRoleUser = smartView.isMultiRoleUser;
-    
-    const smartNav = useSmartNavigation();
-    navigation = smartNav.navigation;
-    quickActions = smartNav.quickActions;
-  } catch (error) {
-    // Context not available, use fallback navigation
-    logger.log('Context not available, using fallback navigation');
-    navigation = [
-      { name: 'Dashboard', href: '/dashboard', icon: Menu, priority: 1 },
-      { name: 'Players', href: '/players', icon: Menu, priority: 2 },
-      { name: 'Calendar', href: '/calendar', icon: Menu, priority: 3 }
-    ];
-  }
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/login');
-  };
-
-  // Get context-appropriate entity for header display
-  const getHeaderEntity = () => {
-    switch (currentView) {
-      case 'parent':
-        if (connectedPlayers.length > 0) {
-          return {
-            type: 'team' as const,
-            name: connectedPlayers[0]!.team.name,
-            logoUrl: connectedPlayers[0]!.team.logoUrl
-          };
-        }
-        break;
-      case 'coach':
-      case 'team_manager':
-        if (teams.length > 0) {
-          return {
-            type: 'team' as const,
-            name: teams[0]!.name,
-            logoUrl: teams[0]!.logoUrl
-          };
-        }
-        break;
-      case 'club_admin':
-        if (clubs.length > 0) {
-          return {
-            type: 'club' as const,
-            name: clubs[0]!.name,
-            logoUrl: clubs[0]!.logoUrl
-          };
-        }
-        break;
-      case 'global_admin':
-        return {
-          type: 'team' as const,
-          name: 'System Administration',
-          logoUrl: null
-        };
-    }
-    return null;
-  };
-
-  const headerEntity = getHeaderEntity();
-
-  const Sidebar = ({ className }: { className?: string }) => (
-    <div className={cn('flex h-full w-64 flex-col bg-white/[0.04] backdrop-blur-md', className)}>
-      <div className="flex h-16 shrink-0 items-center border-b border-white/10 px-6">
-        <div className="flex items-center gap-3">
-          <img 
-            src="/brand/stopwatch-mark.svg" 
-            alt="" 
-            className="w-8 h-8"
-          />
-          <h1 className="text-xl font-bold text-white">Origin Sports</h1>
-        </div>
-      </div>
-      <ScrollArea className="flex-1">
-        <nav className="flex flex-col gap-1 p-4">
-          {/* Quick Actions Section */}
-          {quickActions.length > 0 && (
-            <div className="mb-6">
-              <div className="px-3 py-2 text-xs font-semibold text-white/50 uppercase tracking-wider">
-                Quick Actions
-              </div>
-              <div className="flex flex-col gap-1">
-                {quickActions.map((action) => (
-                  <Link
-                    key={action.name}
-                    to={action.href}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-white/70 hover:bg-white/10 hover:text-white border border-dashed border-white/15"
-                    onClick={() => setSidebarOpen(false)}
-                  >
-                    <Zap className="h-4 w-4" />
-                    {action.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Main Navigation */}
-          <div className="px-3 py-2 text-xs font-semibold text-white/50 uppercase tracking-wider">
-            Navigation
+/** The menu: which team, the same places as the phone's tab bar, then what this person manages. */
+function SideMenu({ onChosen }: { onChosen?: () => void }) {
+  const { pathname } = useLocation();
+  const { groups } = useSmartNavigation();
+  return (
+    <div className="flex h-full flex-col gap-4 p-3">
+      <div className="px-2.5 pt-3"><Wordmark /></div>
+      <TeamPicker />
+      <nav aria-label="Main" className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+        {groups.map((group) => (
+          <div key={group.title ?? 'main'} className="mb-4">
+            {group.title ? <p className="px-2.5 pb-1.5 pt-1 font-display text-[15px] font-semibold uppercase leading-5 text-muted-foreground">{group.title}</p> : null}
+            <ul className="space-y-0.5">
+              {group.items.map(({ name, href, icon: Icon }) => {
+                const here = pathname === href || pathname.startsWith(`${href}/`);
+                return (
+                  <li key={href}>
+                    <Link
+                      to={href}
+                      aria-current={here ? 'page' : undefined}
+                      onClick={onChosen}
+                      className={cn(
+                        'flex min-h-10 items-center gap-3 rounded-lg px-2.5 text-[15px] transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                        here ? 'bg-primary/15 font-semibold text-primary' : 'text-foreground hover:bg-accent',
+                      )}
+                    >
+                      <Icon className={cn('h-5 w-5 shrink-0', !here && 'text-muted-foreground')} aria-hidden />
+                      <span className="truncate">{name}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          {navigation.map((item) => {
-            const isActive = location.pathname === item.href;
-            return (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-white/15 text-white'
-                    : 'text-white/70 hover:bg-white/10 hover:text-white'
-                )}
-                onClick={() => setSidebarOpen(false)}
-              >
-                <item.icon className="h-5 w-5" />
-                <div className="flex-1">
-                  {item.name}
-                  {item.description && (
-                    <div className="text-xs text-white/70 mt-0.5">
-                      {item.description}
-                    </div>
-                  )}
-                </div>
-              </Link>
-            );
-          })}
-        </nav>
-      </ScrollArea>
-      <div className="border-t border-white/10 p-4">
-        <Button
-          variant="ghost"
-          className="w-full justify-start text-red-300 hover:text-red-200 hover:bg-red-500/15"
-          onClick={handleSignOut}
-        >
-          <LogOut className="h-5 w-5 mr-3" />
-          Sign Out
-        </Button>
-      </div>
+        ))}
+      </nav>
+      <AccountMenu />
     </div>
   );
+}
 
+/** Every signed-in page on a computer: the menu at the side, and the page itself with nothing above it. */
+export function DashboardLayout({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const { isGlobalAdmin } = useAuthorization();
   return (
     <div className="safe-area-root flex h-dvh overflow-hidden">
-      {/* Desktop sidebar */}
-      <div className="hidden lg:block">
-        <Sidebar className="border-r border-white/10" />
-      </div>
-
-      {/* Mobile sidebar */}
-      <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-        <SheetTrigger asChild>
-          <Button aria-label="Menu"
-            variant="ghost"
-            size="icon"
-            className="lg:hidden fixed top-4 left-4 z-40"
-          >
-            <Menu className="h-6 w-6" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="p-0 w-64">
-          <Sidebar />
-        </SheetContent>
-      </Sheet>
-
-      {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top header with entity logo, name, and role switcher */}
-        <div className="h-16 border-b border-white/10 bg-white/[0.03] backdrop-blur-md flex items-center px-6">
-          <div className="flex-1 min-w-0">
-            <HeaderEntitySwitcher variant="desktop" />
-          </div>
-          
-          {/* Role Switcher */}
-          <div className="flex items-center gap-3">
-            {isMultiRoleUser && (
-              <Badge variant="outline" className="text-xs">
-                Multi-Role User
-              </Badge>
-            )}
-            {/* Only show role switcher if SmartView context is available */}
-            {typeof useSmartView !== 'undefined' && (
-              <RoleContextSwitcher />
-            )}
-          </div>
+      <aside className="hidden w-64 shrink-0 bg-sidebar lg:block"><SideMenu /></aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-14 shrink-0 items-center gap-2 px-4 lg:hidden">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild><Button aria-label="Menu" variant="ghost" size="icon"><Menu className="h-6 w-6" /></Button></SheetTrigger>
+            <SheetContent side="left" className="w-72 bg-sidebar p-0">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <SideMenu onChosen={() => setOpen(false)} />
+            </SheetContent>
+          </Sheet>
+          <Wordmark />
         </div>
-        
-        <main className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 overflow-auto p-6">
-            {children}
-          </div>
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-16 pt-2 sm:px-8 lg:pt-8">
+          <div className="mx-auto w-full max-w-[1240px]">{children}</div>
         </main>
       </div>
-      
-      {/* Debug Panel for admins */}
-      {isGlobalAdmin && <RoleDebugPanel />}
+      {isGlobalAdmin && import.meta.env.DEV ? <RoleDebugPanel /> : null}
     </div>
   );
 }

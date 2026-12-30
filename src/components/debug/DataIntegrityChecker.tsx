@@ -99,9 +99,9 @@ export const DataIntegrityChecker = () => {
   };
 
   return (
-    <Card className="border-orange-200 bg-orange-50">
+    <Card className="border-warning/30 bg-warning/10">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-orange-800">
+        <CardTitle className="flex items-center gap-2 text-warning">
           <AlertTriangle className="h-5 w-5" />
           Data Integrity & Debug Tools
         </CardTitle>
@@ -119,7 +119,7 @@ export const DataIntegrityChecker = () => {
           <Button 
             onClick={handleFullRegeneration}
             disabled={isRegenerating}
-            className="bg-orange-600 hover:bg-orange-700"
+            className="bg-warning hover:bg-warning/90"
           >
             {isRegenerating ? (
               <>
@@ -192,7 +192,7 @@ export const DataIntegrityChecker = () => {
               onClick={handleDebugAndRegenerate}
               disabled={isDebugging}
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-primary hover:bg-primary/90"
             >
               {isDebugging ? (
                 <>

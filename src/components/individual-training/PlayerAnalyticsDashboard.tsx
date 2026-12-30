@@ -204,7 +204,7 @@ export const PlayerAnalyticsDashboard: React.FC<PlayerAnalyticsDashboardProps> =
                 <p className="text-sm font-medium text-muted-foreground">Avg Completion</p>
                 <p className="text-2xl font-bold">{Math.round(stats.avgCompletionRate)}%</p>
               </div>
-              <Target className="h-8 w-8 text-blue-600" />
+              <Target className="h-8 w-8 text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -216,7 +216,7 @@ export const PlayerAnalyticsDashboard: React.FC<PlayerAnalyticsDashboardProps> =
                 <p className="text-sm font-medium text-muted-foreground">Total Sessions</p>
                 <p className="text-2xl font-bold">{stats.totalSessions}</p>
               </div>
-              <Activity className="h-8 w-8 text-green-600" />
+              <Activity className="h-8 w-8 text-success" />
             </div>
           </CardContent>
         </Card>
@@ -228,7 +228,7 @@ export const PlayerAnalyticsDashboard: React.FC<PlayerAnalyticsDashboardProps> =
                 <p className="text-sm font-medium text-muted-foreground">Avg Duration</p>
                 <p className="text-2xl font-bold">{Math.round(stats.avgDuration)}m</p>
               </div>
-              <Clock className="h-8 w-8 text-purple-600" />
+              <Clock className="h-8 w-8 text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -240,7 +240,7 @@ export const PlayerAnalyticsDashboard: React.FC<PlayerAnalyticsDashboardProps> =
                 <p className="text-sm font-medium text-muted-foreground">Milestones</p>
                 <p className="text-2xl font-bold">{stats.milestonesAchieved}</p>
               </div>
-              <Award className="h-8 w-8 text-yellow-600" />
+              <Award className="h-8 w-8 text-warning" />
             </div>
           </CardContent>
         </Card>
@@ -252,7 +252,7 @@ export const PlayerAnalyticsDashboard: React.FC<PlayerAnalyticsDashboardProps> =
                 <p className="text-sm font-medium text-muted-foreground">AI Applied</p>
                 <p className="text-2xl font-bold">{stats.recommendationsApplied}</p>
               </div>
-              <Brain className="h-8 w-8 text-indigo-600" />
+              <Brain className="h-8 w-8 text-primary" />
             </div>
           </CardContent>
         </Card>

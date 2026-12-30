@@ -198,7 +198,7 @@ export const PlayerKitDetails: React.FC<PlayerKitDetailsProps> = ({
           </>
         )}
         {player.id && (
-          <Button onClick={handleSave} disabled={saving} className="bg-puma-blue-500 hover:bg-puma-blue-600">
+          <Button onClick={handleSave} disabled={saving} className="bg-primary hover:bg-primary/90">
             {saving ? 'Saving...' : 'Save Kit Details'}
           </Button>
         )}

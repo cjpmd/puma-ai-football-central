@@ -33,7 +33,7 @@ function TrainingSheet({ team, teamName, squad, onClose }: { team: string; teamN
   );
 }
 
-const colours: Record<string, string> = { club: 'bg-sky-400', match: 'bg-emerald-400', home: 'bg-amber-300', school: 'bg-violet-400', grassroots: 'bg-rose-400', other_sport: 'bg-zinc-500' };
+const colours: Record<string, string> = { club: 'bg-primary', match: 'bg-success', home: 'bg-warning/20', school: 'bg-primary', grassroots: 'bg-destructive', other_sport: 'bg-zinc-500' };
 
 function BallTime({ squad, time, ages, today, canLog, onLog }: { squad: AcademyPlayer[]; time: Map<string, TimeRow[]>; ages: AgeRow[]; today: string; canLog: boolean; onLog: () => void }) {
   const age = new Map(ages.map((row) => [row.player_id, row.age]));

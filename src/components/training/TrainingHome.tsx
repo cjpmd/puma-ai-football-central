@@ -61,7 +61,7 @@ function useNextSession() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-bold text-white">{title}</h2>
+      <h2 className="font-display text-[22px] font-bold uppercase leading-7">{title}</h2>
       {children}
     </section>
   );
@@ -99,13 +99,13 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
         {back}
         {player ? (
           <>
-            <h1 className="text-3xl font-bold text-white">{shownName(player)}'s training</h1>
+            <h1 className="text-[40px] leading-[46px]">{shownName(player)}'s training</h1>
             <PlayerPlans key={player.id} player={player} />
           </>
         ) : loading ? (
           <LoadingSpinner size="md" />
         ) : (
-          <p className="text-white/75">This player's training isn't shared with you.</p>
+          <p className="text-muted-foreground">This player's training isn't shared with you.</p>
         )}
       </div>
     );
@@ -115,7 +115,7 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
       <div className="space-y-4">
         {back}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold text-white">Drill library</h1>
+          <h1 className="text-[40px] uppercase leading-[46px]">Drill library</h1>
           {runsATeam ? (
             <div className="flex flex-wrap gap-2">
               <Button className="h-11" onClick={() => navigate('/drill-builder')}>
@@ -134,10 +134,10 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
   }
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="space-y-8">
       {heading || runsATeam ? (
         <div className="flex items-center justify-between gap-3">
-          {heading ? <h1 className="text-3xl font-bold text-white">Training</h1> : <span />}
+          {heading ? <h1 className="text-[40px] uppercase leading-[46px]">Training</h1> : <span />}
           {runsATeam ? (
             <div className="flex gap-2">
               <Button className="h-11" onClick={() => setCreating(true)}>
@@ -164,27 +164,27 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
         <Section title="Next session">
           {session ? (
             <Card className="overflow-hidden">
-              <button type="button" onClick={() => navigate(`/calendar?eventId=${session.id}`)} className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-white/[0.06]">
+              <button type="button" onClick={() => navigate(`/calendar?eventId=${session.id}`)} className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-accent">
                 <span className="w-11 shrink-0 text-center">
-                  <span className="block text-xs font-semibold uppercase text-white/65">{format(parseISO(session.date), 'MMM')}</span>
-                  <span className="block text-2xl font-bold tabular-nums leading-tight">{format(parseISO(session.date), 'd')}</span>
+                  <span className="block font-display text-[13px] font-semibold uppercase leading-4 text-muted-foreground">{format(parseISO(session.date), 'MMM')}</span>
+                  <span className="block font-display text-[28px] font-bold leading-8 tabular-nums">{format(parseISO(session.date), 'd')}</span>
                 </span>
                 <span className="w-1 self-stretch rounded-full bg-primary" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{[session.title, teamName].filter(Boolean).join(', ')}</span>
                   <span className="block text-sm">{[dayOf(session.date), session.start_time?.slice(0, 5)].filter(Boolean).join(' at ')}</span>
-                  {session.location ? <span className="block truncate text-sm text-white/65">{session.location}</span> : null}
-                  <span className="block text-sm text-white/65">
+                  {session.location ? <span className="block truncate text-sm text-muted-foreground">{session.location}</span> : null}
+                  <span className="block text-sm text-muted-foreground">
                     {session.drills > 0 ? `${session.drills} ${session.drills === 1 ? 'drill' : 'drills'} planned, ${session.minutes} min` : runsATeam ? 'No drills planned yet' : null}
                   </span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-white/50" aria-hidden="true" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </button>
             </Card>
           ) : finding ? (
             <div className="h-24 animate-pulse rounded-lg bg-white/[0.06]" />
           ) : (
-            <p className="text-white/70">No training in the calendar yet.</p>
+            <p className="text-muted-foreground">No training in the calendar yet.</p>
           )}
         </Section>
       ) : null}
@@ -197,13 +197,13 @@ export function TrainingHome({ heading = true }: { heading?: boolean }) {
         <button
           type="button"
           onClick={() => setParams({ view: 'drills' })}
-          className="flex min-h-16 w-full items-center gap-4 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-left transition-colors hover:bg-white/10"
+          className="flex min-h-16 w-full items-center gap-4 rounded-lg bg-card px-4 py-3 text-left transition-colors hover:bg-accent"
         >
           <span className="flex-1">
             <span className="block font-semibold text-white">Drill library</span>
-            <span className="block text-sm text-white/65">Search by name or subject, and watch</span>
+            <span className="block text-sm text-muted-foreground">Search by name or subject, and watch</span>
           </span>
-          <ChevronRight className="h-4 w-4 text-white/50" aria-hidden="true" />
+          <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
         </button>
       </Section>
 

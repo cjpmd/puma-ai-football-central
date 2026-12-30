@@ -82,7 +82,7 @@ export const SubstituteBench: React.FC<SubstituteBenchProps> = ({
         flex flex-wrap gap-1 rounded-xl border
         ${compact ? 'p-1 min-h-[50px]' : 'p-3 min-h-[100px]'}
         ${isOver
-          ? 'border-purple-400 ring-2 ring-purple-400/30 animate-pulse'
+          ? 'border-primary ring-2 ring-primary animate-pulse'
           : 'border-white/10 hover:border-white/20'}
         transition-all duration-300 ease-out
       `}

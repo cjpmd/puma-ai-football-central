@@ -35,9 +35,9 @@ function Fold({ label, detail, children }: { label: string; detail?: string | un
       <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-white">
         <span>
           {label}
-          {detail ? <span className="block text-sm text-white/65 group-data-[state=open]:hidden">{detail}</span> : null}
+          {detail ? <span className="block text-sm text-muted-foreground group-data-[state=open]:hidden">{detail}</span> : null}
         </span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-white/60 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
       </CollapsibleTrigger>
       <CollapsibleContent className="pb-3">{children}</CollapsibleContent>
     </Collapsible>
@@ -108,12 +108,12 @@ export function PlayerPlans({ player }: { player: TrainingPlayer }) {
           onClick={() => void mark(session, !done)}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10"
         >
-          {done ? <CheckCircle2 className="h-6 w-6 text-green-400" aria-hidden="true" /> : <Circle className="h-6 w-6 text-white/60" aria-hidden="true" />}
+          {done ? <CheckCircle2 className="h-6 w-6 text-success" aria-hidden="true" /> : <Circle className="h-6 w-6 text-muted-foreground" aria-hidden="true" />}
         </button>
         <details className="min-w-0 flex-1 py-1">
           <summary className="cursor-pointer list-none">
             <span className="block font-medium text-white">{session.title}</span>
-            <span className="block text-sm text-white/65">{done ? `Done ${day(session.doneOn!)}` : lineFor(session)}</span>
+            <span className="block text-sm text-muted-foreground">{done ? `Done ${day(session.doneOn!)}` : lineFor(session)}</span>
           </summary>
           {session.description ? <p className="mt-1 text-sm text-white/85">{session.description}</p> : null}
           <div className="text-sm">{drillList(session)}</div>
@@ -135,7 +135,7 @@ export function PlayerPlans({ player }: { player: TrainingPlayer }) {
   }
   return (
     <div className="max-w-2xl space-y-8">
-      {plans.length === 0 ? <p className="text-white/75">No training plan yet. A plan is a few sessions to do away from the team, with a tick for each one done.</p> : null}
+      {plans.length === 0 ? <p className="text-muted-foreground">No training plan yet. A plan is a few sessions to do away from the team, with a tick for each one done.</p> : null}
       {plans.map((plan) => {
         const { next, later, done } = inOrder(plan.sessions);
         const total = plan.sessions.length;
@@ -144,7 +144,7 @@ export function PlayerPlans({ player }: { player: TrainingPlayer }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-xl font-bold text-white">{plan.title}</h3>
-                <p className="text-sm text-white/65">
+                <p className="text-sm text-muted-foreground">
                   {total > 0 ? `${done.length} of ${total} done · until` : 'Until'} {day(plan.endDate)}
                 </p>
               </div>
@@ -164,14 +164,14 @@ export function PlayerPlans({ player }: { player: TrainingPlayer }) {
               </DropdownMenu>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${done.length} of ${total} sessions done`}>
-              <div className="h-full rounded-full bg-green-400" style={{ width: `${total > 0 ? (100 * done.length) / total : 0}%` }} />
+              <div className="h-full rounded-full bg-success" style={{ width: `${total > 0 ? (100 * done.length) / total : 0}%` }} />
             </div>
 
             {next ? (
               <Card className="my-4 p-5">
                 <p className="text-sm font-semibold text-primary">Next</p>
                 <p className="text-lg font-semibold">{next.title}</p>
-                <p className="text-sm text-white/65">{lineFor(next)}</p>
+                <p className="text-sm text-muted-foreground">{lineFor(next)}</p>
                 {next.description ? <p className="mt-3 whitespace-pre-line">{next.description}</p> : null}
                 {next.drills.length > 0 ? <div className="mt-2">{drillList(next)}</div> : null}
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -200,7 +200,7 @@ export function PlayerPlans({ player }: { player: TrainingPlayer }) {
             {plan.objective || plan.focusAreas.length > 0 ? (
               <Fold label="About this plan">
                 {plan.objective ? <p className="whitespace-pre-line text-white">{plan.objective}</p> : null}
-                <p className="mt-1 text-sm text-white/65">
+                <p className="mt-1 text-sm text-muted-foreground">
                   {[plan.setBy === 'coach' ? 'Set by the coach' : 'Own plan', `From ${day(plan.startDate)}`, plan.weeklySessions ? `${plan.weeklySessions} a week` : null, plan.focusAreas.join(', ') || null].filter(Boolean).join(' · ')}
                 </p>
               </Fold>

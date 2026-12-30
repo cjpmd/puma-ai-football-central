@@ -184,7 +184,7 @@ export const GameDayPlayerEventMenu: React.FC<GameDayPlayerEventMenuProps> = ({
                   className="w-full justify-start gap-2 h-12"
                   onClick={() => handleEventClick('goal')}
                 >
-                  <FootballIcon className="h-5 w-5 text-green-500" />
+                  <FootballIcon className="h-5 w-5 text-success" />
                   <span>Goal</span>
                 </Button>
 
@@ -193,7 +193,7 @@ export const GameDayPlayerEventMenu: React.FC<GameDayPlayerEventMenuProps> = ({
                   className="w-full justify-start gap-2 h-12"
                   onClick={() => handleEventClick('assist')}
                 >
-                  <HandHeart className="h-5 w-5 text-blue-500" />
+                  <HandHeart className="h-5 w-5 text-primary" />
                   <span>Assist</span>
                 </Button>
 
@@ -203,7 +203,7 @@ export const GameDayPlayerEventMenu: React.FC<GameDayPlayerEventMenuProps> = ({
                   onClick={() => handleEventClick('substitution')}
                   disabled={availableSubstitutes.length === 0}
                 >
-                  <ArrowLeftRight className="h-5 w-5 text-cyan-500" />
+                  <ArrowLeftRight className="h-5 w-5 text-primary" />
                   <span>Sub</span>
                 </Button>
 
@@ -213,7 +213,7 @@ export const GameDayPlayerEventMenu: React.FC<GameDayPlayerEventMenuProps> = ({
                     className="w-full justify-start gap-2 h-12"
                     onClick={() => handleEventClick('save')}
                   >
-                    <Shield className="h-5 w-5 text-purple-500" />
+                    <Shield className="h-5 w-5 text-primary" />
                     <span>Save</span>
                   </Button>
                 )}
@@ -225,29 +225,29 @@ export const GameDayPlayerEventMenu: React.FC<GameDayPlayerEventMenuProps> = ({
                     {showSecondYellow ? (
                       <Button
                         variant="ghost"
-                        className="w-full justify-start gap-2 h-12 text-red-600"
+                        className="w-full justify-start gap-2 h-12 text-destructive"
                         onClick={() => handleEventClick('yellow_card')}
                       >
-                        <Square className="h-5 w-5 fill-red-600" />
+                        <Square className="h-5 w-5 fill-destructive" />
                         <span>2nd Yellow (Red)</span>
                       </Button>
                     ) : (
                       <Button
                         variant="ghost"
-                        className="w-full justify-start gap-2 h-12 text-yellow-600"
+                        className="w-full justify-start gap-2 h-12 text-warning"
                         onClick={() => handleEventClick('yellow_card')}
                       >
-                        <Square className="h-5 w-5 fill-yellow-500" />
+                        <Square className="h-5 w-5 fill-warning" />
                         <span>Yellow Card</span>
                       </Button>
                     )}
 
                     <Button
                       variant="ghost"
-                      className="w-full justify-start gap-2 h-12 text-red-600"
+                      className="w-full justify-start gap-2 h-12 text-destructive"
                       onClick={() => handleEventClick('red_card')}
                     >
-                      <Square className="h-5 w-5 fill-red-600" />
+                      <Square className="h-5 w-5 fill-destructive" />
                       <span>Red Card</span>
                     </Button>
                   </>

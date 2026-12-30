@@ -136,7 +136,7 @@ export function UserLoginModal({ isOpen, onClose, onLogin, onSwitchToSignup }: U
               <Label htmlFor="password">Password</Label>
               <button
                 type="button"
-                className="text-sm text-puma-blue-500 hover:text-puma-blue-600"
+                className="text-sm text-primary hover:text-primary"
               >
                 Forgot password?
               </button>
@@ -151,7 +151,7 @@ export function UserLoginModal({ isOpen, onClose, onLogin, onSwitchToSignup }: U
           </div>
           <Button
             type="submit"
-            className="w-full bg-puma-blue-500 hover:bg-puma-blue-600"
+            className="w-full bg-primary hover:bg-primary/90"
             disabled={isLoading}
           >
             {isLoading ? "Logging in..." : "Log in"}
@@ -161,7 +161,7 @@ export function UserLoginModal({ isOpen, onClose, onLogin, onSwitchToSignup }: U
             <button
               type="button"
               onClick={handleSwitchToSignup}
-              className="text-puma-blue-500 hover:text-puma-blue-600 underline"
+              className="text-primary hover:text-primary underline"
             >
               Sign up
             </button>

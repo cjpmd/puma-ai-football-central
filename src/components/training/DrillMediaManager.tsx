@@ -72,11 +72,11 @@ export function DrillMediaManager({
   const isImage = (fileType: string) => fileType.startsWith('image/');
 
   const getFileIcon = (fileType: string) => {
-    if (isImage(fileType)) return <Image className="w-4 h-4 text-green-500" />;
-    if (isVideo(fileType)) return <Video className="w-4 h-4 text-purple-500" />;
-    if (fileType.includes('pdf')) return <FileText className="w-4 h-4 text-red-500" />;
-    if (fileType.includes('powerpoint') || fileType.includes('presentation')) return <FileText className="w-4 h-4 text-orange-500" />;
-    if (fileType.includes('word') || fileType.includes('document')) return <FileText className="w-4 h-4 text-blue-500" />;
+    if (isImage(fileType)) return <Image className="w-4 h-4 text-success" />;
+    if (isVideo(fileType)) return <Video className="w-4 h-4 text-primary" />;
+    if (fileType.includes('pdf')) return <FileText className="w-4 h-4 text-destructive" />;
+    if (fileType.includes('powerpoint') || fileType.includes('presentation')) return <FileText className="w-4 h-4 text-warning" />;
+    if (fileType.includes('word') || fileType.includes('document')) return <FileText className="w-4 h-4 text-primary" />;
     return <File className="w-4 h-4" />;
   };
 
@@ -286,7 +286,7 @@ export function DrillMediaManager({
                         playingVideoId === mediaItem.id ? null : mediaItem.id
                       )}
                     >
-                      <Play className="w-4 h-4 text-purple-500" />
+                      <Play className="w-4 h-4 text-primary" />
                     </Button>
                   )}
                   <Button aria-label="Open"
@@ -305,7 +305,7 @@ export function DrillMediaManager({
                       onClick={() => handleRemoveMedia(mediaItem)}
                       disabled={disabled}
                     >
-                      <X className="w-4 h-4 text-red-500" />
+                      <X className="w-4 h-4 text-destructive" />
                     </Button>
                   )}
                 </div>

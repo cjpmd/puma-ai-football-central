@@ -30,7 +30,7 @@ export const PerformanceAnalytics: React.FC<PerformanceAnalyticsProps> = ({
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-success" />
               Improving Areas
             </CardTitle>
           </CardHeader>
@@ -41,7 +41,7 @@ export const PerformanceAnalytics: React.FC<PerformanceAnalyticsProps> = ({
                   <Badge 
                     key={index} 
                     variant="secondary" 
-                    className="text-xs bg-green-100 text-green-800 border-green-200"
+                    className="text-xs bg-success/10 text-success border-success/30"
                   >
                     {area}
                   </Badge>
@@ -57,7 +57,7 @@ export const PerformanceAnalytics: React.FC<PerformanceAnalyticsProps> = ({
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Target className="h-4 w-4 text-orange-600" />
+              <Target className="h-4 w-4 text-warning" />
               Focus Areas
             </CardTitle>
           </CardHeader>
@@ -68,7 +68,7 @@ export const PerformanceAnalytics: React.FC<PerformanceAnalyticsProps> = ({
                   <Badge 
                     key={index} 
                     variant="secondary" 
-                    className="text-xs bg-orange-100 text-orange-800 border-orange-200"
+                    className="text-xs bg-warning/10 text-warning border-warning/30"
                   >
                     {challenge}
                   </Badge>
@@ -84,7 +84,7 @@ export const PerformanceAnalytics: React.FC<PerformanceAnalyticsProps> = ({
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-blue-600" />
+              <TrendingUp className="h-4 w-4 text-primary" />
               Team Strengths
             </CardTitle>
           </CardHeader>
@@ -95,7 +95,7 @@ export const PerformanceAnalytics: React.FC<PerformanceAnalyticsProps> = ({
                   <Badge 
                     key={index} 
                     variant="secondary" 
-                    className="text-xs bg-blue-100 text-blue-800 border-blue-200"
+                    className="text-xs bg-primary/10 text-primary border-primary/30"
                   >
                     {positive}
                   </Badge>

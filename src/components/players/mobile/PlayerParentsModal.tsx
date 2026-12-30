@@ -257,7 +257,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
             <Users className="h-5 w-5" />
             Manage Parents
           </SheetTitle>
-          <p className="text-sm text-white/60">{shownName(player)}</p>
+          <p className="text-sm text-muted-foreground">{shownName(player)}</p>
         </SheetHeader>
         
         <ScrollArea className="flex-1 p-6">
@@ -309,8 +309,8 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
           {/* Existing Parents */}
           {loading ? (
             <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-              <p className="mt-2 text-sm text-white/60">Loading parents...</p>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+              <p className="mt-2 text-sm text-muted-foreground">Loading parents...</p>
             </div>
           ) : parents.length > 0 ? (
             <div className="space-y-4">
@@ -322,7 +322,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-2">
-                          <Users className="h-4 w-4 text-white/60" />
+                          <Users className="h-4 w-4 text-muted-foreground" />
                           {isEditing ? (
                             <Input
                               value={editData.name}
@@ -342,7 +342,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                                 onClick={() => handleUpdateParent(parent.id, editData)}
                                 disabled={saving}
                               >
-                                <Check className="h-4 w-4 text-green-500" />
+                                <Check className="h-4 w-4 text-success" />
                               </Button>
                               <Button aria-label="Close"
                                 variant="ghost"
@@ -352,7 +352,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                                   setEditData({ name: '', email: '', phone: '' });
                                 }}
                               >
-                                <X className="h-4 w-4 text-red-500" />
+                                <X className="h-4 w-4 text-destructive" />
                               </Button>
                             </>
                           ) : (
@@ -374,7 +374,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                                 onClick={() => handleRemoveParent(parent.id)}
                                 title={parent.isLinked ? "Cannot delete linked account" : "Remove parent"}
                               >
-                                <Trash2 className="h-4 w-4 text-red-500" />
+                                <Trash2 className="h-4 w-4 text-destructive" />
                               </Button>
                             </>
                           )}
@@ -383,8 +383,8 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                     </CardHeader>
                     <CardContent className="space-y-3">
                       {parent.isLinked && isEditing && (
-                        <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-md">
-                          <p className="text-xs text-blue-700">
+                        <div className="mb-3 p-3 bg-primary/10 border border-primary/30 rounded-md">
+                          <p className="text-xs text-primary">
                             <strong>Note:</strong> Editing this linked parent will update their user profile.
                           </p>
                         </div>
@@ -392,7 +392,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                       
                       <div className="space-y-2">
                         <div className="flex items-center gap-2">
-                          <Mail className="h-4 w-4 text-white/60" />
+                          <Mail className="h-4 w-4 text-muted-foreground" />
                           {isEditing ? (
                             <Input
                               type="email"
@@ -405,7 +405,7 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
                           )}
                         </div>
                         <div className="flex items-center gap-2">
-                          <Phone className="h-4 w-4 text-white/60" />
+                          <Phone className="h-4 w-4 text-muted-foreground" />
                           {isEditing ? (
                             <Input
                               type="tel"
@@ -454,8 +454,8 @@ export const PlayerParentsModal: React.FC<PlayerParentsModalProps> = ({
           ) : (
             <Card>
               <CardContent className="py-8 text-center">
-                <Users className="h-12 w-12 text-white/60 mx-auto mb-4" />
-                <p className="text-white/60">No parents/guardians added yet</p>
+                <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">No parents/guardians added yet</p>
               </CardContent>
             </Card>
             )}

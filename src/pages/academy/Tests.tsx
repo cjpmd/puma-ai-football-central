@@ -39,7 +39,7 @@ function TestSheet({ squad, onClose }: { squad: AcademyPlayer[]; onClose: () => 
           </div>
         ))}
       </div>
-      {bad ? <p role="alert" className="text-sm text-red-300">Results need to be numbers above zero.</p> : null}
+      {bad ? <p role="alert" className="text-sm text-destructive">Results need to be numbers above zero.</p> : null}
       <Button className="min-h-11 w-full" disabled={saving || bad || written.length === 0 || !day || (!preset && !name.trim())} onClick={() => void save(() => saveTests(day, preset?.name ?? name.trim(), shownUnit, Object.fromEntries(written.map(([id, value]) => [id, Number(value)]))), 'Results saved').then((ok) => ok && onClose())}>{saving ? 'Saving…' : `Save ${written.length || ''} ${written.length === 1 ? 'result' : 'results'}`}</Button>
     </Sheet>
   );

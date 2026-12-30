@@ -142,7 +142,7 @@ export const ClubForm: React.FC<ClubFormProps> = ({ club, onSubmit, onCancel }) 
             <Button type="button" variant="outline" onClick={onCancel}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-puma-blue-500 hover:bg-puma-blue-600">
+            <Button type="submit" className="bg-primary hover:bg-primary/90">
               {club ? 'Update Club' : 'Create Club'}
             </Button>
           </div>

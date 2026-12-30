@@ -1,144 +1,57 @@
-import { Button } from '@/components/ui/button';
-import { Edit, Users, Trophy, Trash2, ClipboardList, Gamepad2 } from 'lucide-react';
-import { DatabaseEvent } from '@/types/event';
-import { useTeamPrivacy } from '@/hooks/useTeamPrivacy';
-import { useEffectiveRole } from '@/hooks/useEffectiveRole';
+import { ClipboardList, FileText, MoreHorizontal, Pencil, Play, Trash2, Users } from 'lucide-react';
+
 import { useRunsTeam } from '@/components/training/useTrainingPlayers';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useEffectiveRole } from '@/hooks/useEffectiveRole';
+import { useTeamPrivacy } from '@/hooks/useTeamPrivacy';
+import { headlineOf, isMatch } from '@/lib/event-scores';
+import type { DatabaseEvent } from '@/types/event';
 
-interface EventActionButtonsProps {
-  event: DatabaseEvent;
-  completed: boolean;
-  matchType: boolean;
-  onEditEvent: (event: DatabaseEvent) => void;
-  onTeamSelection: (event: DatabaseEvent) => void;
-  onPostGameEdit: (event: DatabaseEvent) => void;
-  onDeleteEvent: (eventId: string) => void;
-  onTrainingPack?: (event: DatabaseEvent) => void;
-  onGameDay?: (event: DatabaseEvent) => void;
-  size?: 'xs' | 'sm' | 'md';
-}
+export type EventAction = 'edit' | 'team' | 'report' | 'plan' | 'gameday' | 'delete';
 
-export const EventActionButtons: React.FC<EventActionButtonsProps> = ({
-  event,
-  completed,
-  matchType,
-  onEditEvent,
-  onTeamSelection,
-  onPostGameEdit,
-  onDeleteEvent,
-  onTrainingPack,
-  onGameDay,
-  size = 'xs'
-}) => {
+/**
+ * What can be done with an event. The one thing it needs next is a button that says what it does; everything else is
+ * in the menu beside it, with Delete last and apart.
+ */
+export function EventActionButtons({ event, over, quiet = false, onAction }: { event: DatabaseEvent; over: boolean; /** Everything in the menu, for a row with little room. */ quiet?: boolean; onAction: (action: EventAction, event: DatabaseEvent) => void }) {
   const { settings } = useTeamPrivacy(event.team_id);
   const { isRestrictedParent, isRestrictedPlayer } = useEffectiveRole();
   // Changing an event is for whoever runs that very team: a coach elsewhere is a parent here.
-  const runsIt = useRunsTeam()?.(event.team_id) ?? false;
-  const isTrainingEvent = event.event_type === 'training';
-  const isMatchEvent = event.event_type === 'match' || event.event_type === 'friendly' || event.event_type === 'fixture';
+  const runs = useRunsTeam()?.(event.team_id) ?? false;
+  const match = isMatch(event), training = event.event_type === 'training';
+  const seesGameDay = match && !(isRestrictedParent && settings.hideGameDayFromParents) && !(isRestrictedPlayer && settings.hideGameDayFromPlayers);
+  const seesTeam = !(isRestrictedParent && settings.hideSetupFromParents) && !(isRestrictedPlayer && settings.hideSetupFromPlayers);
 
-  // Determine button classes based on size
-  const buttonClass = size === 'xs' ? "h-6 w-6 p-0" : size === 'sm' ? "h-8 w-8 p-0" : "";
-  const iconClass = size === 'xs' ? "h-3 w-3" : "h-4 w-4";
-  const isFullSize = size === 'md';
-
-  // Check visibility for Game Day button (respects both parent and player settings)
-  const shouldShowGameDay = () => {
-    if (isRestrictedParent && settings.hideGameDayFromParents) return false;
-    if (isRestrictedPlayer && settings.hideGameDayFromPlayers) return false;
-    return true;
-  };
-
-  // Check visibility for Team Selection button (respects both parent and player settings)
-  const shouldShowTeamSelection = () => {
-    if (isRestrictedParent && settings.hideSetupFromParents) return false;
-    if (isRestrictedPlayer && settings.hideSetupFromPlayers) return false;
-    return true;
-  };
-
-  const containerClass = size === 'sm' ? "flex flex-wrap gap-1 mt-3 pt-3 border-t" : size === 'md' ? "flex gap-2 pt-3 border-t" : "flex gap-1";
-
+  const all = [
+    ...(match && runs && over ? [{ action: 'report', label: 'Match report', Icon: FileText }] : []),
+    ...(training ? [{ action: 'plan', label: 'Session plan', Icon: ClipboardList }] : []),
+    ...(seesTeam ? [{ action: 'team', label: runs ? (training ? 'Pick groups' : 'Pick the team') : 'Line-up', Icon: Users }] : []),
+    ...(seesGameDay ? [{ action: 'gameday', label: 'Game Day', Icon: Play }] : []),
+    ...(runs ? [{ action: 'edit', label: 'Edit', Icon: Pencil }] : []),
+  ] as { action: EventAction; label: string; Icon: typeof Users }[];
+  if (!all.length) return null;
+  const first = quiet ? null : all[0]!, rest = quiet ? all : all.slice(1);
+  const what = headlineOf(event);
   return (
-    <div className={containerClass}>
-      {runsIt && (
-        <Button
-          variant={isFullSize ? "default" : "ghost"}
-          size="sm"
-          className={buttonClass}
-          onClick={() => onEditEvent(event)}
-          title="Edit Event"
-        >
-          <Edit className={iconClass} />
-          {isFullSize && <span className="ml-2">Edit Event</span>}
-        </Button>
-      )}
-      
-      {shouldShowTeamSelection() && (
-        <Button
-          variant={isFullSize ? "outline" : "ghost"}
-          size="sm"
-          className={buttonClass}
-          onClick={() => onTeamSelection(event)}
-          title="Team Selection"
-        >
-          <Users className={iconClass} />
-          {isFullSize && <span className="ml-2">Team Selection</span>}
-        </Button>
-      )}
-      
-      {/* Match Report: written by the staff, once the match is over */}
-      {matchType && runsIt && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className={buttonClass}
-          onClick={() => onPostGameEdit(event)}
-          title={completed ? "Match Report" : "Available after match"}
-          disabled={!completed}
-        >
-          <Trophy className={`${iconClass} ${!completed ? 'opacity-50' : ''}`} />
-          {isFullSize && <span className="ml-2">Match Report</span>}
-        </Button>
-      )}
-
-      {isTrainingEvent && onTrainingPack && (
-        <Button
-          variant={isFullSize ? "outline" : "ghost"}
-          size="sm"
-          className={buttonClass}
-          onClick={() => onTrainingPack(event)}
-          title="Training Pack"
-        >
-          <ClipboardList className={iconClass} />
-          {isFullSize && <span className="ml-2">Training Pack</span>}
-        </Button>
-      )}
-
-      {isMatchEvent && onGameDay && shouldShowGameDay() && (
-        <Button
-          variant={isFullSize ? "default" : "ghost"}
-          size="sm"
-          className={buttonClass}
-          onClick={() => onGameDay(event)}
-          title="Game Day"
-        >
-          <Gamepad2 className={iconClass} />
-          {isFullSize && <span className="ml-2">Game Day</span>}
-        </Button>
-      )}
-      
-      {runsIt && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className={`${buttonClass} text-red-400 hover:text-red-300`}
-          onClick={() => onDeleteEvent(event.id)}
-          title="Delete Event"
-        >
-          <Trash2 className={iconClass} />
-          {isFullSize && <span className="ml-2">Delete</span>}
-        </Button>
-      )}
+    <div className="flex shrink-0 items-center gap-1.5">
+      {first ? <Button size="sm" variant="outline" onClick={() => onAction(first.action, event)}>{first.label}</Button> : null}
+      {rest.length || runs ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="sm" variant="ghost" className="w-11 px-0 md:w-9" aria-label={`More for ${what}`}><MoreHorizontal /></Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            {rest.map(({ action, label, Icon }) => <DropdownMenuItem key={action} className="min-h-9 gap-2" onSelect={() => onAction(action, event)}><Icon className="h-4 w-4" />{label}</DropdownMenuItem>)}
+            {runs ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="min-h-9 gap-2 text-destructive focus:text-destructive" onSelect={() => onAction('delete', event)}><Trash2 className="h-4 w-4" />Delete</DropdownMenuItem>
+              </>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
     </div>
   );
-};
+}

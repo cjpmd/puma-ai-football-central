@@ -103,7 +103,7 @@ export function SecurityDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{riskCounts.critical}</div>
+            <div className="text-2xl font-bold text-destructive">{riskCounts.critical}</div>
             <p className="text-xs text-muted-foreground">Immediate attention required</p>
           </CardContent>
         </Card>
@@ -116,7 +116,7 @@ export function SecurityDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
+            <div className="text-2xl font-bold text-primary">
               {sessionSecurity?.sessionCount || 0}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -136,7 +136,7 @@ export function SecurityDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
+            <div className="text-2xl font-bold text-warning">
               {rateLimitStatus?.violationCount || 0}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -156,7 +156,7 @@ export function SecurityDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-purple-600">
+            <div className="text-2xl font-bold text-primary">
               {suspiciousActivity?.riskLevel?.toUpperCase() || 'LOW'}
             </div>
             <p className="text-xs text-muted-foreground">Overall security risk</p>
@@ -176,9 +176,9 @@ export function SecurityDashboard() {
 
       {/* Suspicious Activity Alert */}
       {suspiciousActivity?.suspicious && (
-        <Card className="border-red-200 bg-red-50">
+        <Card className="border-destructive/30 bg-destructive/10">
           <CardHeader>
-            <CardTitle className="flex items-center text-red-800">
+            <CardTitle className="flex items-center text-destructive">
               <AlertTriangle className="h-5 w-5 mr-2" />
               Suspicious Activity Detected
             </CardTitle>
@@ -187,11 +187,11 @@ export function SecurityDashboard() {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <Badge variant="destructive">{suspiciousActivity.riskLevel.toUpperCase()}</Badge>
-                <span className="text-sm text-red-700">Risk Level</span>
+                <span className="text-sm text-destructive">Risk Level</span>
               </div>
               <ul className="list-disc list-inside space-y-1">
                 {suspiciousActivity.patterns.map((pattern, index) => (
-                  <li key={index} className="text-sm text-red-700">{pattern}</li>
+                  <li key={index} className="text-sm text-destructive">{pattern}</li>
                 ))}
               </ul>
             </div>

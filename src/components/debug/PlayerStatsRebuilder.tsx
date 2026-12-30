@@ -42,15 +42,15 @@ export const PlayerStatsRebuilder: React.FC = () => {
   };
 
   return (
-    <Card className="border-green-200 bg-green-50">
+    <Card className="border-success/30 bg-success/10">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-green-800">
+        <CardTitle className="flex items-center gap-2 text-success">
           <RefreshCw className="h-5 w-5" />
           Safe Player Statistics Rebuilder
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="text-sm text-green-700">
+        <div className="text-sm text-success">
           <p className="font-medium mb-2">Simple Position Tracking</p>
           <p>Positions and minutes should exactly match what was selected in Team Selection.</p>
           <p className="mt-2 font-medium">Process:</p>
@@ -66,7 +66,7 @@ export const PlayerStatsRebuilder: React.FC = () => {
           <Button
             onClick={handleSafeRebuild}
             disabled={isRebuilding}
-            className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+            className="flex items-center gap-2 bg-success hover:bg-success/90"
             variant="default"
           >
             <RefreshCw className={`h-4 w-4 ${isRebuilding ? 'animate-spin' : ''}`} />
@@ -75,20 +75,20 @@ export const PlayerStatsRebuilder: React.FC = () => {
         </div>
 
         {rebuildStatus === 'success' && (
-          <div className="flex items-center gap-2 text-green-700">
+          <div className="flex items-center gap-2 text-success">
             <CheckCircle className="h-4 w-4" />
             <span className="text-sm">Safe rebuild completed successfully! Page will refresh shortly.</span>
           </div>
         )}
 
         {rebuildStatus === 'error' && (
-          <div className="flex items-center gap-2 text-red-700">
+          <div className="flex items-center gap-2 text-destructive">
             <AlertCircle className="h-4 w-4" />
             <span className="text-sm">Rebuild failed. Check the console for error details.</span>
           </div>
         )}
 
-        <Badge variant="outline" className="text-xs bg-green-100">
+        <Badge variant="outline" className="text-xs bg-success/10">
           Direct position copy - no transformations
         </Badge>
       </CardContent>

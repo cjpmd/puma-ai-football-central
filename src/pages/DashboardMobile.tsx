@@ -393,8 +393,8 @@ export default function DashboardMobile() {
   const getResultFromScores = (ourScore: number | undefined, opponentScore: number | undefined) => {
     if (ourScore === undefined || opponentScore === undefined) return null;
     
-    if (ourScore > opponentScore) return { result: 'W', color: 'bg-green-500' };
-    if (ourScore < opponentScore) return { result: 'L', color: 'bg-red-600' };
+    if (ourScore > opponentScore) return { result: 'W', color: 'bg-success' };
+    if (ourScore < opponentScore) return { result: 'L', color: 'bg-destructive' };
     return { result: 'D', color: 'bg-gray-500' };
   };
 
@@ -456,8 +456,8 @@ export default function DashboardMobile() {
           {/* Serving the on-device snapshot — same banner as the other
               offline-capable screens. Disappears once a live response lands. */}
           {staleLabel(dashboardStaleMins) && (
-            <div className="-mx-4 flex items-center justify-center gap-1.5 py-1 px-3 bg-amber-500/20 border-b border-amber-500/30">
-              <span className="text-xs text-amber-300">
+            <div className="-mx-4 flex items-center justify-center gap-1.5 py-1 px-3 bg-warning/15 border-b border-warning">
+              <span className="text-xs text-warning">
                 {staleLabel(dashboardStaleMins)} · Offline mode
               </span>
             </div>
@@ -466,7 +466,7 @@ export default function DashboardMobile() {
           {/* Condensed Header — date + greeting + avatar */}
           <div className="flex items-end justify-between pt-1 pb-1">
             <div className="min-w-0">
-              <p className="text-xs text-white/60 font-medium">
+              <p className="text-xs text-muted-foreground font-medium">
                 {format(new Date(), 'EEEE, d MMMM')}
               </p>
               <h1 className="text-3xl font-bold text-white leading-tight truncate">
@@ -499,17 +499,17 @@ export default function DashboardMobile() {
             <div className="ios-card overflow-hidden">
               <Link to="/calendar" className="flex items-center justify-between px-4 py-2.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-orange-400/20 flex items-center justify-center">
-                    <AlertCircle className="w-4 h-4 text-orange-300" />
+                  <div className="w-8 h-8 rounded-full bg-warning/15 flex items-center justify-center">
+                    <AlertCircle className="w-4 h-4 text-warning" />
                   </div>
                   <div>
                     <span className="text-sm font-medium text-white">Availability Requests</span>
-                    <p className="text-xs text-white/60">{stats.pendingAvailability.length} pending response{stats.pendingAvailability.length > 1 ? 's' : ''}</p>
+                    <p className="text-xs text-muted-foreground">{stats.pendingAvailability.length} pending response{stats.pendingAvailability.length > 1 ? 's' : ''}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge className="bg-orange-400/20 text-orange-200 hover:bg-orange-400/20 text-xs border-0">{stats.pendingAvailability.length}</Badge>
-                  <ChevronRight className="w-4 h-4 text-white/50" />
+                  <Badge className="bg-warning/15 text-warning hover:bg-warning/15 text-xs border-0">{stats.pendingAvailability.length}</Badge>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </div>
               </Link>
             </div>
@@ -517,8 +517,8 @@ export default function DashboardMobile() {
           {!isFamily && !isClubOnlyUser() && stats.pendingAvailability.length === 0 && (
             <div className="ios-card px-4 py-2.5">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-emerald-400/20 flex items-center justify-center">
-                  <Check className="w-4 h-4 text-emerald-300" />
+                <div className="w-8 h-8 rounded-full bg-success/15 flex items-center justify-center">
+                  <Check className="w-4 h-4 text-success" />
                 </div>
                 <span className="text-sm text-white">All caught up!</span>
               </div>
@@ -554,13 +554,13 @@ export default function DashboardMobile() {
                       </div>
                     )}
                     <div className="min-w-0 text-left">
-                      <p className="text-[10px] font-medium text-white/50 uppercase tracking-wide">Active Team</p>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Active Team</p>
                       <p className="text-sm font-semibold text-white truncate">
                         {selectedTeamObj ? selectedTeamObj.name : 'All Teams'}
                       </p>
                     </div>
                   </div>
-                  <ChevronDown className="w-5 h-5 text-white/50 flex-shrink-0" />
+                  <ChevronDown className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                 </button>
 
                 <Sheet open={showTeamPicker} onOpenChange={setShowTeamPicker}>
@@ -580,7 +580,7 @@ export default function DashboardMobile() {
                         </div>
                         <div className="flex-1 text-left">
                           <p className="text-sm font-semibold text-white">All Teams</p>
-                          <p className="text-xs text-white/60">Integrated view across teams</p>
+                          <p className="text-xs text-muted-foreground">Integrated view across teams</p>
                         </div>
                         {viewMode === 'all' && <Check className="w-5 h-5 text-primary flex-shrink-0" />}
                       </button>
@@ -603,7 +603,7 @@ export default function DashboardMobile() {
                             )}
                             <div className="flex-1 text-left min-w-0">
                               <p className="text-sm font-semibold text-white truncate">{team.name}</p>
-                              {team.ageGroup && <p className="text-xs text-white/60 truncate">{team.ageGroup}</p>}
+                              {team.ageGroup && <p className="text-xs text-muted-foreground truncate">{team.ageGroup}</p>}
                             </div>
                             {isSelected && <Check className="w-5 h-5 text-primary flex-shrink-0" />}
                           </button>
@@ -620,7 +620,7 @@ export default function DashboardMobile() {
           {connectedPlayers?.length > 0 && (
             <div className="ios-card overflow-hidden">
               <div className="px-4 py-2 border-b border-white/10">
-                <h2 className="text-xs font-medium text-white/50 uppercase tracking-wide">Your Players</h2>
+                <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Your Players</h2>
               </div>
               <div className="px-4 py-2.5">
                 <div className="flex flex-wrap gap-1.5">
@@ -652,7 +652,7 @@ export default function DashboardMobile() {
           {/* Quick Actions */}
           <div className="ios-card overflow-hidden">
             <div className="px-4 py-2 border-b border-white/10">
-              <h2 className="text-xs font-medium text-white/50 uppercase tracking-wide">Quick Actions</h2>
+              <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Quick Actions</h2>
             </div>
             
             {canManageTeam() && (
@@ -668,22 +668,22 @@ export default function DashboardMobile() {
                     </div>
                     <div className="flex flex-col items-start">
                       <span className={`text-sm ${currentTeam ? 'text-white' : 'text-white/40'}`}>Create Event</span>
-                      {!currentTeam && <span className="text-xs text-white/40">Select a team first</span>}
+                      {!currentTeam && <span className="text-xs text-muted-foreground">Select a team first</span>}
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/40" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </button>
                 <div className="h-px bg-white/10 mx-4" />
               </>
             )}
             <Link to="/players" className="w-full flex items-center justify-between px-4 py-2.5">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-sky-400/20 flex items-center justify-center">
-                  <Users className="w-4 h-4 text-sky-300" />
+                <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center">
+                  <Users className="w-4 h-4 text-primary" />
                 </div>
                 <span className="text-sm text-white">View Team</span>
               </div>
-              <ChevronRight className="w-4 h-4 text-white/40" />
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
             </Link>
             <div className="h-px bg-white/10 mx-4" />
             
@@ -696,7 +696,7 @@ export default function DashboardMobile() {
                     </div>
                     <span className="text-sm text-white">Team Settings</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/40" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </Link>
                 <div className="h-px bg-white/10 mx-4" />
               </>
@@ -711,7 +711,7 @@ export default function DashboardMobile() {
                     </div>
                     <span className="text-sm text-white">Trips away</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/40" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </Link>
                 <div className="h-px bg-white/10 mx-4" />
               </>
@@ -725,7 +725,7 @@ export default function DashboardMobile() {
                     </div>
                     <span className="text-sm text-white">Video and numbers</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/40" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </Link>
                 <div className="h-px bg-white/10 mx-4" />
               </>
@@ -739,7 +739,7 @@ export default function DashboardMobile() {
                     </div>
                     <span className="text-sm text-white">{academy.name}</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/40" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </Link>
                 <div className="h-px bg-white/10 mx-4" />
               </Fragment>
@@ -750,12 +750,12 @@ export default function DashboardMobile() {
               <>
                 <Link to="/clubs" className="w-full flex items-center justify-between px-4 py-2.5">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-indigo-400/20 flex items-center justify-center">
-                      <Building2 className="w-4 h-4 text-indigo-300" />
+                    <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center">
+                      <Building2 className="w-4 h-4 text-primary" />
                     </div>
                     <span className="text-sm text-white">Club Management</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/40" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </Link>
                 <div className="h-px bg-white/10 mx-4" />
               </>
@@ -766,12 +766,12 @@ export default function DashboardMobile() {
               className="w-full flex items-center justify-between px-4 py-2.5"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-purple-400/20 flex items-center justify-center">
-                  <User className="w-4 h-4 text-purple-200" />
+                <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center">
+                  <User className="w-4 h-4 text-primary" />
                 </div>
                 <span className="text-sm text-white">Edit Profile</span>
               </div>
-              <ChevronRight className="w-4 h-4 text-white/40" />
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
             </button>
             <div className="h-px bg-white/10 mx-4" />
             <button
@@ -779,19 +779,19 @@ export default function DashboardMobile() {
               className="w-full flex items-center justify-between px-4 py-2.5"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-orange-400/20 flex items-center justify-center">
-                  <Link2 className="w-4 h-4 text-orange-300" />
+                <div className="w-8 h-8 rounded-full bg-warning/15 flex items-center justify-center">
+                  <Link2 className="w-4 h-4 text-warning" />
                 </div>
                 <span className="text-sm text-white">Manage Connections</span>
               </div>
-              <ChevronRight className="w-4 h-4 text-white/40" />
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
             </button>
           </div>
 
           {/* Upcoming Events */}
           {showFamily ? null : <div className="ios-card overflow-hidden">
             <div className="px-4 py-2 border-b border-white/10">
-              <h2 className="text-xs font-medium text-white/50 uppercase tracking-wide">Upcoming Events</h2>
+              <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Upcoming Events</h2>
             </div>
             
             {stats.upcomingEvents.length > 0 ? (
@@ -806,7 +806,7 @@ export default function DashboardMobile() {
                     >
                       {/* Date column */}
                       <div className="flex flex-col items-center justify-center min-w-[40px]">
-                        <span className="text-[10px] text-white/50 uppercase font-medium">
+                        <span className="text-[10px] text-muted-foreground uppercase font-medium">
                           {format(new Date(event.date), 'MMM')}
                         </span>
                         <span className="text-xl font-bold text-white">
@@ -817,13 +817,13 @@ export default function DashboardMobile() {
                       {/* Colored accent - based on availability status */}
                       <div className={`w-1 self-stretch rounded-full ${
                         event.user_availability === 'available'
-                          ? 'bg-emerald-400'
+                          ? 'bg-success'
                           : event.user_availability === 'unavailable'
-                            ? 'bg-red-400'
+                            ? 'bg-destructive'
                             : event.user_availability === 'pending'
-                              ? 'bg-amber-400'
+                              ? 'bg-warning'
                               : event.event_type === 'training'
-                                ? 'bg-purple-400'
+                                ? 'bg-primary'
                                 : 'bg-white/30'
                       }`} />
                       
@@ -832,10 +832,10 @@ export default function DashboardMobile() {
                         <p className="font-semibold text-white truncate">
                           {event.event_type === 'training' ? event.title : `vs ${event.opponent || 'TBD'}`}
                         </p>
-                        <p className="text-sm text-white/70">
+                        <p className="text-sm text-muted-foreground">
                           {getConversationalTime(event)}
                         </p>
-                        <p className="text-sm text-white/50">
+                        <p className="text-sm text-muted-foreground">
                           {event.team_context?.name}
                         </p>
                         
@@ -857,7 +857,7 @@ export default function DashboardMobile() {
                 </Link>
               </>
             ) : (
-              <div className="px-4 py-6 text-center text-white/60">
+              <div className="px-4 py-6 text-center text-muted-foreground">
                 No upcoming events
               </div>
             )}
@@ -866,7 +866,7 @@ export default function DashboardMobile() {
           {/* Recent Results */}
           <div className="ios-card overflow-hidden">
             <div className="px-4 py-2 border-b border-white/10">
-              <h2 className="text-xs font-medium text-white/50 uppercase tracking-wide">Recent Results</h2>
+              <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Recent Results</h2>
             </div>
             
             {stats.recentResults.length > 0 ? (
@@ -881,7 +881,7 @@ export default function DashboardMobile() {
                       <div className="flex gap-3 px-4 py-3">
                         {/* Date column */}
                         <div className="flex flex-col items-center justify-center min-w-[40px]">
-                          <span className="text-[10px] text-white/50 uppercase font-medium">
+                          <span className="text-[10px] text-muted-foreground uppercase font-medium">
                             {format(new Date(event.date), 'MMM')}
                           </span>
                           <span className="text-xl font-bold text-white">
@@ -892,8 +892,8 @@ export default function DashboardMobile() {
                         {/* Colored accent based on result - gray if scores hidden */}
                         <div className={`w-1 self-stretch rounded-full ${
                           !showScores ? 'bg-white/30' :
-                          result?.result === 'W' ? 'bg-emerald-400' : 
-                          result?.result === 'L' ? 'bg-red-400' : 'bg-white/40'
+                          result?.result === 'W' ? 'bg-success' : 
+                          result?.result === 'L' ? 'bg-destructive' : 'bg-white/40'
                         }`} />
                         
                         {/* Result details */}
@@ -914,16 +914,16 @@ export default function DashboardMobile() {
                                 )}
                               </div>
                             ) : (
-                              <span className="text-sm text-white/50 italic">
+                              <span className="text-sm text-muted-foreground italic">
                                 Score hidden
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-white/50">
+                          <p className="text-sm text-muted-foreground">
                             {event.team_context?.name}
                           </p>
                           {event.category_name && (
-                            <Badge variant="outline" className="text-xs mt-1 border-white/20 text-white/80 bg-white/5">
+                            <Badge variant="outline" className="text-xs mt-1 border-white/20 text-muted-foreground bg-white/5">
                               {event.category_name}
                             </Badge>
                           )}
@@ -934,7 +934,7 @@ export default function DashboardMobile() {
                 })}
               </>
             ) : (
-              <div className="px-4 py-6 text-center text-white/60">
+              <div className="px-4 py-6 text-center text-muted-foreground">
                 No recent results
               </div>
             )}

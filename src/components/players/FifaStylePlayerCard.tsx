@@ -1,4 +1,7 @@
 import { shownName } from '@/lib/playerNames';
+import { CARD_LOOKS, cardLook } from '@/lib/playerCard';
+import { cn } from '@/lib/utils';
+import { CardArt } from './CardArt';
 
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect, useRef } from 'react';
@@ -47,61 +50,6 @@ interface FifaStylePlayerCardProps {
   onLeaveTeam?: (player: Player) => void;
   onClose?: () => void;
 }
-
-type CardDesignImage = {
-  name: string;
-  bgImage: string;
-  border: string;
-  textColor: string;
-  shadow: string;
-};
-
-type CardDesign = CardDesignImage;
-
-const cardDesigns: Record<string, CardDesign> = {
-  goldBallon: {
-    name: "Gold Ballon d'Or",
-    bgImage: "url('/lovable-uploads/03f7b9d6-8512-4609-a849-1a8b690399ea.png')",
-    border: "border-yellow-400",
-    textColor: "text-yellow-900",
-    shadow: "shadow-yellow-500/50",
-  },
-  orangeStadium: {
-    name: "Orange Stadium",
-    bgImage: "url('/lovable-uploads/6cbbcb58-092a-4c48-adc4-12501ebc9a70.png')",
-    border: "border-orange-400",
-    textColor: "text-orange-900",
-    shadow: "shadow-orange-500/50",
-  },
-  blueChampions: {
-    name: "Blue Champions",
-    bgImage: "url('/lovable-uploads/d7e37207-294b-4c2a-840b-2a55234ddb3b.png')",
-    border: "border-blue-400",
-    textColor: "text-blue-900",
-    shadow: "shadow-blue-500/50",
-  },
-  pinkVortex: {
-    name: "Pink Vortex",
-    bgImage: "url('/lovable-uploads/84d0f9c8-d146-41ef-86a0-871af15c0bc1.png')",
-    border: "border-pink-400",
-    textColor: "text-pink-900",
-    shadow: "shadow-pink-500/50",
-  },
-  redCrystal: {
-    name: "Red Crystal",
-    bgImage: "url('/lovable-uploads/f930e1ff-b50a-437b-94f8-a51a79bf9fac.png')",
-    border: "border-red-400",
-    textColor: "text-red-900",
-    shadow: "shadow-red-500/50",
-  },
-  galaxyGems: {
-    name: "Galaxy Gems",
-    bgImage: "url('/lovable-uploads/f10817a5-248b-4981-8539-e72f55ca861a.png')",
-    border: "border-purple-400",
-    textColor: "text-purple-900",
-    shadow: "shadow-purple-500/50",
-  }
-};
 
 export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
   player,
@@ -251,7 +199,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
 
   }, [user, profile, player, team, hasPermission, authLoading, authzLoading]);
 
-  const currentDesign = cardDesigns[selectedDesign] || cardDesigns["goldBallon"]!;
+  const look = cardLook(selectedDesign);
 
   // Calculate age from date of birth
   const calculateAge = (dateOfBirth: string) => {
@@ -459,16 +407,8 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
     return <Icon size={24} />;
   };
 
-  const cardStyle = { 
-    backgroundImage: currentDesign.bgImage,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center 20%'
-  };
-
-  // Define allowed pointer events
-  type AllowedPointerEvents = "auto" | "none";
-
   // Updated getFaceStyle with explicit typing
+  type AllowedPointerEvents = "auto" | "none";
   const getFaceStyle = (face: "front" | "back"): React.CSSProperties => {
     // face is visible if:
     //  - front face, not flipped
@@ -509,7 +449,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
   // Container with perspective for 3D effect
   // The team's choice is not known yet: hold the space rather than flash a card that is turned off.
   if (showsCards === undefined) {
-    return <div className="h-[300px] w-full max-w-xs animate-pulse rounded-xl bg-muted" aria-hidden="true" />;
+    return <div className="h-[300px] w-full max-w-xs animate-pulse rounded-3xl bg-card" aria-hidden="true" />;
   }
   if (!showsCards) {
     return (
@@ -558,178 +498,61 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
           position: 'relative'
         }}
       >
-        {/* Front of card. The side facing away is out of reach of the keyboard and screen readers too. */}
-        <div 
-          inert={flipped}
-          className={
-            `absolute inset-0 w-full h-full rounded-2xl ${currentDesign.border} border-4 ${currentDesign.shadow} shadow-xl overflow-hidden`
-          }
-          style={{
-            ...cardStyle,
-            ...getFaceStyle("front"),
-            backfaceVisibility: 'hidden',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%'
-          }}
-        >
-          {canManageCard && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setFlipped(true)}
-              className="absolute top-3 right-3 w-8 h-8 p-0 bg-black/30 hover:bg-black/40 rounded-full z-20 backdrop-blur-xs"
-              title="Manage Player Card"
-            >
-              <Settings className="h-4 w-4 text-white" />
-            </Button>
-          )}
-
-          {onClose && (
-            <Button aria-label="Close"
-              variant="ghost"
-              size="sm"
-              onClick={(e) => { e.stopPropagation(); onClose(); }}
-              className="absolute top-3 right-14 w-8 h-8 p-0 bg-black/50 hover:bg-black/60 rounded-full z-30 backdrop-blur-xs border border-white/20"
-            >
-              <X className="h-4 w-4 text-white" />
-            </Button>
-          )}
-
-          {hasAlerts && (
-            <div className="absolute top-3 left-3 flex flex-row flex-wrap gap-1 z-20">
-              {missingInfoAlerts.slice(0, 3).map((alert, index) => {
-                const IconComponent = alert.icon;
-                return (
-                  <div key={index} title={alert.message} className="bg-orange-500/90 rounded-full p-1">
-                    <IconComponent className="h-3 w-3 text-white" />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {isCaptain && (
-            <div className="absolute top-3 left-1/2 transform -translate-x-1/2 z-20 flex items-center gap-1 bg-yellow-500/90 rounded-full px-2 py-1">
-              <span className="text-white text-sm font-bold">C</span>
-              <span className="text-white text-xs font-bold">{captainCount}</span>
-            </div>
-          )}
-
-          {potmCount > 0 && (
-            <div className="absolute top-12 left-1/2 transform -translate-x-1/2 z-20 flex items-center gap-1 bg-purple-500/90 rounded-full px-2 py-1">
-              <Award className="h-4 w-4 text-white" />
-              <span className="text-white text-xs font-bold">{potmCount}</span>
-            </div>
-          )}
-
-          <div className="p-4 h-full flex flex-col justify-end relative z-10">
-            {topPositions.length > 0 && ( 
-              <div className={`absolute left-2 space-y-0.5 ${hasAlerts ? 'top-12' : 'top-3'}`}>
-                {topPositions.map((pos) => (
-                  <div key={pos.position} className="bg-black/50 text-white text-[10px] font-medium px-1.5 py-0.5 rounded shadow-lg border border-white/30">
-                    {pos.display}
-                  </div>
-                ))}
+        {/* Front of card, drawn as on the phone. The side facing away is out of reach of the keyboard and screen readers too. */}
+        <div inert={flipped} className="absolute inset-0 h-full w-full" style={{ ...getFaceStyle("front"), backfaceVisibility: 'hidden' }}>
+          <CardArt look={look} />
+          <div className="relative flex h-full flex-col px-6 pb-5 pt-5 text-white">
+            <div className="flex items-start justify-between">
+              <div className="font-display font-bold">
+                <div className="text-[52px] leading-[54px] tabular-nums">{player.squadNumber || '–'}</div>
+                {topPositions.map((pos) => <div key={pos.position} className="text-[17px] font-semibold leading-[21px]" style={{ color: look.light }}>{pos.position}</div>)}
               </div>
-            )}
-
-            <div className="relative mx-auto mb-4 h-44 flex items-center justify-center">
-              <div className="relative h-40 w-40">
-                {/* Custom photo container with feathered border */}
-                <div 
-                  className="h-40 w-40 rounded-full overflow-hidden border-3 border-white/70 shadow-lg"
-                  style={{
-                    background: player.photoUrl ? 'none' : 'rgba(255,255,255,0.3)',
-                    boxShadow: 'inset 0 0 20px rgba(0,0,0,0.1), 0 8px 32px rgba(0,0,0,0.3)'
-                  }}
-                >
-                  {player.photoUrl ? (
-                    <img 
-                      src={player.photoUrl} 
-                      alt={determinedDisplayName}
-                      className="h-full w-full object-cover object-center"
-                      onLoad={(e) => {
-                        const img = e.currentTarget;
-                        logger.log('[FifaCard] Photo loaded:', {
-                          url: player.photoUrl,
-                          naturalWidth: img.naturalWidth,
-                          naturalHeight: img.naturalHeight
-                        });
-                      }}
-                      onError={(e) => {
-                        logger.error('[FifaCard] Photo failed to load:', player.photoUrl, e);
-                      }}
-                    />
-                  ) : (
-                    <div className="h-full w-full flex items-center justify-center text-white font-bold text-2xl">
-                      {player.name ? getInitials(player.name) : 'PL'}
-                    </div>
-                  )}
-                </div>
-                {onUpdatePhoto && canManageCard && (
-                  <>
-                    <button aria-label="Change the photo"
-                      type="button"
-                      onClick={handleCameraButtonClick}
-                      className="absolute -bottom-2 -right-2 bg-white/90 text-gray-800 rounded-full p-2 cursor-pointer hover:bg-white transition-colors shadow-lg"
-                    >
-                      <Camera className="h-4 w-4" />
-                    </button>
-                    {/* Web fallback — not shown on native */}
-                    {!isNativePlatform() && (
-                      <input
-                        ref={photoFileInputRef}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={handlePhotoUpload}
-                        className="hidden"
-                      />
-                    )}
-                  </>
+              <div className="relative z-20 flex gap-1.5">
+                {onClose && (
+                  <Button aria-label="Close" variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); onClose(); }} className="h-10 w-10 rounded-full bg-black/45 text-white hover:bg-black/60"><X className="h-4 w-4" /></Button>
+                )}
+                {canManageCard && (
+                  <Button aria-label={`Manage ${determinedDisplayName}`} variant="ghost" size="icon" onClick={() => setFlipped(true)} className="h-10 w-10 rounded-full bg-black/45 text-white hover:bg-black/60"><Settings className="h-4 w-4" /></Button>
                 )}
               </div>
             </div>
 
-            <div className="space-y-1">
-              <div className="text-center">
-                <h1 className="text-xl font-bold text-white drop-shadow-lg truncate">
-                  {determinedDisplayName}
-                </h1>
+            <div className="absolute inset-x-0 top-9 z-10 flex flex-col items-center">
+              <div className="relative">
+                <div className="grid h-36 w-36 place-items-center overflow-hidden rounded-full border-[3px] bg-black/25 font-display text-5xl font-bold" style={{ borderColor: look.light }}>
+                  {player.photoUrl ? (
+                    <img src={player.photoUrl} alt={determinedDisplayName} className="h-full w-full object-cover object-center" onError={(e) => logger.error('[FifaCard] Photo failed to load:', player.photoUrl, e)} />
+                  ) : player.name ? getInitials(player.name) : 'PL'}
+                </div>
+                {onUpdatePhoto && canManageCard && (
+                  <>
+                    <button type="button" aria-label="Change the photo" onClick={handleCameraButtonClick} className="absolute bottom-0 right-0 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white transition-colors hover:bg-black"><Camera className="h-4 w-4" /></button>
+                    {/* Web fallback — not shown on native */}
+                    {!isNativePlatform() && <input ref={photoFileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoUpload} className="hidden" />}
+                  </>
+                )}
               </div>
+              <div className="-mt-3 flex gap-1">
+                {isCaptain && <span title={`Captain ${captainCount} times`} className="flex h-[26px] items-center gap-1 rounded-full bg-black/60 px-2 text-[13px] font-bold"><span className="font-display text-[15px]">C</span>{captainCount}</span>}
+                {potmCount > 0 && <span title={`Player of the match ${potmCount} times`} className="flex h-[26px] items-center gap-1 rounded-full bg-black/60 px-2 text-[13px] font-bold"><Award className="h-3.5 w-3.5" />{potmCount}</span>}
+              </div>
+            </div>
 
-              <div className="flex justify-between items-center px-1">
-                {funStatLabels.map(stat => (
-                  <div key={stat.key} className="text-center flex-1">
-                    <div className="text-white text-xs font-bold mb-1 drop-shadow-md">{stat.key}</div>
-                    <div className="text-white text-lg font-bold drop-shadow-md">
-                      {funStats[stat.key] || '--'}
-                    </div>
+            <div className="mt-auto">
+              <h3 className="truncate text-center font-display text-[40px] font-bold uppercase leading-[46px]">{determinedDisplayName}</h3>
+              <div className="my-2 h-px opacity-60" style={{ backgroundColor: look.light }} />
+              <div className="flex">
+                {funStatLabels.map((stat) => (
+                  <div key={stat.key} className="flex-1 text-center" title={stat.label}>
+                    <div className="text-xs font-semibold leading-4" style={{ color: look.light }}>{stat.key}</div>
+                    <div className="font-display text-[28px] font-bold leading-8 tabular-nums">{funStats[stat.key] || '–'}</div>
                   </div>
                 ))}
               </div>
-
-              <div className="flex justify-center gap-2 h-8 items-center">
-                {selectedPlayStyles.map((style, index) => (
-                  <div key={index} className="drop-shadow-lg">
-                    {getPlayStyleIcon(style)}
-                  </div>
-                ))}
-              </div>
-
-              {/* Modified text section at the bottom */}
-              <div className={`grid grid-cols-3 text-sm font-bold pt-3 ${currentDesign.textColor}`}>
-                <span className="text-left pl-1">
-                  #{player.squadNumber || 'XX'}
-                </span>
-                <span className="text-center">
-                  Age {age}
-                </span>
-                <span className="text-right pr-1">
-                  {isGoalkeeper ? 'GK' : 'OUTFIELD'}
-                </span>
+              <div className="mt-2 flex h-8 items-center justify-center gap-2">{selectedPlayStyles.map((style, index) => <div key={index}>{getPlayStyleIcon(style)}</div>)}</div>
+              <div className="mt-2 flex justify-between text-[13px] font-semibold leading-[18px]">
+                <span>{player.dateOfBirth ? `Age ${age}` : ''}</span>
+                <span>{isGoalkeeper ? 'Goalkeeper' : 'Outfield'}</span>
               </div>
             </div>
           </div>
@@ -739,10 +562,11 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
         <div 
           inert={!flipped}
           className={
-            `absolute inset-0 w-full h-full rounded-2xl bg-gray-900 border-2 border-gray-700 shadow-xl overflow-hidden flex flex-col`
+            `absolute inset-0 w-full h-full rounded-3xl border-2 bg-card overflow-hidden flex flex-col`
           }
           style={{
             ...getFaceStyle("back"),
+            borderColor: look.metal,
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
             position: 'absolute',
@@ -752,140 +576,31 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
             height: '100%'
           }}
         >
-          {/* Header: Back button only on the back of card */}
-          <div className="p-3 border-b border-gray-700 flex items-center justify-between bg-gray-800 relative">
-            <span className="text-lg font-bold text-white mx-auto w-full flex justify-center pr-10">Player Management</span>
-            <div className="absolute right-3 top-3 flex space-x-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={e => { e.preventDefault(); e.stopPropagation(); setFlipped(false); }}
-                className="w-8 h-8 p-0 bg-white/20 hover:bg-white/30 rounded-full text-white z-30"
-                style={{ pointerEvents: 'auto' }}
-                title="Back to card front"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-            </div>
+          <div className="flex items-center justify-between pl-4 pr-2 pt-2">
+            <span className="truncate font-display text-[22px] font-bold uppercase leading-7">{determinedDisplayName}</span>
+            <Button variant="ghost" size="sm" className="text-primary" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setFlipped(false); }}>Done</Button>
           </div>
-          
-          {/* Content - Compact layout, ensure it's scrollable and interactive */}
-          <div className="flex-1 p-3 space-y-3 overflow-y-auto" style={{ position: 'relative', zIndex: 1 }}>
-            {/* Player Actions - All 9 buttons in 3x3 grid */}
-            <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-white">Player Actions</h3>
-              
-              <div 
-                className="grid grid-cols-3 gap-1"
-                style={{ position: 'relative', zIndex: 1, pointerEvents: 'auto' }}
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-white/20 hover:bg-white/10 text-white bg-transparent text-xs"
-                  onClick={e => handleButtonAction(e, onEdit, 'Edit Player')}
-                  title="Edit Player"
-                  disabled={!onEdit}
-                >
-                  <Edit className="h-3 w-3" />
-                </Button>
-                
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-white/20 hover:bg-white/10 text-white bg-transparent text-xs flex items-center justify-center gap-1"
-                  onClick={e => handleButtonAction(e, onManageParents, 'Manage Parents')}
-                  title="Manage Parents"
-                  disabled={!onManageParents}
-                >
-                  <Users className="h-3 w-3" />
-                  {linkedParentsCount !== undefined && linkedParentsCount > 0 ? (
-                    <Badge variant="secondary" className="h-4 px-1.5 text-[10px] bg-white/20 text-white border-0">
-                      {linkedParentsCount}
-                    </Badge>
-                  ) : (
-                    <span className="text-[10px]">Link</span>
-                  )}
-                </Button>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-white/20 hover:bg-white/10 text-white bg-transparent text-xs"
-                  onClick={e => handleButtonAction(e, onManageAttributes, 'Manage Attributes')}
-                  title="Manage Attributes"
-                  disabled={!onManageAttributes}
-                >
-                  <Brain className="h-3 w-3" />
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-white/20 hover:bg-white/10 text-white bg-transparent text-xs"
-                  onClick={e => handleButtonAction(e, onManageObjectives, 'Manage Objectives')}
-                  title="Manage Objectives"
-                  disabled={!onManageObjectives}
-                >
-                  <Target className="h-3 w-3" />
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-white/20 hover:bg-white/10 text-white bg-transparent text-xs"
-                  onClick={e => handleButtonAction(e, onManageComments, 'Manage Comments')}
-                  title="Manage Comments"
-                  disabled={!onManageComments}
-                >
-                  <MessageSquare className="h-3 w-3" />
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-white/20 hover:bg-white/10 text-white bg-transparent text-xs"
-                  onClick={e => handleButtonAction(e, onViewStats, 'View Statistics')}
-                  title="View Statistics"
-                  disabled={!onViewStats}
-                >
-                  <BarChart3 className="h-3 w-3" />
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-white/20 hover:bg-white/10 text-white bg-transparent text-xs"
-                  onClick={e => handleButtonAction(e, onViewHistory, 'View History')}
-                  title="View History"
-                  disabled={!onViewHistory}
-                >
-                  <Calendar className="h-3 w-3" />
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-white/20 hover:bg-white/10 text-white bg-transparent text-xs"
-                  onClick={e => handleButtonAction(e, onTransferPlayer, 'Transfer Player')}
-                  title="Transfer Player"
-                  disabled={!onTransferPlayer || !isUserStaffContext}
-                >
-                  <RefreshCw className="h-3 w-3" />
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full h-8 border-red-400/50 hover:bg-red-400/10 text-red-400 bg-transparent text-xs"
-                  onClick={e => handleButtonAction(e, onLeaveTeam, 'Leave Team')}
-                  title="Leave Team"
-                  disabled={!onLeaveTeam || !isUserStaffContext}
-                >
-                  <UserMinus className="h-3 w-3" />
-                </Button>
-              </div>
+          <div className="relative z-[1] flex-1 space-y-4 overflow-y-auto p-3">
+            <div className="grid grid-cols-3 gap-1.5">
+              {([
+                { label: 'Details', Icon: Edit, act: onEdit },
+                { label: linkedParentsCount ? `Parents ${linkedParentsCount}` : 'Parents', Icon: Users, act: onManageParents },
+                { label: 'Attributes', Icon: Brain, act: onManageAttributes },
+                { label: 'Objectives', Icon: Target, act: onManageObjectives },
+                { label: 'Comments', Icon: MessageSquare, act: onManageComments },
+                { label: 'Statistics', Icon: BarChart3, act: onViewStats },
+                { label: 'History', Icon: Calendar, act: onViewHistory },
+                { label: 'Transfer', Icon: RefreshCw, act: isUserStaffContext ? onTransferPlayer : undefined },
+                { label: 'Leave team', Icon: UserMinus, act: isUserStaffContext ? onLeaveTeam : undefined, away: true },
+              ]).filter((entry) => entry.act).map(({ label, Icon, act, away }) => (
+                <button key={label} type="button" onClick={(e) => handleButtonAction(e, act, label)} className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-lg bg-secondary text-xs font-semibold transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                  <Icon className={cn('h-5 w-5', away && 'text-destructive')} style={away ? undefined : { color: look.metal }} />
+                  {label}
+                </button>
+              ))}
             </div>
+            {missingInfoAlerts.length > 0 ? <p className="text-[13px] leading-[17px] text-muted-foreground">Still to add: {missingInfoAlerts.map((alert) => alert.message.replace(/^Missing /, '')).join(', ')}.</p> : null}
 
             {/* Photo Management */}
             {onDeletePhoto && player.photoUrl && (
@@ -908,7 +623,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
             <div className="border-t border-white/20 pt-3">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-sm font-medium text-white">Play Styles</label>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-muted-foreground">
                   Selected: {selectedPlayStyles.length}/3
                 </span>
               </div>
@@ -936,10 +651,10 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
                               onClick={() => !disabled && togglePlayStyle(style.value)}
                               className={`rounded-full transition-all focus:outline-hidden ${
                                 selected
-                                  ? 'ring-2 ring-white ring-offset-1 ring-offset-gray-900 scale-110'
+                                  ? 'ring-2 ring-white ring-offset-1 ring-offset-card scale-110'
                                   : disabled
                                   ? 'opacity-40 cursor-not-allowed'
-                                  : 'hover:scale-110 hover:ring-1 hover:ring-white/60 hover:ring-offset-1 hover:ring-offset-gray-900'
+                                  : 'hover:scale-110 hover:ring-1 hover:ring-white/60 hover:ring-offset-1 hover:ring-offset-card'
                               }`}
                             >
                               <PlayStyleIcon value={style.value} size={32} />
@@ -958,7 +673,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
             
             {/* Fun Stats Editor */}
             <div>
-              <label className="text-sm font-medium mb-2 block text-white">FIFA Stats</label>
+              <label className="text-sm font-medium mb-2 block text-white">Ratings</label>
               <div className="grid grid-cols-3 gap-1">
                 {funStatLabels.map(stat => (
                   <div key={stat.key} className="text-center">
@@ -969,7 +684,7 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
                       max={99}
                       value={funStats[stat.key] || ''}
                       onChange={(e) => updateStat(stat.key, e.target.value)}
-                      className="w-full text-center h-6 bg-white/10 border-white/20 text-white text-xs"
+                      className="w-full px-1 text-center font-display text-lg font-bold"
                       placeholder="--"
                     />
                   </div>
@@ -981,13 +696,13 @@ export const FifaStylePlayerCard: React.FC<FifaStylePlayerCardProps> = ({
             <div>
               <label className="text-sm font-medium mb-2 block text-white">Card Design</label>
               <Select value={selectedDesign} onValueChange={handleSaveDesign}>
-                <SelectTrigger className="w-full bg-white/10 border-white/20 text-white h-6">
+                <SelectTrigger className="w-full h-10">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(cardDesigns).map(([id, design]) => (
+                  {CARD_LOOKS.map(({ id, name }) => (
                     <SelectItem key={id} value={id}>
-                      {design.name}
+                      {name}
                     </SelectItem>
                   ))}
                 </SelectContent>

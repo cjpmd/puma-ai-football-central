@@ -93,7 +93,7 @@ function SeasonBody({ academy }: AcademyContext) {
                         <li key={player.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
                           <span className="min-w-0 flex-1 basis-44"><Link to={`/academy/${academy.id}/players/${player.id}`} className="font-semibold underline-offset-4 hover:underline">{shownName(player)}</Link>{row?.next_step ? <span className="block text-muted-foreground">{row.next_step}</span> : null}</span>
                           <Tag tone={plan === 'deciding' ? 'plain' : plan === 'leave' ? 'warn' : 'good'}>{planLabel[plan]}</Tag>
-                          <span className={late ? 'font-medium text-red-300' : 'text-muted-foreground'}>{row?.told_on ? `Told ${dayText(row.told_on)}` : row?.tell_by ? `${late ? 'Should have been told' : 'Tell'} by ${dayText(row.tell_by)}` : ''}</span>
+                          <span className={late ? 'font-medium text-destructive' : 'text-muted-foreground'}>{row?.told_on ? `Told ${dayText(row.told_on)}` : row?.tell_by ? `${late ? 'Should have been told' : 'Tell'} by ${dayText(row.tell_by)}` : ''}</span>
                           <Button variant="outline" size="sm" className="min-h-11" aria-label={`Decide for ${shownName(player)}`} onClick={() => setOpen(player.id)}>{row ? 'Change' : 'Decide'}</Button>
                         </li>
                       );

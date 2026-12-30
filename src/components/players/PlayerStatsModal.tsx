@@ -224,7 +224,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                         size="sm"
                         onClick={handleFixPositionsComprehensively}
                         disabled={isRegenerating}
-                        className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+                        className="flex items-center gap-2 bg-success hover:bg-success/90"
                       >
                         <RotateCcw className={`h-4 w-4 ${isRegenerating ? 'animate-spin' : ''}`} />
                         Fix Positions
@@ -241,7 +241,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                         size="sm"
                         onClick={handleCleanRebuild}
                         disabled={isRegenerating}
-                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
+                        className="flex items-center gap-2 bg-primary hover:bg-primary/90"
                       >
                         <RotateCcw className={`h-4 w-4 ${isRegenerating ? 'animate-spin' : ''}`} />
                         Clean Rebuild
@@ -333,15 +333,15 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   <Card>
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-1">
-                        <Square className="h-4 w-4 text-yellow-500" />
+                        <Square className="h-4 w-4 text-warning" />
                         Cards
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="flex gap-2 items-baseline">
-                        <div className="text-xl font-bold text-yellow-500">{stats.yellowCards || 0}</div>
+                        <div className="text-xl font-bold text-warning">{stats.yellowCards || 0}</div>
                         <span className="text-xs text-muted-foreground">/</span>
-                        <div className="text-xl font-bold text-red-500">{stats.redCards || 0}</div>
+                        <div className="text-xl font-bold text-destructive">{stats.redCards || 0}</div>
                       </div>
                     </CardContent>
                   </Card>
@@ -350,7 +350,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-1">
-                      <div className="w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center">
+                      <div className="w-4 h-4 bg-warning rounded-full flex items-center justify-center">
                         <span className="text-[8px] font-bold text-white">C</span>
                       </div>
                       Captain Games
@@ -497,7 +497,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                 <CardContent>
                   {loadingAvailability ? (
                     <div className="text-center py-8">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
                       <p className="mt-2 text-sm text-muted-foreground">Loading availability history...</p>
                     </div>
                   ) : availabilityHistory.length > 0 ? (
@@ -527,21 +527,21 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                                 </div>
                                 <div className="grid grid-cols-3 gap-4">
                                   <div className="text-center">
-                                    <div className="text-2xl font-bold text-green-600">
+                                    <div className="text-2xl font-bold text-success">
                                       {typedStats.total > 0 ? Math.round((typedStats.available / typedStats.total) * 100) : 0}%
                                     </div>
                                     <div className="text-xs text-muted-foreground">Available</div>
                                     <div className="text-xs text-muted-foreground">({typedStats.available})</div>
                                   </div>
                                   <div className="text-center">
-                                    <div className="text-2xl font-bold text-red-600">
+                                    <div className="text-2xl font-bold text-destructive">
                                       {typedStats.total > 0 ? Math.round((typedStats.unavailable / typedStats.total) * 100) : 0}%
                                     </div>
                                     <div className="text-xs text-muted-foreground">Unavailable</div>
                                     <div className="text-xs text-muted-foreground">({typedStats.unavailable})</div>
                                   </div>
                                   <div className="text-center">
-                                    <div className="text-2xl font-bold text-amber-600">
+                                    <div className="text-2xl font-bold text-warning">
                                       {typedStats.total > 0 ? Math.round((typedStats.pending / typedStats.total) * 100) : 0}%
                                     </div>
                                     <div className="text-xs text-muted-foreground">Pending</div>
@@ -721,12 +721,12 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                             <TableCell>
                               <div className="flex items-center gap-1">
                                 {game.captain && (
-                                  <div className="w-3 h-3 bg-yellow-500 rounded-full flex items-center justify-center">
+                                  <div className="w-3 h-3 bg-warning rounded-full flex items-center justify-center">
                                     <span className="text-[6px] font-bold text-white">C</span>
                                   </div>
                                 )}
                                 {game.playerOfTheMatch && (
-                                  <Trophy className="h-3 w-3 text-blue-500" />
+                                  <Trophy className="h-3 w-3 text-primary" />
                                 )}
                                 {!game.captain && !game.playerOfTheMatch && (
                                   <span className="text-muted-foreground text-xs">-</span>

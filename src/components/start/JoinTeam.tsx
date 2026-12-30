@@ -139,7 +139,7 @@ export function JoinTeam({ onJoined }: { onJoined: (joined: Joined) => void }) {
   }
 
   const said = problem ? (
-    <p role="alert" className="text-sm text-red-400">
+    <p role="alert" className="text-sm text-destructive">
       {problem}
     </p>
   ) : null;

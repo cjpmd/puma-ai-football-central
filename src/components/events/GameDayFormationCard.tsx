@@ -105,7 +105,7 @@ const PitchPlayer: React.FC<PitchPlayerProps> = ({
       >
         {/* Show replaced player name label */}
         {pos.replacedPlayerName && (
-          <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-[8px] font-bold px-2 py-0.5 rounded whitespace-nowrap z-30">
+          <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-warning text-black text-[8px] font-bold px-2 py-0.5 rounded whitespace-nowrap z-30">
             {pickedName({ id: pos.replacedPlayerId, name: pos.replacedPlayerName })}
           </div>
         )}

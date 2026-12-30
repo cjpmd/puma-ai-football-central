@@ -223,9 +223,9 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
 
   const getAvailabilityColor = (availability: string) => {
     switch (availability) {
-      case 'green': return 'bg-green-500';
-      case 'amber': return 'bg-yellow-500';
-      case 'red': return 'bg-red-600';
+      case 'green': return 'bg-success';
+      case 'amber': return 'bg-warning';
+      case 'red': return 'bg-destructive';
       default: return 'bg-gray-500';
     }
   };
@@ -245,7 +245,7 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
           <p>Loading club players...</p>
         </div>
       </div>
@@ -273,7 +273,7 @@ export const ClubPlayerManagement: React.FC<ClubPlayerManagementProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Available:</span>
-                  <span className="text-green-600 font-semibold">{summary.availableCount}</span>
+                  <span className="text-success font-semibold">{summary.availableCount}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">GK:</span>

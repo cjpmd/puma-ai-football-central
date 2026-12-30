@@ -70,7 +70,7 @@ export function ImportTracker({ team, media, onClose }: { team: string; media: T
         <Field id="day" label="Day"><Input id="day" className="h-11" type="date" max={localDay()} value={day} onChange={(e) => setDay(e.target.value)} /></Field>
       </div>
       <Field id="file" label="File" hint="It is read here in your browser. Only the numbers you confirm are saved."><Input id="file" className="h-11" type="file" accept=".csv,.txt,.tsv,text/csv" onChange={(e) => void open(e.target.files?.[0])} /></Field>
-      {problem ? <p role="alert" className="text-sm text-red-300">{problem}</p> : null}
+      {problem ? <p role="alert" className="text-sm text-destructive">{problem}</p> : null}
       <Button className="min-h-11 w-full" disabled={!supplier || !label.trim() || !day || table.length === 0} onClick={() => setStep('columns')}>Next: check the columns</Button>
     </Sheet>
   );
@@ -109,13 +109,13 @@ export function ImportTracker({ team, media, onClose }: { team: string; media: T
                 <Choice id={`player-${at}`} value={playerFor(row.name) ?? LEAVE} onChange={(value) => { setChosen({ ...chosen, [row.name]: value }); setChecked(false); }} options={[{ value: LEAVE, label: 'Leave out' }, ...media.players.filter((player) => player.mayTrack).map((player) => ({ value: player.id, label: whole(player) }))]} />
               </Field>
               <p className="text-xs text-muted-foreground">{sentence(measures.filter((measure) => row.values[measure] !== undefined).map((measure) => measured(measure, row.values[measure]!)).join(', '))}</p>
-              {row.problems.map((words) => <p key={words} className="text-sm text-amber-300">{words} This line won't be saved.</p>)}
-              {blocked ? <p className="text-sm text-amber-300">No permission for a tracker, so left out.</p> : guess && !guess.sure && chosen[row.name] === undefined ? <p className="text-sm text-amber-300">Matched on name. Check it.</p> : !guess && row.problems.length === 0 && chosen[row.name] === undefined ? <p className="text-sm text-amber-300">{sharesName(row.name, media.players) ? 'More than one player has this name. Choose who wore it.' : 'No player has this name. Choose who wore it, or leave them out.'}</p> : null}
+              {row.problems.map((words) => <p key={words} className="text-sm text-warning">{words} This line won't be saved.</p>)}
+              {blocked ? <p className="text-sm text-warning">No permission for a tracker, so left out.</p> : guess && !guess.sure && chosen[row.name] === undefined ? <p className="text-sm text-warning">Matched on name. Check it.</p> : !guess && row.problems.length === 0 && chosen[row.name] === undefined ? <p className="text-sm text-warning">{sharesName(row.name, media.players) ? 'More than one player has this name. Choose who wore it.' : 'No player has this name. Choose who wore it, or leave them out.'}</p> : null}
             </li>
           );
         })}
       </ul>
-      {twice ? <p role="alert" className="text-sm text-red-300">{whole(media.players.find((player) => player.id === twice)!)} is chosen twice.</p> : null}
+      {twice ? <p role="alert" className="text-sm text-destructive">{whole(media.players.find((player) => player.id === twice)!)} is chosen twice.</p> : null}
       <label htmlFor="checked" className="flex min-h-11 items-center gap-3 text-sm"><Checkbox id="checked" checked={checked} onCheckedChange={(on) => setChecked(on === true)} />I've checked who wore each one</label>
       <div className="flex gap-2">
         <Button variant="outline" className="min-h-11" onClick={() => setStep('columns')}>Back</Button>

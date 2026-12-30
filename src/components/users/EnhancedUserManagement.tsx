@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { EmptyNote } from '@/components/layout/PageHeader';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -251,11 +252,11 @@ export const EnhancedUserManagement = () => {
 
   const getRoleBadgeColor = (type: string) => {
     switch (type) {
-      case 'player': return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'parent': return 'bg-green-100 text-green-800 border-green-200';
-      case 'staff': return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'admin': return 'bg-orange-100 text-orange-800 border-orange-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'player': return 'bg-primary/10 text-primary border-primary/30';
+      case 'parent': return 'bg-success/10 text-success border-success/30';
+      case 'staff': return 'bg-primary/10 text-primary border-primary/30';
+      case 'admin': return 'bg-warning/10 text-warning border-warning/30';
+      default: return 'bg-secondary text-muted-foreground border-border';
     }
   };
 
@@ -278,90 +279,46 @@ export const EnhancedUserManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2 text-2xl">
-              <Users className="h-6 w-6" />
-              User Management
-            </CardTitle>
-            {isGlobalAdmin && (
-              <Button 
-                onClick={() => setShowInviteModal(true)}
-                className="flex items-center gap-2"
-              >
-                <UserPlus className="h-4 w-4" />
-                Invite User
-              </Button>
-            )}
-          </div>
-        </CardHeader>
-      </Card>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search users by name or email..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="w-40">
-                  <Filter className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Filter by role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Roles</SelectItem>
-                  <SelectItem value="player">Players</SelectItem>
-                  <SelectItem value="parent">Parents</SelectItem>
-                  <SelectItem value="staff">Staff</SelectItem>
-                  <SelectItem value="admin">Administrators</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-72 max-w-full">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input aria-label="Find a person" placeholder="Name or email" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
+        </div>
+        <Select value={roleFilter} onValueChange={setRoleFilter}>
+          <SelectTrigger className="w-44" aria-label="Role"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Everyone</SelectItem>
+            <SelectItem value="player">Players</SelectItem>
+            <SelectItem value="parent">Parents</SelectItem>
+            <SelectItem value="staff">Staff</SelectItem>
+            <SelectItem value="admin">Administrators</SelectItem>
+          </SelectContent>
+        </Select>
+        {loading ? null : <p role="status" className="text-[15px] text-muted-foreground">{filteredUsers.length} {filteredUsers.length === 1 ? 'person' : 'people'}</p>}
+        {isGlobalAdmin && <Button className="ml-auto" onClick={() => setShowInviteModal(true)}><UserPlus />Invite user</Button>}
+      </div>
 
       {/* Users List */}
       {loading ? (
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center justify-center h-32">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           </CardContent>
         </Card>
       ) : filteredUsers.length === 0 ? (
-        <Card>
-          <CardContent className="p-6">
-            <div className="text-center text-muted-foreground">
-              <Users className="h-12 w-12 mx-auto mb-3 opacity-50" />
-              <p>No users found</p>
-              <p className="text-sm">Try adjusting your search or filter criteria</p>
-            </div>
-          </CardContent>
-        </Card>
+        <EmptyNote title="Nobody matches">Try another name, or show everyone.</EmptyNote>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filteredUsers.map((user) => (
             <Card 
               key={user.id} 
-              className="hover:shadow-lg transition-shadow cursor-pointer"
+              className="cursor-pointer transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               {...pressable(() => setSelectedUser(user.id))}
             >
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-12 w-12">
                       <AvatarFallback className="text-sm font-semibold">
@@ -380,16 +337,6 @@ export const EnhancedUserManagement = () => {
                       )}
                     </div>
                   </div>
-                  <Button aria-label="Settings"
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedUser(user.id);
-                    }}
-                  >
-                    <Settings className="h-4 w-4" />
-                  </Button>
                 </div>
 
                 {/* Role Contexts */}
@@ -413,14 +360,14 @@ export const EnhancedUserManagement = () => {
                 </div>
 
                 {/* Admin badges */}
-                {user.roles.includes('global_admin') && (
-                <Badge className="mt-2 bg-red-100 text-red-800 border-red-200">
+                {user.roles.includes('global_admin') && !user.roleContexts.some((context) => /global admin/i.test(context.context)) && (
+                <Badge className="mt-2 bg-destructive/10 text-destructive border-destructive/30">
                   <Crown className="h-3 w-3 mr-1" />
                   Global Administrator
                 </Badge>
                 )}
 
-                <div className="mt-4 pt-4 border-t text-xs text-muted-foreground">
+                <div className="mt-3 border-t pt-3 text-xs text-muted-foreground">
                   Joined {new Date(user.created_at).toLocaleDateString()}
                 </div>
               </CardContent>

@@ -201,7 +201,7 @@ export function SessionExecutionMode({
             <DialogTitle>Error Loading Session</DialogTitle>
           </DialogHeader>
           <div className="text-center py-8">
-            <p className="text-red-500 mb-4">Failed to load training session</p>
+            <p className="text-destructive mb-4">Failed to load training session</p>
             <Button onClick={() => onOpenChange(false)}>
               Close
             </Button>
@@ -282,7 +282,7 @@ export function SessionExecutionMode({
                 onClick={handleStartPause}
                 className={cn(
                   "px-8",
-                  isRunning ? "bg-yellow-600 hover:bg-yellow-700" : "bg-green-600 hover:bg-green-700"
+                  isRunning ? "bg-warning hover:bg-warning/90" : "bg-success hover:bg-success/90"
                 )}
               >
                 {isRunning ? (
@@ -413,7 +413,7 @@ export function SessionExecutionMode({
           /* Session Completion Form */
           <div className="space-y-6">
             <div className="text-center">
-              <CheckCircle2 className="w-16 h-16 mx-auto text-green-600 mb-4" />
+              <CheckCircle2 className="w-16 h-16 mx-auto text-success mb-4" />
               <h3 className="text-xl font-semibold">Session Complete!</h3>
               <p className="text-muted-foreground">
                 Duration: {formatTime(elapsedSeconds)} ({Math.round(elapsedSeconds / 60)} minutes)

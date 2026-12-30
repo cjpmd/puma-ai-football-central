@@ -153,7 +153,7 @@ export const TeamAttributeSettings: React.FC<TeamAttributeSettingsProps> = ({
             Manage the attributes used to evaluate players in your team
           </p>
         </div>
-        <Button onClick={handleSave} disabled={saving} className="bg-puma-blue-500 hover:bg-puma-blue-600">
+        <Button onClick={handleSave} disabled={saving} className="bg-primary hover:bg-primary/90">
           {saving ? 'Saving...' : 'Save Changes'}
         </Button>
       </div>
@@ -197,8 +197,8 @@ export const TeamAttributeSettings: React.FC<TeamAttributeSettingsProps> = ({
                         className="p-1 h-auto"
                       >
                         {attribute.enabled ? 
-                          <Eye className="h-3 w-3 text-green-600" /> : 
-                          <EyeOff className="h-3 w-3 text-gray-400" />
+                          <Eye className="h-3 w-3 text-success" /> : 
+                          <EyeOff className="h-3 w-3 text-muted-foreground" />
                         }
                       </Button>
                       <span className={`text-sm ${!attribute.enabled ? 'text-gray-400 line-through' : ''}`}>
@@ -210,7 +210,7 @@ export const TeamAttributeSettings: React.FC<TeamAttributeSettingsProps> = ({
                         variant="ghost"
                         size="sm"
                         onClick={() => removeAttribute(groupKey, attribute.id)}
-                        className="p-1 h-auto text-red-500 hover:text-red-700"
+                        className="p-1 h-auto text-destructive hover:text-destructive"
                       >
                         <X className="h-3 w-3" />
                       </Button>

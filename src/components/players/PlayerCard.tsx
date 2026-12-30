@@ -53,9 +53,9 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
 
   const getAvailabilityColor = (availability: string | undefined) => {
     switch (availability) {
-      case 'green': return 'bg-green-500';
-      case 'amber': return 'bg-yellow-500';
-      case 'red': return 'bg-red-600';
+      case 'green': return 'bg-success';
+      case 'amber': return 'bg-warning';
+      case 'red': return 'bg-destructive';
       default: return 'bg-gray-500';
     }
   };
@@ -71,16 +71,16 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
 
   const getPerformanceIcon = () => {
     const attributes = player.attributes || [];
-    if (attributes.length === 0) return <Minus className="h-3 w-3 text-gray-400" />;
+    if (attributes.length === 0) return <Minus className="h-3 w-3 text-muted-foreground" />;
     
     const avgValue = attributes.reduce((sum, attr) => sum + attr.value, 0) / attributes.length;
     
     if (avgValue >= 7) {
-      return <TrendingUp className="h-3 w-3 text-green-600" />;
+      return <TrendingUp className="h-3 w-3 text-success" />;
     } else if (avgValue <= 4) {
-      return <TrendingDown className="h-3 w-3 text-red-600" />;
+      return <TrendingDown className="h-3 w-3 text-destructive" />;
     } else {
-      return <Minus className="h-3 w-3 text-gray-600" />;
+      return <Minus className="h-3 w-3 text-muted-foreground" />;
     }
   };
 
@@ -205,7 +205,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                       const IconComponent = alert.icon;
                       return (
                         <span key={index} title={alert.message}>
-                          <IconComponent className="h-3 w-3 text-orange-500" />
+                          <IconComponent className="h-3 w-3 text-warning" />
                         </span>
                       );
                     })}
@@ -242,7 +242,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                     variant="ghost"
                     size="sm"
                     onClick={() => onDelete(player)}
-                    className="h-6 w-6 p-0 text-red-600"
+                    className="h-6 w-6 p-0 text-destructive"
                     title="Delete Player"
                   >
                     <Trash2 className="h-3 w-3" />
@@ -318,13 +318,13 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
                       </Button>
                     )}
                     {onRemoveFromSquad && (
-                      <Button variant="ghost" size="sm" onClick={() => {onRemoveFromSquad(player); setShowSettings(false);}} className="justify-start text-xs h-7 text-red-600">
+                      <Button variant="ghost" size="sm" onClick={() => {onRemoveFromSquad(player); setShowSettings(false);}} className="justify-start text-xs h-7 text-destructive">
                         <UserMinus className="h-3 w-3 mr-2" />
                         Remove from Squad
                       </Button>
                     )}
                     {onLeave && (
-                      <Button variant="ghost" size="sm" onClick={() => {onLeave(player); setShowSettings(false);}} className="justify-start text-xs h-7 text-red-600">
+                      <Button variant="ghost" size="sm" onClick={() => {onLeave(player); setShowSettings(false);}} className="justify-start text-xs h-7 text-destructive">
                         <UserMinus className="h-3 w-3 mr-2" />
                         Leave Team
                       </Button>
@@ -341,7 +341,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
         {/* Subscription Badge - Fixed Position */}
         <div className="h-4 flex items-center">
           {showSubscription && !inactive && (
-            <Badge variant="default" className="bg-blue-600 hover:bg-blue-700 text-xs px-1.5 py-0">
+            <Badge variant="default" className="bg-primary hover:bg-primary/90 text-xs px-1.5 py-0">
               {getSubscriptionLabel(player.subscriptionType || 'full_squad')}
             </Badge>
           )}
@@ -362,15 +362,15 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
         {/* Captain and POTM badges - Fixed Height Area */}
         <div className="h-5 flex gap-2 justify-center">
           {isCaptain && (
-            <div className="flex items-center gap-1 text-yellow-600">
-              <div className="w-3 h-3 bg-yellow-500 rounded-full flex items-center justify-center">
+            <div className="flex items-center gap-1 text-warning">
+              <div className="w-3 h-3 bg-warning rounded-full flex items-center justify-center">
                 <span className="text-[6px] font-bold text-white">C</span>
               </div>
               <span className="text-xs font-medium">{player.matchStats?.captainGames}</span>
             </div>
           )}
           {isPOTM && (
-            <div className="flex items-center gap-1 text-yellow-600">
+            <div className="flex items-center gap-1 text-warning">
               <Trophy className="h-3 w-3" />
               <span className="text-xs font-medium">{player.matchStats?.playerOfTheMatchCount}</span>
             </div>

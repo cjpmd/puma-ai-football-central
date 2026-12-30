@@ -64,22 +64,22 @@ export function SecurityConfiguration() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'completed':
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
+        return <CheckCircle className="h-5 w-5 text-success" />;
       case 'action-required':
-        return <AlertTriangle className="h-5 w-5 text-red-600" />;
+        return <AlertTriangle className="h-5 w-5 text-destructive" />;
       default:
-        return <Settings className="h-5 w-5 text-gray-600" />;
+        return <Settings className="h-5 w-5 text-muted-foreground" />;
     }
   };
 
   const getStatusBadge = (status: string, critical: boolean) => {
     if (status === 'completed') {
-      return <Badge variant="default" className="bg-green-100 text-green-800">Completed</Badge>;
+      return <Badge variant="default" className="bg-success/10 text-success">Completed</Badge>;
     }
     if (status === 'action-required') {
       return critical ? 
         <Badge variant="destructive">Action Required</Badge> : 
-        <Badge variant="default" className="bg-yellow-100 text-yellow-800">Action Required</Badge>;
+        <Badge variant="default" className="bg-warning/10 text-warning">Action Required</Badge>;
     }
     return <Badge variant="secondary">Pending</Badge>;
   };
@@ -105,9 +105,9 @@ export function SecurityConfiguration() {
 
       {/* Overall Status Alert */}
       {actionRequiredCount > 0 && (
-        <Alert className="border-red-200 bg-red-50">
+        <Alert className="border-destructive/30 bg-destructive/10">
           <AlertTriangle className="h-4 w-4" />
-          <AlertDescription className="text-red-800">
+          <AlertDescription className="text-destructive">
             <strong>Manual Configuration Required:</strong> {actionRequiredCount} critical security 
             configuration{actionRequiredCount > 1 ? 's' : ''} require{actionRequiredCount === 1 ? 's' : ''} manual setup in your Supabase dashboard.
           </AlertDescription>
@@ -117,7 +117,7 @@ export function SecurityConfiguration() {
       {/* Configuration Steps */}
       <div className="grid gap-4">
         {configurationSteps.map((step) => (
-          <Card key={step.id} className={step.status === 'action-required' && step.critical ? 'border-red-200' : ''}>
+          <Card key={step.id} className={step.status === 'action-required' && step.critical ? 'border-destructive/30' : ''}>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
@@ -173,7 +173,7 @@ export function SecurityConfiguration() {
         <CardContent>
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <h4 className="font-semibold mb-3 text-green-800">✅ Implemented Features</h4>
+              <h4 className="font-semibold mb-3 text-success">✅ Implemented Features</h4>
               <ul className="space-y-2 text-sm">
                 <li>• Enhanced password strength validation</li>
                 <li>• Server-side rate limiting with IP tracking</li>
@@ -187,7 +187,7 @@ export function SecurityConfiguration() {
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold mb-3 text-blue-800">🛡️ Security Benefits</h4>
+              <h4 className="font-semibold mb-3 text-primary">🛡️ Security Benefits</h4>
               <ul className="space-y-2 text-sm">
                 <li>• Protection against brute force attacks</li>
                 <li>• Real-time security event monitoring</li>

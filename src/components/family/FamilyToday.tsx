@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { parseISO } from 'date-fns';
 import { ChevronRight } from 'lucide-react';
+import { DayBlock, dayWords } from '@/components/events/EventCard';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useFamily } from '@/hooks/useFamily';
 import type { Family } from '@/lib/api-schemas/family';
-import { dayText, localDay } from '@/lib/academy/rules';
+import { localDay } from '@/lib/academy/rules';
 import { Link } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 import { saveReply } from '@/services/familyService';
@@ -33,31 +35,41 @@ function Answer({ event, reply }: { event: Event; reply: Reply }) {
     }
   };
   return (
-    <div role="group" aria-label={`Reply for ${who}`} className="mt-3 flex flex-wrap items-center gap-2">
-      <span className="min-w-20 text-sm font-medium">{who}</span>
-      {[true, false].map((going) => (
-        <Button key={String(going)} size="sm" className="min-h-11 flex-1 sm:flex-none" variant={reply.going === going ? 'default' : 'outline'} aria-pressed={reply.going === going} disabled={busy} onClick={() => void send(going)}>
-          {going ? 'Going' : "Can't make it"}
-        </Button>
-      ))}
+    <div role="group" aria-label={`Reply for ${who}`} className="mt-3">
+      <span className="mb-1 block text-[13px] leading-4 text-muted-foreground">{who}</span>
+      <div className="flex gap-2">
+        {[true, false].map((going) => (
+          <Button key={String(going)} size="sm" className={cn('min-h-11 flex-1', reply.going === going && (going ? 'bg-success text-primary-foreground hover:bg-success' : 'bg-destructive text-primary-foreground hover:bg-destructive'))} variant="secondary" aria-pressed={reply.going === going} disabled={busy} onClick={() => void send(going)}>
+            {going ? 'Going' : "Can't make it"}
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }
 
 function EventLine({ event, team, note }: { event: Event; team: string | null; note: string | null }) {
+  const owed = event.replies.some((reply) => reply.going === null), going = event.replies.some((reply) => reply.going);
   return (
-    <li className="py-4 first:pt-0 last:pb-0">
-      <Link to={`/calendar?eventId=${event.id}`} className="block rounded underline-offset-4 hover:underline">
-        <span className="font-semibold">{event.isMatch ? `v ${event.title}` : event.title}</span>
-      </Link>
-      <p className="text-sm text-muted-foreground">{[dayText(event.date), event.startTime, team, event.place].filter(Boolean).join(' · ')}</p>
-      {note ? <p className="mt-1 text-sm font-medium text-destructive">{note}</p> : null}
+    <li className="flex flex-col rounded-lg bg-card p-3">
+      <div className="flex flex-1 gap-3">
+        <DayBlock date={parseISO(event.date)} />
+        <span className={cn('w-1 shrink-0 self-stretch rounded-full', !event.replies.length ? 'bg-border' : owed ? 'bg-primary' : going ? 'bg-success' : 'bg-destructive')} />
+        <div className="min-w-0 flex-1 self-center">
+          <Link to={`/calendar?eventId=${event.id}`} className="block truncate rounded text-[17px] font-semibold leading-[22px] underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">{event.isMatch ? `v ${event.title}` : event.title}</Link>
+          <p className="text-[15px] leading-5">{[dayWords(parseISO(event.date)), event.startTime].filter(Boolean).join(' at ')}</p>
+          <p className="truncate text-[13px] leading-[18px] text-muted-foreground">{[team, event.place].filter(Boolean).join(' · ')}</p>
+          {note ? <p className="mt-1 text-[15px] font-semibold text-destructive">{note}</p> : null}
+        </div>
+      </div>
       {event.replies.map((reply) => <Answer key={reply.key} event={event} reply={reply} />)}
     </li>
   );
 }
 
-const card = 'rounded-xl bg-card p-4 text-card-foreground sm:p-6';
+const lines = 'grid gap-3 md:grid-cols-2';
+const heading = 'font-display text-[22px] font-bold uppercase leading-7';
+const card = 'rounded-lg bg-card p-4 text-card-foreground sm:p-5';
 
 /** Every child together: what needs a reply, what their academy has waiting, and what is coming up. */
 export function FamilyToday({ family }: { family: Family }) {
@@ -89,7 +101,7 @@ export function FamilyToday({ family }: { family: Family }) {
   };
   const words = [missing ? `${missing} ${missing === 1 ? 'reply' : 'replies'}` : null, academy ? `${academy} academy ${academy === 1 ? 'thing' : 'things'}` : null].filter(Boolean).join(' and ');
   return (
-    <section aria-label="Your family" className="space-y-4">
+    <section aria-label="Your family" className="space-y-6">
       {family.children.length > 1 ? (
         <div role="group" aria-label="Whose week" className="flex flex-wrap gap-2">
           {[null, ...family.children].map((player) => (
@@ -100,11 +112,11 @@ export function FamilyToday({ family }: { family: Family }) {
         </div>
       ) : null}
       <SameChild family={family} />
-      <div className={card}>
-        <h2 className="text-lg font-semibold">{words ? `${words} waiting` : unread.length ? 'All replies in' : 'Nothing is waiting for you'}</h2>
+      <div>
+        <h2 className={heading}>{words ? `${words} waiting` : unread.length ? 'All replies in' : 'Nothing is waiting for you'}</h2>
         {unread.length ? <p className="mt-1 text-sm text-muted-foreground">{unread.map((player) => player.name).join(' and ')}: academy news couldn't be loaded. Refresh the page to try again.</p> : null}
         {first.length ? (
-          <ul className="mt-4 divide-y divide-border">
+          <ul className={cn(lines, 'mt-3')}>
             {first.slice(0, replies).map((event) => <EventLine key={event.id} event={event} team={event.squad ? `Called up to ${event.squad}` : teamOf(event.teamId)} note={noteOf(event.id)} />)}
           </ul>
         ) : null}
@@ -113,7 +125,7 @@ export function FamilyToday({ family }: { family: Family }) {
       {children.filter((entry) => entry.academy).map(({ id, name, academy: place, items }) => (
         <div key={id} className={card}>
           {/* The operation has already put each name in the form the team chose. */}
-          <h2 className="mb-2 text-lg font-semibold">{name}: {place}</h2>
+          <h2 className="mb-2 font-display text-[22px] font-bold uppercase leading-7">{name}: {place}</h2>
           <ul className="divide-y divide-border">
             {[...items, null].map((item) => (
               <li key={item ? `${item.kind}${item.about ?? ''}` : 'plan'}>
@@ -129,9 +141,9 @@ export function FamilyToday({ family }: { family: Family }) {
           </ul>
         </div>
       ))}
-      <div className={card}>
-        <h2 className="mb-4 text-lg font-semibold">Coming up</h2>
-        {rest.length ? <ul className="divide-y divide-border">{rest.slice(0, later).map((event) => <EventLine key={event.id} event={event} team={event.squad ? `Called up to ${event.squad}` : teamOf(event.teamId)} note={noteOf(event.id)} />)}</ul> : <p className="text-sm text-muted-foreground">Matches and training appear here once you've replied.</p>}
+      <div>
+        <h2 className={cn(heading, 'mb-3')}>Coming up</h2>
+        {rest.length ? <ul className={lines}>{rest.slice(0, later).map((event) => <EventLine key={event.id} event={event} team={event.squad ? `Called up to ${event.squad}` : teamOf(event.teamId)} note={noteOf(event.id)} />)}</ul> : <p className="text-sm text-muted-foreground">Matches and training appear here once you've replied.</p>}
         {rest.length > later ? <Button variant="outline" className="mt-4 min-h-11" onClick={() => setLater((now) => now + 10)}>Show more, {rest.length - later} left</Button> : null}
       </div>
       {family.players.length > 1 ? <Link to="/family-teams" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">One child in more than one team?</Link> : null}

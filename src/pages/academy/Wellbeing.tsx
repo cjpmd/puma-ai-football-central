@@ -96,7 +96,7 @@ function WellbeingBody({ academy, access }: AcademyContext) {
         <>
           {access.officer ? <OfficerPanel academyId={academy.id} system={caseSystem(academy.book)} /> : null}
           <Panel title="Report a concern">
-            {players.error ? <p className="mb-3 text-sm text-amber-300">The player list couldn't be loaded. You can still send a concern: say who it's about.</p> : null}
+            {players.error ? <p className="mb-3 text-sm text-warning">The player list couldn't be loaded. You can still send a concern: say who it's about.</p> : null}
             <ReportConcern academyId={academy.id} players={players.data ?? []} />
           </Panel>
         </>

@@ -197,7 +197,7 @@ export const PerformanceCategoryManager: React.FC<PerformanceCategoryManagerProp
         <Button 
           size="sm" 
           onClick={() => openForm()}
-          className="bg-puma-blue-500 hover:bg-puma-blue-600"
+          className="bg-primary hover:bg-primary/90"
         >
           <Plus className="h-4 w-4 mr-2" /> Add Category
         </Button>

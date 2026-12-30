@@ -55,7 +55,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
             role={problem ? "alert" : undefined}
             className={cn(
               "text-sm",
-              problem ? "text-red-400" : "text-muted-foreground",
+              problem ? "text-destructive" : "text-muted-foreground",
             )}
           >
             {said}

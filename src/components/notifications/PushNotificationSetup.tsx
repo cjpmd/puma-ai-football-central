@@ -93,7 +93,7 @@ export const PushNotificationSetup: React.FC = () => {
         <CardHeader>
           <div className="flex items-center gap-2">
             {permissionGranted ? (
-              <CheckCircle className="h-5 w-5 text-green-600" />
+              <CheckCircle className="h-5 w-5 text-success" />
             ) : (
               <Bell className="h-5 w-5" />
             )}
@@ -117,12 +117,12 @@ export const PushNotificationSetup: React.FC = () => {
         <CardContent className="space-y-3">
           {permissionGranted ? (
             <>
-              <div className="flex items-center gap-2 text-green-600">
+              <div className="flex items-center gap-2 text-success">
                 <CheckCircle className="h-4 w-4" />
                 <span className="text-sm">Push notifications are enabled</span>
               </div>
               {isIOS && platform === 'web-push' && (
-                <div className="rounded-md bg-amber-50 dark:bg-amber-950 p-3 text-sm text-amber-800 dark:text-amber-200">
+                <div className="rounded-md bg-warning/10 dark:bg-warning p-3 text-sm text-warning dark:text-warning">
                   <strong>iOS Note:</strong> Push notifications on iOS work best when the app is open.
                   Background notifications may be delayed or not delivered due to iOS limitations.
                 </div>
@@ -173,7 +173,7 @@ export const PushNotificationSetup: React.FC = () => {
                 )}
               </Button>
               {isIOS && platform === 'web-push' && (
-                <div className="rounded-md bg-blue-50 dark:bg-blue-950 p-3 text-sm text-blue-800 dark:text-blue-200 space-y-1">
+                <div className="rounded-md bg-primary/10 dark:bg-primary p-3 text-sm text-primary dark:text-primary space-y-1">
                   <p><strong>iOS Requirements:</strong></p>
                   <ul className="list-disc list-inside space-y-0.5">
                     <li>iOS 16.4 or later required</li>

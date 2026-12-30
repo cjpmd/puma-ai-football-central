@@ -2,7 +2,6 @@
 import { logger } from '@/lib/logger';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -139,31 +138,31 @@ export const TeamSettingsModal: React.FC<TeamSettingsModalProps> = ({
   
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[900px] h-[90vh] max-h-[800px] flex flex-col overflow-hidden">
+      <DialogContent className="sm:max-w-[1000px] h-[90vh] max-h-[800px] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0 pb-4">
-          <DialogTitle>Team Settings - {team.name}</DialogTitle>
+          <DialogTitle>Team settings</DialogTitle>
           <DialogDescription>
-            Configure your team settings, subscriptions, and integrations.
+            {team.name}
           </DialogDescription>
         </DialogHeader>
         
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-          <div className="w-full flex-shrink-0 overflow-x-auto">
-            <TabsList className="inline-flex h-auto items-center justify-start w-full gap-1 mb-4 p-1">
+        <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden md:flex-row">
+          <div className="flex-shrink-0 overflow-x-auto md:w-48 md:overflow-y-auto">
+            <TabsList className="inline-flex h-auto w-full items-stretch justify-start gap-1 bg-transparent p-0 md:flex-col">
               {settingsTabs.map((tab) => (
                 <TabsTrigger 
                   key={tab.id} 
                   value={tab.id} 
-                  className="flex flex-col items-center justify-center gap-1 text-xs p-2 min-w-[70px] h-auto data-[state=active]:bg-background data-[state=active]:shadow-xs"
+                  className="min-h-10 justify-start gap-2.5 px-3 data-[state=active]:bg-primary/15 data-[state=active]:text-primary"
                 >
                   {tab.icon}
-                  <span className="text-[10px] sm:text-xs whitespace-nowrap">{tab.label}</span>
+                  <span className="whitespace-nowrap">{tab.label}</span>
                 </TabsTrigger>
               ))}
             </TabsList>
           </div>
           
-          <div className="flex-1 overflow-hidden">
+          <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
             {settingsTabs.map((tab) => (
               <TabsContent 
                 key={tab.id} 
@@ -172,17 +171,7 @@ export const TeamSettingsModal: React.FC<TeamSettingsModalProps> = ({
               >
                 <ScrollArea className="flex-1 pr-4 overflow-auto">
                   <div className="space-y-6 pb-6">
-                    <Card className="border-0 shadow-none">
-                      <CardHeader className="px-0">
-                        <CardTitle className="flex items-center gap-2">
-                          {tab.icon}
-                          {tab.label}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="px-0">
-                        {tab.component}
-                      </CardContent>
-                    </Card>
+                    {tab.component}
                   </div>
                 </ScrollArea>
               </TabsContent>

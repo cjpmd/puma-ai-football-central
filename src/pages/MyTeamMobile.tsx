@@ -111,10 +111,10 @@ const humaniseType = (t: string) =>
 
 const GAME_DAY_META: Record<string, { label: string; icon: React.JSX.Element }> = {
   goal: { label: 'Goals', icon: <Target className="h-6 w-6 text-[#b89fff]" /> },
-  assist: { label: 'Assists', icon: <Target className="h-6 w-6 text-teal-400" /> },
+  assist: { label: 'Assists', icon: <Target className="h-6 w-6 text-success" /> },
   save: { label: 'Saves', icon: <Shield className="h-6 w-6 text-[#b89fff]" /> },
-  yellow_card: { label: 'Yellow Cards', icon: <AlertTriangle className="h-6 w-6 text-amber-400" /> },
-  red_card: { label: 'Red Cards', icon: <AlertTriangle className="h-6 w-6 text-red-400" /> },
+  yellow_card: { label: 'Yellow Cards', icon: <AlertTriangle className="h-6 w-6 text-warning" /> },
+  red_card: { label: 'Red Cards', icon: <AlertTriangle className="h-6 w-6 text-destructive" /> },
 };
 
 export default function MyTeamMobile() {
@@ -491,7 +491,7 @@ export default function MyTeamMobile() {
       ourScore = parseInt(String(event.is_home ? scores.home : scores.away), 10) || 0;
       opponentScore = parseInt(String(event.is_home ? scores.away : scores.home), 10) || 0;
     }
-    if (ourScore > opponentScore) return { text: 'Win', color: 'bg-green-500', ourScore, opponentScore };
+    if (ourScore > opponentScore) return { text: 'Win', color: 'bg-success', ourScore, opponentScore };
     if (ourScore < opponentScore) return { text: 'Loss', color: 'bg-destructive', ourScore, opponentScore };
     return { text: 'Draw', color: 'bg-muted-foreground', ourScore, opponentScore };
   };
@@ -509,7 +509,7 @@ export default function MyTeamMobile() {
   if (!currentTeam) {
     return (
       <MobileLayout>
-        <div className="flex items-center justify-center h-64 text-white/60">
+        <div className="flex items-center justify-center h-64 text-muted-foreground">
           No team selected
         </div>
       </MobileLayout>
@@ -557,8 +557,8 @@ export default function MyTeamMobile() {
   return (
     <MobileLayout>
       {staleSavedAt && staleLabel(staleMins({ data: analytics, savedAt: staleSavedAt })) && (
-        <div className="flex items-center justify-center gap-1.5 py-1 px-3 bg-amber-500/20 border-b border-amber-500/30">
-          <span className="text-xs text-amber-300">
+        <div className="flex items-center justify-center gap-1.5 py-1 px-3 bg-warning/15 border-b border-warning">
+          <span className="text-xs text-warning">
             {staleLabel(staleMins({ data: analytics, savedAt: staleSavedAt }))} · Offline mode
           </span>
         </div>
@@ -572,7 +572,7 @@ export default function MyTeamMobile() {
 
         {/* Off-season banner */}
         {seasonState === 'OFF_SEASON' && nextSeasonStart && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-sm text-white/50"
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-sm text-muted-foreground"
                style={{ background: 'rgba(255,255,255,0.04)' }}>
             <Info className="h-4 w-4 shrink-0" />
             <span>
@@ -675,7 +675,7 @@ export default function MyTeamMobile() {
             <CardContent className="p-8 text-center">
               <Calendar className="h-10 w-10 mx-auto mb-3 text-[#b89fff]" />
               <div className="text-4xl font-bold">{analytics.trainingCount}</div>
-              <div className="text-sm text-white/50 mt-1">Training Sessions</div>
+              <div className="text-sm text-muted-foreground mt-1">Training Sessions</div>
             </CardContent>
           </Card>
         ) : (
@@ -684,8 +684,8 @@ export default function MyTeamMobile() {
             <div className="grid grid-cols-2 gap-3">
               {[
                 { icon: <Calendar className="h-6 w-6 text-[#b89fff]" />, value: displayStats.totalGames, label: 'Games' },
-                { icon: <Trophy className="h-6 w-6 text-amber-400" />, value: displayStats.totalWins, label: 'Wins' },
-                { icon: <Target className="h-6 w-6 text-teal-400" />, value: `${displayStats.winRate}%`, label: 'Win Rate' },
+                { icon: <Trophy className="h-6 w-6 text-warning" />, value: displayStats.totalWins, label: 'Wins' },
+                { icon: <Target className="h-6 w-6 text-success" />, value: `${displayStats.winRate}%`, label: 'Win Rate' },
                 { icon: <TrendingUp className="h-6 w-6 text-[#b89fff]" />, value: `${displayStats.goalDifference >= 0 ? '+' : ''}${displayStats.goalDifference}`, label: 'Goal Diff' },
               ].map(({ icon, value, label }) => (
                 <div
@@ -695,7 +695,7 @@ export default function MyTeamMobile() {
                 >
                   <div className="flex justify-center mb-1">{icon}</div>
                   <div className="text-2xl font-bold">{value}</div>
-                  <div className="text-xs text-white/50">{label}</div>
+                  <div className="text-xs text-muted-foreground">{label}</div>
                 </div>
               ))}
             </div>
@@ -711,9 +711,9 @@ export default function MyTeamMobile() {
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="flex gap-2 text-sm">
-                        <span className="text-green-400 font-semibold">W{displayStats.totalWins}</span>
-                        <span className="text-white/50 font-semibold">D{displayStats.totalDraws}</span>
-                        <span className="text-red-400 font-semibold">L{displayStats.totalLosses}</span>
+                        <span className="text-success font-semibold">W{displayStats.totalWins}</span>
+                        <span className="text-muted-foreground font-semibold">D{displayStats.totalDraws}</span>
+                        <span className="text-destructive font-semibold">L{displayStats.totalLosses}</span>
                       </div>
                       <ChevronDown className={`h-4 w-4 transition-transform ${recordOpen ? 'rotate-180' : ''}`} />
                     </div>
@@ -723,16 +723,16 @@ export default function MyTeamMobile() {
                   <CardContent className="pt-0">
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div className="p-3 rounded-lg" style={{ background: 'rgba(34,197,94,0.1)', border: '0.5px solid rgba(34,197,94,0.25)' }}>
-                        <div className="text-2xl font-bold text-green-400">{displayStats.totalWins}</div>
-                        <div className="text-xs text-white/60">Wins</div>
+                        <div className="text-2xl font-bold text-success">{displayStats.totalWins}</div>
+                        <div className="text-xs text-muted-foreground">Wins</div>
                       </div>
                       <div className="p-3 rounded-lg" style={{ background: 'rgba(255,255,255,0.05)', border: '0.5px solid rgba(255,255,255,0.1)' }}>
-                        <div className="text-2xl font-bold text-white/70">{displayStats.totalDraws}</div>
-                        <div className="text-xs text-white/60">Draws</div>
+                        <div className="text-2xl font-bold text-muted-foreground">{displayStats.totalDraws}</div>
+                        <div className="text-xs text-muted-foreground">Draws</div>
                       </div>
                       <div className="p-3 rounded-lg" style={{ background: 'rgba(239,68,68,0.1)', border: '0.5px solid rgba(239,68,68,0.25)' }}>
-                        <div className="text-2xl font-bold text-red-400">{displayStats.totalLosses}</div>
-                        <div className="text-xs text-white/60">Losses</div>
+                        <div className="text-2xl font-bold text-destructive">{displayStats.totalLosses}</div>
+                        <div className="text-xs text-muted-foreground">Losses</div>
                       </div>
                     </div>
                   </CardContent>
@@ -750,7 +750,7 @@ export default function MyTeamMobile() {
                       <span className="text-lg font-semibold">Attendance</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-white/50">{analytics.totalAppearances} total</span>
+                      <span className="text-sm text-muted-foreground">{analytics.totalAppearances} total</span>
                       <ChevronDown className={`h-4 w-4 transition-transform ${attendanceOpen ? 'rotate-180' : ''}`} />
                     </div>
                   </button>
@@ -767,7 +767,7 @@ export default function MyTeamMobile() {
                           >
                             <span className="font-medium">{EVENT_TYPE_LABELS[row.eventType] ?? humaniseType(row.eventType)}</span>
                             <div className="flex items-center gap-3 text-sm">
-                              <span className="text-white/70 font-semibold">{row.count}</span>
+                              <span className="text-muted-foreground font-semibold">{row.count}</span>
                               <Badge style={{ background: 'rgba(184,159,255,0.15)', color: '#b89fff', border: '1px solid rgba(184,159,255,0.35)' }}>
                                 {row.percent}%
                               </Badge>
@@ -779,14 +779,14 @@ export default function MyTeamMobile() {
                           style={{ background: 'rgba(245,158,11,0.08)', border: '0.5px solid rgba(245,158,11,0.25)' }}
                         >
                           <div className="flex items-center gap-2">
-                            <Star className="h-4 w-4 text-amber-400" />
+                            <Star className="h-4 w-4 text-warning" />
                             <span className="font-medium">Captain appearances</span>
                           </div>
-                          <span className="font-bold text-amber-400">{analytics.captainAppearances}</span>
+                          <span className="font-bold text-warning">{analytics.captainAppearances}</span>
                         </div>
                       </>
                     ) : (
-                      <p className="text-white/50 text-center py-4 text-sm">No attendance recorded</p>
+                      <p className="text-muted-foreground text-center py-4 text-sm">No attendance recorded</p>
                     )}
                   </CardContent>
                 </CollapsibleContent>
@@ -821,13 +821,13 @@ export default function MyTeamMobile() {
                                 {meta?.icon ?? <Activity className="h-6 w-6 text-[#b89fff]" />}
                               </div>
                               <div className="text-xl font-bold">{s.count}</div>
-                              <div className="text-xs text-white/50">{meta?.label ?? humaniseType(s.eventType)}</div>
+                              <div className="text-xs text-muted-foreground">{meta?.label ?? humaniseType(s.eventType)}</div>
                             </div>
                           );
                         })}
                       </div>
                     ) : (
-                      <p className="text-white/50 text-center py-4 text-sm">No Game Day events recorded yet</p>
+                      <p className="text-muted-foreground text-center py-4 text-sm">No Game Day events recorded yet</p>
                     )}
                   </CardContent>
                 </CollapsibleContent>
@@ -860,7 +860,7 @@ export default function MyTeamMobile() {
                               <div className="font-medium">{shownName(player)}</div>
                               <Badge variant="secondary">{player.appearances} games</Badge>
                             </div>
-                            <div className="text-sm text-white/60 mt-1">
+                            <div className="text-sm text-muted-foreground mt-1">
                               {player.totalMinutes} mins total
                             </div>
                             {positionEntries.length > 0 && (
@@ -905,14 +905,14 @@ export default function MyTeamMobile() {
                           <div className="font-medium mb-2">{cat.categoryName}</div>
                           <div className="flex items-center justify-between text-sm">
                             <div className="flex gap-2">
-                              <span className="text-green-400 font-semibold">W{cat.wins}</span>
-                              <span className="text-white/50 font-semibold">D{cat.draws}</span>
-                              <span className="text-red-400 font-semibold">L{cat.losses}</span>
+                              <span className="text-success font-semibold">W{cat.wins}</span>
+                              <span className="text-muted-foreground font-semibold">D{cat.draws}</span>
+                              <span className="text-destructive font-semibold">L{cat.losses}</span>
                             </div>
-                            <div className="flex gap-3 text-white/50">
+                            <div className="flex gap-3 text-muted-foreground">
                               <span>GF: {cat.goalsFor}</span>
                               <span>GA: {cat.goalsAgainst}</span>
-                              <span className={cat.goalsFor - cat.goalsAgainst >= 0 ? 'text-green-400' : 'text-red-400'}>
+                              <span className={cat.goalsFor - cat.goalsAgainst >= 0 ? 'text-success' : 'text-destructive'}>
                                 {cat.goalsFor - cat.goalsAgainst >= 0 ? '+' : ''}{cat.goalsFor - cat.goalsAgainst}
                               </span>
                             </div>
@@ -942,11 +942,11 @@ export default function MyTeamMobile() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium">Goals Scored</span>
-                        <Badge className="bg-green-700">{displayStats.goalsScored}</Badge>
+                        <Badge className="bg-success">{displayStats.goalsScored}</Badge>
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-2">
                         <div
-                          className="bg-green-500 h-2 rounded-full"
+                          className="bg-success h-2 rounded-full"
                           style={{ width: displayStats.goalsScored > 0 ? `${Math.min((displayStats.goalsScored / (displayStats.goalsScored + displayStats.goalsConceded)) * 100, 100)}%` : '0%' }}
                         />
                       </div>
@@ -958,7 +958,7 @@ export default function MyTeamMobile() {
                       </div>
                       <div className="w-full bg-white/10 rounded-full h-2">
                         <div
-                          className="bg-red-600 h-2 rounded-full"
+                          className="bg-destructive h-2 rounded-full"
                           style={{ width: displayStats.goalsConceded > 0 ? `${Math.min((displayStats.goalsConceded / (displayStats.goalsScored + displayStats.goalsConceded)) * 100, 100)}%` : '0%' }}
                         />
                       </div>
@@ -989,7 +989,7 @@ export default function MyTeamMobile() {
                              style={{ background: 'rgba(255,255,255,0.05)', border: '0.5px solid rgba(255,255,255,0.08)' }}>
                           <div>
                             <div className="font-medium">vs {event.opponent || 'Unknown'}</div>
-                            <div className="text-sm text-white/50">
+                            <div className="text-sm text-muted-foreground">
                               {new Date(event.date).toLocaleDateString()}
                             </div>
                           </div>
@@ -1002,7 +1002,7 @@ export default function MyTeamMobile() {
                         </div>
                       );
                     }) : (
-                      <p className="text-white/50 text-center py-4">No results in this period</p>
+                      <p className="text-muted-foreground text-center py-4">No results in this period</p>
                     )}
                   </CardContent>
                 </CollapsibleContent>
@@ -1029,7 +1029,7 @@ export default function MyTeamMobile() {
                              style={{ background: 'rgba(255,255,255,0.05)', border: '0.5px solid rgba(255,255,255,0.08)' }}>
                           <div>
                             <div className="font-medium">{shownName(player)}</div>
-                            <div className="text-sm text-white/50">{player.appearances || 0} games</div>
+                            <div className="text-sm text-muted-foreground">{player.appearances || 0} games</div>
                           </div>
                           <Badge style={{ background: 'rgba(184,159,255,0.2)', color: '#b89fff', border: '1px solid rgba(184,159,255,0.4)' }}>
                             {player.goals || 0} goals
@@ -1062,7 +1062,7 @@ export default function MyTeamMobile() {
                              style={{ background: 'rgba(255,255,255,0.05)', border: '0.5px solid rgba(255,255,255,0.08)' }}>
                           <div>
                             <div className="font-medium">{shownName(player)}</div>
-                            <div className="text-sm text-white/50">{player.appearances || 0} games</div>
+                            <div className="text-sm text-muted-foreground">{player.appearances || 0} games</div>
                           </div>
                           <Badge style={{ background: 'rgba(45,212,191,0.15)', color: '#2dd4bf', border: '1px solid rgba(45,212,191,0.35)' }}>
                             {player.assists || 0} assists
@@ -1101,7 +1101,7 @@ export default function MyTeamMobile() {
                   <span className="font-medium">{season.label}</span>
                   {isSelected && <span className="text-xs opacity-70">Selected</span>}
                   {season.type === 'off_season' && !isSelected && (
-                    <span className="text-xs text-white/40">Off Season</span>
+                    <span className="text-xs text-muted-foreground">Off Season</span>
                   )}
                 </button>
               );

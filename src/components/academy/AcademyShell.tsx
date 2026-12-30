@@ -44,7 +44,7 @@ export function AcademyShell({ area, children }: { area: Area; children: (contex
         const here = groups.find((group) => group.areas.includes(area));
         const tab = (current: boolean) => cn('flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-medium', current ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground');
         return (
-          <div className="mx-auto max-w-6xl space-y-5 pb-10">
+          <div className="space-y-5 pb-10">
             <div>
               <p className="text-sm font-semibold">{context.academy.name}</p>
               <p className="text-xs text-muted-foreground">

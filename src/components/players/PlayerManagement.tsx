@@ -1,10 +1,11 @@
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { EmptyNote } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,8 +13,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { playersService } from '@/services/playersService';
 import { useToast } from '@/hooks/use-toast';
 import { Player, Team } from '@/types';
-import { Search, Users, Plus, UserPlus, Brain, Target, MessageSquare, BarChart3, Calendar as CalendarIcon, RefreshCw, UserMinus as UserMinusIcon, X, UploadCloud, Trash2 } from 'lucide-react';
+import { LayoutGrid, Plus, Rows3, Search, X } from 'lucide-react';
 import { PlayerForm } from './PlayerForm';
+import { type PlayerAction, SquadList } from './SquadList';
 import { FifaStylePlayerCard } from './FifaStylePlayerCard';
 import { PlayerParentModal } from './PlayerParentModal';
 import { PlayerAttributesModal } from './PlayerAttributesModal';
@@ -28,6 +30,8 @@ interface PlayerManagementProps {
   team: Team;
 }
 
+const VIEW_KEY = 'squad-view';
+
 // Type for user-player relationship
 interface UserPlayerLink {
   player_id: string;
@@ -39,6 +43,8 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
+  const [view, setView] = useState<'list' | 'cards'>(() => { try { return localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'list'; } catch { return 'list'; } });
+  const showAs = (next: 'list' | 'cards') => { setView(next); try { localStorage.setItem(VIEW_KEY, next); } catch { /* it is only remembered on this computer */ } };
   const [subscriptionFilter, setSubscriptionFilter] = useState<string>('all');
   const [showPlayerForm, setShowPlayerForm] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
@@ -386,7 +392,7 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
       <div className="space-y-6">
         <Card>
           <CardContent className="py-8">
-            <div className="text-center text-red-600">
+            <div className="text-center text-destructive">
               <h3 className="font-semibold">Error loading players</h3>
               <p className="text-sm mt-2">{error.message}</p>
               <Button 
@@ -406,62 +412,46 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="text-center py-8">Loading players...</div>
+        <div className="grid h-64 place-items-center"><LoadingSpinner /></div>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            {team.name} Squad
-          </CardTitle>
-          <CardDescription>
-            Manage your team's players with FIFA-style trading cards
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input
-                  placeholder="Search players..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              
-              <Select value={subscriptionFilter} onValueChange={setSubscriptionFilter}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Filter by subscription" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Players</SelectItem>
-                  <SelectItem value="full_squad">Full Squad</SelectItem>
-                  <SelectItem value="training">Training Only</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <Badge variant="secondary">
-                {filteredPlayers.length} player{filteredPlayers.length !== 1 ? 's' : ''}
-              </Badge>
-              
-              <Button onClick={() => { setEditingPlayer(null); setShowPlayerForm(true); }}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Player
-              </Button>
-            </div>
+  const act = (action: PlayerAction, player: Player) => (action === 'edit' ? handleEditPlayer(player) : handleModalOpen(action, player));
+  const addPlayer = () => { setEditingPlayer(null); setShowPlayerForm(true); };
 
-            {/* FIFA-Style Player Cards Grid */}
-            <div className="grid gap-6 justify-items-center" style={{ 
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 320px))',
-              justifyContent: 'center'
-            }}>
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-64">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input aria-label="Find a player" placeholder="Name or number" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
+        </div>
+        <Select value={subscriptionFilter} onValueChange={setSubscriptionFilter}>
+          <SelectTrigger className="w-44" aria-label="Which players"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Everyone</SelectItem>
+            <SelectItem value="full_squad">Full squad</SelectItem>
+            <SelectItem value="training">Training only</SelectItem>
+          </SelectContent>
+        </Select>
+        <p role="status" className="text-[15px] text-muted-foreground">{filteredPlayers.length} {filteredPlayers.length === 1 ? 'player' : 'players'}</p>
+        <div className="ml-auto flex items-center gap-2">
+          <div role="group" aria-label="Show players as" className="flex rounded-lg bg-card p-1">
+            {([['list', 'List', Rows3], ['cards', 'Cards', LayoutGrid]] as const).map(([value, label, Icon]) => (
+              <Button key={value} size="sm" variant={view === value ? 'default' : 'ghost'} aria-pressed={view === value} onClick={() => showAs(value)}><Icon />{label}</Button>
+            ))}
+          </div>
+          <Button onClick={addPlayer}><Plus />Add player</Button>
+        </div>
+      </div>
+
+      {filteredPlayers.length === 0 ? (
+        players.length === 0
+          ? <EmptyNote title="No players yet" action={<Button onClick={addPlayer}><Plus />Add player</Button>}>Add the squad, then link each player's parents so they can reply.</EmptyNote>
+          : <EmptyNote title="Nobody matches" action={<Button variant="outline" onClick={() => { setSearchTerm(''); setSubscriptionFilter('all'); }}>Show everyone</Button>} />
+      ) : view === 'list' ? <SquadList players={filteredPlayers} parents={parentCounts} onAction={act} /> : (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
               {filteredPlayers.map((player) => (
                 <FifaStylePlayerCard
                   key={player.id}
@@ -486,20 +476,12 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
                 />
               ))}
             </div>
-
-            {filteredPlayers.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground">
-                {searchTerm || subscriptionFilter !== 'all' ? 'No players found matching your filters.' : 'No players found for this team.'}
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      )}
 
       {/* Player Form Modal */}
       {showPlayerForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="player-form-title" className="bg-background text-foreground rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="player-form-title" className="bg-card text-foreground rounded-[22px] p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
             <Button
               variant="ghost"
               size="icon"
@@ -509,8 +491,8 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
             >
               <X className="h-5 w-5" />
             </Button>
-            <h2 id="player-form-title" className="text-xl font-bold mb-4">
-              {editingPlayer ? 'Edit Player' : 'Add New Player'}
+            <h2 id="player-form-title" className="mb-4 font-display text-2xl font-bold uppercase leading-7">
+              {editingPlayer ? 'Edit player' : 'Add a player'}
             </h2>
             <PlayerForm
               player={editingPlayer}
@@ -565,8 +547,8 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
           />
 
           {activeModal === 'transfer' && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-background text-foreground rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
+            <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+              <div className="bg-card text-foreground rounded-[22px] p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -590,8 +572,8 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({ team }) => {
           )}
 
           {activeModal === 'leave' && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <div className="bg-background text-foreground rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
+            <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+              <div className="bg-card text-foreground rounded-[22px] p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto relative shadow-xl">
                  <Button
                   variant="ghost"
                   size="icon"

@@ -165,7 +165,7 @@ export const ClubKitOverview: React.FC<ClubKitOverviewProps> = ({
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
           <p>Loading club kit data...</p>
         </div>
       </div>
@@ -251,7 +251,7 @@ export const ClubKitOverview: React.FC<ClubKitOverviewProps> = ({
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-base flex items-center gap-2">
-                        <Package className="h-4 w-4 text-puma-blue-500" />
+                        <Package className="h-4 w-4 text-primary" />
                         {issue.kit_item_name}
                       </CardTitle>
                       <div className="flex gap-2">

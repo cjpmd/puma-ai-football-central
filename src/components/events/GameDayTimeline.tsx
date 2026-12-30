@@ -35,15 +35,15 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
   const getEventIcon = (eventType: string) => {
     switch (eventType) {
       case 'goal':
-        return <Circle className="h-3 w-3 text-green-500 fill-green-500" />;
+        return <Circle className="h-3 w-3 text-success fill-success" />;
       case 'assist':
-        return <HandHeart className="h-3 w-3 text-blue-500" />;
+        return <HandHeart className="h-3 w-3 text-primary" />;
       case 'save':
-        return <Shield className="h-3 w-3 text-purple-500" />;
+        return <Shield className="h-3 w-3 text-primary" />;
       case 'yellow_card':
-        return <Square className="h-3 w-3 text-yellow-500 fill-yellow-500" />;
+        return <Square className="h-3 w-3 text-warning fill-warning" />;
       case 'red_card':
-        return <Square className="h-3 w-3 text-red-500 fill-red-500" />;
+        return <Square className="h-3 w-3 text-destructive fill-destructive" />;
       default:
         return null;
     }
@@ -52,15 +52,15 @@ export const GameDayTimeline: React.FC<GameDayTimelineProps> = ({
   const getEventColor = (eventType: string) => {
     switch (eventType) {
       case 'goal':
-        return 'bg-green-500';
+        return 'bg-success';
       case 'assist':
-        return 'bg-blue-500';
+        return 'bg-primary';
       case 'save':
-        return 'bg-purple-500';
+        return 'bg-primary';
       case 'yellow_card':
-        return 'bg-yellow-500';
+        return 'bg-warning';
       case 'red_card':
-        return 'bg-red-600';
+        return 'bg-destructive';
       default:
         return 'bg-gray-500';
     }

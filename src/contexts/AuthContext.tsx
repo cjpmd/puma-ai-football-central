@@ -1,7 +1,7 @@
 import { logger } from '@/lib/logger';
 import { loadSquads, setTeamNameDisplay } from '@/lib/playerNames';
 import { nameDisplayOf } from '@/utils/nameUtils';
-import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -49,9 +49,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [teams, setTeams] = useState<Team[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [connectedPlayers, setConnectedPlayers] = useState<ConnectedPlayer[]>([]);
-  const [allTeams, setAllTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [, setNamesLoaded] = useState(0);
+  // Worked out from the two lists, whichever arrives last. Each used to write it as it landed, and a parent whose own
+  // (empty) list of teams came second was left with no teams at all.
+  const allTeams = useMemo(() => {
+    const found = new Map(teams.map((team) => [team.id, team]));
+    for (const { team } of connectedPlayers) if (!found.has(team.id)) found.set(team.id, team);
+    return [...found.values()];
+  }, [teams, connectedPlayers]);
+  useEffect(() => {
+    if (allTeams.length === 0) return;
+    allTeams.forEach((team) => setTeamNameDisplay(team.id, team.nameDisplayOption));
+    // Told apart by an extra initial once the squads are in; the new count redraws the names already on screen.
+    void loadSquads(allTeams.map((team) => team.id)).then(() => setNamesLoaded((count) => count + 1));
+  }, [allTeams]);
   const [initialized, setInitialized] = useState(false);
   // Prevents onAuthStateChange and getSession() from both triggering data loads
   const dataLoadStarted = useRef(false);
@@ -122,7 +134,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               setTeams([]);
               setClubs([]);
               setConnectedPlayers([]);
-              setAllTeams([]);
               setProfile(null);
             }
           } finally {
@@ -240,7 +251,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setTeams([]);
     setClubs([]);
     setConnectedPlayers([]);
-    setAllTeams([]);
     setProfile(null);
     toast({
       title: 'Session expired',
@@ -522,9 +532,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       
       setTeams(deduplicatedTeams);
-      
-      // Update allTeams after teams are loaded
-      updateAllTeams(deduplicatedTeams);
 
     } catch (error: any) {
       logger.error('Error in fetchTeams:', error);
@@ -672,9 +679,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       setConnectedPlayers(connectedPlayersData);
       logger.log('Connected players loaded successfully:', connectedPlayersData.length);
-      
-      // Update allTeams with connected player teams
-      updateAllTeams(teams, connectedPlayersData.map(cp => cp.team));
 
     } catch (error: any) {
       logger.error('Error fetching connected players:', error.message);
@@ -687,30 +691,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       setConnectedPlayers([]);
     }
-  };
-
-  const updateAllTeams = (directTeams: Team[] = teams, connectedTeams: Team[] = []) => {
-    // Combine direct teams and connected player teams, removing duplicates
-    const allTeamsMap = new Map<string, Team>();
-    
-    // Add direct teams
-    directTeams.forEach(team => {
-      allTeamsMap.set(team.id, team);
-    });
-    
-    // Add connected player teams
-    connectedTeams.forEach(team => {
-      if (!allTeamsMap.has(team.id)) {
-        allTeamsMap.set(team.id, team);
-      }
-    });
-    
-    const combinedTeams = Array.from(allTeamsMap.values());
-    combinedTeams.forEach(team => setTeamNameDisplay(team.id, team.nameDisplayOption));
-    setAllTeams(combinedTeams);
-    // Told apart by an extra initial once the squads are in; the new count redraws the names already on screen.
-    void loadSquads(combinedTeams.map(team => team.id)).then(() => setNamesLoaded(count => count + 1));
-    logger.log('All teams updated:', combinedTeams.length);
   };
 
   const signIn = async (email: string, password: string) => {
@@ -745,7 +725,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTeams([]);
       setClubs([]);
       setConnectedPlayers([]);
-      setAllTeams([]);
       setProfile(null);
       
       // Then attempt to sign out from Supabase

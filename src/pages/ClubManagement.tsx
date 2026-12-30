@@ -5,9 +5,7 @@ import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ClubForm } from '@/components/clubs/ClubForm';
@@ -15,6 +13,9 @@ import { ClubDetailsModal } from '@/components/clubs/ClubDetailsModal';
 import { ClubPlayerManagement } from '@/components/clubs/ClubPlayerManagement';
 import { ClubCalendarEvents } from '@/components/clubs/ClubCalendarEvents';
 import { ClubAnalytics } from '@/components/clubs/ClubAnalytics';
+import { EmptyNote, PageHeader } from '@/components/layout/PageHeader';
+import { Crest } from '@/components/layout/TeamPicker';
+import { ClubTeamsOverview } from '@/components/clubs/ClubTeamsOverview';
 import { ClubStaffManagement } from '@/components/clubs/ClubStaffManagement';
 import { ClubTeamLinking } from '@/components/clubs/ClubTeamLinking';
 import { LinkedClubCard } from '@/components/clubs/LinkedClubCard';
@@ -25,7 +26,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase as supabaseClient } from '@/integrations/supabase/client';
 const supabase = supabaseClient as any;
 import { Club } from '@/types/index';
-import { PlusCircle, Settings, Users, Building, Eye } from 'lucide-react';
+import { Plus, Settings } from 'lucide-react';
 
 export const ClubManagement = () => {
   const { clubs, refreshUserData, teams, user } = useAuth();
@@ -124,58 +125,19 @@ export const ClubManagement = () => {
         .then(({ count }: any) => setTeamCount(count || 0));
     }, [club.id]);
     return (
-      <Card className={`hover:shadow-lg transition-shadow ${isLinked ? 'border-dashed opacity-75' : ''}`}>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 flex items-center justify-center rounded bg-muted">
-              {club.logoUrl
-                ? <img src={club.logoUrl} alt={`${club.name} logo`} className="w-7 h-7 object-contain rounded" />
-                : <Building className="h-5 w-5 text-muted-foreground" />}
-            </div>
-            <div className="flex-1">
-              <CardTitle className="flex items-center gap-2">
-                {club.name}
-                {club.serialNumber && <Badge variant="secondary" className="text-xs">#{club.serialNumber}</Badge>}
-                {isLinked && <Badge variant="outline" className="text-xs">Linked</Badge>}
-              </CardTitle>
-              {club.referenceNumber && <CardDescription>Ref: {club.referenceNumber}</CardDescription>}
-            </div>
+      <article className="rounded-lg bg-card p-4">
+        <div className="flex items-center gap-3">
+          <Crest name={club.name} src={club.logoUrl} size={48} />
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-[17px] font-semibold leading-[22px]">{club.name}</h3>
+            <p className="truncate text-[13px] leading-[18px] text-muted-foreground">{[`${teamCount} ${teamCount === 1 ? 'team' : 'teams'}`, club.referenceNumber, isLinked ? 'Linked' : null].filter(Boolean).join(' · ')}</p>
           </div>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-muted-foreground">Subscription:</span>
-              <Badge variant="outline" className="capitalize">{club.subscriptionType}</Badge>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-muted-foreground">Teams:</span>
-              <span className="font-medium flex items-center gap-1"><Users className="h-3 w-3" />{teamCount}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-muted-foreground">Serial:</span>
-              <span className="font-mono text-xs">{club.serialNumber || 'Auto-generated'}</span>
-            </div>
-            {isLinked && club.userRole && (
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground">Your Role:</span>
-                <Badge variant="outline" className="capitalize text-xs">{club.userRole.replace('_', ' ')}</Badge>
-              </div>
-            )}
-          </div>
-        </CardContent>
-        <CardFooter className="flex gap-2">
-          <Button variant="outline" size="sm" className="flex-1"
-            onClick={() => { setSelectedClubForView(club.id); setActiveTab('overview'); }}>
-            <Eye className="mr-2 h-4 w-4" />View Details
-          </Button>
-          {!isLinked && (
-            <Button size="sm" className="flex-1" onClick={() => openEditClubDialog(club)}>
-              <Settings className="mr-2 h-4 w-4" />Settings
-            </Button>
-          )}
-        </CardFooter>
-      </Card>
+        </div>
+        <div className="mt-3 flex gap-1.5 border-t border-border pt-3 [&>*]:flex-1">
+          <Button variant="outline" size="sm" onClick={() => { setSelectedClubForView(club.id); setActiveTab('overview'); }}>Open</Button>
+          {!isLinked ? <Button variant="ghost" size="sm" onClick={() => openEditClubDialog(club)}><Settings />Settings</Button> : null}
+        </div>
+      </article>
     );
   };
 
@@ -185,26 +147,24 @@ export const ClubManagement = () => {
   return (
     <SafeDashboardLayout>
       <div className="space-y-6">
-        {/* ── Header ── */}
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Club Management</h1>
-            <p className="text-muted-foreground">Comprehensive management of clubs, teams, officials, and facilities</p>
-          </div>
-          <div className="flex gap-2">
-
-            {/* Add Club button */}
-            <Dialog open={isClubDialogOpen} onOpenChange={setIsClubDialogOpen}>
-              <DialogTrigger asChild>
-                <Button onClick={() => setSelectedClub(null)} className="bg-puma-blue-500 hover:bg-puma-blue-600">
-                  <PlusCircle className="mr-2 h-4 w-4" />Add Club
-                </Button>
-              </DialogTrigger>
+        <PageHeader
+          title={selectedClubData ? selectedClubData.name : 'Clubs'}
+          asWritten={!!selectedClubData}
+          lead={selectedClubData ? <Crest name={selectedClubData.name} src={selectedClubData.logoUrl} size={56} /> : undefined}
+          detail={selectedClubData ? (selectedClubData.isReadOnly ? 'View only' : allClubs.length > 1 ? <button type="button" className="text-primary underline-offset-4 hover:underline" onClick={() => setSelectedClubForView('')}>All clubs</button> : null) : `${allClubs.length} ${allClubs.length === 1 ? 'club' : 'clubs'}`}
+          actions={
+            <>
+              {selectedClubData && !selectedClubData.isReadOnly ? <Button variant="outline" onClick={() => openEditClubDialog(selectedClubData)}><Settings />Club settings</Button> : null}
+              <Button variant={selectedClubData ? 'secondary' : 'default'} onClick={() => { setSelectedClub(null); setIsClubDialogOpen(true); }}><Plus />Add club</Button>
+            </>
+          }
+        />
+        <Dialog open={isClubDialogOpen} onOpenChange={setIsClubDialogOpen}>
               <DialogContent className="sm:max-w-[600px]">
                 <DialogHeader>
-                  <DialogTitle>{selectedClub ? 'Edit Club' : 'Create New Club'}</DialogTitle>
+                  <DialogTitle>{selectedClub ? 'Edit club' : 'Add a club'}</DialogTitle>
                   <DialogDescription>
-                    {selectedClub ? 'Update your club details and settings.' : 'Add a new club with automatic serial number generation.'}
+                    {selectedClub ? 'Update your club details and settings.' : 'Its teams, year groups and staff are then managed together.'}
                   </DialogDescription>
                 </DialogHeader>
                 <ClubForm club={selectedClub}
@@ -212,29 +172,15 @@ export const ClubManagement = () => {
                   onCancel={() => setIsClubDialogOpen(false)} />
               </DialogContent>
             </Dialog>
-          </div>
-        </div>
 
         {/* ── Club list / detail view ── */}
         {allClubs.length === 0 ? (
-          <Card className="border-dashed border-2 border-muted">
-            <CardContent className="py-8 flex flex-col items-center justify-center text-center">
-              <div className="rounded-full bg-muted p-3 mb-4"><Building className="h-6 w-6 text-muted-foreground" /></div>
-              <h3 className="font-semibold text-lg mb-1">No Clubs Yet</h3>
-              <p className="text-muted-foreground mb-4 max-w-md">
-                You haven’t created any clubs yet. Start by creating your first club.
-              </p>
-              <Button onClick={() => setIsClubDialogOpen(true)} className="bg-puma-blue-500 hover:bg-puma-blue-600">
-                <PlusCircle className="mr-2 h-4 w-4" />Create Club
-              </Button>
-            </CardContent>
-          </Card>
+          <EmptyNote title="No clubs yet" action={<Button onClick={() => setIsClubDialogOpen(true)}><Plus />Add club</Button>}>A club holds its teams, year groups, staff and facilities.</EmptyNote>
         ) : (
           <div className="space-y-6">
             {allClubs.length > 1 && !selectedClubForView && (
               <div>
-                <h2 className="text-xl font-semibold mb-4">Select a Club</h2>
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {clubs.map(c => <ClubCard key={c.id} club={c} />)}
                   {linkedClubs.map(c => <LinkedClubCard key={c.id} club={c} />)}
                 </div>
@@ -243,20 +189,10 @@ export const ClubManagement = () => {
 
             {selectedClubData && (
               <div className="space-y-6">
-                <div className="flex items-center gap-3">
-                  <Button variant="outline" onClick={() => setSelectedClubForView('')}>← Back to Clubs</Button>
-                  {selectedClubData.logoUrl
-                    ? <img src={selectedClubData.logoUrl} alt={selectedClubData.name} className="w-10 h-10 rounded-full object-cover ring-2 ring-border" />
-                    : <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"><Building className="h-5 w-5 text-muted-foreground" /></div>
-                  }
-                  <h2 className="text-xl font-semibold">{selectedClubData.name}</h2>
-                  {selectedClubData.isReadOnly && <Badge variant="outline">Read-only</Badge>}
-                </div>
-
                 <Tabs value={activeTab} onValueChange={v => setActiveTab(v as any)}>
-                  <TabsList className="grid w-full grid-cols-8">
+                  <TabsList className="h-auto flex-wrap justify-start">
                     <TabsTrigger value="overview">Overview</TabsTrigger>
-                    <TabsTrigger value="year-groups">Year Groups</TabsTrigger>
+                    <TabsTrigger value="year-groups">Year groups</TabsTrigger>
                     <TabsTrigger value="teams">Teams</TabsTrigger>
                     <TabsTrigger value="players">Players</TabsTrigger>
                     <TabsTrigger value="calendar">Calendar</TabsTrigger>
@@ -265,7 +201,7 @@ export const ClubManagement = () => {
                     <TabsTrigger value="academy">Academy</TabsTrigger>
                   </TabsList>
                   <TabsContent value="overview" className="space-y-6">
-                    <ClubStaffManagement clubId={selectedClubData.id} clubName={selectedClubData.name} />
+                    <ClubTeamsOverview clubId={selectedClubData.id} clubName={selectedClubData.name} />
                   </TabsContent>
                   <TabsContent value="year-groups" className="space-y-6">
                     <YearGroupManagement clubId={selectedClubData.id} />
@@ -297,7 +233,7 @@ export const ClubManagement = () => {
             )}
 
             {!selectedClubForView && allClubs.length === 1 && (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {clubs.map(c => <ClubCard key={c.id} club={c} />)}
                 {linkedClubs.map(c => <LinkedClubCard key={c.id} club={c} />)}
               </div>

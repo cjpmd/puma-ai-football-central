@@ -45,7 +45,7 @@ function Points({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
     <Part title={title}>
-      <ul className="list-disc space-y-1 pl-5 marker:text-white/50">
+      <ul className="list-disc space-y-1 pl-5 marker:text-muted-foreground">
         {items.map((item, index) => <li key={index}>{item}</li>)}
       </ul>
     </Part>
@@ -65,7 +65,7 @@ export function DrillWords({ drill }: { drill: DrillText }) {
       {setUp.length > 0 ? <Part title="Set-up">{setUp.map((line, index) => <p key={index}>{line}</p>)}</Part> : null}
       {steps.length > 0 ? (
         <Part title="How to play">
-          {steps.length > 1 ? <ol className="list-decimal space-y-1 pl-5 marker:text-white/50">{steps.map((line, index) => <li key={index}>{line}</li>)}</ol> : <p>{steps[0]}</p>}
+          {steps.length > 1 ? <ol className="list-decimal space-y-1 pl-5 marker:text-muted-foreground">{steps.map((line, index) => <li key={index}>{line}</li>)}</ol> : <p>{steps[0]}</p>}
         </Part>
       ) : null}
       <Points title="Coaching points" items={listed(drill.coach_tips)} />

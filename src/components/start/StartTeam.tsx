@@ -55,7 +55,7 @@ export function Pills<T extends string>({
         ))}
       </div>
       {problem ? (
-        <p role="alert" className="mt-2 text-sm text-red-400">
+        <p role="alert" className="mt-2 text-sm text-destructive">
           {problem}
         </p>
       ) : null}
@@ -219,7 +219,7 @@ export function StartTeam({
           />
         ) : null}
         {problems.form ? (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-destructive">
             {problems.form}
           </p>
         ) : null}

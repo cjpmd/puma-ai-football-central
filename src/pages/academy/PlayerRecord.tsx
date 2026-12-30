@@ -154,7 +154,7 @@ function RecordBody({ academy, access }: AcademyContext) {
               }
             />
             {player.change ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-500/20 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warning/15 p-4">
                 <p><strong className="font-semibold">Changed training until {dayText(player.change.until)}.</strong> {player.change.what}</p>
                 {works ? <Button variant="outline" size="sm" className="min-h-11" disabled={saving} onClick={() => void save(() => endTrainingChanges(player.id), 'Back to normal training')}>Back to normal</Button> : null}
               </div>

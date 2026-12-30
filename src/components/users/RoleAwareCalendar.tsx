@@ -168,10 +168,10 @@ export const RoleAwareCalendar: React.FC<RoleAwareCalendarProps> = ({
 
   const getEventTypeColor = (eventType: string) => {
     switch (eventType.toLowerCase()) {
-      case 'match': return 'bg-red-100 text-red-800 border-red-200';
-      case 'training': return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'friendly': return 'bg-green-100 text-green-800 border-green-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'match': return 'bg-destructive/10 text-destructive border-destructive/30';
+      case 'training': return 'bg-primary/10 text-primary border-primary/30';
+      case 'friendly': return 'bg-success/10 text-success border-success/30';
+      default: return 'bg-secondary text-muted-foreground border-border';
     }
   };
 
@@ -189,7 +189,7 @@ export const RoleAwareCalendar: React.FC<RoleAwareCalendarProps> = ({
       <Card>
         <CardContent className="p-6">
           <div className="flex items-center justify-center h-32">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         </CardContent>
       </Card>

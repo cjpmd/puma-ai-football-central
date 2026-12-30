@@ -50,7 +50,7 @@ function MeasureSheet({ players, measured, onClose }: { players: AcademyPlayer[]
         <Field id="m-weight" label="Weight, kg"><Input id="m-weight" type="number" inputMode="decimal" step="0.1" className="h-11 text-base" value={weight} onChange={(event) => setWeight(event.target.value)} /></Field>
         <Field id="m-predicted" label="Predicted adult height, cm"><Input id="m-predicted" type="number" inputMode="decimal" step="0.1" className="h-11 text-base" value={predicted} onChange={(event) => setPredicted(event.target.value)} /></Field>
       </div>
-      {tooSmall ? <p role="alert" className="text-sm text-red-300">The predicted height is below today's height. Check both.</p> : null}
+      {tooSmall ? <p role="alert" className="text-sm text-destructive">The predicted height is below today's height. Check both.</p> : null}
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="h-5 w-5" checked={pain} onChange={(event) => setPain(event.target.checked)} />Pain or symptoms around a joint</label>
       <Button className="min-h-11 w-full" disabled={saving || !player || !day || !(heightCm > 0) || tooSmall} onClick={() => void submit()}>{saving ? 'Saving…' : 'Save and go to the next player'}</Button>
     </Sheet>

@@ -97,11 +97,11 @@ export default function SubscriptionManagementMobile() {
   const getPlanColor = (planId: string) => {
     switch (planId) {
       case 'enterprise':
-        return 'border-purple-500 bg-purple-50';
+        return 'border-primary bg-primary/10';
       case 'pro':
-        return 'border-blue-500 bg-blue-50';
+        return 'border-primary bg-primary/10';
       case 'basic':
-        return 'border-green-500 bg-green-50';
+        return 'border-success bg-success/10';
       default:
         return 'border-white/10 bg-white/5';
     }
@@ -122,15 +122,15 @@ export default function SubscriptionManagementMobile() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-semibold text-lg capitalize">{currentPlan} Plan</h3>
-                <p className="text-sm text-white/60">
+                <p className="text-sm text-muted-foreground">
                   {subscriptionPlans.find(p => p.id === currentPlan)?.price}
                 </p>
               </div>
-              <Badge className="bg-green-700">Active</Badge>
+              <Badge className="bg-success">Active</Badge>
             </div>
-            <div className="mt-4 text-sm text-white/60">
+            <div className="mt-4 text-sm text-muted-foreground">
               <div className="flex items-center">
-                <Check className="h-4 w-4 mr-2 text-green-500" />
+                <Check className="h-4 w-4 mr-2 text-success" />
                 Currently managing {teams?.length || 0} team{teams?.length !== 1 ? 's' : ''}
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function SubscriptionManagementMobile() {
             >
               {plan.isPopular && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-blue-700">Most Popular</Badge>
+                  <Badge className="bg-primary">Most Popular</Badge>
                 </div>
               )}
               
@@ -166,7 +166,7 @@ export default function SubscriptionManagementMobile() {
                 <div className="space-y-2 mb-4">
                   {plan.features.map((feature, index) => (
                     <div key={index} className="flex items-center text-sm">
-                      <Check className="h-4 w-4 mr-2 text-green-500 flex-shrink-0" />
+                      <Check className="h-4 w-4 mr-2 text-success flex-shrink-0" />
                       <span>{feature}</span>
                     </div>
                   ))}
@@ -200,9 +200,9 @@ export default function SubscriptionManagementMobile() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-white/60 mb-4">
+            <p className="text-sm text-muted-foreground mb-4">
               To upgrade your plan or manage billing, contact us at{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-400 underline">
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline">
                 {CONTACT_EMAIL}
               </a>
               . We'll get you set up within one business day.

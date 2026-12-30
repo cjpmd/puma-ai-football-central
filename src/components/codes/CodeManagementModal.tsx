@@ -115,14 +115,15 @@ export function CodeManagementModal({ isOpen, onClose, teamId }: CodeManagementM
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString();
+    const date = dateString ? new Date(dateString) : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-GB') : 'not set';
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-full max-w-4xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">Code Management</DialogTitle>
+          <DialogTitle>Codes</DialogTitle>
         </DialogHeader>
 
         {isLoading ? (

@@ -1099,7 +1099,7 @@ return (
                   onValueChange={handlePerformanceCategoryChange}
                 >
                   <SelectTrigger className="ios-card h-auto p-2 flex flex-col items-center justify-center text-center border-0 bg-white/[0.04] [&>svg]:hidden gap-0">
-                    <div className="text-[9px] uppercase tracking-wider text-white/55 leading-tight mb-0.5">Category</div>
+                    <div className="text-[9px] uppercase tracking-wider text-muted-foreground leading-tight mb-0.5">Category</div>
                     <div className="text-sm font-semibold text-white leading-tight truncate w-full">
                       {(() => {
                         const cat = performanceCategories.find(c => c.id === currentTeam.performanceCategory);
@@ -1118,7 +1118,7 @@ return (
                 </Select>
               ) : (
                 <div className="ios-card p-2 flex flex-col items-center justify-center text-center">
-                  <div className="text-[9px] uppercase tracking-wider text-white/55 leading-tight mb-0.5">Category</div>
+                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground leading-tight mb-0.5">Category</div>
                   <div className="text-sm font-semibold text-white leading-tight">
                     {(() => {
                       const cat = performanceCategories.find(c => c.id === currentTeam.performanceCategory);
@@ -1147,7 +1147,7 @@ return (
                   }}
                 >
                   <SelectTrigger className="rounded-2xl bg-primary/25 border border-primary/40 h-auto p-2 flex flex-col items-center justify-center text-center [&>svg]:hidden gap-0">
-                    <div className="text-[9px] uppercase tracking-wider text-white/70 leading-tight mb-0.5">Formation</div>
+                    <div className="text-[9px] uppercase tracking-wider text-muted-foreground leading-tight mb-0.5">Formation</div>
                     <div className="text-base font-bold text-white leading-tight">
                       {currentTeam.periods[0]?.formation || '—'}
                     </div>
@@ -1160,7 +1160,7 @@ return (
                 </Select>
               ) : (
                 <div className="rounded-2xl bg-primary/25 border border-primary/40 p-2 flex flex-col items-center justify-center text-center">
-                  <div className="text-[9px] uppercase tracking-wider text-white/70 leading-tight mb-0.5">Formation</div>
+                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground leading-tight mb-0.5">Formation</div>
                   <div className="text-base font-bold text-white leading-tight">
                     {currentTeam.periods[0]?.formation || '—'}
                   </div>
@@ -1174,14 +1174,14 @@ return (
                   onValueChange={(v) => setCurrentTeamIndex(parseInt(v, 10))}
                 >
                   <SelectTrigger className="ios-card h-auto p-2 flex flex-col items-center justify-center text-center border-0 bg-white/[0.04] [&>svg]:hidden gap-0 min-w-0 overflow-hidden">
-                    <div className="text-[9px] uppercase tracking-wider text-white/55 leading-tight mb-0.5 truncate w-full">
+                    <div className="text-[9px] uppercase tracking-wider text-muted-foreground leading-tight mb-0.5 truncate w-full">
                       {event.opponent ? (event.is_home ? 'Home · vs' : 'Away · vs') : 'Date'}
                     </div>
                     <div className="text-sm font-semibold text-white leading-tight truncate w-full">
                       {event.opponent || (event.date ? formatDate(parseISO(event.date), 'EEE d MMM') : '—')}
                     </div>
                     {event.opponent && event.date && (
-                      <div className="text-[9px] text-white/55 leading-tight mt-0.5 truncate w-full">
+                      <div className="text-[9px] text-muted-foreground leading-tight mt-0.5 truncate w-full">
                         {formatDate(parseISO(event.date), 'EEE d MMM')}
                       </div>
                     )}
@@ -1206,14 +1206,14 @@ return (
                 </Select>
               ) : (
                 <div className="ios-card p-2 flex flex-col items-center justify-center text-center min-w-0 overflow-hidden">
-                  <div className="text-[9px] uppercase tracking-wider text-white/55 leading-tight mb-0.5 truncate w-full">
+                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground leading-tight mb-0.5 truncate w-full">
                     {event.opponent ? (event.is_home ? 'Home · vs' : 'Away · vs') : 'Date'}
                   </div>
                   <div className="text-sm font-semibold text-white leading-tight truncate w-full">
                     {event.opponent || (event.date ? formatDate(parseISO(event.date), 'EEE d MMM') : '—')}
                   </div>
                   {event.opponent && event.date && (
-                    <div className="text-[9px] text-white/55 leading-tight mt-0.5 truncate w-full">
+                    <div className="text-[9px] text-muted-foreground leading-tight mt-0.5 truncate w-full">
                       {formatDate(parseISO(event.date), 'EEE d MMM')}
                     </div>
                   )}
@@ -1230,10 +1230,10 @@ return (
           return (
             <div className="px-3 pb-1 flex-shrink-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <UserCheck className="w-3 h-3 text-white/50 shrink-0" />
-                <span className="text-[10px] text-white/50 uppercase tracking-wider">Coaches:</span>
+                <UserCheck className="w-3 h-3 text-muted-foreground shrink-0" />
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Coaches:</span>
                 {coachNames.map((name, i) => (
-                  <span key={i} className="text-[11px] font-medium text-white/75">{name}</span>
+                  <span key={i} className="text-[11px] font-medium text-muted-foreground">{name}</span>
                 ))}
               </div>
             </div>
@@ -1245,7 +1245,7 @@ return (
             <div role="alert" className="flex flex-col items-center gap-4 px-6 py-16 text-center">
               <div className="space-y-1">
                 <p className="font-semibold">Couldn't load the team selection</p>
-                <p className="text-sm text-white/70">Nothing has been changed. Check your connection and try again.</p>
+                <p className="text-sm text-muted-foreground">Nothing has been changed. Check your connection and try again.</p>
               </div>
               <Button onClick={() => setLoadAttempt(attempt => attempt + 1)}>Try again</Button>
             </div>
@@ -1262,16 +1262,16 @@ return (
               <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full min-h-0 flex flex-col w-full max-w-full">
                 <div className={`${isMobile ? 'px-2 pb-2 pt-2' : 'p-6'} flex-shrink-0 w-full max-w-full`}>
                   <TabsList className={`grid w-full grid-cols-${tabCount} ${isMobile ? 'bg-white/[0.06] border border-white/10' : ''}`}>
-                    <TabsTrigger value="squad" className={`flex items-center gap-1 ${isMobile ? 'text-xs text-white/70 data-[state=active]:bg-white/15 data-[state=active]:text-white' : ''}`}>
+                    <TabsTrigger value="squad" className={`flex items-center gap-1 ${isMobile ? 'text-xs text-muted-foreground data-[state=active]:bg-white/15 data-[state=active]:text-white' : ''}`}>
                       <Users className="h-3 w-3" />
                       Squad
                     </TabsTrigger>
-                    <TabsTrigger value="staff" className={`flex items-center gap-1 ${isMobile ? 'text-xs text-white/70 data-[state=active]:bg-white/15 data-[state=active]:text-white' : ''}`}>
+                    <TabsTrigger value="staff" className={`flex items-center gap-1 ${isMobile ? 'text-xs text-muted-foreground data-[state=active]:bg-white/15 data-[state=active]:text-white' : ''}`}>
                       <UserPlus className="h-3 w-3" />
                       Staff
                     </TabsTrigger>
                     {showFormationTab && (
-                      <TabsTrigger value={isTrainingEvent ? "training-plan" : "formation"} className={`flex items-center gap-1 ${isMobile ? 'text-xs text-white/70 data-[state=active]:bg-white/15 data-[state=active]:text-white' : ''}`}>
+                      <TabsTrigger value={isTrainingEvent ? "training-plan" : "formation"} className={`flex items-center gap-1 ${isMobile ? 'text-xs text-muted-foreground data-[state=active]:bg-white/15 data-[state=active]:text-white' : ''}`}>
                         <Gamepad2 className="h-3 w-3" />
                         {isTrainingEvent ? "Training Plan" : "Formation"}
                       </TabsTrigger>
@@ -1283,7 +1283,7 @@ return (
               <TabsContent value="squad" className="mt-0 h-auto data-[state=active]:block data-[state=inactive]:hidden" style={{ height: 'auto' }}>
                 {isInitializing ? (
                   <div className="flex items-center justify-center py-16">
-                    <Loader2 className="h-8 w-8 animate-spin text-white/60" />
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                   </div>
                 ) : currentTeam ? (
                   <div className="space-y-3">
@@ -1314,7 +1314,7 @@ return (
               <TabsContent value="staff" className="mt-0 h-auto data-[state=active]:block data-[state=inactive]:hidden" style={{ height: 'auto' }}>
                 {isInitializing ? (
                   <div className="flex items-center justify-center py-16">
-                    <Loader2 className="h-8 w-8 animate-spin text-white/60" />
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                   </div>
                 ) : currentTeam ? (
                   <EventStaffAssignmentSection
@@ -1346,7 +1346,7 @@ return (
                   {!currentTeam || currentTeam.squadPlayers.length === 0 ? (
                     <Card>
                       <CardContent className={`text-center ${isMobile ? 'py-4' : 'py-8'}`}>
-                        <Users className={`mx-auto text-gray-400 mb-2 ${isMobile ? 'h-8 w-8' : 'h-12 w-12'}`} />
+                        <Users className={`mx-auto text-muted-foreground mb-2 ${isMobile ? 'h-8 w-8' : 'h-12 w-12'}`} />
                         <h3 className={`font-semibold mb-2 ${isMobile ? 'text-sm' : 'text-lg'}`}>No Squad Selected</h3>
                         <p className={`text-muted-foreground mb-4 ${isMobile ? 'text-xs' : 'text-sm'}`}>
                           Please add players to your squad first before creating formations.

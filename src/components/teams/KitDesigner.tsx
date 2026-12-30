@@ -128,10 +128,10 @@ export const KitDesigner: React.FC<KitDesignerProps> = ({
   const [side, setSide] = useState<ShirtSide>('back');
 
   const kitTypes = [
-    { key: 'home' as const, label: 'Home Kit', dot: 'bg-blue-500' },
-    { key: 'away' as const, label: 'Away Kit', dot: 'bg-red-600' },
-    { key: 'training' as const, label: 'Training Kit', dot: 'bg-green-500' },
-    { key: 'goalkeeper' as const, label: 'Goalkeeper Kit', dot: 'bg-yellow-500' },
+    { key: 'home' as const, label: 'Home Kit', dot: 'bg-primary' },
+    { key: 'away' as const, label: 'Away Kit', dot: 'bg-destructive' },
+    { key: 'training' as const, label: 'Training Kit', dot: 'bg-success' },
+    { key: 'goalkeeper' as const, label: 'Goalkeeper Kit', dot: 'bg-warning' },
   ];
 
   const updateKitDesign = (kitType: keyof KitDesigns, updates: Partial<KitDesign>) => {

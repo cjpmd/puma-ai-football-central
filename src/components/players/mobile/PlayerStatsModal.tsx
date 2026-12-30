@@ -216,20 +216,20 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">vs {game.opponent || 'Unknown'}</span>
-          {game.captain && <Crown className="h-3 w-3 text-yellow-500" />}
-          {game.playerOfTheMatch && <Trophy className="h-3 w-3 text-amber-500" />}
+          {game.captain && <Crown className="h-3 w-3 text-warning" />}
+          {game.playerOfTheMatch && <Trophy className="h-3 w-3 text-warning" />}
         </div>
-        <span className="text-xs text-white/60">{new Date(game.date).toLocaleDateString()}</span>
+        <span className="text-xs text-muted-foreground">{new Date(game.date).toLocaleDateString()}</span>
       </div>
       <div className="flex gap-4 text-xs">
-        <div><span className="text-white/60">Minutes: </span><span className="font-medium">{game.minutes}</span></div>
+        <div><span className="text-muted-foreground">Minutes: </span><span className="font-medium">{game.minutes}</span></div>
         {game.performanceCategory && (
-          <div><span className="text-white/60">Performance: </span><span className="font-medium">{game.performanceCategory}</span></div>
+          <div><span className="text-muted-foreground">Performance: </span><span className="font-medium">{game.performanceCategory}</span></div>
         )}
       </div>
       {game.minutesByPosition && Object.keys(game.minutesByPosition).length > 0 && (
         <div className="mt-2 pt-2 border-t">
-          <span className="text-xs text-white/60">Positions:</span>
+          <span className="text-xs text-muted-foreground">Positions:</span>
           <div className="flex flex-wrap gap-1 mt-1">
             {Object.entries(game.minutesByPosition).map(([pos, mins]) => (
               <Badge key={pos} variant="outline" className="text-xs">{pos}: {Number(mins)}min</Badge>
@@ -248,7 +248,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
             <BarChart3 className="h-5 w-5" />
             Player Statistics
           </SheetTitle>
-          <p className="text-sm text-white/60">{shownName(player)}</p>
+          <p className="text-sm text-muted-foreground">{shownName(player)}</p>
         </SheetHeader>
         
         {/* Season and club filter bar */}
@@ -334,7 +334,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{filteredStats.totalGames}</div>
-                    <p className="text-xs text-white/60">Total matches</p>
+                    <p className="text-xs text-muted-foreground">Total matches</p>
                   </CardContent>
                 </Card>
 
@@ -347,7 +347,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{filteredStats.totalMinutes}</div>
-                    <p className="text-xs text-white/60">Avg: {filteredStats.averageMinutes} per game</p>
+                    <p className="text-xs text-muted-foreground">Avg: {filteredStats.averageMinutes} per game</p>
                   </CardContent>
                 </Card>
 
@@ -360,7 +360,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{filteredStats.captainGames}</div>
-                    <p className="text-xs text-white/60">Times as captain</p>
+                    <p className="text-xs text-muted-foreground">Times as captain</p>
                   </CardContent>
                 </Card>
 
@@ -373,7 +373,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{filteredStats.potmCount}</div>
-                    <p className="text-xs text-white/60">Player of the Match</p>
+                    <p className="text-xs text-muted-foreground">Player of the Match</p>
                   </CardContent>
                 </Card>
 
@@ -387,7 +387,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{stats.totalGoals || 0}</div>
-                    <p className="text-xs text-white/60">Total goals scored</p>
+                    <p className="text-xs text-muted-foreground">Total goals scored</p>
                   </CardContent>
                 </Card>
 
@@ -400,7 +400,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{stats.totalAssists || 0}</div>
-                    <p className="text-xs text-white/60">Total assists</p>
+                    <p className="text-xs text-muted-foreground">Total assists</p>
                   </CardContent>
                 </Card>
 
@@ -415,7 +415,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold">{stats.totalSaves || 0}</div>
-                      <p className="text-xs text-white/60">Total saves</p>
+                      <p className="text-xs text-muted-foreground">Total saves</p>
                     </CardContent>
                   </Card>
                 )}
@@ -425,22 +425,22 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   <Card>
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm flex items-center gap-2">
-                        <Square className="h-4 w-4 fill-yellow-500 text-yellow-500" />
+                        <Square className="h-4 w-4 fill-warning text-warning" />
                         Cards
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="flex items-center gap-4">
                         <div className="flex items-center gap-1">
-                          <Square className="h-4 w-4 fill-yellow-500 text-yellow-500" />
+                          <Square className="h-4 w-4 fill-warning text-warning" />
                           <span className="text-xl font-bold">{stats.yellowCards || 0}</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <Square className="h-4 w-4 fill-red-500 text-red-500" />
+                          <Square className="h-4 w-4 fill-destructive text-destructive" />
                           <span className="text-xl font-bold">{stats.redCards || 0}</span>
                         </div>
                       </div>
-                      <p className="text-xs text-white/60">Yellow / Red</p>
+                      <p className="text-xs text-muted-foreground">Yellow / Red</p>
                     </CardContent>
                   </Card>
                 )}
@@ -465,7 +465,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                             </Badge>
                             <span className="text-sm">{Number(minutes)} min</span>
                           </div>
-                          <div className="text-xs text-white/60">
+                          <div className="text-xs text-muted-foreground">
                             #{index + 1}
                           </div>
                         </div>
@@ -478,7 +478,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   {filteredStats.totalGames === 0 && (
                     <Card>
                       <CardContent className="py-8 text-center">
-                        <p className="text-white/60">No match statistics available</p>
+                        <p className="text-muted-foreground">No match statistics available</p>
                       </CardContent>
                     </Card>
                   )}
@@ -509,7 +509,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                           </div>
                           <div className="text-right">
                             <div className="text-sm font-medium">{Number(minutes)} min</div>
-                            <div className="text-xs text-white/60">
+                            <div className="text-xs text-muted-foreground">
                               {filteredStats.totalMinutes > 0 ? Math.round((Number(minutes) / filteredStats.totalMinutes) * 100) : 0}% of total
                             </div>
                           </div>
@@ -517,7 +517,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                       ))}
                     </div>
                     ) : (
-                      <p className="text-white/60 text-center py-8">No position data available</p>
+                      <p className="text-muted-foreground text-center py-8">No position data available</p>
                     )}
                   </CardContent>
                 </Card>
@@ -548,15 +548,15 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                           </div>
                           <div className="grid grid-cols-2 gap-4 text-xs">
                             <div>
-                              <span className="text-white/60">Total Minutes:</span>
+                              <span className="text-muted-foreground">Total Minutes:</span>
                               <div className="font-medium">{stats.minutes}</div>
                             </div>
                             <div>
-                              <span className="text-white/60">Avg Minutes:</span>
+                              <span className="text-muted-foreground">Avg Minutes:</span>
                               <div className="font-medium">{stats.averageMinutes}</div>
                             </div>
                             <div>
-                              <span className="text-white/60">As Captain:</span>
+                              <span className="text-muted-foreground">As Captain:</span>
                               <div className="font-medium">{stats.captainGames}</div>
                             </div>
                           </div>
@@ -564,7 +564,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                       ))}
                     </div>
                     ) : (
-                      <p className="text-white/60 text-center py-8">No performance category data available</p>
+                      <p className="text-muted-foreground text-center py-8">No performance category data available</p>
                     )}
                   </CardContent>
                 </Card>
@@ -578,8 +578,8 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   {loadingAvailability ? (
                     <Card>
                       <CardContent className="py-8 text-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-                        <p className="mt-2 text-sm text-white/60">Loading availability...</p>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                        <p className="mt-2 text-sm text-muted-foreground">Loading availability...</p>
                       </CardContent>
                     </Card>
                   ) : filteredAvailabilityHistory.length > 0 ? (
@@ -618,22 +618,22 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                                     </div>
                                     <div className="grid grid-cols-3 gap-2 text-xs">
                                       <div className="text-center">
-                                        <div className="text-lg font-bold text-green-600">
+                                        <div className="text-lg font-bold text-success">
                                           {typedStats.total > 0 ? Math.round((typedStats.available / typedStats.total) * 100) : 0}%
                                         </div>
-                                        <div className="text-xs text-white/60">Available</div>
+                                        <div className="text-xs text-muted-foreground">Available</div>
                                       </div>
                                       <div className="text-center">
-                                        <div className="text-lg font-bold text-red-600">
+                                        <div className="text-lg font-bold text-destructive">
                                           {typedStats.total > 0 ? Math.round((typedStats.unavailable / typedStats.total) * 100) : 0}%
                                         </div>
-                                        <div className="text-xs text-white/60">Unavailable</div>
+                                        <div className="text-xs text-muted-foreground">Unavailable</div>
                                       </div>
                                       <div className="text-center">
-                                        <div className="text-lg font-bold text-amber-600">
+                                        <div className="text-lg font-bold text-warning">
                                           {typedStats.total > 0 ? Math.round((typedStats.pending / typedStats.total) * 100) : 0}%
                                         </div>
-                                        <div className="text-xs text-white/60">Pending</div>
+                                        <div className="text-xs text-muted-foreground">Pending</div>
                                       </div>
                                     </div>
                                   </div>
@@ -669,9 +669,9 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                                         'secondary'
                                       }
                                       className={`text-xs ${
-                                        item.status === 'available' ? 'bg-green-700 hover:bg-green-600' :
-                                        item.status === 'unavailable' ? 'bg-red-600 hover:bg-red-600' :
-                                        'bg-amber-700 hover:bg-amber-600'
+                                        item.status === 'available' ? 'bg-success hover:bg-success/90' :
+                                        item.status === 'unavailable' ? 'bg-destructive hover:bg-destructive/90' :
+                                        'bg-warning hover:bg-warning/90'
                                       }`}
                                     >
                                       {item.status}
@@ -680,7 +680,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                                   <div className="text-xs font-medium">
                                     {item.eventTitle || 'Untitled Event'}
                                   </div>
-                                  <div className="text-xs text-white/60">
+                                  <div className="text-xs text-muted-foreground">
                                     {formatDate(item.eventDate, 'dd MMM yyyy')}
                                     {item.opponent && ` vs ${item.opponent}`}
                                   </div>
@@ -694,7 +694,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   ) : (
                     <Card>
                       <CardContent className="py-8 text-center">
-                        <p className="text-white/60">No availability history found</p>
+                        <p className="text-muted-foreground">No availability history found</p>
                       </CardContent>
                     </Card>
                   )}
@@ -711,7 +711,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                         {filteredGames.length > 0 ? (
                           <div className="space-y-3">{filteredGames.map(renderGameRow)}</div>
                         ) : (
-                          <p className="text-white/60 text-center py-8">No match history for current team</p>
+                          <p className="text-muted-foreground text-center py-8">No match history for current team</p>
                         )}
                       </CardContent>
                     </Card>
@@ -725,7 +725,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                               : `Previous Club: ${period.teamName}`}
                           </CardTitle>
                           {period.teamId !== currentPeriod?.teamId && (
-                            <p className="text-xs text-white/50">
+                            <p className="text-xs text-muted-foreground">
                               {new Date(period.from).toLocaleDateString()} –{' '}
                               {period.to ? new Date(period.to).toLocaleDateString() : 'Present'}
                             </p>
@@ -739,7 +739,7 @@ export const PlayerStatsModal: React.FC<PlayerStatsModalProps> = ({
                   ) : (
                     <Card>
                       <CardContent className="py-8 text-center">
-                        <p className="text-white/60">No match history available</p>
+                        <p className="text-muted-foreground">No match history available</p>
                       </CardContent>
                     </Card>
                   )}

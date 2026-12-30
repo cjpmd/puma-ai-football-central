@@ -64,17 +64,17 @@ const getEventTypeLabel = (eventType: string): { label: string; colorClass: stri
   switch (eventType) {
     case 'fixture':
     case 'match':
-      return { label: 'Fixture', colorClass: 'text-blue-600' };
+      return { label: 'Fixture', colorClass: 'text-primary' };
     case 'friendly':
-      return { label: 'Friendly', colorClass: 'text-green-600' };
+      return { label: 'Friendly', colorClass: 'text-success' };
     case 'training':
-      return { label: 'Training', colorClass: 'text-purple-600' };
+      return { label: 'Training', colorClass: 'text-primary' };
     case 'tournament':
-      return { label: 'Tournament', colorClass: 'text-orange-600' };
+      return { label: 'Tournament', colorClass: 'text-warning' };
     case 'festival':
-      return { label: 'Festival', colorClass: 'text-amber-600' };
+      return { label: 'Festival', colorClass: 'text-warning' };
     default:
-      return { label: eventType.charAt(0).toUpperCase() + eventType.slice(1), colorClass: 'text-white/60' };
+      return { label: eventType.charAt(0).toUpperCase() + eventType.slice(1), colorClass: 'text-muted-foreground' };
   }
 };
 
@@ -107,17 +107,17 @@ const getDayTint = (
   const only = Array.from(norm)[0];
   switch (only) {
     case 'match':
-      return { tile: 'bg-blue-500/25 border border-blue-400/40', dot: 'bg-blue-400' };
+      return { tile: 'bg-primary/15 border border-primary', dot: 'bg-primary' };
     case 'friendly':
-      return { tile: 'bg-emerald-500/25 border border-emerald-400/40', dot: 'bg-emerald-400' };
+      return { tile: 'bg-success/15 border border-success', dot: 'bg-success' };
     case 'training':
-      return { tile: 'bg-purple-500/25 border border-purple-400/40', dot: 'bg-purple-400' };
+      return { tile: 'bg-primary/15 border border-primary', dot: 'bg-primary' };
     case 'tournament':
-      return { tile: 'bg-orange-500/25 border border-orange-400/40', dot: 'bg-orange-400' };
+      return { tile: 'bg-warning/15 border border-warning', dot: 'bg-warning' };
     case 'festival':
-      return { tile: 'bg-amber-500/25 border border-amber-400/40', dot: 'bg-amber-400' };
+      return { tile: 'bg-warning/15 border border-warning', dot: 'bg-warning' };
     case 'social':
-      return { tile: 'bg-pink-500/25 border border-pink-400/40', dot: 'bg-pink-400' };
+      return { tile: 'bg-primary/15 border border-primary', dot: 'bg-primary' };
     default:
       return { tile: 'bg-white/10 border border-white/20', dot: 'bg-white/70' };
   }
@@ -175,7 +175,7 @@ const MiniMonthGrid: React.FC<MiniMonthGridProps> = ({
       {/* Weekday header */}
       <div className="grid grid-cols-7 gap-0.5 mb-1">
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <div key={i} className="text-[10px] text-white/50 text-center font-medium">
+          <div key={i} className="text-[10px] text-muted-foreground text-center font-medium">
             {d}
           </div>
         ))}
@@ -475,13 +475,13 @@ export default function CalendarEventsMobile() {
     
     switch (status) {
       case 'available':
-        return 'border-l-green-500 border-l-4';
+        return 'border-l-success border-l-4';
       case 'unavailable':
-        return 'border-l-red-500 border-l-4';
+        return 'border-l-destructive border-l-4';
       case 'pending':
-        return 'border-l-amber-500 border-l-4';
+        return 'border-l-warning border-l-4';
       default:
-        return 'border-l-gray-300 border-l-4';
+        return 'border-l-border border-l-4';
     }
   };
 
@@ -825,21 +825,21 @@ export default function CalendarEventsMobile() {
     
     switch (status) {
       case 'available':
-        return 'bg-green-500';
+        return 'bg-success';
       case 'unavailable':
-        return 'bg-red-600';
+        return 'bg-destructive';
       case 'pending':
-        return 'bg-amber-500';
+        return 'bg-warning';
       default:
         // Fall back to event type colors
         switch (event.event_type) {
           case 'fixture':
           case 'match':
-            return 'bg-blue-500';
+            return 'bg-primary';
           case 'friendly':
-            return 'bg-green-500';
+            return 'bg-success';
           case 'training':
-            return 'bg-purple-500';
+            return 'bg-primary';
           default:
             return 'bg-gray-400';
         }
@@ -993,11 +993,11 @@ export default function CalendarEventsMobile() {
     switch (eventType) {
       case 'fixture':
       case 'match':
-        return 'bg-blue-500';
+        return 'bg-primary';
       case 'friendly':
-        return 'bg-green-500';
+        return 'bg-success';
       case 'training':
-        return 'bg-purple-500';
+        return 'bg-primary';
       default:
         return 'bg-gray-500';
     }
@@ -1140,8 +1140,8 @@ export default function CalendarEventsMobile() {
   return (
     <MobileLayout>
       {staleSavedAt && staleLabel(staleMins({ data: events, savedAt: staleSavedAt })) && (
-        <div className="flex items-center justify-center gap-1.5 py-1 px-3 bg-amber-500/20 border-b border-amber-500/30">
-          <span className="text-xs text-amber-300">
+        <div className="flex items-center justify-center gap-1.5 py-1 px-3 bg-warning/15 border-b border-warning">
+          <span className="text-xs text-warning">
             {staleLabel(staleMins({ data: events, savedAt: staleSavedAt }))} · Offline mode
           </span>
         </div>
@@ -1172,8 +1172,8 @@ export default function CalendarEventsMobile() {
           return (
             <div className="ios-card p-3">
               <div className="flex items-center gap-2 mb-2">
-                <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
-                <span className="text-sm font-medium text-rose-300">
+                <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+                <span className="text-sm font-medium text-destructive">
                   {futurePendingAvailability.length} unanswered event{futurePendingAvailability.length > 1 ? 's' : ''}
                 </span>
               </div>
@@ -1190,7 +1190,7 @@ export default function CalendarEventsMobile() {
                           ? availability.events.title 
                           : `vs ${availability.events.opponent || 'TBD'}`}
                       </div>
-                      <div className="text-xs text-white/60">
+                      <div className="text-xs text-muted-foreground">
                         {format(new Date(availability.events.date), 'EEE d MMM')}
                         {availability.events.start_time && ` at ${formatTime(availability.events.start_time)}`}
                       </div>
@@ -1198,7 +1198,7 @@ export default function CalendarEventsMobile() {
                   </div>
                 ))}
                 {futurePendingAvailability.length > 2 && (
-                  <p className="text-xs text-center text-white/60 pt-1">
+                  <p className="text-xs text-center text-muted-foreground pt-1">
                     +{futurePendingAvailability.length - 2} more
                   </p>
                 )}
@@ -1230,7 +1230,7 @@ export default function CalendarEventsMobile() {
           </div>
         ) : paginatedVisibleEvents.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-white/60">
+            <p className="text-muted-foreground">
               {selectedDate ? 'No events on this day' : 'No events scheduled'}
             </p>
           </div>
@@ -1238,7 +1238,7 @@ export default function CalendarEventsMobile() {
           <>
             {Object.entries(groupedVisibleEvents).map(([period, periodEvents]) => (
               <div key={period} className="space-y-2">
-                <h2 className="text-xs font-medium text-white/50 uppercase tracking-wider px-1">
+                <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
                   {period}
                 </h2>
                 
@@ -1265,7 +1265,7 @@ export default function CalendarEventsMobile() {
                         <div className="flex gap-3">
                           {/* Left: Date Column */}
                           <div className="flex flex-col items-center justify-center min-w-[40px]">
-                            <span className="text-[10px] uppercase font-medium text-white/55">
+                            <span className="text-[10px] uppercase font-medium text-muted-foreground">
                               {format(eventDate, 'MMM')}
                             </span>
                             <span className="text-xl font-bold text-white leading-tight">
@@ -1280,7 +1280,7 @@ export default function CalendarEventsMobile() {
                           <div className="flex-1 min-w-0 space-y-0.5">
                             {/* Event Title with Color-Coded Type */}
                             <h3 className="font-semibold truncate text-sm">
-                              <span className="text-white/70 mr-1">
+                              <span className="text-muted-foreground mr-1">
                                 {getEventTypeLabel(event.event_type).label}
                               </span>
                               <span className="text-white">
@@ -1292,12 +1292,12 @@ export default function CalendarEventsMobile() {
                             </h3>
                             
                             {/* Conversational Time */}
-                            <p className="text-xs text-white/60">
+                            <p className="text-xs text-muted-foreground">
                               {getConversationalTime(event)}
                             </p>
                             
                             {/* Team Name */}
-                            <p className="text-xs text-white/55 truncate">
+                            <p className="text-xs text-muted-foreground truncate">
                               {team?.name}
                             </p>
                             <CallUpNote eventId={event.id} className="text-white" />
@@ -1419,7 +1419,7 @@ export default function CalendarEventsMobile() {
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-sm text-white/60">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Calendar className="h-4 w-4" />
                   <span>{format(new Date(selectedEvent.date), 'EEE d MMM')}</span>
                   {selectedEvent.start_time && (
@@ -1449,7 +1449,7 @@ export default function CalendarEventsMobile() {
                           : {};
                       })()}
                     />
-                    <span className="text-sm text-white/60 capitalize">
+                    <span className="text-sm text-muted-foreground capitalize">
                       {selectedEvent.kit_selection || 'home'} Kit
                     </span>
                   </div>
@@ -1460,7 +1460,7 @@ export default function CalendarEventsMobile() {
                 
                 {selectedEvent.location && (
                   <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 text-sm text-white/60">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4" />
                       <span className="truncate">{selectedEvent.location}</span>
                     </div>
@@ -1568,28 +1568,28 @@ export default function CalendarEventsMobile() {
               {selectedEvent.description && (
                 <div>
                   <h4 className="font-medium mb-2">Description</h4>
-                  <p className="text-sm text-white/70">{selectedEvent.description}</p>
+                  <p className="text-sm text-muted-foreground">{selectedEvent.description}</p>
                 </div>
               )}
               
               {selectedEvent.notes && (
                 <div>
                   <h4 className="font-medium mb-2">Notes</h4>
-                  <p className="text-sm text-white/70">{selectedEvent.notes}</p>
+                  <p className="text-sm text-muted-foreground">{selectedEvent.notes}</p>
                 </div>
               )}
               
               {selectedEvent.coach_notes && (
                 <div>
                   <h4 className="font-medium mb-2">Coach Notes</h4>
-                  <p className="text-sm text-white/70">{selectedEvent.coach_notes}</p>
+                  <p className="text-sm text-muted-foreground">{selectedEvent.coach_notes}</p>
                 </div>
               )}
               
               {selectedEvent.training_notes && (
                 <div>
                   <h4 className="font-medium mb-2">Training Notes</h4>
-                  <p className="text-sm text-white/70">{selectedEvent.training_notes}</p>
+                  <p className="text-sm text-muted-foreground">{selectedEvent.training_notes}</p>
                 </div>
               )}
               
@@ -1848,7 +1848,7 @@ const EventTeamTimesDisplay = ({ eventId }: { eventId: string }) => {
       </div>
       <div className="grid grid-cols-2 gap-4">
         {teamTimes.map((team) => (
-          <div key={team.team_number} className="text-sm text-white/70">
+          <div key={team.team_number} className="text-sm text-muted-foreground">
             <div className="font-medium mb-1">Team {team.team_number}:</div>
             {team.meeting_time && team.start_time ? (
               <div className="space-y-1">

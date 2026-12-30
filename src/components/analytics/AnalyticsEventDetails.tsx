@@ -1,3 +1,6 @@
+import { ScoreMark } from '@/components/events/EventCard';
+import { scoresOf } from '@/lib/event-scores';
+import type { DatabaseEvent } from '@/types/event';
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import React, { useEffect, useState } from 'react';
@@ -62,7 +65,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
       // Fetch event data
       const { data: eventData, error: eventError } = await supabase
         .from('events')
-        .select('id, title, date, start_time, opponent, event_type, location, scores, player_of_match_id, coach_notes')
+        .select('id, title, date, start_time, opponent, event_type, is_home, location, scores, player_of_match_id, coach_notes')
         .eq('id', eventId)
         .single();
       // Empty for anyone who does not run the team.
@@ -97,31 +100,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
     }
   };
 
-  const renderScore = () => {
-    if (!event?.scores) return 'No score recorded';
-
-    const scores = event.scores;
-    
-    // Multi-team format
-    if (scores.team_1 !== undefined) {
-      const parts = [];
-      let teamNum = 1;
-      while (scores[`team_${teamNum}`] !== undefined) {
-        const teamScore = scores[`team_${teamNum}`];
-        const opponent = scores[`opponent_${teamNum}`] || `Opponent ${teamNum}`;
-        parts.push(`${opponent}: ${teamScore}`);
-        teamNum++;
-      }
-      return parts.join(' | ');
-    }
-    
-    // Home/away format
-    if (scores.home !== undefined && scores.away !== undefined) {
-      return `${scores.home} - ${scores.away}`;
-    }
-    
-    return 'No score recorded';
-  };
+  const scores = event ? scoresOf(event as unknown as DatabaseEvent) : [];
 
   const renderPerformanceAnalysis = () => {
     const analysis = event?.scores?.performance_analysis;
@@ -267,7 +246,7 @@ export const AnalyticsEventDetails: React.FC<AnalyticsEventDetailsProps> = ({
                 <CardTitle className="text-sm">Score</CardTitle>
               </CardHeader>
               <CardContent className="p-4 sm:p-6 pt-0">
-                <p className="text-xl sm:text-2xl font-bold break-words">{renderScore()}</p>
+                {scores.length ? <ul className="space-y-2">{scores.map((score) => <li key={score.teamNumber} className="flex items-center justify-between gap-3">{scores.length > 1 ? <span>{score.name ?? `Team ${score.teamNumber}`}</span> : null}<ScoreMark score={score} large /></li>)}</ul> : <p className="text-muted-foreground">No score recorded</p>}
               </CardContent>
             </Card>
 

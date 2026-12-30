@@ -85,11 +85,11 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'ongoing':
-        return <Circle className="h-4 w-4 text-blue-500" />;
+        return <Circle className="h-4 w-4 text-primary" />;
       case 'improving':
-        return <ArrowUpRight className="h-4 w-4 text-yellow-500" />;
+        return <ArrowUpRight className="h-4 w-4 text-warning" />;
       case 'complete':
-        return <Check className="h-4 w-4 text-green-500" />;
+        return <Check className="h-4 w-4 text-success" />;
       default:
         return <Circle className="h-4 w-4" />;
     }
@@ -100,9 +100,9 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
       case 'ongoing':
         return <Badge variant="secondary">Ongoing</Badge>;
       case 'improving':
-        return <Badge className="bg-yellow-700">Improving</Badge>;
+        return <Badge className="bg-warning">Improving</Badge>;
       case 'complete':
-        return <Badge className="bg-green-700">Complete</Badge>;
+        return <Badge className="bg-success">Complete</Badge>;
       default:
         return <Badge variant="outline">Unknown</Badge>;
     }
@@ -127,7 +127,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
             {!showAddForm && (
               <Button 
                 onClick={() => setShowAddForm(true)}
-                className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                className="bg-primary hover:bg-primary/90"
               >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Objective
@@ -204,7 +204,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                 <Button 
                   onClick={handleAddObjective}
                   disabled={!newObjective.title || !newObjective.description || !newObjective.reviewDate}
-                  className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                  className="bg-primary hover:bg-primary/90"
                 >
                   Add Objective
                 </Button>
@@ -226,7 +226,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                         size="sm"
                         variant="ghost"
                         onClick={() => handleRemoveObjective(objective.id)}
-                        className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                        className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                       >
                         <Trash className="h-4 w-4" />
                       </Button>
@@ -243,7 +243,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                       <div className="flex justify-between text-sm">
                         <div>
                           <span className="text-muted-foreground">Difficulty:</span>{' '}
-                          <span className="text-yellow-500">{getDifficultyStars(objective.difficultyRating)}</span>
+                          <span className="text-warning">{getDifficultyStars(objective.difficultyRating)}</span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Review:</span>{' '}
@@ -270,19 +270,19 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
                           <SelectContent>
                             <SelectItem value="ongoing">
                               <div className="flex items-center gap-2">
-                                <Circle className="h-4 w-4 text-blue-500" />
+                                <Circle className="h-4 w-4 text-primary" />
                                 <span>Ongoing</span>
                               </div>
                             </SelectItem>
                             <SelectItem value="improving">
                               <div className="flex items-center gap-2">
-                                <ArrowUpRight className="h-4 w-4 text-yellow-500" />
+                                <ArrowUpRight className="h-4 w-4 text-warning" />
                                 <span>Improving</span>
                               </div>
                             </SelectItem>
                             <SelectItem value="complete">
                               <div className="flex items-center gap-2">
-                                <Check className="h-4 w-4 text-green-500" />
+                                <Check className="h-4 w-4 text-success" />
                                 <span>Complete</span>
                               </div>
                             </SelectItem>
@@ -301,7 +301,7 @@ export const PlayerObjectivesModal: React.FC<PlayerObjectivesModalProps> = ({
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={() => onSave(objectives)} className="bg-puma-blue-500 hover:bg-puma-blue-600">
+          <Button onClick={() => onSave(objectives)} className="bg-primary hover:bg-primary/90">
             Save Changes
           </Button>
         </DialogFooter>

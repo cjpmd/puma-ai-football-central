@@ -272,7 +272,7 @@ export const MobileImageEditor: React.FC<MobileImageEditorProps> = ({
           <p className="text-white text-sm">
             Pinch to zoom • Drag to move
           </p>
-          <p className="text-white/70 text-xs mt-1">
+          <p className="text-muted-foreground text-xs mt-1">
             {Math.round(touchState.scale * 100)}% zoom
           </p>
         </div>

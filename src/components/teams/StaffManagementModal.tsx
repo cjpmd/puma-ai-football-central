@@ -607,10 +607,10 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
 
   const getRoleColor = (role: TeamStaff['role']) => {
     switch (role) {
-      case 'manager': return 'bg-blue-500';
-      case 'assistant_manager': return 'bg-purple-500';
-      case 'coach': return 'bg-green-500';
-      case 'helper': return 'bg-orange-500';
+      case 'manager': return 'bg-primary';
+      case 'assistant_manager': return 'bg-primary';
+      case 'coach': return 'bg-success';
+      case 'helper': return 'bg-warning';
       default: return 'bg-gray-500';
     }
   };
@@ -684,7 +684,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
             <TabsTrigger value="requests" className="relative">
               Pending Requests
               {staffRequests.length > 0 && (
-                <Badge className="ml-2 bg-orange-700 text-white text-xs px-1.5 py-0.5">{staffRequests.length}</Badge>
+                <Badge className="ml-2 bg-warning text-primary-foreground text-xs px-1.5 py-0.5">{staffRequests.length}</Badge>
               )}
             </TabsTrigger>
           </TabsList>
@@ -696,7 +696,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                 onClick={() => setIsAddingStaff(true)}
                 disabled={loading}
                 size="sm"
-                className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                className="bg-primary hover:bg-primary/90"
               >
                 <UserPlus className="h-4 w-4 mr-2" />
                 Add Staff
@@ -840,7 +840,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                   {/* Email field */}
                   <div className="space-y-2">
                     <Label htmlFor="staffEmail" className="text-sm">
-                      Email {!selectedUser && !editingStaff && <span className="text-red-500">*</span>}
+                      Email {!selectedUser && !editingStaff && <span className="text-destructive">*</span>}
                     </Label>
                     <Input
                       id="staffEmail"
@@ -926,7 +926,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
           {loading ? (
             <div className="flex items-center justify-center p-8">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
                 <p className="text-sm">Loading staff...</p>
               </div>
             </div>
@@ -935,14 +935,14 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
               {/* Active Staff (Linked) */}
               {linkedStaff.length > 0 && (
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-sm text-green-700">Linked Staff ({linkedStaff.length})</h4>
+                  <h4 className="font-semibold text-sm text-success">Linked Staff ({linkedStaff.length})</h4>
                   {linkedStaff.map((staffMember) => (
                     <Card key={staffMember.id}>
                       <CardContent className="p-3 sm:p-4">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-start gap-3 min-w-0 flex-1">
-                            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                              <Users className="h-5 w-5 text-green-600" />
+                            <div className="w-10 h-10 bg-success/10 rounded-full flex items-center justify-center flex-shrink-0">
+                              <Users className="h-5 w-5 text-success" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
@@ -950,16 +950,16 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                                 <Badge className={`text-white text-xs ${getRoleColor(staffMember.role)}`}>
                                   {getRoleLabel(staffMember.role)}
                                 </Badge>
-                                <Badge variant="outline" className="text-green-600 border-green-600 text-xs">
+                                <Badge variant="outline" className="text-success border-success text-xs">
                                   Linked
                                 </Badge>
                                 {staffMember.pvgChecked ? (
-                                  <Badge variant="outline" className="text-green-600 border-green-600 text-xs">
+                                  <Badge variant="outline" className="text-success border-success text-xs">
                                     <Shield className="h-3 w-3 mr-1" />
                                     PVG ✓
                                   </Badge>
                                 ) : (
-                                  <Badge variant="outline" className="text-orange-600 border-orange-600 text-xs">
+                                  <Badge variant="outline" className="text-warning border-warning text-xs">
                                     <Shield className="h-3 w-3 mr-1" />
                                     PVG Required
                                   </Badge>
@@ -1001,7 +1001,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                             <Button aria-label="Delete" 
                               variant="outline" 
                               size="sm"
-                              className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
+                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                               onClick={() => {
                                 if (confirm(`Remove ${staffMember.name}?`)) {
                                   handleRemoveStaff(staffMember.id, staffMember.name);
@@ -1021,17 +1021,17 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
               {/* Unlinked Staff */}
               {unlinkedStaff.length > 0 && (
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-sm text-orange-700">Not Yet Linked ({unlinkedStaff.length})</h4>
+                  <h4 className="font-semibold text-sm text-warning">Not Yet Linked ({unlinkedStaff.length})</h4>
                   <p className="text-xs text-muted-foreground">
                     These staff members will be automatically linked when they sign up with their email address.
                   </p>
                   {unlinkedStaff.map((staffMember) => (
-                    <Card key={staffMember.id} className="border-orange-200">
+                    <Card key={staffMember.id} className="border-warning/30">
                       <CardContent className="p-3 sm:p-4">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-start gap-3 min-w-0 flex-1">
-                            <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
-                              <Users className="h-5 w-5 text-orange-600" />
+                            <div className="w-10 h-10 bg-warning/10 rounded-full flex items-center justify-center flex-shrink-0">
+                              <Users className="h-5 w-5 text-warning" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
@@ -1039,16 +1039,16 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                                 <Badge className={`text-white text-xs ${getRoleColor(staffMember.role)}`}>
                                   {getRoleLabel(staffMember.role)}
                                 </Badge>
-                                <Badge variant="outline" className="text-orange-600 border-orange-600 text-xs">
+                                <Badge variant="outline" className="text-warning border-warning text-xs">
                                   Not Linked
                                 </Badge>
                                 {staffMember.pvgChecked ? (
-                                  <Badge variant="outline" className="text-green-600 border-green-600 text-xs">
+                                  <Badge variant="outline" className="text-success border-success text-xs">
                                     <Shield className="h-3 w-3 mr-1" />
                                     PVG ✓
                                   </Badge>
                                 ) : (
-                                  <Badge variant="outline" className="text-orange-600 border-orange-600 text-xs">
+                                  <Badge variant="outline" className="text-warning border-warning text-xs">
                                     <Shield className="h-3 w-3 mr-1" />
                                     PVG Required
                                   </Badge>
@@ -1090,7 +1090,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                             <Button aria-label="Delete" 
                               variant="outline" 
                               size="sm"
-                              className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
+                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                               onClick={() => {
                                 if (confirm(`Remove ${staffMember.name}?`)) {
                                   handleRemoveStaff(staffMember.id, staffMember.name);
@@ -1129,12 +1129,12 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
             ) : (
               <div className="space-y-3">
                 {staffRequests.map((request) => (
-                  <Card key={request.id} className="border-orange-200">
+                  <Card key={request.id} className="border-warning/30">
                     <CardContent className="p-3 sm:p-4">
                       <div className="flex flex-col gap-3">
                         <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
-                            <Clock className="h-5 w-5 text-orange-600" />
+                          <div className="w-10 h-10 bg-warning/10 rounded-full flex items-center justify-center flex-shrink-0">
+                            <Clock className="h-5 w-5 text-warning" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <h4 className="font-semibold text-sm">{request.name}</h4>
@@ -1167,7 +1167,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                           <div className="flex gap-2">
                             <Button 
                               size="sm" 
-                              className="flex-1 sm:flex-none bg-green-600 hover:bg-green-700"
+                              className="flex-1 sm:flex-none bg-success hover:bg-success/90"
                               onClick={() => handleApproveRequest(request)}
                             >
                               <CheckCircle className="h-4 w-4 mr-1" />
@@ -1176,7 +1176,7 @@ export const StaffManagementModal: React.FC<StaffManagementModalProps> = ({
                             <Button 
                               size="sm" 
                               variant="outline"
-                              className="flex-1 sm:flex-none text-red-600 hover:text-red-700"
+                              className="flex-1 sm:flex-none text-destructive hover:text-destructive"
                               onClick={() => handleRejectRequest(request)}
                             >
                               <XCircle className="h-4 w-4 mr-1" />

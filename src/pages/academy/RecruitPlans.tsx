@@ -104,7 +104,7 @@ export function Visits({ academy, visits, scouts, prospects, head, leads, me, my
   return (
     <>
       <Panel title="Visits to come" action={head || cleared ? <Button className="min-h-11" disabled={!!goers && goers.length === 0} onClick={() => setPlanning(true)}>Plan a visit</Button> : undefined}>
-        {goers?.length === 0 ? <p className="mb-2 text-sm text-amber-300">Nobody can be sent yet. Finish a scout's checks in Scouts first.</p> : null}
+        {goers?.length === 0 ? <p className="mb-2 text-sm text-warning">Nobody can be sent yet. Finish a scout's checks in Scouts first.</p> : null}
         {coming.length === 0 ? <Empty>No visits planned.</Empty> : list(coming)}
       </Panel>
       <Panel title="On the day"><p className="mb-2 text-sm">{noticeRule(academy.book)}</p><ul className="list-disc space-y-1 pl-5 text-sm">{visitManners.map((line) => <li key={line}>{line}</li>)}</ul></Panel>
@@ -252,7 +252,7 @@ export function Scouts({ academy, scouts, me }: { academy: Academy; scouts: Scou
             const missing = scoutMissing(scout, today, academy.book);
             return (
               <li key={scout.user_id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
-                <div className="min-w-0"><p className="text-base font-medium">{scout.person_name} <Tag tone={scout.cleared ? 'good' : 'bad'}>{scout.cleared ? 'Can scout' : "Can't scout yet"}</Tag></p><p className="text-muted-foreground">{[scout.area, talentText(scout.talent_id), scout.card_ends_on ? `ID card until ${dayText(scout.card_ends_on, true)}` : null, scout.appraisal_on ? `next appraisal ${dayText(scout.appraisal_on, true)}` : null].filter(Boolean).join(', ')}</p>{missing.length ? <p className="text-amber-300">Missing: {missing.join(', ')}</p> : null}</div>
+                <div className="min-w-0"><p className="text-base font-medium">{scout.person_name} <Tag tone={scout.cleared ? 'good' : 'bad'}>{scout.cleared ? 'Can scout' : "Can't scout yet"}</Tag></p><p className="text-muted-foreground">{[scout.area, talentText(scout.talent_id), scout.card_ends_on ? `ID card until ${dayText(scout.card_ends_on, true)}` : null, scout.appraisal_on ? `next appraisal ${dayText(scout.appraisal_on, true)}` : null].filter(Boolean).join(', ')}</p>{missing.length ? <p className="text-warning">Missing: {missing.join(', ')}</p> : null}</div>
                 {scout.user_id === me ? <p className="text-muted-foreground">Someone else records your checks.</p> : <Button {...outline} onClick={() => setOpen(scout)}>Record checks</Button>}
               </li>
             );

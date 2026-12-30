@@ -220,7 +220,7 @@ export const TeamCoachDashboard: React.FC<TeamCoachDashboardProps> = ({
                 <p className="text-sm font-medium text-muted-foreground">Total Players</p>
                 <p className="text-2xl font-bold">{stats.totalPlayers}</p>
               </div>
-              <Users className="h-8 w-8 text-blue-600" />
+              <Users className="h-8 w-8 text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -232,7 +232,7 @@ export const TeamCoachDashboard: React.FC<TeamCoachDashboardProps> = ({
                 <p className="text-sm font-medium text-muted-foreground">Active in Training</p>
                 <p className="text-2xl font-bold">{stats.activeTrainingPlayers}</p>
               </div>
-              <Activity className="h-8 w-8 text-green-600" />
+              <Activity className="h-8 w-8 text-success" />
             </div>
           </CardContent>
         </Card>
@@ -244,7 +244,7 @@ export const TeamCoachDashboard: React.FC<TeamCoachDashboardProps> = ({
                 <p className="text-sm font-medium text-muted-foreground">Avg Completion</p>
                 <p className="text-2xl font-bold">{Math.round(stats.avgCompletionRate)}%</p>
               </div>
-              <Target className="h-8 w-8 text-purple-600" />
+              <Target className="h-8 w-8 text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -256,7 +256,7 @@ export const TeamCoachDashboard: React.FC<TeamCoachDashboardProps> = ({
                 <p className="text-sm font-medium text-muted-foreground">Sessions Completed</p>
                 <p className="text-2xl font-bold">{stats.totalSessionsCompleted}</p>
               </div>
-              <CheckCircle className="h-8 w-8 text-indigo-600" />
+              <CheckCircle className="h-8 w-8 text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -268,7 +268,7 @@ export const TeamCoachDashboard: React.FC<TeamCoachDashboardProps> = ({
                 <p className="text-sm font-medium text-muted-foreground">Critical Insights</p>
                 <p className="text-2xl font-bold">{stats.criticalInsights}</p>
               </div>
-              <AlertTriangle className="h-8 w-8 text-red-600" />
+              <AlertTriangle className="h-8 w-8 text-destructive" />
             </div>
           </CardContent>
         </Card>
@@ -363,9 +363,9 @@ export const TeamCoachDashboard: React.FC<TeamCoachDashboardProps> = ({
             ) : (
               coachingInsights.map((insight) => (
                 <Card key={insight.id} className={`border-l-4 ${
-                  insight.priority_level === 'critical' ? 'border-l-red-500' :
-                  insight.priority_level === 'high' ? 'border-l-orange-500' :
-                  insight.priority_level === 'medium' ? 'border-l-yellow-500' : 'border-l-green-500'
+                  insight.priority_level === 'critical' ? 'border-l-destructive' :
+                  insight.priority_level === 'high' ? 'border-l-warning' :
+                  insight.priority_level === 'medium' ? 'border-l-warning' : 'border-l-success'
                 }`}>
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between">

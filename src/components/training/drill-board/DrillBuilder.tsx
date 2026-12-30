@@ -169,10 +169,10 @@ function Builder({ drill, first, starter = null, starterTags = [], onSaved, onLe
   );
   const after = <Button className="ml-1 h-11 shrink-0 px-4" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : mine || !drill ? 'Save' : 'Save copy'}</Button>;
   const nameField = (
-    <div className="min-w-52 flex-1 space-y-1.5 text-sm text-white/80">
+    <div className="min-w-52 flex-1 space-y-1.5 text-sm text-muted-foreground">
       <label htmlFor="drill-name" className="block">Drill name</label>
       <Input id="drill-name" className="h-11 text-base font-semibold" value={name} maxLength={120} placeholder="Name this drill" aria-invalid={!!nameProblem} aria-describedby="drill-name-help" onChange={(event) => { setName(event.target.value); setTouched(true); setNameProblem(null); }} />
-      <p id="drill-name-help" className={nameProblem ? 'text-red-300' : 'text-white/75'}>
+      <p id="drill-name-help" className={nameProblem ? 'text-destructive' : 'text-muted-foreground'}>
         {nameProblem ?? ((drill && !mine) || starter ? 'You are making your own version, so give it a new name. The original stays in the library.' : null)}
       </p>
     </div>
@@ -183,15 +183,15 @@ function Builder({ drill, first, starter = null, starterTags = [], onSaved, onLe
   const inWords = (
       <section className="space-y-4 rounded-xl border border-white/10 bg-white/[0.06] p-4">
         <h2 className="font-semibold text-white">In words</h2>
-        <p className="text-sm text-white/75">Everyone with a team on Origin can find this drill, so use shirt numbers and never children's names.</p>
+        <p className="text-sm text-muted-foreground">Everyone with a team on Origin can find this drill, so use shirt numbers and never children's names.</p>
         <div className="grid gap-4 lg:grid-cols-2">
           {FIELDS.map((field) => (
-            <label key={field.key} className="block space-y-1.5 text-sm text-white/80">
+            <label key={field.key} className="block space-y-1.5 text-sm text-muted-foreground">
               <span>{field.name}</span>
               <Textarea rows={field.rows} value={words[field.key]} onChange={(event) => { setWords({ ...words, [field.key]: event.target.value }); setTouched(true); }} />
             </label>
           ))}
-          <label className="block space-y-1.5 text-sm text-white/80">
+          <label className="block space-y-1.5 text-sm text-muted-foreground">
             <span>Minutes</span>
             <Input type="number" inputMode="numeric" min={1} max={120} className="h-11 w-28" value={minutes} onChange={(event) => { setMinutes(event.target.value); setTouched(true); }} />
           </label>
@@ -308,8 +308,8 @@ export function DrillBuilder({ drillId: id = null, ...rest }: DrillBuilderProps)
         <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
         {rest.leaveTo}
       </Button>
-      <h1 className="text-3xl font-bold text-white">Draw a drill</h1>
-      <p className="text-white/75">Start with an empty area, or pick a drill and make it yours.</p>
+      <h1 className="text-[40px] uppercase leading-[46px]">Draw a drill</h1>
+      <p className="text-muted-foreground">Start with an empty area, or pick a drill and make it yours.</p>
       <StarterPicker onPick={(board, starter) => setStarted({
           board,
           starter,

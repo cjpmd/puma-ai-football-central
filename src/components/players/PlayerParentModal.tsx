@@ -274,7 +274,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                   </p>
                   <Button 
                     onClick={() => setShowAddForm(true)}
-                    className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                    className="bg-primary hover:bg-primary/90"
                   >
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Add Parent
@@ -286,7 +286,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                     <div className="flex justify-end">
                       <Button 
                         onClick={() => setShowAddForm(true)}
-                        className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                        className="bg-primary hover:bg-primary/90"
                       >
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Add Parent
@@ -376,7 +376,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                           </Button>
                           <Button 
                             type="submit"
-                            className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                            className="bg-primary hover:bg-primary/90"
                           >
                             Add Parent
                           </Button>
@@ -396,7 +396,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                             <div className="flex-1">
                               {isLinked && (
                                 <div className="mb-2">
-                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
                                     Linked Account
                                   </span>
                                 </div>
@@ -409,7 +409,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => handleUpdateParent(parent.id)}
-                                    className="h-8 w-8 p-0 text-green-500 hover:text-green-700"
+                                    className="h-8 w-8 p-0 text-success hover:text-success"
                                   >
                                     <Check className="h-4 w-4" />
                                   </Button>
@@ -420,7 +420,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                                       setEditingParent(null);
                                       setEditData({ name: '', email: '', phone: '' });
                                     }}
-                                    className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                                    className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                                   >
                                     <X className="h-4 w-4" />
                                   </Button>
@@ -443,7 +443,7 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => handleDelete(parent.id)}
-                                    className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                                    className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                                     title={isLinked ? "Cannot delete linked account" : "Remove parent"}
                                   >
                                     <X className="h-4 w-4" />
@@ -455,8 +455,8 @@ export const PlayerParentModal: React.FC<PlayerParentModalProps> = ({
                           
                           <div className="space-y-3">
                             {isLinked && isEditing && (
-                              <div className="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-md">
-                                <p className="text-sm text-blue-700">
+                              <div className="mb-3 p-3 bg-primary/10 border border-primary/30 rounded-md">
+                                <p className="text-sm text-primary">
                                   <strong>Note:</strong> Editing this linked parent will update their user profile across the entire system.
                                 </p>
                               </div>

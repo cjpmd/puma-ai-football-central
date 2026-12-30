@@ -166,10 +166,10 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
 
   const getDifficultyColor = (difficulty: string | null) => {
     switch (difficulty?.toLowerCase()) {
-      case 'beginner': return 'bg-green-100 text-green-800';
-      case 'intermediate': return 'bg-yellow-100 text-yellow-800';
-      case 'advanced': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'beginner': return 'bg-success/10 text-success';
+      case 'intermediate': return 'bg-warning/10 text-warning';
+      case 'advanced': return 'bg-destructive/10 text-destructive';
+      default: return 'bg-secondary text-muted-foreground';
     }
   };
 
@@ -370,7 +370,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button aria-label="Delete" variant="outline" size="sm">
-                          <Trash2 className="w-4 h-4 text-red-500" />
+                          <Trash2 className="w-4 h-4 text-destructive" />
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
@@ -384,7 +384,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                           <AlertDialogCancel>Cancel</AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => deleteDrillMutation.mutate(drill.id)}
-                            className="bg-red-600 hover:bg-red-700"
+                            className="bg-destructive hover:bg-destructive/90"
                           >
                             Delete
                           </AlertDialogAction>
@@ -482,7 +482,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button aria-label="Delete" variant="outline">
-                        <Trash2 className="w-4 h-4 text-red-500" />
+                        <Trash2 className="w-4 h-4 text-destructive" />
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
@@ -496,7 +496,7 @@ export function DrillLibraryManager({ onAddToPlan }: DrillLibraryManagerProps = 
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={() => deleteDrillMutation.mutate(detailDrill.id)}
-                          className="bg-red-600 hover:bg-red-700"
+                          className="bg-destructive hover:bg-destructive/90"
                         >
                           Delete
                         </AlertDialogAction>

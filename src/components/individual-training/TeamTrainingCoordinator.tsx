@@ -233,7 +233,7 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
                     <p className="text-sm font-medium text-muted-foreground">Total Players</p>
                     <p className="text-2xl font-bold">{stats.totalPlayers}</p>
                   </div>
-                  <Users className="h-8 w-8 text-blue-600" />
+                  <Users className="h-8 w-8 text-primary" />
                 </div>
               </CardContent>
             </Card>
@@ -246,7 +246,7 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
                     <p className="text-2xl font-bold">{stats.playersWithAnalytics}</p>
                     <Progress value={stats.analyticsProgress} className="w-full h-1 mt-2" />
                   </div>
-                  <BarChart3 className="h-8 w-8 text-green-600" />
+                  <BarChart3 className="h-8 w-8 text-success" />
                 </div>
               </CardContent>
             </Card>
@@ -258,7 +258,7 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
                     <p className="text-sm font-medium text-muted-foreground">Avg Completion</p>
                     <p className="text-2xl font-bold">{Math.round(stats.avgCompletionRate)}%</p>
                   </div>
-                  <Target className="h-8 w-8 text-purple-600" />
+                  <Target className="h-8 w-8 text-primary" />
                 </div>
               </CardContent>
             </Card>
@@ -270,7 +270,7 @@ export const TeamTrainingCoordinator: React.FC<TeamTrainingCoordinatorProps> = (
                     <p className="text-sm font-medium text-muted-foreground">Total Sessions</p>
                     <p className="text-2xl font-bold">{stats.totalSessionsCompleted}</p>
                   </div>
-                  <CheckCircle className="h-8 w-8 text-indigo-600" />
+                  <CheckCircle className="h-8 w-8 text-primary" />
                 </div>
               </CardContent>
             </Card>

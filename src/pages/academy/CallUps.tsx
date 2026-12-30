@@ -22,7 +22,7 @@ function AnswerSheet({ row, onClose }: { row: CallUpRow; onClose: () => void }) 
   return (
     <Sheet title={`${guestName(row)} for ${row.to}`} detail={`${eventName(row)}, ${when(row)}. Asked by ${row.askedBy}.`} onClose={onClose}>
       {row.note ? <p className="rounded-lg bg-secondary p-3 text-sm">"{row.note}"</p> : null}
-      {clashes.length ? <ul className="space-y-1 text-sm">{clashes.map((clash) => <li key={clash.text} className={clash.sameTime ? 'text-red-300' : 'text-amber-300'}>{clash.text}</li>)}</ul> : <p className="text-sm text-muted-foreground">Nothing else is close to it.</p>}
+      {clashes.length ? <ul className="space-y-1 text-sm">{clashes.map((clash) => <li key={clash.text} className={clash.sameTime ? 'text-destructive' : 'text-warning'}>{clash.text}</li>)}</ul> : <p className="text-sm text-muted-foreground">Nothing else is close to it.</p>}
       <Field id="an-note" label={`A word for ${row.to}'s coach, if it helps`}><Input id="an-note" className="h-11 text-base" maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} /></Field>
       <div className="grid grid-cols-2 gap-3"><Button className="min-h-11" disabled={saving} onClick={() => answer(true)}>Agree</Button><Button variant="outline" className="min-h-11" disabled={saving} onClick={() => answer(false)}>Not this time</Button></div>
     </Sheet>

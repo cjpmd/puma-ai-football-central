@@ -163,7 +163,7 @@ function TeamsBody({ academy, access }: AcademyContext) {
                       <p className="shrink-0 text-right"><span className="block text-2xl font-bold tabular-nums leading-none">{team.players}</span><span className="text-xs text-muted-foreground">{team.players === 1 ? 'player' : 'players'}</span></p>
                     </div>
                     <dl className="space-y-1 text-sm">
-                      <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted-foreground">Coaches</dt><dd className={team.staff.length ? 'min-w-0' : 'font-medium text-amber-300'}>{team.staff.length ? team.staff.map((person) => person.name).join(', ') : 'Nobody yet'}</dd></div>
+                      <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted-foreground">Coaches</dt><dd className={team.staff.length ? 'min-w-0' : 'font-medium text-warning'}>{team.staff.length ? team.staff.map((person) => person.name).join(', ') : 'Nobody yet'}</dd></div>
                       <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted-foreground">Next</dt><dd className="min-w-0">{team.next ? `${eventName(team.next)}, ${dayText(team.next.date)}${team.next.startTime ? ` at ${team.next.startTime}` : ''}` : 'No match in the calendar'}</dd></div>
                       {team.joinCode ? <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted-foreground">Join code</dt><dd className="select-all font-mono">{team.joinCode}</dd></div> : null}
                     </dl>

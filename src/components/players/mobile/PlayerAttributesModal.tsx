@@ -180,10 +180,10 @@ export const PlayerAttributesModal: React.FC<PlayerAttributesModalProps> = ({
   };
 
   const getAttributeColor = (value: number) => {
-    if (value >= 8) return 'text-green-600';
-    if (value >= 6) return 'text-blue-600';
-    if (value >= 4) return 'text-yellow-600';
-    return 'text-red-600';
+    if (value >= 8) return 'text-success';
+    if (value >= 6) return 'text-primary';
+    if (value >= 4) return 'text-warning';
+    return 'text-destructive';
   };
 
   const getGroupIcon = (group: string) => {
@@ -203,7 +203,7 @@ export const PlayerAttributesModal: React.FC<PlayerAttributesModalProps> = ({
           <SheetTitle className="flex items-center gap-2">
             <Brain className="h-5 w-5" />
             Player Attributes - {shownName(player)}
-            {!canEdit && <Lock className="h-4 w-4 text-white/60" />}
+            {!canEdit && <Lock className="h-4 w-4 text-muted-foreground" />}
           </SheetTitle>
         </SheetHeader>
         
@@ -239,7 +239,7 @@ export const PlayerAttributesModal: React.FC<PlayerAttributesModalProps> = ({
                     {getAttributesByGroup(group).length === 0 ? (
                       <Card>
                         <CardContent className="py-8 text-center">
-                          <div className="flex flex-col items-center gap-2 text-white/60">
+                          <div className="flex flex-col items-center gap-2 text-muted-foreground">
                             {getGroupIcon(group)}
                             <p>No {group} attributes defined</p>
                           </div>

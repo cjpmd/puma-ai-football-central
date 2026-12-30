@@ -119,11 +119,11 @@ export const CoachAssignmentManager: React.FC<CoachAssignmentManagerProps> = ({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'border-orange-200 bg-orange-50 text-orange-700';
-      case 'accepted': return 'border-green-200 bg-green-50 text-green-700';
-      case 'declined': return 'border-red-200 bg-red-50 text-red-700';
-      case 'completed': return 'border-blue-200 bg-blue-50 text-blue-700';
-      default: return 'border-gray-200 bg-gray-50 text-gray-700';
+      case 'pending': return 'border-warning/30 bg-warning/10 text-warning';
+      case 'accepted': return 'border-success/30 bg-success/10 text-success';
+      case 'declined': return 'border-destructive/30 bg-destructive/10 text-destructive';
+      case 'completed': return 'border-primary/30 bg-primary/10 text-primary';
+      default: return 'border-border bg-secondary text-muted-foreground';
     }
   };
 
@@ -250,7 +250,7 @@ export const CoachAssignmentManager: React.FC<CoachAssignmentManagerProps> = ({
                 )}
                 
                 {assignment.player_feedback && (
-                  <div className="mt-3 p-3 bg-blue-50 rounded-md">
+                  <div className="mt-3 p-3 bg-primary/10 rounded-md">
                     <div className="text-sm font-medium mb-1">Player Feedback:</div>
                     <div className="text-sm">{assignment.player_feedback}</div>
                   </div>
@@ -297,7 +297,7 @@ export const CoachAssignmentManager: React.FC<CoachAssignmentManagerProps> = ({
                 <div className="flex gap-2 pt-4">
                   <Button
                     onClick={() => handleStatusUpdate(selectedAssignment.id, 'accepted')}
-                    className="bg-green-600 hover:bg-green-700"
+                    className="bg-success hover:bg-success/90"
                   >
                     Accept Assignment
                   </Button>

@@ -536,17 +536,17 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
                 </span>
               )}
               {availabilitySummary.available > 0 && (
-                <span className="flex items-center gap-0.5 text-emerald-600">
+                <span className="flex items-center gap-0.5 text-success">
                   <CheckCircle className="h-3 w-3" />{availabilitySummary.available}
                 </span>
               )}
               {availabilitySummary.pending > 0 && (
-                <span className="flex items-center gap-0.5 text-amber-600">
+                <span className="flex items-center gap-0.5 text-warning">
                   <Clock className="h-3 w-3" />{availabilitySummary.pending}
                 </span>
               )}
               {availabilitySummary.unavailable > 0 && (
-                <span className="flex items-center gap-0.5 text-red-500">
+                <span className="flex items-center gap-0.5 text-destructive">
                   <XCircle className="h-3 w-3" />{availabilitySummary.unavailable}
                 </span>
               )}
@@ -576,8 +576,8 @@ export const MobileTeamSelectionView: React.FC<MobileTeamSelectionViewProps> = (
             ) : (
               <>
                 {currentTeam.periods[0]?.captain_id && (
-                  <div className="flex items-center gap-2 py-2 px-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
-                    <div className="w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="flex items-center gap-2 py-2 px-3 bg-warning/15 border border-warning rounded-lg">
+                    <div className="w-4 h-4 bg-warning rounded-full flex items-center justify-center flex-shrink-0">
                       <span className="text-[8px] font-bold text-white">C</span>
                     </div>
                     <span className="text-sm font-medium">

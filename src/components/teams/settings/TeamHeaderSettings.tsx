@@ -155,7 +155,7 @@ export const TeamHeaderSettings: React.FC<TeamHeaderSettingsProps> = ({
                         alt="Header preview"
                         className="h-10 w-20 object-cover rounded"
                       />
-                      <span className="text-sm text-green-600">✓ Image uploaded</span>
+                      <span className="text-sm text-success">✓ Image uploaded</span>
                     </div>
                   )}
                 </div>
@@ -168,7 +168,7 @@ export const TeamHeaderSettings: React.FC<TeamHeaderSettingsProps> = ({
 
           <div className="rounded-lg border p-4 bg-muted/50">
             <h4 className="font-medium mb-2">Preview</h4>
-            <div className="bg-gradient-to-r from-blue-500 to-cyan-400 text-white p-3 rounded-lg">
+            <div className="bg-gradient-to-r from-primary to-primary text-white p-3 rounded-lg">
               <div className="flex items-center gap-2">
                 {formData.headerDisplayType === 'logo_and_name' && (
                   <>

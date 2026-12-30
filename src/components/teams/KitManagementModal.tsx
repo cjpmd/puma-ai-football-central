@@ -325,7 +325,7 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
                   <Button
                     onClick={() => setIsAddingKit(!isAddingKit)}
                     size="sm"
-                    className="bg-puma-blue-500 hover:bg-puma-blue-600"
+                    className="bg-primary hover:bg-primary/90"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Issue Kit
@@ -430,7 +430,7 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
                           <div className="flex items-start justify-between">
                             <div className="flex-1 space-y-2">
                               <div className="flex items-center gap-3">
-                                <Package className="h-4 w-4 text-puma-blue-500" />
+                                <Package className="h-4 w-4 text-primary" />
                                 <h5 className="font-semibold">{issue.kit_item_name}</h5>
                                 {issue.kit_size && (
                                   <Badge variant="outline">Size: {issue.kit_size}</Badge>
@@ -472,7 +472,7 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
                   <Button
                     onClick={() => setIsAddingKit(!isAddingKit)}
                     size="sm"
-                    className="bg-purple-500 hover:bg-purple-600"
+                    className="bg-primary hover:bg-primary/90"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Issue Kit
@@ -557,7 +557,7 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
                     </div>
 
                     <div className="flex gap-2">
-                      <Button onClick={handleIssueKit} disabled={saving} className="bg-purple-500 hover:bg-purple-600">
+                      <Button onClick={handleIssueKit} disabled={saving} className="bg-primary hover:bg-primary/90">
                         {saving ? 'Issuing...' : 'Issue Kit'}
                       </Button>
                       <Button variant="outline" onClick={() => setIsAddingKit(false)}>
@@ -583,7 +583,7 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
                           <div className="flex items-start justify-between">
                             <div className="flex-1 space-y-2">
                               <div className="flex items-center gap-3">
-                                <Package className="h-4 w-4 text-purple-500" />
+                                <Package className="h-4 w-4 text-primary" />
                                 <h5 className="font-semibold">{issue.kit_item_name}</h5>
                                 {issue.kit_size && (
                                   <Badge variant="outline">Size: {issue.kit_size}</Badge>
@@ -600,7 +600,7 @@ export const KitManagementModal: React.FC<KitManagementModalProps> = ({
                                 <UserCheck className="h-3 w-3 mt-1 text-muted-foreground" />
                                 <div className="flex flex-wrap gap-1">
                                   {issue.staff_ids.map((staffId) => (
-                                    <Badge key={staffId} variant="secondary" className="text-xs bg-purple-100 text-purple-800">
+                                    <Badge key={staffId} variant="secondary" className="text-xs bg-primary/10 text-primary">
                                       {getStaffName(staffId)}
                                     </Badge>
                                   ))}
