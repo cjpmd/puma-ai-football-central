@@ -131,11 +131,11 @@ h3{font-size:25px;line-height:1.15}p{margin:0;max-width:62ch}a{color:inherit}svg
 <header class="top">
   <div class="bar">
     <a class="logo" href="#top"><svg viewBox="18 0 124 154" fill="none" aria-hidden="true"><defs><linearGradient id="markG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#D9C2F6"/><stop offset="1" stop-color="#8B5BD1"/></linearGradient></defs><rect x="70" y="14" width="20" height="10" rx="3" fill="url(#markG)"/><rect x="74" y="6" width="12" height="10" rx="2" fill="url(#markG)"/><circle cx="80" cy="92" r="56" stroke="url(#markG)" stroke-width="10"/><rect x="78" y="40" width="4" height="10" rx="1.5" fill="#bc96f2"/><path class="hand" d="M80 92L116 62" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="92" r="6" fill="#fff"/></svg>Origin Sports</a>
-    <nav class="links up" aria-label="Sections"><a href="#match-day">Match day</a><a href="#players">Players</a><a href="#training">Training</a><a href="#drills">Drills</a><a href="#families">Families</a><a href="#clubs">Clubs</a><a href="#academies">Academies</a><a href="#how-to">How to</a></nav>
+    <nav class="links up" aria-label="Sections"><a href="#match-day">Match day</a><a href="#tactics">Tactics</a><a href="#players">Players</a><a href="#training">Training</a><a href="#drills">Drills</a><a href="#families">Families</a><a href="#clubs">Clubs</a><a href="#academies">Academies</a><a href="#how-to">How to</a></nav>
     <a class="btn sec" data-go="signIn" href="#">Sign in</a>
     <a class="btn pri" data-go="signUp" href="#">Sign up</a>
   </div>
-  <nav class="links low scroll" aria-label="Sections"><a href="#match-day">Match day</a><a href="#players">Players</a><a href="#training">Training</a><a href="#drills">Drills</a><a href="#families">Families</a><a href="#clubs">Clubs</a><a href="#academies">Academies</a><a href="#how-to">How to</a></nav>
+  <nav class="links low scroll" aria-label="Sections"><a href="#match-day">Match day</a><a href="#tactics">Tactics</a><a href="#players">Players</a><a href="#training">Training</a><a href="#drills">Drills</a><a href="#families">Families</a><a href="#clubs">Clubs</a><a href="#academies">Academies</a><a href="#how-to">How to</a></nav>
 </header>
 
 <style>
@@ -230,6 +230,60 @@ h3{font-size:25px;line-height:1.15}p{margin:0;max-width:62ch}a{color:inherit}svg
         <li><b>See the season add up</b><span>Results, attendance, appearances, captaincy and match stats, drawn from what you recorded.</span></li>
       </ul>
     </div>
+  </div>
+</div></section>
+
+<style>
+#tactics{background:var(--bg)}
+#tactics .turf svg{display:block}#bigTactic{aspect-ratio:1.55}
+.ours{display:flex;align-items:center;gap:12px;padding:0 14px 12px}.ours span{flex:none;font-size:14px;color:var(--mute)}.screen .ours .seg{flex:1;padding:0;flex-wrap:nowrap}.screen .ours .seg button{flex:1;min-height:44px}
+.share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(28px,8vw,120px);align-items:center}.share div>p{margin-top:12px;color:var(--mute)}
+.sw1{display:grid;gap:12px;margin:26px 0 0;padding:0;list-style:none}.sw1 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:16px 18px}.sw1 b{display:block;font-size:18px;line-height:1.3}.sw1 span{color:var(--mute);font-size:15px}
+.flip{position:relative;width:56px;height:44px;border:0;background:none;cursor:pointer;padding:0}.flip::before{content:"";position:absolute;inset:7px 0;border-radius:99px;background:#54427a;transition:background .2s}.flip::after{content:"";position:absolute;left:4px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.flip[aria-checked=true]::before{background:var(--lilac)}.flip[aria-checked=true]::after{transform:translateX(26px)}
+.theirs{background:#0b0416;border:7px solid #33244c;border-radius:40px;padding:26px 18px 20px;min-height:700px;display:flex;flex-direction:column}.theirs h4{font:700 30px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0}.theirs p{font-size:15px;line-height:1.4}#theirs>p{color:var(--ink);margin-top:6px}.theirs .turf{aspect-ratio:.66;border-radius:14px;overflow:hidden;margin:12px 0}
+.mine{background:#bc96f226;border-radius:12px;padding:11px 14px}.mine span{display:block;font-size:13px;color:var(--mute)}.mine b{font-size:16px;line-height:1.35;display:block}
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px;font-size:14px;color:var(--mute)}.pager .btn{min-height:44px;padding:0 18px;font-size:18px}.pager .btn:disabled{opacity:.4;cursor:default}
+.none{margin:auto 0;text-align:center}.none p{margin:8px auto 0;color:var(--mute)}
+.sets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;margin-top:28px}.sets h4{margin:0 0 8px;font-size:16px;color:var(--lilac)}.sets ul{margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35}.sets li{padding:6px 0}
+#tactics .sub h3{font-size:clamp(28px,3vw,36px)}#tactics .sub>p{color:var(--mute)}
+@media(max-width:900px){.share{grid-template-columns:minmax(0,1fr)}.theirs{width:min(340px,100%);margin:auto}.sets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#bigTactic{aspect-ratio:.66}}
+@media(max-width:480px){.ours{flex-wrap:wrap}.ours .seg{flex:1 0 100%}}
+</style>
+<section class="band" id="tactics"><div class="in">
+  <h2>Show them how you want to play</h2>
+  <p class="lead">Pick a tactic, press play, and your players see where to run and when. It's drawn in your team's shape and your team's kit.</p>
+  <div class="dr">
+    <div class="screen">
+      <div class="seg" id="pickTactic" role="group" aria-label="Choose a tactic to watch"></div>
+      <div class="ours"><span id="shapeL">Our shape</span><div class="seg" id="pickShape" role="group" aria-labelledby="shapeL"></div></div>
+      <div class="turf" id="bigTactic"></div>
+      <div class="under"><p id="tacticSays"></p><div><button class="btn pri" id="tacticPlay">Pause</button></div></div>
+    </div>
+    <div>
+      <ul class="facts">
+        <li><b>In your own formation</b><span>Choose your shape and theirs, and everyone moves to fit.</span></li>
+        <li><b>Your players, by name</b><span>Add one to a match and names go on from your line-up, each in the position you picked them for.</span></li>
+        <li><b>Change it or draw your own</b><span>Move a run, reword the message, or start with an empty pitch. The ones you save are kept for your team's coaches and staff.</span></li>
+        <li><b>From above or in 3D</b><span>Slow it down, lean back into 3D, or have each move read aloud.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="share">
+      <div>
+        <h3>Nobody sees it until you share it</h3>
+        <p>Each tactic in a match has its own switch, off to begin with. Try them: the phone shows what Jamie's family would see.</p>
+        <ul class="sw1" id="shares"></ul>
+        <p class="small" style="margin-top:16px">Shared tactics can show straight away, from 6pm the evening before, or from the meeting time.</p>
+      </div>
+      <div class="theirs" id="theirs"></div>
+    </div>
+  </div>
+
+  <div class="sub"><h3>Fifteen to start from</h3><p>Nine for 7, 9 and 11-a-side, and six more made for 9-a-side. Each has a short message for the team and a job for every line.</p>
+    <div class="sets" id="sets"></div>
   </div>
 </div></section>
 
@@ -804,6 +858,7 @@ $("fix").innerHTML = [[12,"TUE","Training","18:00 at Mill Park","Going"],[16,"SA
 
 /* Kit designer */
 const kit = {shirtColor:"#bc96f2",sleeveColor:"#5b2ea6",stripeColor:"#5b2ea6",collarColor:"#ffffff",pattern:"hoops",numberColor:"#ffffff",collarStyle:"v",longSleeves:false};
+globalThis.siteKit = { kit, keeperKit: KEEPER };
 $("heroPitch").innerHTML = pitch("9-a-side", kit);
 let format = "9-a-side";
 const COLOURS = [["#bc96f2","Lilac"],["#5b2ea6","Purple"],["#c8102e","Red"],["#1d4fbf","Blue"],["#0b1f4a","Navy"],["#ffd23f","Yellow"],["#ffffff","White"],["#15151a","Black"]];
@@ -823,6 +878,7 @@ $("match-day").addEventListener("click", e => {
   const { f, p, k, c } = b.dataset;
   if (f) format = f; else if (p) kit.pattern = p; else if (k) { kit[k] = c; kit.numberColor = O.readableOn(kit.shirtColor); } else return;
   drawKit(!f);
+  dispatchEvent(new Event("sitekit"));
   document.querySelector(f ? `[data-f="${f}"]` : p ? `[data-p="${p}"]` : `[data-k="${k}"][data-c="${c}"]`).focus({ preventScroll: true });
 });
 drawKit();
@@ -885,7 +941,7 @@ $("areas").innerHTML = [
 $("see").innerHTML = [["Physio-only notes","The physio"],["Recovery plan and check-in answers","The physio and the family. Coaches see only changed training, or that a player asked for a word"],["School notes","Education officer, wellbeing officer, head of academy and administrator"],["Exam dates","The family, and staff who work with the player"],["Fitness results","Staff. Families see only their own child's"],["Next season's decisions","Head of academy and administrator"],["Reported concerns","The wellbeing officer"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
 
 /* Videos: one plays at a time */
-$("reel").innerHTML = [["families","One home for the family","Every child's replies in one place"],["matchday","Match day","Your kit, your line-up, every goal"],["players","Player cards","A card of their own"],["training","Training","A session ready before you arrive"],["drills","Drill Builder","Draw it, then press play"],["academies","Academies","Judge the player, not the height"]].map(([f, t, d]) => `<figure><video controls playsinline preload="none" poster="/site/${f}.jpg" src="/site/origin-sports-${f}.mp4" aria-label="${t}: 12-second video with music, no speech"></video><figcaption>${t}<span>${d}</span></figcaption></figure>`).join("");
+$("reel").innerHTML = [["families","One home for the family","Every child's replies in one place"],["matchday","Match day","Your kit, your line-up, every goal"],["tactics","Tactics","Press play on your plan"],["players","Player cards","A card of their own"],["training","Training","A session ready before you arrive"],["drills","Drill Builder","Draw it, then press play"],["academies","Academies","Judge the player, not the height"]].map(([f, t, d]) => `<figure><video controls playsinline preload="none" poster="/site/${f}.jpg" src="/site/origin-sports-${f}.mp4" aria-label="${t}: 12-second video with music, no speech"></video><figcaption>${t}<span>${d}</span></figcaption></figure>`).join("");
 $("reel").addEventListener("play", e => document.querySelectorAll("#reel video").forEach(v => v !== e.target && v.pause()), true);
 
 /* How to: words in <b> are the labels on screen */
@@ -903,6 +959,7 @@ const HOW = {
     ["Send out the codes","In <b>Squad</b>, open <b>Codes</b>. Send each family their own <b>Parent Code</b>. The <b>Team Code</b> is only for other coaches and staff, and you approve them before they join."],
     ["Put a match or training in","Open <b>Matches</b> and create an event. Set the type, date, time and place, and repeat it if it's every week."],
     ["Pick the team","Open the event and choose <b>Team Selection</b>. Drag shirts into place, name a captain and add periods if you rotate."],
+    ["Show how you'll play","Open the match's menu and choose <b>Tactics</b>, then <b>Add a tactic</b>. Only coaches see it until you switch on <b>Share with players and parents</b>."],
     ["On the day","Choose <b>Game Day</b> to record goals, assists, saves and cards. Afterwards, fill in the <b>Match Report</b>."],
     ["Plan training","Open a training event and add drills from the <b>Drill Library</b>, or press <b>Draw a drill</b> to make your own. Give each one its minutes."],
     ["Design your kit","Open <b>Team Settings</b>, then <b>Kit Designer</b>. Your line-ups change to match."]],
@@ -949,420 +1006,10 @@ if ("IntersectionObserver" in window) {
 }
 </script>
 <script>
-/* The app's own drill drawing, built from expo/lib/drill-board.ts and drill-scene.ts. */
-(() => {
-  // expo/lib/drill-board.ts
-  var GOALS = {
-    small: { name: "Small", w: 2, h: 1, d: 0.8 },
-    youth: { name: "Youth", w: 4.88, h: 1.83, d: 1.4 },
-    full: { name: "Full size", w: 7.32, h: 2.44, d: 2 }
-  };
-  var tokenSize = (board) => Math.max(board.pitch.w, board.pitch.h) * 0.066;
-  var distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  var canMove = (item) => item.kind === "player" || item.kind === "ball" || item.kind === "coach";
-  var atFeet = (board, holder) => {
-    const gap = tokenSize(board) * 0.42;
-    return { x: holder.x + gap, y: holder.y + gap };
-  };
-  function settle(board, spots) {
-    for (const item of board.items) {
-      const spot = spots[item.id];
-      if (item.kind !== "ball" || !spot?.on)
-        continue;
-      const holder = spots[spot.on];
-      if (holder)
-        Object.assign(spot, atFeet(board, holder));
-      else
-        delete spot.on;
-    }
-    return spots;
-  }
-  function spotsAfter(board, done) {
-    const spots = {};
-    for (const item of board.items)
-      spots[item.id] = { x: item.x, y: item.y, on: item.kind === "ball" ? item.on : undefined };
-    settle(board, spots);
-    for (const step of board.steps.slice(0, done)) {
-      for (const [key, move] of Object.entries(step.moves))
-        if (spots[key])
-          spots[key] = { x: move.x, y: move.y, on: move.on };
-      settle(board, spots);
-    }
-    return spots;
-  }
-  function along(from, to, bend, t) {
-    const length = distance(from, to) || 1;
-    const cx = (from.x + to.x) / 2 + (to.y - from.y) / length * bend * 2;
-    const cy = (from.y + to.y) / 2 - (to.x - from.x) / length * bend * 2;
-    const u = 1 - t;
-    return { x: u * u * from.x + 2 * u * t * cx + t * t * to.x, y: u * u * from.y + 2 * u * t * cy + t * t * to.y };
-  }
-  var run = (t) => t * t * (3 - 2 * t);
-  var kick = (t) => 1 - (1 - t) ** 1.7;
-  function spotsDuring(board, index, part) {
-    const step = board.steps[index];
-    if (!step)
-      return spotsAfter(board, board.steps.length);
-    const from = spotsAfter(board, index);
-    const to = spotsAfter(board, index + 1);
-    const spots = {};
-    for (const item of board.items) {
-      const start = from[item.id];
-      const end = to[item.id];
-      const move = step.moves[item.id];
-      if (!move) {
-        spots[item.id] = { ...start };
-        continue;
-      }
-      spots[item.id] = { ...along(start, end, move.bend ?? 0, item.kind === "ball" ? kick(part) : run(part)), on: undefined };
-    }
-    return settle(board, spots);
-  }
-  var playingTime = (board) => board.steps.reduce((sum, step) => sum + step.seconds, 0);
-  function spotsAt(board, seconds) {
-    let left = seconds;
-    for (const [index, step] of board.steps.entries()) {
-      if (left < step.seconds)
-        return { spots: spotsDuring(board, index, Math.max(0, left / step.seconds)), step: index };
-      left -= step.seconds;
-    }
-    return { spots: spotsAfter(board, board.steps.length), step: Math.max(0, board.steps.length - 1) };
-  }
-  function pathsOf(board, index) {
-    const step = board.steps[index];
-    if (!step)
-      return [];
-    const from = spotsAfter(board, index);
-    const to = spotsAfter(board, index + 1);
-    const size = tokenSize(board);
-    return Object.entries(step.moves).flatMap(([key, move]) => {
-      const item = board.items.find((one) => one.id === key);
-      const start = from[key];
-      const end = to[key];
-      if (!item || !start || !end || distance(start, end) < 0.3)
-        return [];
-      const carrying = item.kind === "player" && board.items.some((ball) => ball.kind === "ball" && from[ball.id]?.on === key && !step.moves[ball.id]);
-      const kind = item.kind === "ball" ? "pass" : carrying ? "dribble" : "run";
-      const points = Array.from({ length: 41 }, (_, i) => along(start, end, move.bend ?? 0, i / 40));
-      const gap = item.kind === "ball" && !move.on ? size * 0.25 : size * 0.5;
-      const shown = points.filter((point) => distance(point, end) > gap);
-      const line = shown.length > 1 ? shown : points;
-      return [{ item: key, step: index, kind, points: kind === "dribble" ? wave(line, size * 0.13, size * 0.55) : line, middle: along(start, end, move.bend ?? 0, 0.5) }];
-    });
-  }
-  function wave(points, height, length) {
-    let travelled = 0;
-    const total = points.reduce((sum, point, i) => i ? sum + distance(points[i - 1], point) : 0, 0);
-    const waves = Math.max(1, Math.round(total * 0.82 / length));
-    const out = [];
-    for (let i = 1;i < points.length; i++) {
-      const a = points[i - 1];
-      const b = points[i];
-      const gap = distance(a, b) || 1;
-      for (let part = 0;part < 6; part++) {
-        const done = (travelled + gap * part / 6) / (total * 0.82);
-        const off = done < 1 ? Math.sin(done * waves * Math.PI * 2) * height : 0;
-        out.push({ x: a.x + (b.x - a.x) * part / 6 + (b.y - a.y) / gap * off, y: a.y + (b.y - a.y) * part / 6 - (b.x - a.x) / gap * off });
-      }
-      travelled += gap;
-    }
-    return [...out, points[points.length - 1]];
-  }
-  var playerCount = (board) => board.items.filter((item) => item.kind === "player").length;
-
-  // expo/lib/shirt.ts
-  var SHIRT_HEIGHT = 240;
-  var MIRROR = "translate(200,0) scale(-1,1)";
-  var brightness = (hex) => {
-    const n = Number.parseInt(hex.slice(1), 16);
-    return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
-  };
-  var readableOn = (hex) => brightness(hex) > 0.55 ? "#000000" : "#ffffff";
-  var box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
-  var across = (xs, w) => xs.map((x) => box(x, 0, w, SHIRT_HEIGHT)).join("");
-  function patternPath(pattern, back) {
-    switch (pattern) {
-      case "stripes":
-        return across([55.5, 77.5, 111.5, 133.5], 11);
-      case "pinstripes":
-        return across([53.2, 64.7, 76.2, 87.7, 99.2, 110.7, 122.2, 133.7, 145.2], 1.6);
-      case "hoops":
-        return [44, 80, 116, 152, 188].map((y) => `M30 ${y}Q100 ${y + 9} 170 ${y}v18Q100 ${y + 27} 30 ${y + 18}Z`).join("");
-      case "halves":
-        return box(100, 0, 70, SHIRT_HEIGHT);
-      case "sash":
-        return back ? "M160 22V62L40 190V150Z" : "M40 22V62L160 190V150Z";
-      case "band":
-        return "M30 84Q100 92 170 84V118Q100 126 30 118Z";
-      case "chevron":
-        return "M30 66L100 106L170 66V92L100 132L30 92Z";
-      case "shoulders":
-        return back ? "M30 0H170V48Q100 66 30 48Z" : "M30 0H170V56Q100 78 30 56Z";
-      case "fade":
-        return box(40, 0, 120, SHIRT_HEIGHT);
-      default:
-        return "";
-    }
-  }
-  var BODY = "M74 20C62 28 50 32 40 37C46 58 51 78 51 98C50 134 47 172 46 224Q100 238 154 224C153 172 150 134 149 98C149 78 154 58 160 37C150 32 138 28 126 20";
-  var NECK = "M74 20Q100 11 126 20C120 44 80 44 74 20Z";
-  function drawShirt(design, side) {
-    const back = side === "back";
-    const plainBehind = ["solid", "pinstripes", "shoulders", "fade"].includes(design.pattern) || patternPath(design.pattern, back) === "";
-    const lost = Math.abs(brightness(design.numberColor) - brightness(design.shirtColor)) < 0.12;
-    return {
-      body: BODY + (back ? "Q100 11 74 20Z" : "C120 44 80 44 74 20Z"),
-      sleeve: design.longSleeves ? "M40 37C25 44 18 62 13 104C8 144 7 178 9 212Q21 218 33 213C36 176 44 132 51 98C51 78 46 58 40 37Z" : "M40 37C26 43 17 60 6 106Q22 119 43 117C46 109 49 103 51 98C51 78 46 58 40 37Z",
-      cuff: design.longSleeves ? "M9 204V212Q21 218 33 213L34 205Q21 210 9 204Z" : "M8 98L6 106Q22 119 43 117L46 109Q25 111 8 98Z",
-      collar: back ? "M71 22L75 19Q100 10 125 19L129 22Q100 34 71 22Z" : design.collarStyle === "v" ? "M70 22L75 19Q82 38 100 50Q118 38 125 19L130 22Q122 46 100 60Q78 46 70 22Z" : "M70 22L75 19C81 42 119 42 125 19L130 22C124 52 76 52 70 22Z",
-      neck: back ? "" : NECK,
-      crest: back ? "" : "M120 66h16v10q0 8 -8 12q-8 -4 -8 -12Z",
-      yoke: back ? "M44 42Q100 58 156 42" : "",
-      pattern: patternPath(design.pattern, back),
-      fades: design.pattern === "fade",
-      numberColor: lost ? readableOn(design.shirtColor) : design.numberColor,
-      numberOutline: plainBehind ? null : design.shirtColor
-    };
-  }
-  var DIGITS = [
-    { width: 453, d: "M30 -191V-509Q30 -600 84 -656Q138 -711 226 -711Q284 -711 329 -686Q374 -661 398 -615Q423 -569 423 -509V-191Q423 -131 398 -85Q374 -39 329 -14Q284 11 226 11Q138 11 84 -44Q30 -100 30 -191ZM282 -183V-517Q282 -550 266 -570Q251 -590 226 -590Q201 -590 186 -570Q171 -550 171 -517V-183Q171 -150 186 -130Q201 -110 226 -110Q251 -110 266 -130Q282 -150 282 -183Z" },
-    { width: 284, d: "M115 -700H236Q241 -700 244 -696Q248 -693 248 -688V-12Q248 -7 244 -4Q241 0 236 0H119Q114 0 110 -4Q107 -7 107 -12V-558Q107 -562 102 -562L25 -553H23Q12 -553 12 -564L9 -650Q9 -660 18 -664L100 -697Q108 -700 115 -700Z" },
-    { width: 438, d: "M200 -121H409Q414 -121 418 -118Q421 -114 421 -109V-12Q421 -7 418 -4Q414 0 409 0H39Q34 0 30 -4Q27 -7 27 -12V-113Q27 -122 32 -128Q72 -181 88 -200Q176 -313 213 -371Q267 -457 267 -516Q267 -550 254 -568Q240 -587 217 -587Q194 -587 180 -568Q166 -550 167 -521V-480Q167 -475 164 -472Q160 -468 155 -468H36Q31 -468 28 -472Q24 -475 24 -480V-527Q28 -609 83 -658Q138 -708 223 -708Q307 -708 358 -655Q410 -602 410 -515Q410 -463 394 -416Q377 -369 340 -315Q312 -274 244 -187L197 -127Q195 -125 196 -123Q197 -121 200 -121Z" },
-    { width: 436, d: "M404 -222Q404 -178 400 -147Q392 -75 344 -34Q297 8 217 8Q134 8 82 -36Q30 -80 26 -153Q23 -180 23 -211Q23 -223 35 -223H152Q164 -223 164 -211Q164 -188 167 -168Q170 -142 183 -128Q196 -113 217 -113Q237 -113 250 -127Q263 -141 267 -165Q270 -200 270 -237Q270 -284 265 -311Q261 -334 248 -346Q236 -359 217 -359Q202 -359 187 -346Q181 -342 179 -342Q175 -342 170 -347L110 -408Q106 -412 106 -417Q106 -421 109 -425L230 -574Q232 -576 231 -578Q230 -580 227 -580H47Q42 -580 38 -584Q35 -587 35 -592V-688Q35 -693 38 -696Q42 -700 47 -700H391Q396 -700 400 -696Q403 -693 403 -688V-588Q403 -580 398 -573L286 -432Q285 -430 285 -428Q285 -426 287 -426Q331 -422 362 -386Q392 -350 399 -296Q404 -258 404 -222Z" },
-    { width: 484, d: "M470 -292V-189Q470 -184 466 -180Q463 -177 458 -177H427Q422 -177 422 -172V-12Q422 -7 418 -4Q415 0 410 0H293Q288 0 284 -4Q281 -7 281 -12V-172Q281 -177 276 -177H26Q21 -177 18 -180Q14 -184 14 -189V-271Q14 -280 16 -286L149 -690Q152 -700 162 -700H289Q295 -700 298 -696Q301 -693 299 -686L179 -310Q178 -304 183 -304H276Q281 -304 281 -309V-413Q281 -418 284 -422Q288 -425 293 -425H410Q415 -425 418 -422Q422 -418 422 -413V-309Q422 -304 427 -304H458Q463 -304 466 -300Q470 -297 470 -292Z" },
-    { width: 439, d: "M416 -218Q416 -185 413 -155Q409 -78 358 -35Q308 8 223 8Q143 8 94 -32Q45 -72 35 -151L32 -179Q32 -191 44 -191H161Q173 -191 174 -179Q174 -173 176 -163Q185 -113 223 -113Q243 -113 256 -126Q268 -140 272 -164Q275 -190 275 -219Q275 -240 271 -270Q267 -293 254 -305Q242 -317 223 -317Q185 -317 174 -282Q171 -271 161 -271H43Q38 -271 34 -274Q31 -278 31 -283V-688Q31 -693 34 -696Q38 -700 43 -700H396Q401 -700 404 -696Q408 -693 408 -688V-591Q408 -586 404 -582Q401 -579 396 -579H177Q172 -579 172 -574V-406Q172 -403 174 -402Q176 -401 178 -404Q195 -421 218 -430Q241 -439 267 -439Q331 -439 370 -397Q408 -355 412 -280Q416 -242 416 -218Z" },
-    { width: 440, d: "M417 -218Q417 -196 415 -158Q412 -79 361 -36Q310 8 225 8Q145 8 96 -32Q46 -72 37 -151Q33 -172 33 -206L31 -529Q31 -611 84 -660Q136 -708 223 -708Q304 -708 356 -659Q407 -610 407 -529V-499Q407 -494 404 -490Q400 -487 395 -487H278Q273 -487 270 -490Q266 -494 266 -499V-521Q266 -548 253 -566Q240 -584 223 -584Q201 -584 187 -566Q173 -549 173 -521V-420Q173 -417 175 -416Q177 -416 179 -418Q212 -446 254 -446Q324 -446 366 -400Q409 -354 413 -277Q417 -253 417 -218ZM274 -228Q274 -255 270 -290Q267 -313 255 -326Q243 -339 224 -339Q204 -339 192 -326Q179 -312 176 -288Q173 -249 173 -228Q173 -204 176 -166Q179 -140 192 -126Q204 -112 224 -112Q244 -112 256 -127Q269 -142 272 -169Q274 -217 274 -228Z" },
-    { width: 407, d: "M83 -14 246 -573Q248 -579 242 -579H132Q127 -579 127 -574V-539Q127 -534 124 -530Q120 -527 115 -527H25Q20 -527 16 -530Q13 -534 13 -539L14 -688Q14 -693 18 -696Q21 -700 26 -700H385Q390 -700 394 -696Q397 -693 397 -688V-586Q397 -582 395 -572L230 -10Q227 0 217 0H93Q87 0 84 -4Q81 -8 83 -14Z" },
-    { width: 440, d: "M341 -362Q374 -341 390 -303Q410 -260 410 -202Q410 -156 394 -110Q373 -55 327 -24Q281 8 220 8Q159 8 113 -23Q67 -54 46 -110Q30 -151 30 -202Q30 -258 48 -300Q62 -338 99 -361Q105 -364 99 -367Q64 -391 49 -427Q30 -471 30 -520Q30 -574 49 -613Q70 -660 116 -686Q161 -713 220 -713Q278 -713 323 -688Q368 -662 390 -614Q410 -572 410 -520Q410 -471 391 -428Q376 -392 340 -369Q336 -365 341 -362ZM169 -507Q169 -484 176 -461Q180 -441 192 -429Q203 -417 220 -417Q237 -417 249 -430Q261 -442 265 -462Q271 -482 271 -506Q271 -532 264 -550Q259 -569 248 -580Q236 -592 220 -592Q203 -592 192 -580Q180 -569 175 -548Q169 -530 169 -507ZM271 -211Q271 -241 265 -263Q260 -285 248 -298Q237 -310 220 -310Q202 -310 190 -297Q178 -284 174 -261Q169 -238 169 -213Q169 -185 173 -165Q177 -141 189 -127Q201 -113 220 -113Q239 -113 252 -128Q264 -142 267 -167Q271 -193 271 -211Z" },
-    { width: 435, d: "M212 8Q130 8 79 -40Q28 -89 28 -171V-201Q28 -206 32 -210Q35 -213 40 -213H157Q162 -213 166 -210Q169 -206 169 -201V-179Q169 -152 182 -134Q194 -116 212 -116Q234 -116 248 -134Q261 -151 261 -179V-279Q261 -282 259 -282Q257 -283 255 -281Q223 -254 181 -254Q111 -254 68 -300Q26 -346 21 -423Q18 -450 18 -482Q18 -504 20 -542Q23 -621 74 -664Q125 -708 210 -708Q290 -708 340 -668Q389 -628 398 -549Q402 -517 402 -494L403 -171Q404 -89 352 -40Q299 8 212 8ZM261 -472Q261 -509 259 -534Q256 -560 244 -574Q231 -588 211 -588Q191 -588 178 -573Q166 -558 163 -531Q161 -507 161 -472Q161 -449 164 -410Q168 -387 180 -374Q192 -361 211 -361Q230 -361 242 -374Q255 -388 259 -412Q261 -438 261 -472Z" }
-  ];
-  function shirtNumber(value) {
-    const figures = [...String(value ?? "")].flatMap((figure) => /\d/.test(figure) ? [DIGITS[Number(figure)]] : []);
-    if (figures.length === 0)
-      return [];
-    const width = figures.reduce((sum, figure) => sum + figure.width, 0);
-    const scale = Math.min(0.098, 88 / width);
-    let x = 100 - width * scale / 2;
-    return figures.map((figure) => {
-      const placed = { d: figure.d, transform: `translate(${x.toFixed(2)},138) scale(${scale.toFixed(4)})`, scale };
-      x += figure.width * scale;
-      return placed;
-    });
-  }
-
-  // expo/lib/drill-scene.ts
-  var ANGLE = 50 * Math.PI / 180;
-  function cameraFor(board, tilt) {
-    const { w, h } = board.pitch;
-    const far = Math.max(w, h) * 1.9;
-    const s = Math.sin(ANGLE * tilt);
-    const c = Math.cos(ANGLE * tilt);
-    const at = (x, y, z = 0) => {
-      const dx = x - w / 2;
-      const dy = y - h / 2;
-      const scale = far / (far - dy * s - z * c);
-      return { x: dx * scale, y: (dy * c - z * s) * scale, scale };
-    };
-    const ground = (point) => {
-      const dy = point.y * far / (c * far + point.y * s);
-      return { x: point.x * (far - dy * s) / far + w / 2, y: dy + h / 2 };
-    };
-    const edge = tokenSize(board) * 0.75;
-    const corners = [at(-edge, -edge), at(w + edge, -edge), at(-edge, h + edge), at(w + edge, h + edge)];
-    const left = Math.min(...corners.map((one) => one.x));
-    const right = Math.max(...corners.map((one) => one.x));
-    const top = Math.min(...corners.map((one) => one.y)) - edge * tilt * 1.6;
-    const bottom = Math.max(...corners.map((one) => one.y));
-    return { at, ground, box: { x: left, y: top, w: right - left, h: bottom - top }, tilt };
-  }
-  var GRASS = ["#2f7d43", "#2a7340"];
-  var BLACK = "#000000";
-  var WHITE = "#ffffff";
-  var list = (points) => points.map((point) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" ");
-  var shape = (points, paint) => ({ mark: "shape", points, ...paint });
-  var stroke = (points, paint) => ({ mark: "stroke", points, ...paint });
-  var ring = (camera, x, y, radius, z = 0) => list(Array.from({ length: 18 }, (_, i) => camera.at(x + Math.cos(i * Math.PI / 9) * radius, y + Math.sin(i * Math.PI / 9) * radius, z)));
-  function pitchMarks(board, camera) {
-    const { w, h, lines, grid } = board.pitch;
-    const edge = tokenSize(board) * 0.75;
-    const strips = Math.max(6, Math.round(w / 5));
-    const wide = (w + edge * 2) / strips;
-    const flat = (points) => list(points.map(([x, y]) => camera.at(x, y)));
-    const chalk = tokenSize(board) * 0.055;
-    const line = { stroke: WHITE, strokeOpacity: 0.75, strokeWidth: chalk, round: true };
-    const marks = Array.from({ length: strips }, (_, i) => {
-      const x = -edge + i * wide;
-      return shape(flat([[x, -edge], [x + wide * 1.02, -edge], [x + wide * 1.02, h + edge], [x, h + edge]]), { fill: GRASS[i % 2] });
-    });
-    if (grid) {
-      const faint = { stroke: WHITE, strokeOpacity: 0.2, strokeWidth: chalk * 0.6 };
-      for (let x = 5;x < w; x += 5)
-        marks.push(stroke(flat([[x, 0], [x, h]]), faint));
-      for (let y = 5;y < h; y += 5)
-        marks.push(stroke(flat([[0, y], [w, y]]), faint));
-    }
-    if (lines === "none")
-      return marks;
-    const k = lines === "full" ? w / 105 : w / 52.5;
-    const ky = h / 68;
-    const arc = (cx, cy, r, from, to) => list(Array.from({ length: 31 }, (_, i) => from + (to - from) * i / 30).map((a) => camera.at(cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * ky)));
-    const boxAt = (goal, inwards) => {
-      for (const [deep, half] of [[16.5, 20.16], [5.5, 9.16]]) {
-        marks.push(stroke(flat([[goal, h / 2 - half * ky], [goal + inwards * deep * k, h / 2 - half * ky], [goal + inwards * deep * k, h / 2 + half * ky], [goal, h / 2 + half * ky]]), line));
-      }
-      marks.push(stroke(inwards === 1 ? arc(11 * k, h / 2, 9.15, -0.925, 0.925) : arc(w - 11 * k, h / 2, 9.15, Math.PI - 0.925, Math.PI + 0.925), line));
-      marks.push(shape(ring(camera, goal + inwards * 11 * k, h / 2, chalk), { fill: WHITE, fillOpacity: 0.8 }));
-    };
-    marks.push(shape(flat([[0, 0], [w, 0], [w, h], [0, h]]), line));
-    boxAt(w, -1);
-    if (lines === "full") {
-      boxAt(0, 1);
-      marks.push(stroke(flat([[w / 2, 0], [w / 2, h]]), line), stroke(arc(w / 2, h / 2, 9.15, 0, Math.PI * 2), line));
-    } else
-      marks.push(stroke(arc(0, h / 2, 9.15, -Math.PI / 2, Math.PI / 2), line));
-    return marks;
-  }
-  function pathMarks(board, camera, paths) {
-    const size = tokenSize(board);
-    return paths.flatMap((path) => {
-      const points = path.points.map((point) => camera.at(point.x, point.y));
-      const tip = points[points.length - 1];
-      const before = points[Math.max(0, points.length - (path.kind === "dribble" ? 14 : 4))];
-      const turn = Math.atan2(tip.y - before.y, tip.x - before.x);
-      const head = size * 0.26;
-      const point = (away, by) => ({ x: tip.x + Math.cos(turn + away) * by, y: tip.y + Math.sin(turn + away) * by });
-      const colour = path.kind === "pass" ? WHITE : "#fde047";
-      const dash = path.kind === "run" ? { dash: `${size * 0.26} ${size * 0.22}` } : {};
-      return [
-        stroke(list(points), { stroke: BLACK, strokeOpacity: 0.35, strokeWidth: size * 0.13, round: true, ...dash }),
-        stroke(list(points), { stroke: colour, strokeWidth: size * 0.075, round: true, ...dash }),
-        shape(list([point(0, head * 0.75), point(2.5, head * 0.8), point(-2.5, head * 0.8)]), { fill: colour, stroke: BLACK, strokeOpacity: 0.35, strokeWidth: size * 0.025 })
-      ];
-    });
-  }
-  var spun = (item, turn, x, y) => {
-    const a = turn * Math.PI / 180;
-    return { x: item.x + x * Math.cos(a) - y * Math.sin(a), y: item.y + x * Math.sin(a) + y * Math.cos(a) };
-  };
-  function coneMarks(camera, x, y, unit, colour) {
-    return [
-      shape(ring(camera, x + 0.06 * unit, y + 0.08 * unit, 0.36 * unit), { fill: BLACK, fillOpacity: 0.3 }),
-      ...[0, 1, 2, 3].map((layer) => shape(ring(camera, x, y, (0.34 - layer * 0.065) * unit, layer * 0.09 * unit), { fill: colour, stroke: BLACK, strokeOpacity: 0.18, strokeWidth: 0.03 * unit })),
-      shape(ring(camera, x, y, 0.1 * unit, 0.27 * unit), { fill: BLACK, fillOpacity: 0.45 })
-    ];
-  }
-  function itemMarks(board, camera, item, spot) {
-    const size = tokenSize(board);
-    const unit = Math.max(1, size / 1.8);
-    const { x, y } = spot;
-    const up = (points) => list(points.map(([point, z]) => camera.at(point.x, point.y, z)));
-    const shadow = (radius) => shape(ring(camera, x + radius * 0.12, y + radius * 0.16, radius), { fill: BLACK, fillOpacity: 0.28 });
-    switch (item.kind) {
-      case "player": {
-        const colour = board.teams[item.team] ?? WHITE;
-        const trim = readableOn(colour);
-        const shirt = drawShirt({ shirtColor: colour, sleeveColor: colour, stripeColor: trim, collarColor: trim, pattern: "solid", numberColor: trim, collarStyle: "crew", longSleeves: false }, "back");
-        const foot = camera.at(x, y);
-        const scale = size * foot.scale / 200;
-        const edge = { fill: colour, stroke: trim, strokeWidth: 9, round: true };
-        return [
-          shadow(size * 0.36),
-          {
-            mark: "group",
-            transform: `translate(${foot.x},${foot.y}) scale(${scale}) translate(-100,${-122 - camera.tilt * 88})`,
-            marks: [
-              { mark: "path", d: shirt.sleeve, ...edge },
-              { mark: "path", d: shirt.sleeve, transform: MIRROR, ...edge },
-              { mark: "path", d: shirt.body, ...edge },
-              { mark: "path", d: shirt.sleeve, fill: BLACK, fillOpacity: 0.14 },
-              { mark: "path", d: shirt.sleeve, transform: MIRROR, fill: BLACK, fillOpacity: 0.14 },
-              { mark: "path", d: shirt.collar, fill: trim },
-              { mark: "group", transform: "translate(-28,-36) scale(1.28)", marks: shirtNumber(item.number).map((figure) => ({ mark: "path", d: figure.d, transform: figure.transform, fill: shirt.numberColor })) }
-            ]
-          }
-        ];
-      }
-      case "ball": {
-        const r = size * 0.19;
-        const at = camera.at(x, y, r);
-        const drawn = r * at.scale;
-        return [
-          shadow(r),
-          { mark: "circle", x: at.x, y: at.y, r: drawn, fill: WHITE, stroke: "#111827", strokeWidth: drawn * 0.16 },
-          shape(list(Array.from({ length: 5 }, (_, i) => ({ x: at.x + Math.sin(i * Math.PI / 2.5) * drawn * 0.42, y: at.y - Math.cos(i * Math.PI / 2.5) * drawn * 0.42 }))), { fill: "#111827" })
-        ];
-      }
-      case "cone":
-        return coneMarks(camera, x, y, unit, item.colour);
-      case "area": {
-        const corners = [{ x, y }, { x: x + item.w, y }, { x: x + item.w, y: y + item.h }, { x, y: y + item.h }];
-        return [
-          shape(list(corners.map((one) => camera.at(one.x, one.y))), { fill: item.colour, fillOpacity: 0.14, stroke: item.colour, strokeOpacity: 0.95, strokeWidth: size * 0.05, ...item.cones ? {} : { dash: `${size * 0.3} ${size * 0.2}` } }),
-          ...item.cones ? corners.flatMap((one) => coneMarks(camera, one.x, one.y, unit, item.colour)) : []
-        ];
-      }
-      case "line": {
-        const ends = list([camera.at(x, y), camera.at(x + item.dx, y + item.dy)]);
-        return [stroke(ends, { stroke: item.colour, strokeWidth: size * 0.1, round: true, ...item.dotted ? { dash: `0 ${size * 0.24}` } : {} })];
-      }
-      case "goal": {
-        const goal = GOALS[item.size];
-        const grow = Math.max(1, size * 1.1 / goal.w);
-        const half = goal.w * grow / 2;
-        const high = goal.h * grow;
-        const deep = goal.d * grow;
-        const g = (back, side) => spun({ x, y }, item.turn, -back, side);
-        const net = { stroke: WHITE, strokeOpacity: 0.6, strokeWidth: size * 0.022 };
-        return [
-          shape(up([[g(0, -half), 0], [g(0, half), 0], [g(deep, half), 0], [g(deep, -half), 0]]), { fill: WHITE, fillOpacity: 0.22 }),
-          ...[-1, -0.5, 0, 0.5, 1].map((side) => stroke(up([[g(0, side * half), high], [g(deep, side * half), 0]]), net)),
-          ...[0.33, 0.66].map((part) => stroke(up([[g(0, -half), high * (1 - part)], [g(deep * part, -half), high * (1 - part)], [g(deep * part, half), high * (1 - part)], [g(0, half), high * (1 - part)]]), net)),
-          stroke(up([[g(0, -half), 0], [g(deep, -half), 0], [g(deep, half), 0], [g(0, half), 0]]), net),
-          stroke(up([[g(0, -half), 0], [g(0, -half), high], [g(0, half), high], [g(0, half), 0]]), { stroke: WHITE, strokeWidth: Math.max(size * 0.075, 0.12), round: true })
-        ];
-      }
-      case "ladder": {
-        const long = 4 * unit;
-        const wide = 0.25 * unit;
-        const bar = (from, to) => stroke(list([spun(spot, item.turn, ...from), spun(spot, item.turn, ...to)].map((one) => camera.at(one.x, one.y))), { stroke: "#fde047", strokeWidth: size * 0.055, round: true });
-        return [
-          bar([-long / 2, -wide], [long / 2, -wide]),
-          bar([-long / 2, wide], [long / 2, wide]),
-          ...Array.from({ length: 9 }, (_, i) => -long / 2 + long * i / 8).map((at) => bar([at, -wide], [at, wide]))
-        ];
-      }
-      case "mannequin": {
-        const wide = 0.42 * unit;
-        const tall = 1.8 * unit;
-        const body = up([[{ x: x - wide, y }, 0.3 * unit], [{ x: x + wide, y }, 0.3 * unit], [{ x: x + wide, y }, tall * 0.78], [{ x: x + wide * 0.4, y }, tall], [{ x: x - wide * 0.4, y }, tall], [{ x: x - wide, y }, tall * 0.78]]);
-        return [
-          shape(ring(camera, x, y, 0.5 * unit), { fill: "#111827", fillOpacity: 0.65 }),
-          shape(body, { fill: "#f97316", stroke: WHITE, strokeWidth: size * 0.26, round: true }),
-          shape(body, { fill: "#f97316", stroke: "#f97316", strokeWidth: size * 0.15, round: true })
-        ];
-      }
-      case "pole":
-        return [
-          shape(ring(camera, x, y, 0.28 * unit), { fill: "#111827", stroke: "#facc15", strokeWidth: size * 0.06 }),
-          stroke(list([camera.at(x, y), camera.at(x, y, 1.6 * unit)]), { stroke: "#facc15", strokeWidth: size * 0.1, round: true })
-        ];
-      case "coach": {
-        const at = camera.at(x, y, size * 0.4 * camera.tilt);
-        return [
-          shadow(size * 0.34),
-          { mark: "circle", x: at.x, y: at.y, r: size * 0.36 * at.scale, fill: "#111827", stroke: WHITE, strokeWidth: size * 0.06 },
-          { mark: "letter", x: at.x, y: at.y, size: size * 0.44 * at.scale, text: "C", fill: WHITE }
-        ];
-      }
-    }
-  }
-  var LAYER = { area: 0, line: 1, ladder: 1, cone: 2, goal: 2, pole: 2, mannequin: 2, coach: 2, player: 2, ball: 3 };
-  var drawingOrder = (board, spots) => [...board.items].sort((a, b) => LAYER[a.kind] - LAYER[b.kind] || (spots[a.id]?.y ?? 0) - (spots[b.id]?.y ?? 0));
-
-  // site-entry.ts
-  globalThis.Drill = { pathsOf, playingTime, spotsAfter, spotsAt, playerCount, canMove, tokenSize, cameraFor, drawingOrder, itemMarks, pathMarks, pitchMarks };
-})();
-
+/* The app's own drill and tactic drawing. Made by scripts/gen-front-page.ts: don't edit it here. */
+/* app drawing: start */
+(()=>{var GOALS={small:{name:"Small",w:2,h:1,d:0.8},youth:{name:"Youth",w:4.88,h:1.83,d:1.4},full:{name:"Full size",w:7.32,h:2.44,d:2}};var tokenSize=(board)=>Math.max(board.pitch.w,board.pitch.h)*(board.pitch.tactic?0.052:0.066);var distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),canMove=(item)=>item.kind==="player"||item.kind==="ball"||item.kind==="coach",atFeet=(board,holder)=>{let gap=tokenSize(board)*0.42;return{x:holder.x+gap,y:holder.y+gap}};function settle(board,spots){for(let item of board.items){let spot=spots[item.id];if(item.kind!=="ball"||!spot?.on)continue;let holder=spots[spot.on];if(holder)Object.assign(spot,atFeet(board,holder));else delete spot.on}return spots}function spotsAfter(board,done){let spots={};for(let item of board.items)spots[item.id]={x:item.x,y:item.y,on:item.kind==="ball"?item.on:void 0};settle(board,spots);for(let step of board.steps.slice(0,done)){for(let[key,move]of Object.entries(step.moves))if(spots[key])spots[key]={x:move.x,y:move.y,on:move.on};settle(board,spots)}return spots}function along(from,to,bend,t){let length=distance(from,to)||1,cx=(from.x+to.x)/2+(to.y-from.y)/length*bend*2,cy=(from.y+to.y)/2-(to.x-from.x)/length*bend*2,u=1-t;return{x:u*u*from.x+2*u*t*cx+t*t*to.x,y:u*u*from.y+2*u*t*cy+t*t*to.y}}var run=(t)=>t*t*(3-2*t),kick=(t)=>1-(1-t)**1.7;function spotsDuring(board,index,part){let step=board.steps[index];if(!step)return spotsAfter(board,board.steps.length);let from=spotsAfter(board,index),to=spotsAfter(board,index+1),spots={};for(let item of board.items){let start=from[item.id],end=to[item.id],move=step.moves[item.id];if(!move){spots[item.id]={...start};continue}spots[item.id]={...along(start,end,move.bend??0,item.kind==="ball"?kick(part):run(part)),on:void 0}}return settle(board,spots)}var playingTime=(board)=>board.steps.reduce((sum,step)=>sum+step.seconds,0);function spotsAt(board,seconds){let left=seconds;for(let[index,step]of board.steps.entries()){if(left<step.seconds-0.000001)return{spots:spotsDuring(board,index,Math.max(0,left/step.seconds)),step:index};left-=step.seconds}return{spots:spotsAfter(board,board.steps.length),step:Math.max(0,board.steps.length-1)}}function pathsOf(board,index){let step=board.steps[index];if(!step)return[];let from=spotsAfter(board,index),to=spotsAfter(board,index+1),size=tokenSize(board);return Object.entries(step.moves).flatMap(([key,move])=>{let item=board.items.find((one)=>one.id===key),start=from[key],end=to[key];if(!item||!start||!end||distance(start,end)<0.3)return[];let carrying=item.kind==="player"&&board.items.some((ball)=>ball.kind==="ball"&&from[ball.id]?.on===key&&!step.moves[ball.id]),kind=item.kind==="ball"?"pass":carrying?"dribble":"run",points=Array.from({length:41},(_,i)=>along(start,end,move.bend??0,i/40)),gap=item.kind==="ball"&&!move.on?size*0.25:size*0.5,shown=points.filter((point)=>distance(point,end)>gap),line=shown.length>1?shown:points;return[{item:key,step:index,kind,points:kind==="dribble"?wave(line,size*0.13,size*0.55):line,middle:along(start,end,move.bend??0,0.5)}]})}function wave(points,height,length){let travelled=0,total=points.reduce((sum,point,i)=>i?sum+distance(points[i-1],point):0,0),waves=Math.max(1,Math.round(total*0.82/length)),out=[];for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i],gap=distance(a,b)||1;for(let part=0;part<6;part++){let done=(travelled+gap*part/6)/(total*0.82),off=done<1?Math.sin(done*waves*Math.PI*2)*height:0;out.push({x:a.x+(b.x-a.x)*part/6+(b.y-a.y)/gap*off,y:a.y+(b.y-a.y)*part/6-(b.x-a.x)/gap*off})}travelled+=gap}return[...out,points[points.length-1]]}var playerCount=(board)=>board.items.filter((item)=>item.kind==="player").length;var MIRROR="translate(200,0) scale(-1,1)",brightness=(hex)=>{let n=Number.parseInt(hex.slice(1),16);return(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255},readableOn=(hex)=>brightness(hex)>0.55?"#000000":"#ffffff",box=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}Z`,across=(xs,w)=>xs.map((x)=>box(x,0,w,240)).join("");function patternPath(pattern,back){switch(pattern){case"stripes":return across([55.5,77.5,111.5,133.5],11);case"pinstripes":return across([53.2,64.7,76.2,87.7,99.2,110.7,122.2,133.7,145.2],1.6);case"hoops":return[44,80,116,152,188].map((y)=>`M30 ${y}Q100 ${y+9} 170 ${y}v18Q100 ${y+27} 30 ${y+18}Z`).join("");case"halves":return box(100,0,70,240);case"sash":return back?"M160 22V62L40 190V150Z":"M40 22V62L160 190V150Z";case"band":return"M30 84Q100 92 170 84V118Q100 126 30 118Z";case"chevron":return"M30 66L100 106L170 66V92L100 132L30 92Z";case"shoulders":return back?"M30 0H170V48Q100 66 30 48Z":"M30 0H170V56Q100 78 30 56Z";case"fade":return box(40,0,120,240);default:return""}}var BODY="M74 20C62 28 50 32 40 37C46 58 51 78 51 98C50 134 47 172 46 224Q100 238 154 224C153 172 150 134 149 98C149 78 154 58 160 37C150 32 138 28 126 20",NECK="M74 20Q100 11 126 20C120 44 80 44 74 20Z";function drawShirt(design,side){let back=side==="back",plainBehind=["solid","pinstripes","shoulders","fade"].includes(design.pattern)||patternPath(design.pattern,back)==="",lost=Math.abs(brightness(design.numberColor)-brightness(design.shirtColor))<0.12;return{body:BODY+(back?"Q100 11 74 20Z":"C120 44 80 44 74 20Z"),sleeve:design.longSleeves?"M40 37C25 44 18 62 13 104C8 144 7 178 9 212Q21 218 33 213C36 176 44 132 51 98C51 78 46 58 40 37Z":"M40 37C26 43 17 60 6 106Q22 119 43 117C46 109 49 103 51 98C51 78 46 58 40 37Z",cuff:design.longSleeves?"M9 204V212Q21 218 33 213L34 205Q21 210 9 204Z":"M8 98L6 106Q22 119 43 117L46 109Q25 111 8 98Z",collar:back?"M71 22L75 19Q100 10 125 19L129 22Q100 34 71 22Z":design.collarStyle==="v"?"M70 22L75 19Q82 38 100 50Q118 38 125 19L130 22Q122 46 100 60Q78 46 70 22Z":"M70 22L75 19C81 42 119 42 125 19L130 22C124 52 76 52 70 22Z",neck:back?"":NECK,crest:back?"":"M120 66h16v10q0 8 -8 12q-8 -4 -8 -12Z",yoke:back?"M44 42Q100 58 156 42":"",pattern:patternPath(design.pattern,back),fades:design.pattern==="fade",numberColor:lost?readableOn(design.shirtColor):design.numberColor,numberOutline:plainBehind?null:design.shirtColor}}var DIGITS=[{width:453,d:"M30 -191V-509Q30 -600 84 -656Q138 -711 226 -711Q284 -711 329 -686Q374 -661 398 -615Q423 -569 423 -509V-191Q423 -131 398 -85Q374 -39 329 -14Q284 11 226 11Q138 11 84 -44Q30 -100 30 -191ZM282 -183V-517Q282 -550 266 -570Q251 -590 226 -590Q201 -590 186 -570Q171 -550 171 -517V-183Q171 -150 186 -130Q201 -110 226 -110Q251 -110 266 -130Q282 -150 282 -183Z"},{width:284,d:"M115 -700H236Q241 -700 244 -696Q248 -693 248 -688V-12Q248 -7 244 -4Q241 0 236 0H119Q114 0 110 -4Q107 -7 107 -12V-558Q107 -562 102 -562L25 -553H23Q12 -553 12 -564L9 -650Q9 -660 18 -664L100 -697Q108 -700 115 -700Z"},{width:438,d:"M200 -121H409Q414 -121 418 -118Q421 -114 421 -109V-12Q421 -7 418 -4Q414 0 409 0H39Q34 0 30 -4Q27 -7 27 -12V-113Q27 -122 32 -128Q72 -181 88 -200Q176 -313 213 -371Q267 -457 267 -516Q267 -550 254 -568Q240 -587 217 -587Q194 -587 180 -568Q166 -550 167 -521V-480Q167 -475 164 -472Q160 -468 155 -468H36Q31 -468 28 -472Q24 -475 24 -480V-527Q28 -609 83 -658Q138 -708 223 -708Q307 -708 358 -655Q410 -602 410 -515Q410 -463 394 -416Q377 -369 340 -315Q312 -274 244 -187L197 -127Q195 -125 196 -123Q197 -121 200 -121Z"},{width:436,d:"M404 -222Q404 -178 400 -147Q392 -75 344 -34Q297 8 217 8Q134 8 82 -36Q30 -80 26 -153Q23 -180 23 -211Q23 -223 35 -223H152Q164 -223 164 -211Q164 -188 167 -168Q170 -142 183 -128Q196 -113 217 -113Q237 -113 250 -127Q263 -141 267 -165Q270 -200 270 -237Q270 -284 265 -311Q261 -334 248 -346Q236 -359 217 -359Q202 -359 187 -346Q181 -342 179 -342Q175 -342 170 -347L110 -408Q106 -412 106 -417Q106 -421 109 -425L230 -574Q232 -576 231 -578Q230 -580 227 -580H47Q42 -580 38 -584Q35 -587 35 -592V-688Q35 -693 38 -696Q42 -700 47 -700H391Q396 -700 400 -696Q403 -693 403 -688V-588Q403 -580 398 -573L286 -432Q285 -430 285 -428Q285 -426 287 -426Q331 -422 362 -386Q392 -350 399 -296Q404 -258 404 -222Z"},{width:484,d:"M470 -292V-189Q470 -184 466 -180Q463 -177 458 -177H427Q422 -177 422 -172V-12Q422 -7 418 -4Q415 0 410 0H293Q288 0 284 -4Q281 -7 281 -12V-172Q281 -177 276 -177H26Q21 -177 18 -180Q14 -184 14 -189V-271Q14 -280 16 -286L149 -690Q152 -700 162 -700H289Q295 -700 298 -696Q301 -693 299 -686L179 -310Q178 -304 183 -304H276Q281 -304 281 -309V-413Q281 -418 284 -422Q288 -425 293 -425H410Q415 -425 418 -422Q422 -418 422 -413V-309Q422 -304 427 -304H458Q463 -304 466 -300Q470 -297 470 -292Z"},{width:439,d:"M416 -218Q416 -185 413 -155Q409 -78 358 -35Q308 8 223 8Q143 8 94 -32Q45 -72 35 -151L32 -179Q32 -191 44 -191H161Q173 -191 174 -179Q174 -173 176 -163Q185 -113 223 -113Q243 -113 256 -126Q268 -140 272 -164Q275 -190 275 -219Q275 -240 271 -270Q267 -293 254 -305Q242 -317 223 -317Q185 -317 174 -282Q171 -271 161 -271H43Q38 -271 34 -274Q31 -278 31 -283V-688Q31 -693 34 -696Q38 -700 43 -700H396Q401 -700 404 -696Q408 -693 408 -688V-591Q408 -586 404 -582Q401 -579 396 -579H177Q172 -579 172 -574V-406Q172 -403 174 -402Q176 -401 178 -404Q195 -421 218 -430Q241 -439 267 -439Q331 -439 370 -397Q408 -355 412 -280Q416 -242 416 -218Z"},{width:440,d:"M417 -218Q417 -196 415 -158Q412 -79 361 -36Q310 8 225 8Q145 8 96 -32Q46 -72 37 -151Q33 -172 33 -206L31 -529Q31 -611 84 -660Q136 -708 223 -708Q304 -708 356 -659Q407 -610 407 -529V-499Q407 -494 404 -490Q400 -487 395 -487H278Q273 -487 270 -490Q266 -494 266 -499V-521Q266 -548 253 -566Q240 -584 223 -584Q201 -584 187 -566Q173 -549 173 -521V-420Q173 -417 175 -416Q177 -416 179 -418Q212 -446 254 -446Q324 -446 366 -400Q409 -354 413 -277Q417 -253 417 -218ZM274 -228Q274 -255 270 -290Q267 -313 255 -326Q243 -339 224 -339Q204 -339 192 -326Q179 -312 176 -288Q173 -249 173 -228Q173 -204 176 -166Q179 -140 192 -126Q204 -112 224 -112Q244 -112 256 -127Q269 -142 272 -169Q274 -217 274 -228Z"},{width:407,d:"M83 -14 246 -573Q248 -579 242 -579H132Q127 -579 127 -574V-539Q127 -534 124 -530Q120 -527 115 -527H25Q20 -527 16 -530Q13 -534 13 -539L14 -688Q14 -693 18 -696Q21 -700 26 -700H385Q390 -700 394 -696Q397 -693 397 -688V-586Q397 -582 395 -572L230 -10Q227 0 217 0H93Q87 0 84 -4Q81 -8 83 -14Z"},{width:440,d:"M341 -362Q374 -341 390 -303Q410 -260 410 -202Q410 -156 394 -110Q373 -55 327 -24Q281 8 220 8Q159 8 113 -23Q67 -54 46 -110Q30 -151 30 -202Q30 -258 48 -300Q62 -338 99 -361Q105 -364 99 -367Q64 -391 49 -427Q30 -471 30 -520Q30 -574 49 -613Q70 -660 116 -686Q161 -713 220 -713Q278 -713 323 -688Q368 -662 390 -614Q410 -572 410 -520Q410 -471 391 -428Q376 -392 340 -369Q336 -365 341 -362ZM169 -507Q169 -484 176 -461Q180 -441 192 -429Q203 -417 220 -417Q237 -417 249 -430Q261 -442 265 -462Q271 -482 271 -506Q271 -532 264 -550Q259 -569 248 -580Q236 -592 220 -592Q203 -592 192 -580Q180 -569 175 -548Q169 -530 169 -507ZM271 -211Q271 -241 265 -263Q260 -285 248 -298Q237 -310 220 -310Q202 -310 190 -297Q178 -284 174 -261Q169 -238 169 -213Q169 -185 173 -165Q177 -141 189 -127Q201 -113 220 -113Q239 -113 252 -128Q264 -142 267 -167Q271 -193 271 -211Z"},{width:435,d:"M212 8Q130 8 79 -40Q28 -89 28 -171V-201Q28 -206 32 -210Q35 -213 40 -213H157Q162 -213 166 -210Q169 -206 169 -201V-179Q169 -152 182 -134Q194 -116 212 -116Q234 -116 248 -134Q261 -151 261 -179V-279Q261 -282 259 -282Q257 -283 255 -281Q223 -254 181 -254Q111 -254 68 -300Q26 -346 21 -423Q18 -450 18 -482Q18 -504 20 -542Q23 -621 74 -664Q125 -708 210 -708Q290 -708 340 -668Q389 -628 398 -549Q402 -517 402 -494L403 -171Q404 -89 352 -40Q299 8 212 8ZM261 -472Q261 -509 259 -534Q256 -560 244 -574Q231 -588 211 -588Q191 -588 178 -573Q166 -558 163 -531Q161 -507 161 -472Q161 -449 164 -410Q168 -387 180 -374Q192 -361 211 -361Q230 -361 242 -374Q255 -388 259 -412Q261 -438 261 -472Z"}];function shirtNumber(value){let figures=[...String(value??"")].flatMap((figure)=>/\d/.test(figure)?[DIGITS[Number(figure)]]:[]);if(figures.length===0)return[];let width=figures.reduce((sum,figure)=>sum+figure.width,0),scale=Math.min(0.098,88/width),x=100-width*scale/2;return figures.map((figure)=>{let placed={d:figure.d,transform:`translate(${x.toFixed(2)},138) scale(${scale.toFixed(4)})`,scale};return x+=figure.width*scale,placed})}var ANGLE=50*Math.PI/180,ON_END=Math.PI/2;function cameraFor(board,tilt,spin=0){let{w,h}=board.pitch,far=Math.max(w,h)*1.9,s=Math.sin(ANGLE*tilt),c=Math.cos(ANGLE*tilt),cos=Math.cos(spin),sin=Math.sin(spin),at=(x,y,z=0)=>{let dx=(x-w/2)*cos+(y-h/2)*sin,dy=(y-h/2)*cos-(x-w/2)*sin,scale=far/(far-dy*s-z*c);return{x:dx*scale,y:(dy*c-z*s)*scale,scale}},ground=(point)=>{let dy=point.y*far/(c*far+point.y*s),dx=point.x*(far-dy*s)/far;return{x:w/2+dx*cos-dy*sin,y:h/2+dx*sin+dy*cos}},edge=tokenSize(board)*0.75,corners=[at(-edge,-edge),at(w+edge,-edge),at(-edge,h+edge),at(w+edge,h+edge)],left=Math.min(...corners.map((one)=>one.x)),right=Math.max(...corners.map((one)=>one.x)),top=Math.min(...corners.map((one)=>one.y))-edge*tilt*1.6,bottom=Math.max(...corners.map((one)=>one.y));return{at,ground,box:{x:left,y:top,w:right-left,h:bottom-top},tilt,spin}}var GRASS=["#2f7d43","#2a7340"],BLACK="#000000",WHITE="#ffffff",list=(points)=>points.map((point)=>`${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" "),shape=(points,paint)=>({mark:"shape",points,...paint}),stroke=(points,paint)=>({mark:"stroke",points,...paint}),ring=(camera,x,y,radius,z=0)=>list(Array.from({length:18},(_,i)=>camera.at(x+Math.cos(i*Math.PI/9)*radius,y+Math.sin(i*Math.PI/9)*radius,z)));function pitchMarks(board,camera){let{w,h,lines,grid}=board.pitch,edge=tokenSize(board)*0.75,strips=Math.max(6,Math.round(w/5)),wide=(w+edge*2)/strips,flat=(points)=>list(points.map(([x,y])=>camera.at(x,y))),chalk=tokenSize(board)*0.055,line={stroke:WHITE,strokeOpacity:0.75,strokeWidth:chalk,round:!0},marks=Array.from({length:strips},(_,i)=>{let x=-edge+i*wide;return shape(flat([[x,-edge],[x+wide*1.02,-edge],[x+wide*1.02,h+edge],[x,h+edge]]),{fill:GRASS[i%2]})});if(grid){let faint={stroke:WHITE,strokeOpacity:0.2,strokeWidth:chalk*0.6};for(let x=5;x<w;x+=5)marks.push(stroke(flat([[x,0],[x,h]]),faint));for(let y=5;y<h;y+=5)marks.push(stroke(flat([[0,y],[w,y]]),faint))}if(lines==="none")return marks;let k=lines==="full"?w/105:w/52.5,ky=h/68,arc=(cx,cy,r,from,to)=>list(Array.from({length:31},(_,i)=>from+(to-from)*i/30).map((a)=>camera.at(cx+Math.cos(a)*r*k,cy+Math.sin(a)*r*ky))),boxAt=(goal,inwards)=>{for(let[deep,half]of[[16.5,20.16],[5.5,9.16]])marks.push(stroke(flat([[goal,h/2-half*ky],[goal+inwards*deep*k,h/2-half*ky],[goal+inwards*deep*k,h/2+half*ky],[goal,h/2+half*ky]]),line));marks.push(stroke(inwards===1?arc(11*k,h/2,9.15,-0.925,0.925):arc(w-11*k,h/2,9.15,Math.PI-0.925,Math.PI+0.925),line)),marks.push(shape(ring(camera,goal+inwards*11*k,h/2,chalk),{fill:WHITE,fillOpacity:0.8}))};if(marks.push(shape(flat([[0,0],[w,0],[w,h],[0,h]]),line)),boxAt(w,-1),lines==="full")boxAt(0,1),marks.push(stroke(flat([[w/2,0],[w/2,h]]),line),stroke(arc(w/2,h/2,9.15,0,Math.PI*2),line));else marks.push(stroke(arc(0,h/2,9.15,-Math.PI/2,Math.PI/2),line));return marks}function pathMarks(board,camera,paths){let size=tokenSize(board);return paths.flatMap((path)=>{let points=path.points.map((point)=>camera.at(point.x,point.y)),tip=points[points.length-1],before=points[Math.max(0,points.length-(path.kind==="dribble"?14:4))],turn=Math.atan2(tip.y-before.y,tip.x-before.x),head=size*0.26,point=(away,by)=>({x:tip.x+Math.cos(turn+away)*by,y:tip.y+Math.sin(turn+away)*by}),colour=path.kind==="pass"?WHITE:"#fde047",dash=path.kind==="run"?{dash:`${size*0.26} ${size*0.22}`}:{};return[stroke(list(points),{stroke:BLACK,strokeOpacity:0.35,strokeWidth:size*0.13,round:!0,...dash}),stroke(list(points),{stroke:colour,strokeWidth:size*0.075,round:!0,...dash}),shape(list([point(0,head*0.75),point(2.5,head*0.8),point(-2.5,head*0.8)]),{fill:colour,stroke:BLACK,strokeOpacity:0.35,strokeWidth:size*0.025})]})}var spun=(item,turn,x,y)=>{let a=turn*Math.PI/180;return{x:item.x+x*Math.cos(a)-y*Math.sin(a),y:item.y+x*Math.sin(a)+y*Math.cos(a)}};function coneMarks(camera,x,y,unit,colour){return[shape(ring(camera,x+0.06*unit,y+0.08*unit,0.36*unit),{fill:BLACK,fillOpacity:0.3}),...[0,1,2,3].map((layer)=>shape(ring(camera,x,y,(0.34-layer*0.065)*unit,layer*0.09*unit),{fill:colour,stroke:BLACK,strokeOpacity:0.18,strokeWidth:0.03*unit})),shape(ring(camera,x,y,0.1*unit,0.27*unit),{fill:BLACK,fillOpacity:0.45})]}var mineMarks=(board,camera,spot)=>[shape(ring(camera,spot.x,spot.y,tokenSize(board)*0.68),{fill:"#bc96f2",fillOpacity:0.6,stroke:WHITE,strokeWidth:tokenSize(board)*0.09,round:!0})];function nameMarks(board,camera,spot,name){let size=tokenSize(board),foot=camera.at(spot.x,spot.y),letter={mark:"letter",x:foot.x,y:foot.y+size*(camera.tilt>0.5?0.3:0.68)*foot.scale,size:size*0.46*foot.scale,text:name};return[{...letter,fill:"#12401f",stroke:"#12401f",strokeWidth:size*0.12,round:!0},{...letter,fill:WHITE}]}function patternOf(pattern){let strip=(xs,wide)=>xs.map((x)=>`M${x} ${x<70||x>125?36:24}H${x+wide}V226H${x}Z`).join("");switch(pattern){case"stripes":return strip([57,79,110,132],11);case"pinstripes":return strip([62,80,98,116,134],3);case"hoops":return[56,96,136,176].map((y)=>`M51 ${y}H149V${y+19}H51Z`).join("");case"halves":return"M100 14Q113 14 126 20C138 28 150 32 160 37C154 58 149 78 149 98C150 134 153 172 154 224Q127 231 100 231Z";case"sash":return"M151 46V80L50 188V154Z";case"band":return"M50 84H150V118H50Z";case"chevron":return"M50 72L100 110L150 72V98L100 136L50 98Z";case"shoulders":return"M74 20Q100 11 126 20C138 28 150 32 160 37L156 54Q100 68 44 54L40 37C50 32 62 28 74 20Z";case"fade":return"M49 150H151L154 224Q100 238 46 224Z";default:return""}}function itemMarks(board,camera,item,spot){let size=tokenSize(board),unit=Math.max(1,size/1.8),{x,y}=spot,up=(points)=>list(points.map(([point,z])=>camera.at(point.x,point.y,z))),shadow=(radius)=>shape(ring(camera,x+radius*0.12,y+radius*0.16,radius),{fill:BLACK,fillOpacity:0.28});switch(item.kind){case"player":{let colour=board.teams[item.team]??WHITE,trim=readableOn(colour),kit=board.kits?.[item.team]??{shirtColor:colour,sleeveColor:colour,stripeColor:trim,collarColor:trim,pattern:"solid",numberColor:trim,collarStyle:"crew",longSleeves:!1},shirt=drawShirt({...kit,longSleeves:!1},"back"),pattern=patternOf(kit.pattern),figures=shirtNumber(item.number),foot=camera.at(x,y),scale=size*foot.scale/200,edge={fill:colour,stroke:trim,strokeWidth:9,round:!0};return[shadow(size*0.36),{mark:"group",transform:`translate(${foot.x},${foot.y}) scale(${scale}) translate(-100,${-122-camera.tilt*88})`,marks:[{mark:"path",d:shirt.sleeve,...edge,fill:kit.sleeveColor},{mark:"path",d:shirt.sleeve,transform:MIRROR,...edge,fill:kit.sleeveColor},{mark:"path",d:shirt.body,...edge},...pattern?[{mark:"path",d:pattern,fill:kit.stripeColor}]:[],...pattern&&shirt.numberOutline?[{mark:"path",d:"M58 46H142V148H58Z",fill:kit.shirtColor}]:[],{mark:"path",d:shirt.sleeve,fill:BLACK,fillOpacity:0.14},{mark:"path",d:shirt.sleeve,transform:MIRROR,fill:BLACK,fillOpacity:0.14},{mark:"path",d:shirt.collar,fill:kit.collarColor},{mark:"group",transform:"translate(-28,-36) scale(1.28)",marks:figures.map((figure)=>({mark:"path",d:figure.d,transform:figure.transform,fill:shirt.numberColor}))}]}]}case"ball":{let r=size*0.19,at=camera.at(x,y,r),drawn=r*at.scale;return[shadow(r),{mark:"circle",x:at.x,y:at.y,r:drawn,fill:WHITE,stroke:"#111827",strokeWidth:drawn*0.16},shape(list(Array.from({length:5},(_,i)=>({x:at.x+Math.sin(i*Math.PI/2.5)*drawn*0.42,y:at.y-Math.cos(i*Math.PI/2.5)*drawn*0.42}))),{fill:"#111827"})]}case"cone":return coneMarks(camera,x,y,unit,item.colour);case"area":{let corners=[{x,y},{x:x+item.w,y},{x:x+item.w,y:y+item.h},{x,y:y+item.h}];return[shape(list(corners.map((one)=>camera.at(one.x,one.y))),{fill:item.colour,fillOpacity:0.14,stroke:item.colour,strokeOpacity:0.95,strokeWidth:size*0.05,...item.cones?{}:{dash:`${size*0.3} ${size*0.2}`}}),...item.cones?corners.flatMap((one)=>coneMarks(camera,one.x,one.y,unit,item.colour)):[]]}case"line":{let ends=list([camera.at(x,y),camera.at(x+item.dx,y+item.dy)]);return[stroke(ends,{stroke:item.colour,strokeWidth:size*0.1,round:!0,...item.dotted?{dash:`0 ${size*0.24}`}:{}})]}case"goal":{let goal=GOALS[item.size],grow=Math.max(1,size*1.1/goal.w),half=goal.w*grow/2,high=goal.h*grow,deep=goal.d*grow,g=(back,side)=>spun({x,y},item.turn,-back,side),net={stroke:WHITE,strokeOpacity:0.6,strokeWidth:size*0.022};return[shape(up([[g(0,-half),0],[g(0,half),0],[g(deep,half),0],[g(deep,-half),0]]),{fill:WHITE,fillOpacity:0.22}),...[-1,-0.5,0,0.5,1].map((side)=>stroke(up([[g(0,side*half),high],[g(deep,side*half),0]]),net)),...[0.33,0.66].map((part)=>stroke(up([[g(0,-half),high*(1-part)],[g(deep*part,-half),high*(1-part)],[g(deep*part,half),high*(1-part)],[g(0,half),high*(1-part)]]),net)),stroke(up([[g(0,-half),0],[g(deep,-half),0],[g(deep,half),0],[g(0,half),0]]),net),stroke(up([[g(0,-half),0],[g(0,-half),high],[g(0,half),high],[g(0,half),0]]),{stroke:WHITE,strokeWidth:Math.max(size*0.075,0.12),round:!0})]}case"ladder":{let long=4*unit,wide=0.25*unit,bar=(from,to)=>stroke(list([spun(spot,item.turn,...from),spun(spot,item.turn,...to)].map((one)=>camera.at(one.x,one.y))),{stroke:"#fde047",strokeWidth:size*0.055,round:!0});return[bar([-long/2,-wide],[long/2,-wide]),bar([-long/2,wide],[long/2,wide]),...Array.from({length:9},(_,i)=>-long/2+long*i/8).map((at)=>bar([at,-wide],[at,wide]))]}case"mannequin":{let wide=0.42*unit,tall=1.8*unit,across=(by)=>({x:x+by*Math.cos(camera.spin),y:y+by*Math.sin(camera.spin)}),body=up([[across(-wide),0.3*unit],[across(wide),0.3*unit],[across(wide),tall*0.78],[across(wide*0.4),tall],[across(-wide*0.4),tall],[across(-wide),tall*0.78]]);return[shape(ring(camera,x,y,0.5*unit),{fill:"#111827",fillOpacity:0.65}),shape(body,{fill:"#f97316",stroke:WHITE,strokeWidth:size*0.26,round:!0}),shape(body,{fill:"#f97316",stroke:"#f97316",strokeWidth:size*0.15,round:!0})]}case"pole":return[shape(ring(camera,x,y,0.28*unit),{fill:"#111827",stroke:"#facc15",strokeWidth:size*0.06}),stroke(list([camera.at(x,y),camera.at(x,y,1.6*unit)]),{stroke:"#facc15",strokeWidth:size*0.1,round:!0})];case"coach":{let at=camera.at(x,y,size*0.4*camera.tilt);return[shadow(size*0.34),{mark:"circle",x:at.x,y:at.y,r:size*0.36*at.scale,fill:"#111827",stroke:WHITE,strokeWidth:size*0.06},{mark:"letter",x:at.x,y:at.y,size:size*0.44*at.scale,text:"C",fill:WHITE}]}}}var LAYER={area:0,line:1,ladder:1,cone:2,goal:2,pole:2,mannequin:2,coach:2,player:2,ball:3},drawingOrder=(board,spots,spin=0)=>{let near=(item)=>(spots[item.id]?.y??0)*Math.cos(spin)-(spots[item.id]?.x??0)*Math.sin(spin);return[...board.items].sort((a,b)=>LAYER[a.kind]-LAYER[b.kind]||near(a)-near(b))},WALK=Math.PI*2/45;var formations3ASide=[{id:"2-1",name:"2-1",positions:[{position:"Defender Left",x:25,y:75},{position:"Defender Right",x:75,y:75},{position:"Midfielder Centre",x:50,y:25}]}],formations4ASide=[{id:"1-2-1",name:"1-2-1",positions:[{position:"Defender Centre",x:50,y:80},{position:"Midfielder Left",x:25,y:40},{position:"Midfielder Right",x:75,y:40},{position:"Attacking Midfielder Centre",x:50,y:15}]}],formations5ASide=[{id:"1-1-2-1",name:"1-1-2-1",positions:[{position:"Goalkeeper",x:50,y:90},{position:"Defender Centre",x:50,y:60},{position:"Midfielder Left",x:25,y:28},{position:"Midfielder Right",x:75,y:28},{position:"Attacking Midfielder Centre",x:50,y:13}]}],formations7ASide=[{id:"1-2-3-1",name:"1-2-3-1",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:28,y:64},{position:"Defender Right",x:72,y:64},{position:"Midfielder Left",x:22,y:40},{position:"Midfielder Centre",x:50,y:40},{position:"Midfielder Right",x:78,y:40},{position:"Striker Centre",x:50,y:16}]},{id:"1-3-2-1",name:"1-3-2-1",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:22,y:62},{position:"Defender Centre",x:50,y:62},{position:"Defender Right",x:78,y:62},{position:"Midfielder Left",x:32,y:38},{position:"Midfielder Right",x:68,y:38},{position:"Striker Centre",x:50,y:14}]},{id:"1-1-3-2",name:"1-1-3-2",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Centre",x:50,y:64},{position:"Midfielder Left",x:22,y:40},{position:"Midfielder Centre",x:50,y:40},{position:"Midfielder Right",x:78,y:40},{position:"Striker Left",x:35,y:16},{position:"Striker Right",x:65,y:16}]}],formations9ASide=[{id:"1-3-3-2",name:"1-3-3-2",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:22,y:60},{position:"Defender Centre",x:50,y:60},{position:"Defender Right",x:78,y:60},{position:"Midfielder Left",x:22,y:38},{position:"Midfielder Centre",x:50,y:38},{position:"Midfielder Right",x:78,y:38},{position:"Striker Left",x:35,y:18},{position:"Striker Right",x:65,y:18}]},{id:"1-3-4-1",name:"1-3-4-1",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:22,y:60},{position:"Defender Centre",x:50,y:60},{position:"Defender Right",x:78,y:60},{position:"Midfielder Left",x:20,y:40},{position:"Midfielder Centre Left",x:40,y:40},{position:"Midfielder Centre Right",x:60,y:40},{position:"Midfielder Right",x:80,y:40},{position:"Striker Centre",x:50,y:16}]},{id:"1-2-3-2-1",name:"1-2-3-2-1",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:30,y:64},{position:"Defender Right",x:70,y:64},{position:"Midfielder Left",x:22,y:46},{position:"Midfielder Centre",x:50,y:46},{position:"Midfielder Right",x:78,y:46},{position:"Attacking Midfielder Left",x:35,y:31},{position:"Attacking Midfielder Right",x:65,y:31},{position:"Striker Centre",x:50,y:14}]},{id:"1-2-4-2",name:"1-2-4-2",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:30,y:64},{position:"Defender Right",x:70,y:64},{position:"Midfielder Left",x:20,y:42},{position:"Midfielder Centre Left",x:40,y:42},{position:"Midfielder Centre Right",x:60,y:42},{position:"Midfielder Right",x:80,y:42},{position:"Striker Left",x:35,y:18},{position:"Striker Right",x:65,y:18}]}],formations11ASide=[{id:"1-4-4-2",name:"1-4-4-2",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:20,y:62},{position:"Defender Centre Left",x:40,y:62},{position:"Defender Centre Right",x:60,y:62},{position:"Defender Right",x:80,y:62},{position:"Midfielder Left",x:20,y:42},{position:"Midfielder Centre Left",x:40,y:42},{position:"Midfielder Centre Right",x:60,y:42},{position:"Midfielder Right",x:80,y:42},{position:"Striker Centre Left",x:40,y:20},{position:"Striker Centre Right",x:60,y:20}]},{id:"1-4-3-3",name:"1-4-3-3",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:20,y:62},{position:"Defender Centre Left",x:40,y:62},{position:"Defender Centre Right",x:60,y:62},{position:"Defender Right",x:80,y:62},{position:"Midfielder Centre Left",x:32,y:44},{position:"Midfielder Centre",x:50,y:44},{position:"Midfielder Centre Right",x:68,y:44},{position:"Attacking Midfielder Left",x:22,y:25},{position:"Striker Centre",x:50,y:20},{position:"Attacking Midfielder Right",x:78,y:25}]},{id:"1-4-2-3-1",name:"1-4-2-3-1",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:20,y:62},{position:"Defender Centre Left",x:40,y:62},{position:"Defender Centre Right",x:60,y:62},{position:"Defender Right",x:80,y:62},{position:"Defensive Midfielder Left",x:40,y:46},{position:"Defensive Midfielder Right",x:60,y:46},{position:"Attacking Midfielder Left",x:22,y:31},{position:"Attacking Midfielder Centre",x:50,y:31},{position:"Attacking Midfielder Right",x:78,y:31},{position:"Striker Centre",x:50,y:14}]},{id:"1-4-1-4-1",name:"1-4-1-4-1",positions:[{position:"Goalkeeper",x:50,y:88},{position:"Defender Left",x:20,y:62},{position:"Defender Centre Left",x:40,y:62},{position:"Defender Centre Right",x:60,y:62},{position:"Defender Right",x:80,y:62},{position:"Defensive Midfielder Centre",x:50,y:48},{position:"Attacking Midfielder Left",x:20,y:33},{position:"Attacking Midfielder Centre Left",x:40,y:33},{position:"Attacking Midfielder Centre Right",x:60,y:33},{position:"Attacking Midfielder Right",x:80,y:33},{position:"Striker Centre",x:50,y:14}]}],formations={"3-a-side":formations3ASide,"4-a-side":formations4ASide,"5-a-side":formations5ASide,"7-a-side":formations7ASide,"9-a-side":formations9ASide,"11-a-side":formations11ASide},getFormationsByFormat=(gameFormat)=>formations[gameFormat]||formations["11-a-side"];var GROUPS=["With the ball","Without the ball","When it changes hands","Set pieces"],READY=[{id:"build",group:0,name:"Build from the back",message:"Be brave on the ball. Split wide and give the keeper two choices.",jobs:{gk:"Pass to the free side, then stay available behind the ball.",def:"Split wide early, open up so you can see the whole pitch.",mid:"Look over your shoulder before it comes. Turn if you can.",fwd:"Stay high and wide to stretch them. Don't come looking for it too soon."},stages:[{u:[0.19,0.66,1.02,0],t:[0.36,0.74,0.8,0],b:"u.gk"},{n:"Defenders split wide. The keeper plays to the free side.",s:1.8,b:"u.lb",t:[0.36,0.76,0.75,-0.09]},{n:"They come across to press, so play inside to midfield.",s:1.6,u:[0.26,0.7,1.02,0],b:"u.cm",t:[0.34,0.7,0.72,-0.08]},{n:"Turn and switch it to the side they have left.",s:1.9,u:[0.36,0.78,1.02,0],b:"u.rw",t:[0.27,0.62,0.74,0.02]}]},{id:"attack",group:0,name:"Attack in their half",message:"Go wide, go round them, then pull it back.",jobs:{gk:"Come off your line and be ready to sweep up behind.",def:"One goes forward to help. Everyone else stays behind the ball.",mid:"Arrive late at the edge of the box for the pull-back.",fwd:"One to the near post, one to the far post. Don't stand still."},stages:[{u:[0.5,0.84,0.95,0],t:[0.14,0.42,0.62,0],b:"u.cm"},{n:"Move it wide and draw them across.",s:1.6,b:"u.lw",uo:{lw:[0.77,0.12]},t:[0.14,0.42,0.6,-0.12]},{n:"The defender on that side runs round the outside.",s:2,b:"u.lw",uo:{lw:[0.75,0.2],lb:[0.89,0.07,3]}},{n:"Slide it into the run. Front players attack both posts.",s:1.5,b:"u.lb",uo:{lw:[0.77,0.24],lb:[0.93,0.1],st:[0.93,0.43],rw:[0.92,0.64],cm:[0.8,0.5]},t:[0.08,0.3,0.5,-0.08]},{n:"Pull it back to the edge of the box.",s:1.3,b:"u.cm",uo:{lw:[0.78,0.25],lb:[0.93,0.1],st:[0.94,0.43],rw:[0.93,0.62],cm:[0.83,0.5]}},{n:"Finish low, first time.",s:0.8,b:[1,0.53],uo:{lw:[0.78,0.25],lb:[0.93,0.1],st:[0.94,0.43],rw:[0.93,0.62],cm:[0.83,0.5]}}]},{id:"press",group:1,name:"High press",message:"We press together or not at all. Force them to the side, then go.",jobs:{gk:"Start higher than usual. Anything long behind us is yours.",def:"Step up to halfway. Be tight to your player as the ball travels.",mid:"Slide across and take away the pass into the middle.",fwd:"Curve your run so they can't play back across."},stages:[{u:[0.48,0.8,0.78,0],t:[0.17,0.52,1,0],b:"t.gk"},{n:"Let the keeper play to one side. That pass is the signal.",s:1.6,b:"t.rb",u:[0.5,0.84,0.7,-0.05]},{n:"The front player curves in and shuts off the way back.",s:1.6,b:"t.rb",p:1,u:[0.52,0.86,0.62,-0.12]},{n:"Everyone slides over. The nearest two trap them on the line.",s:1.6,b:"t.rb",p:2,u:[0.54,0.86,0.55,-0.17]},{n:"Win it and look at goal first.",s:1.2,b:"u.st",u:[0.55,0.88,0.6,-0.1],uo:{st:[0.87,0.4]}}]},{id:"mid",group:1,name:"Mid block",message:"Stay close together. Let them have it in front of us, not through us.",jobs:{gk:"Keep talking. Move the line across with the ball.",def:"Hold the line level. Nobody drops off alone.",mid:"Close the gaps in the middle before you go to the ball.",fwd:"Stand between their defenders and their midfield."},stages:[{u:[0.28,0.56,0.66,0],t:[0.38,0.74,1,0],b:"t.lb"},{n:"They pass across the back. We slide together and stay compact.",s:2,b:"t.rb",u:[0.28,0.56,0.62,-0.12]},{n:"It goes wide. The nearest goes to it, the rest tuck in.",s:1.7,b:"t.rw",p:1,u:[0.25,0.5,0.56,-0.18]},{n:"A pass backwards is the signal: everyone steps up ten metres.",s:1.8,b:"t.rb",p:1,u:[0.36,0.64,0.6,-0.13]}]},{id:"low",group:1,name:"Low block",message:"Protect the middle. Make them go round us.",jobs:{gk:"Take charge of the six-yard box and shout early.",def:"Stay inside the width of the box. See the ball and your player.",mid:"Sit just in front of the defence. Block shots from the edge.",fwd:"Drop in to help, then be the first way out."},stages:[{u:[0.13,0.4,0.56,0],t:[0.52,0.84,1,0],b:"t.cm"},{n:"Stay narrow, so the only space is out wide.",s:1.7,b:"t.lw",u:[0.12,0.38,0.52,0.1]},{n:"One goes out to the ball, one covers. Keep the box full.",s:1.7,b:"t.lw",p:2,u:[0.1,0.34,0.46,0.1]},{n:"Win it, clear it to the far side, then all run out together.",s:1.8,b:"u.lw",u:[0.24,0.5,0.6,-0.05],uo:{lw:[0.44,0.12]}}]},{id:"win",group:2,name:"We win it: break",message:"First look forward. Three runners, three seconds.",jobs:{gk:"If you catch it, look up straight away.",def:"Hold your position and squeeze up behind the attack.",mid:"Play the first pass forward if it's on. Then join in.",fwd:"Run the second we win it. Stay level with their last defender until the pass."},stages:[{u:[0.27,0.56,0.66,0],t:[0.46,0.8,0.95,0],b:"t.cm"},{n:"Two close in and win it in midfield.",s:1.4,b:"u.cm",p:2},{n:"First pass forward, into the front player.",s:1.3,b:"u.st",u:[0.33,0.66,0.75,0],uo:{st:[0.64,0.5]},t:[0.38,0.7,0.85,0]},{n:"Both wide players sprint, but stay level with their last defender.",s:1.9,b:"u.st",u:[0.44,0.74,0.85,0],uo:{st:[0.72,0.5],lw:[0.735,0.2,-2],rw:[0.735,0.8,2]},t:[0.26,0.58,0.7,0]},{n:"Slide it into the run and finish.",s:1.3,b:"u.rw",u:[0.48,0.78,0.85,0],uo:{st:[0.86,0.46],lw:[0.9,0.32],rw:[0.9,0.7]},t:[0.18,0.5,0.6,0.03]}]},{id:"lose",group:2,name:"We lose it: react",message:"Five seconds to win it back. If we can't, get behind the ball.",jobs:{gk:"Get ready for the long ball over the top.",def:"Don't dive in. Slow them down until help arrives.",mid:"The nearest go to the ball. The rest close the middle.",fwd:"You are the first defender. Go straight away."},stages:[{u:[0.48,0.82,0.92,0],t:[0.16,0.46,0.66,-0.06],b:"u.lw"},{n:"The pass is cut out. That is the signal.",s:1.1,b:"t.rb"},{n:"The nearest three hunt it for five seconds.",s:1.6,b:"t.rb",p:3,u:[0.44,0.76,0.66,-0.1]},{n:"They get out. Stop chasing and run back behind the ball.",s:1.6,b:"t.cm",u:[0.34,0.62,0.64,-0.05],t:[0.24,0.6,0.9,0]},{n:"Back in our shape. Now we wait for the next signal.",s:1.8,b:"t.cm",u:[0.27,0.54,0.62,0],t:[0.34,0.68,0.95,0]}]},{id:"corner",group:3,name:"Our corner, played short",message:"Short and quick, then low across goal. Two always stay back.",jobs:{gk:"Come out to the edge of your box.",def:"Two stay on halfway. Watch their fastest player.",mid:"One goes short, one waits at the edge of the box.",fwd:"Start together, then break to the near and far post."},corner:"ours",stages:[{b:"u.lw"},{n:"One comes short, quickly, before they are set.",s:1.2,b:"u.cm"},{n:"Give it back round the corner. The group in the box breaks up.",s:1.6,b:"u.lw"},{n:"Low and hard across goal. Someone at each post.",s:1.1,b:"u.st"},{n:"Turn it in.",s:0.7,b:[1,0.47]}]},{id:"defcorner",group:3,name:"Their corner",message:"Know your place before it comes in. Clear it, then everyone out.",jobs:{gk:"Start in the middle of your goal. Shout if it is yours.",def:"Guard the space in front of goal. Attack the ball, don't wait for it.",mid:"One stops the short corner. One holds the edge of the box.",fwd:"One stays up. The other guards the near post."},corner:"theirs",stages:[{b:"t.lw"},{n:"It comes in low. The nearest goes to meet it.",s:1.3,b:"u.cb"},{n:"Clear it wide, away from the middle.",s:1.3,b:"u.rw"},{n:"Everyone runs out together, up the pitch and away from our goal.",s:1.8,b:"u.st"}]},{id:"nine-wide",only:"9-a-side",group:0,name:"Two against one out wide",message:"Make it two against one down the side, then use the spare player.",jobs:{gk:"Stay behind the ball in case it breaks down.",def:"If the ball is on your side, run round the outside. If not, stay and cover.",mid:"Come inside with the ball to make room outside you.",fwd:"Wait, then attack the near and far post."},stages:[{u:[0.4,0.74,0.95,0],t:[0.24,0.54,0.75,0],b:"u.cm"},{n:"Find the wide player out on the touchline.",s:1.5,b:"u.lw",uo:{lw:[0.6,0.08]},t:[0.24,0.54,0.72,-0.08]},{n:"The wide player comes inside while a defender runs round the outside.",s:2,b:"u.lw",uo:{lw:[0.66,0.24],lb:[0.74,0.06,2]}},{n:"If their defender stays inside, slide it down the line.",s:1.6,b:"u.lb",uo:{lb:[0.85,0.08],lw:[0.7,0.27],st:[0.83,0.42],rw:[0.79,0.68]},t:[0.14,0.42,0.65,-0.06]},{n:"Low across goal for the runs to both posts.",s:1.2,b:"u.st",uo:{lb:[0.86,0.09],lw:[0.72,0.28],st:[0.92,0.45],rw:[0.91,0.63]}}]},{id:"nine-through",only:"9-a-side",group:0,name:"Set it back, run through",message:"Into the front player, back to midfield, then past them.",jobs:{gk:"Be there if we need to start again.",def:"Look for the front player first. Pass it firmly.",mid:"One supports close by. One runs past the front player.",fwd:"Come short with your back to goal and set it first time."},stages:[{u:[0.36,0.7,0.85,0],t:[0.28,0.58,0.75,0],b:"u.cb"},{n:"The front player comes short and asks for it.",s:1.7,b:"u.st",uo:{st:[0.56,0.46]}},{n:"Set it back first time to midfield.",s:1.1,b:"u.cm",uo:{st:[0.56,0.46],cm:[0.47,0.56]}},{n:"Their defenders step up. A wide player sets off behind them.",s:1.5,b:"u.cm",uo:{st:[0.57,0.44],cm:[0.49,0.56],rw:[0.68,0.74,-2]},t:[0.31,0.6,0.72,0]},{n:"Play it into the run, then finish.",s:1.4,b:"u.rw",uo:{st:[0.74,0.42],cm:[0.58,0.56],rw:[0.88,0.62]},t:[0.24,0.54,0.66,0.04]}]},{id:"nine-press",only:"9-a-side",group:1,name:"Press their goal kick",message:"Wait for the pass, then go together. Keep them on that side.",jobs:{gk:"Come to the edge of your box for anything long.",def:"Push up to halfway and stay close to their front players.",mid:"Pick up the next pass. Don't all run to the ball.",fwd:"Start between their defenders, then go to the one who gets it."},stages:[{u:[0.42,0.78,0.9,0],t:[0.12,0.5,1,0],b:"t.gk"},{n:"Stand off until it is played. That pass is the signal.",s:1.6,b:"t.lb",u:[0.44,0.8,0.75,0.07]},{n:"The nearest goes, and shows them down the line.",s:1.5,b:"t.lb",p:1,u:[0.46,0.82,0.66,0.11]},{n:"They play it on. Two arrive together and everyone else slides over.",s:1.6,b:"t.lw",p:2,u:[0.42,0.74,0.56,0.16]},{n:"Win it close to their goal and go straight for it.",s:1.4,b:"u.st",u:[0.48,0.8,0.7,0.08],uo:{st:[0.8,0.6]}}]},{id:"nine-cover",only:"9-a-side",group:1,name:"Slide across and cover",message:"One goes, one covers, the rest tuck in.",jobs:{gk:"Say who goes and who covers.",def:"Nearest goes out to the ball. Next one drops in behind.",mid:"Get back inside, level with the ball.",fwd:"Block the pass back into the middle."},stages:[{u:[0.2,0.5,0.72,0],t:[0.46,0.8,1,0],b:"t.cm"},{n:"It goes wide. The nearest goes out, quickly then slowly.",s:1.6,b:"t.rw",p:1,u:[0.18,0.46,0.6,-0.1]},{n:"The next one blocks the pass inside, and the far side tucks in.",s:1.5,b:"t.rw",p:2,u:[0.15,0.4,0.5,-0.13]},{n:"Don't dive in. Make them turn back.",s:1.6,b:"t.rb",p:1,u:[0.24,0.52,0.58,-0.08]},{n:"As it goes back, everyone steps up together.",s:1.6,b:"t.cb",u:[0.32,0.62,0.66,0]}]},{id:"nine-throw",only:"9-a-side",group:3,name:"Throw-in in their half",message:"One comes, one goes. Throw it into the space.",jobs:{gk:"Move up with the defence.",def:"One takes it, then steps back on to help. The others hold halfway.",mid:"Come towards the ball to drag a defender with you.",fwd:"Run into the space as the other one comes short."},stages:[{u:[0.5,0.78,0.7,-0.12],t:[0.2,0.48,0.6,-0.14],b:"u.lb",uo:{lb:[0.66,0],lw:[0.76,0.18],cm:[0.6,0.24],st:[0.76,0.34]}},{n:"One comes towards the ball and brings a defender along.",s:1.4,b:"u.lb",uo:{lb:[0.66,0],lw:[0.69,0.12],cm:[0.6,0.26],st:[0.76,0.34]}},{n:"The front player runs into the space that leaves.",s:1.5,b:"u.lb",uo:{lb:[0.66,0],lw:[0.68,0.13],cm:[0.62,0.28],st:[0.83,0.12,2]}},{n:"Throw it into the run.",s:1.1,b:"u.st",uo:{lb:[0.67,0.03],lw:[0.7,0.16],cm:[0.7,0.34],st:[0.87,0.1]}},{n:"Pull it back for the runner from midfield.",s:1.3,b:"u.cm",uo:{lb:[0.68,0.06],lw:[0.75,0.2],cm:[0.83,0.42],st:[0.91,0.12],rw:[0.89,0.62]},t:[0.12,0.4,0.55,-0.05]}]},{id:"nine-kickoff",only:"9-a-side",group:3,name:"Our kick-off",message:"Keep it. Go back, go across, then go forward.",jobs:{gk:"Be an extra pass behind the defence.",def:"Split wide as soon as it is kicked.",mid:"Get wide and high while they chase the ball.",fwd:"Set it back, then move up to stretch them."},stages:[{u:[0.2,0.44,0.9,0],t:[0.2,0.42,0.9,0],b:"u.st",uo:{st:[0.495,0.5],cm:[0.4,0.5]}},{n:"Set it straight back to midfield.",s:1,b:"u.cm",uo:{st:[0.52,0.46],cm:[0.39,0.5]}},{n:"Back again, while the wide players push up.",s:1.7,b:"u.lb",u:[0.24,0.62,1,0],t:[0.24,0.56,0.8,0]},{n:"They come to the ball, so go across to the free side.",s:1.5,b:"u.rb",u:[0.27,0.66,1.02,0],t:[0.26,0.6,0.74,-0.03]},{n:"Up the line, into the wide player's feet.",s:1.5,b:"u.rw",u:[0.36,0.72,1,0],t:[0.24,0.54,0.78,0.05]}]}],BLANK=[{u:[0.27,0.6,0.92,0],t:[0.22,0.52,0.92,0],b:"u.cm"}],SIZES={"7-a-side":[55,37],"9-a-side":[73,46],"11-a-side":[100,64]},readyFor=(format)=>{let size=formatFor(format),made=READY.filter((one)=>one.only===size);return[...made.length?[{name:`Made for ${size}`,tactics:made}]:[],...GROUPS.map((name,group)=>({name,tactics:READY.filter((one)=>!one.only&&one.group===group)}))]},TACTIC_FORMATS=Object.keys(SIZES),formatFor=(format)=>format&&SIZES[format]?format:"11-a-side",shapesFor=(format)=>getFormationsByFormat(formatFor(format)),shapeOf=(format,id)=>shapesFor(format).find((one)=>one.id===id)??shapesFor(format)[0],SHIRTS=["#ffffff","#dc2626","#facc15","#16a34a"];function rolesOf(places){let out=places.map((place,i)=>({i,x:place.x/100,y:place.y,t:0})).slice(1),low=Math.max(...out.map((one)=>one.y)),high=Math.min(...out.map((one)=>one.y));for(let one of out)one.t=(low-one.y)/(low-high||1);let best=(list,score)=>[...list].sort((a,b)=>score(a)-score(b))[0].i,off=(one)=>Math.abs(one.x-0.5),back=out.filter((one)=>one.t<0.3),st=best(out,(one)=>off(one)-one.t*3),wide=out.filter((one)=>one.t>=0.35&&one.i!==st),lw=best(wide,(one)=>one.x*2-one.t*0.3),rw=best(wide.filter((one)=>one.i!==lw),(one)=>-one.x*2-one.t*0.3),lb=best(back,(one)=>one.x),middles=wide.filter((one)=>one.i!==lw&&one.i!==rw),cm=middles.length?best(middles,(one)=>off(one)+Math.abs(one.t-0.45)):rw,others=back.filter((one)=>one.i!==lb);return{t:Object.fromEntries(out.map((one)=>[one.i,one.t])),gk:0,st,lw,rw,lb,rb:best(back,(one)=>-one.x),cm,cb:best(others.length?others:back,off)}}function lineOf(format,shape,slot){let t=rolesOf(shapeOf(format,shape).positions).t[slot];return t===void 0?"gk":t<0.3?"def":t<0.78?"mid":"fwd"}function cornerPlaces(kind,stage,roles){let ours=kind==="ours",attack=ours?roles.u:roles.t,defend=ours?roles.t:roles.u,rest=(one,skip)=>Object.keys(one.t).map(Number).filter((i)=>!skip.includes(i)).sort((a,b)=>one.t[a]-one.t[b]),taker={0:[0.2,0.5],[attack.lw]:[0.99,0.02]};if(attack.cm!==attack.lw)taker[attack.cm]=[0.87,ours?0.17:0.3];taker[attack.st]=[0.88,0.5];let more=rest(attack,[attack.lw,attack.cm,attack.st]);more.slice(0,2).forEach((i,k)=>taker[i]=[0.54,0.36+k*0.28]);let box=[[0.86,0.6],[0.79,0.5],[0.88,0.4],[0.78,0.34],[0.79,0.68],[0.7,0.5]];more.slice(2).forEach((i,k)=>taker[i]=[...box[k]??[0.7,0.4]]);let guard={0:[0.985,0.5],[defend.st]:[0.56,0.5],[defend.cb]:[0.945,0.42]},zone=[[0.945,0.5],[0.945,0.62],[0.9,0.33],[0.87,0.45],[0.87,0.56],[0.82,0.4],[0.82,0.62],[0.9,0.2]];if(rest(defend,[defend.st,defend.cb]).forEach((i,k)=>guard[i]=[...zone[k]??[0.8,0.5]]),ours){if(stage>=1)taker[attack.cm]=[0.9,0.13];if(stage>=2){if(taker[attack.lw]=[0.955,0.13],taker[attack.st]=[0.945,0.56],more[2]!==void 0)taker[more[2]]=[0.93,0.66];taker[attack.cm]=[0.88,0.2]}if(stage>=3)taker[attack.st]=[0.955,0.55],taker[attack.lw]=[0.96,0.15];return{u:taker,t:guard}}if(stage>=1)guard[defend.cb]=[0.92,0.36];if(stage>=2)guard[defend.rw]=[0.74,0.1];if(stage>=3){for(let i of Object.keys(guard).map(Number))if(i&&i!==defend.st)guard[i]=[guard[i][0]-0.2,guard[i][1]];guard[defend.rw]=[0.62,0.12],guard[defend.st]=[0.42,0.4],guard[0]=[0.94,0.5];for(let i of Object.keys(taker).map(Number))if(i&&taker[i][0]>0.6)taker[i]=[taker[i][0]-0.1,taker[i][1]]}let turned=(places)=>Object.fromEntries(Object.entries(places).map(([i,[x,y]])=>[i,[1-x,1-y]]));return{u:turned(guard),t:turned(taker)}}var clamp=(value,low,high)=>Math.min(high,Math.max(low,value));function buildTactic(tactic,format,ours,theirs){let size=formatFor(format),[w,h]=SIZES[size],sides={u:shapeOf(size,ours).positions,t:shapeOf(size,theirs).positions},roles={u:rolesOf(sides.u),t:rolesOf(sides.t)},token=w*0.052,wanted=tactic?.stages??BLANK,shape={u:BLANK[0].u,t:BLANK[0].t},stages=wanted.map((stage,at)=>{shape={u:stage.u??shape.u,t:stage.t??shape.t};let world={u:{},t:{}};if(tactic?.corner)world=cornerPlaces(tactic.corner,at,roles);else{for(let side of["u","t"]){let[back,front,wide,shift]=shape[side];sides[side].forEach((place,i)=>{let x=i?back+roles[side].t[i]*(front-back):0.035+Math.max(0,back-0.2)*0.35,y=i?0.5+(place.x/100-0.5)*1.43*wide:0.5;if(side==="t")[x,y]=[1-x,1-y];world[side][i]=[x,clamp(y+(i?shift:0),0.04,0.96)]})}for(let[who,to]of Object.entries(stage.uo??{}))world.u[roles.u[who]]=to}let at2=stage.b,holder=typeof at2==="string"?`${at2[0]}${roles[at2[0]][at2.slice(2)]}`:null,people=["u","t"].flatMap((side)=>sides[side].map((_,i)=>{let[x,y,bend]=world[side][i];return{key:`${side}${i}`,x:x*w,y:y*h,bend,keep:i===0||`${side}${i}`===holder}})),ball=holder?people.find((one)=>one.key===holder):{x:at2[0]*w,y:at2[1]*h};if(stage.p){let away=(one)=>Math.hypot(one.x-ball.x,one.y-ball.y),near=people.filter((one)=>one.key[0]==="u"&&one.key!=="u0"&&one.key!==holder).sort((a,b)=>away(a)-away(b)),inside=ball.y<h/2?1:-1;[[-0.9,0.55],[0.35,1.1],[-1.5,-0.6]].slice(0,stage.p).forEach(([dx,dy],k)=>Object.assign(near[k],{x:ball.x+dx*token,y:ball.y+dy*token*inside,keep:!0}))}spread(people,token);for(let one of people)one.x=clamp(one.x,0,w),one.y=clamp(one.y,0,h);return{people,ball:{x:ball.x,y:ball.y,...holder?{on:holder}:{}}}}),goal=w>90?"full":"youth",first=stages[0],items=[{id:"gl",kind:"goal",size:goal,turn:0,x:0,y:h/2},{id:"gr",kind:"goal",size:goal,turn:180,x:w,y:h/2},...first.people.map((one)=>{let theirs=one.key[0]==="t",i=Number(one.key.slice(1));return{id:one.key,kind:"player",team:(i?0:2)+(theirs?1:0),number:i+1,x:one.x,y:one.y}}),{id:"ball",kind:"ball",...first.ball}],steps=stages.slice(1).map((stage,i)=>{let before=stages[i],moves={};if(stage.people.forEach((one,k)=>{let was=before.people[k];if(Math.hypot(one.x-was.x,one.y-was.y)>0.4)moves[one.key]={x:one.x,y:one.y,...one.bend?{bend:one.bend}:{}}}),stage.ball.on!==before.ball.on||!stage.ball.on)moves.ball={...stage.ball};return{id:`s${i}`,seconds:wanted[i+1].s??2,note:wanted[i+1].n??"",moves}});return{v:1,pitch:{w,h,lines:"full",grid:!1,tactic:!0},teams:[...SHIRTS],items,steps}}function spread(people,token){for(let round=0;round<40;round++)for(let a=0;a<people.length;a++)for(let b=a+1;b<people.length;b++){let p=people[a],q=people[b];if(p.keep&&q.keep)continue;let dx=q.x-p.x,dy=q.y-p.y||(q.x===p.x?0.01:0),gap=Math.hypot(dx,dy),push=token*1.02-gap;if(push<=0)continue;let share=p.keep?0:q.keep?1:0.5;p.x-=dx/gap*push*share,p.y-=dy/gap*push*share,q.x+=dx/gap*push*(1-share),q.y+=dy/gap*push*(1-share)}}var apart=(a,b)=>{let part=(hex,at)=>Number.parseInt(hex.slice(at,at+2),16);return Math.hypot(...[1,3,5].map((at)=>part(a,at)-part(b,at)))},clearOf=(wanted,spare,others)=>[wanted,...spare].find((colour)=>others.every((other)=>apart(colour,other)>120))??wanted;function wear(board,look){if(!look)return board;let{kit,keeperKit}=look,ours=kit.pattern==="solid"?[kit.shirtColor]:[kit.shirtColor,kit.stripeColor],them=clearOf(board.teams[1],["#dc2626","#2563eb","#facc15","#ffffff","#111827"],ours),theirKeeper=clearOf(board.teams[3],["#16a34a","#f97316","#9333ea","#facc15","#2563eb"],[...ours,them,keeperKit.shirtColor]);return{...board,teams:[kit.shirtColor,them,keeperKit.shirtColor,theirKeeper],kits:[kit,null,keeperKit,null]}}function dress(drawn,shape,lineup,look=null){let board=wear(drawn,look);if(!lineup||!shape||lineup.shape!==shape)return{board,names:{},mine:[]};let names=Object.fromEntries(lineup.names.flatMap((name,i)=>name?[[`u${i}`,name]]:[])),items=board.items.map((item)=>{let number=item.kind==="player"&&/^u\d+$/.test(item.id)?lineup.numbers[Number(item.id.slice(1))]:null;return item.kind==="player"&&number&&number>0&&number<100?{...item,number}:item});return{board:{...board,items},names,mine:lineup.mine.map((i)=>`u${i}`)}}Object.assign(globalThis,{Drill:{canMove,pathsOf,playerCount,playingTime,spotsAfter,spotsAt,tokenSize,cameraFor,drawingOrder,itemMarks,mineMarks,nameMarks,ON_END,pathMarks,pitchMarks},Tactics:{buildTactic,dress,lineOf,READY,readyFor}});})();
+/* app drawing: end */
 </script>
 <script>
 const DRILLS = [
@@ -1381,7 +1028,7 @@ const DRILLS = [
 /* Drill Builder. The drills are drawn and moved by the app's own code (expo/lib/drill-board.ts, drill-scene.ts). */
 const D = Drill, $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)");
 const paint = m => `fill="${m.fill || "none"}"` + [["fill-opacity", m.fillOpacity], ["stroke", m.stroke], ["stroke-opacity", m.strokeOpacity], ["stroke-width", m.strokeWidth], ["stroke-dasharray", m.dash]].map(([k, v]) => v === undefined ? "" : ` ${k}="${v}"`).join("") + (m.round ? ' stroke-linecap="round" stroke-linejoin="round"' : "");
-const ink = marks => marks.map(m => m.mark === "shape" ? `<polygon points="${m.points}" ${paint(m)}/>` : m.mark === "stroke" ? `<polyline points="${m.points}" ${paint(m)}/>` : m.mark === "circle" ? `<circle cx="${m.x}" cy="${m.y}" r="${m.r}" ${paint(m)}/>` : m.mark === "path" ? `<path d="${m.d}" ${m.transform ? `transform="${m.transform}"` : ""} ${paint(m)}/>` : m.mark === "letter" ? `<text x="${m.x}" y="${m.y}" font-size="${m.size}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${m.fill}">${m.text}</text>` : `<g transform="${m.transform}">${ink(m.marks)}</g>`).join("");
+const ink = marks => marks.map(m => m.mark === "shape" ? `<polygon points="${m.points}" ${paint(m)}/>` : m.mark === "stroke" ? `<polyline points="${m.points}" ${paint(m)}/>` : m.mark === "circle" ? `<circle cx="${m.x}" cy="${m.y}" r="${m.r}" ${paint(m)}/>` : m.mark === "path" ? `<path d="${m.d}" ${m.transform ? `transform="${m.transform}"` : ""} ${paint(m)}/>` : m.mark === "letter" ? `<text x="${m.x}" y="${m.y}" font-size="${m.size}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${paint(m)}>${m.text}</text>` : `<g transform="${m.transform}">${ink(m.marks)}</g>`).join("");
 const frame = (board, cam, inside, label) => { const { x, y, w, h } = cam.box; return `<svg viewBox="${x} ${y} ${w} ${h}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${inside}</svg>`; };
 const about = d => `${d.name}: a moving drawing with ${D.playerCount(d.board)} players`;
 
@@ -1451,9 +1098,61 @@ const draws = [
 const LAST = [5.6, 5.6, 5], REST = [5.4, 4.8, .8];
 const three = boxes.map((box, i) => { const put = t => box.innerHTML = frame(base, cam, grass + draws[i](t)); put(REST[i]); return { box, clock: 0, tick(by) { this.clock = (this.clock + by) % LAST[i]; put(this.clock); } }; });
 
+/* Tactics: the app's own ready-made ones, in the kit designed above */
+const T = Tactics, SIZE = "9-a-side", SHAPES = ["1-3-4-1", "1-3-3-2", "1-2-3-2-1"], NAMES = ["Rory", "Finn", "Callum", "Isla", "Noah", "Ava", "Evie", "Leo", "Jamie"], NUMBERS = [1, 3, 5, 2, 11, 8, 6, 7, 9];
+const readyMade = id => T.READY.find(one => one.id === id), SHOWN = ["nine-press", "build", "win", "corner"], TITLES = ["Press their goal kick", "Build from the back", "Win it and break", "Short corner"];
+const dressed = (id, shape) => T.dress(T.buildTactic(readyMade(id), SIZE, shape, "1-3-3-2"), shape, { shape, names: NAMES, numbers: NUMBERS, mine: [8] }, siteKit);
+/* `end` stands the pitch up, as the app does on a phone. */
+function plan(box, id, shape, end, own) {
+  const { board, names, mine } = dressed(id, shape), cam = D.cameraFor(board, 0, end ? D.ON_END : 0), { w, h } = board.pitch, mid = { x: w / 2, y: h / 2 }, at0 = cam.at(mid.x, mid.y), start = D.spotsAfter(board, 0);
+  const lines = board.steps.map((_, i) => ink(D.pathMarks(board, cam, D.pathsOf(board, i)))), move = i => `<g data-i="${i.id}">${ink(D.itemMarks(board, cam, i, mid))}</g>`;
+  box.innerHTML = frame(board, cam, ink(D.pitchMarks(board, cam)) + (own ? mine.map(i => `<g data-i="${i}">${ink(D.mineMarks(board, cam, mid))}</g>`).join("") : "") + '<g class="ln"></g>' + board.items.filter(i => !D.canMove(i)).map(i => ink(D.itemMarks(board, cam, i, start[i.id]))).join("") + D.drawingOrder(board, start, cam.spin).filter(D.canMove).map(move).join("") + Object.entries(names).map(([i, name]) => `<g data-i="${i}">${ink(D.nameMarks(board, cam, mid, name))}</g>`).join(""), `${readyMade(id).name}: a moving drawing of both teams`);
+  const movers = [...box.querySelectorAll("[data-i]")]; let step = -1;
+  return { board, long: D.playingTime(board), at(time) {
+    const now = D.spotsAt(board, Math.min(time, D.playingTime(board)));
+    if (now.step !== step) { step = now.step; box.querySelector(".ln").innerHTML = lines[step]; }
+    for (const g of movers) { const s = now.spots[g.dataset.i], p = cam.at(s.x, s.y); g.setAttribute("transform", `translate(${(p.x - at0.x).toFixed(2)},${(p.y - at0.y).toFixed(2)})`); }
+    return step;
+  } };
+}
+const slim = matchMedia("(max-width: 700px)");
+let tactic = SHOWN[0], shape = SHAPES[0], board1, clock1 = 0, spoke = -1, going = !calm.matches;
+function showTactic() {
+  const step = board1.at(clock1), { steps } = board1.board;
+  if (step !== spoke) { spoke = step; $("tacticSays").innerHTML = `${steps[step].note}<span>Move ${step + 1} of ${steps.length}</span>`; }
+}
+function drawTactic(again) {
+  board1 = plan($("bigTactic"), tactic, shape, slim.matches); spoke = -1; if (again) clock1 = 0;
+  $("pickTactic").innerHTML = SHOWN.map((id, i) => `<button data-t="${id}" aria-pressed="${id === tactic}">${TITLES[i]}</button>`).join("");
+  $("pickShape").innerHTML = SHAPES.map(s => `<button data-s="${s}" aria-pressed="${s === shape}">${s}</button>`).join("");
+  showTactic();
+}
+$("pickTactic").onclick = e => { const id = e.target.dataset.t; if (id) { tactic = id; drawTactic(true); document.querySelector(`[data-t="${id}"]`).focus({ preventScroll: true }); } };
+$("pickShape").onclick = e => { const s = e.target.dataset.s; if (s) { shape = s; drawTactic(true); drawTheirs(); document.querySelector(`[data-s="${s}"]`).focus({ preventScroll: true }); } };
+const word = () => { $("tacticPlay").textContent = going ? "Pause" : "Play"; $("tacticPlay").setAttribute("aria-label", going ? "Pause the tactics" : "Play the tactics"); };
+$("tacticPlay").onclick = () => { going = !going; word(); };
+
+/* Sharing: the coach's switches, and what one family then sees */
+const MATCH = [["nine-press", true], ["build", false], ["corner", false]];
+let page = 0, mini = null, clock2 = 0;
+function drawTheirs() {
+  const open = MATCH.filter(one => one[1]); page = Math.min(page, Math.max(0, open.length - 1)); clock2 = 0; mini = null;
+  if (!open.length) { $("theirs").innerHTML = "<div class='none'><h4>Nothing shared yet</h4><p>The coaches haven't shared any tactics for this match.</p></div>"; return; }
+  const one = readyMade(open[page][0]);
+  $("theirs").innerHTML = `<h4>${one.name}</h4><p>${one.message}</p><div class="turf"></div><div class="mine"><span>Your job, Jamie</span><b>${one.jobs[T.lineOf(SIZE, shape, 8)]}</b></div>` + (open.length > 1 ? `<div class="pager"><button class="btn sec" data-go2="-1" ${page ? "" : "disabled"}>Back</button><span>${page + 1} of ${open.length}</span><button class="btn pri" data-go2="1" ${page < open.length - 1 ? "" : "disabled"}>Next</button></div>` : "");
+  mini = plan($("theirs").querySelector(".turf"), one.id, shape, true, true); mini.at(0);
+}
+$("shares").innerHTML = MATCH.map(([id, on], i) => `<li><div><b>${readyMade(id).name}</b><span>${on ? "They can see this one" : "Only coaches can see it"}</span></div><button class="flip" role="switch" aria-checked="${on}" aria-label="Share ${readyMade(id).name} with players and parents" data-m="${i}"></button></li>`).join("");
+$("shares").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; const one = MATCH[b.dataset.m]; one[1] = !one[1]; b.setAttribute("aria-checked", one[1]); b.previousElementSibling.querySelector("span").textContent = one[1] ? "They can see this one" : "Only coaches can see it"; if (one[1]) page = MATCH.filter(x => x[1]).indexOf(one); drawTheirs(); };
+$("theirs").onclick = e => { const by = e.target.dataset.go2; if (by) { page += +by; drawTheirs(); } };
+$("sets").innerHTML = T.readyFor(SIZE).map(({ name, tactics }) => `<div><h4>${name}</h4><ul>${tactics.map(one => `<li>${one.name}</li>`).join("")}</ul></div>`).join("");
+const redress = () => { drawTactic(); const was = clock2; drawTheirs(); clock2 = was; };
+addEventListener("sitekit", redress); slim.addEventListener("change", redress);
+drawTactic(true); drawTheirs(); word();
+
 /* Only what's on screen moves, and nothing does for someone who has asked for less movement until they press play. */
 const seen = new Set(), eye = new IntersectionObserver(list => list.forEach(x => x.isIntersecting ? seen.add(x.target) : seen.delete(x.target)), { threshold: .2 });
-[$("bigDrill"), ...boxes, ...minis.map(m => m.box)].forEach(b => eye.observe(b));
+[$("bigDrill"), $("bigTactic"), $("theirs"), ...boxes, ...minis.map(m => m.box)].forEach(b => eye.observe(b));
 let last = 0;
 const loop = now => {
   const by = Math.min(100, now - last) / 1000; last = now;
@@ -1463,6 +1162,8 @@ const loop = now => {
     show();
   }
   if (running) for (const one of [...three, ...minis]) if (seen.has(one.box)) one.tick(by);
+  if (going && seen.has($("bigTactic"))) { clock1 = (clock1 + by) % (board1.long + 1.4); showTactic(); }
+  if (going && mini && seen.has($("theirs"))) { clock2 = (clock2 + by) % (mini.long + 1.4); mini.at(clock2); }
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
