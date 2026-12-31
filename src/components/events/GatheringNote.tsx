@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { fromRow, isGathering, linkLabel, raisedWords } from '@/lib/gatherings';
+import { fromRow, isGathering, linkLabel, linkSite, raisedWords } from '@/lib/gatherings';
 import type { DatabaseEvent } from '@/types/event';
 
 /** What a social or a fundraiser costs, how the money is going, and the way to pay. Nothing for any other event. */
@@ -21,9 +21,12 @@ export function GatheringNote({ event, details = false, className }: { event: Da
       ) : null}
       {cost ? <p className="text-[15px] leading-5 text-foreground"><span className="text-muted-foreground">Cost </span>{cost}</p> : null}
       {link ? (
-        <Button asChild size="sm" variant="outline" className="mt-2">
-          <a href={link} target="_blank" rel="noopener noreferrer">{linkLabel(event.event_type)}<ExternalLink /></a>
-        </Button>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2">
+          <Button asChild size="sm" variant="outline">
+            <a href={link} target="_blank" rel="noopener noreferrer">{linkLabel(event.event_type)}<ExternalLink /></a>
+          </Button>
+          <span className="min-w-0 break-all text-sm text-muted-foreground">{linkSite(link)}</span>
+        </div>
       ) : null}
     </div>
   );

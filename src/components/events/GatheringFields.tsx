@@ -1,6 +1,6 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { GatheringForm, GatheringType } from '@/lib/gatherings';
+import { askedOf, type GatheringForm, type GatheringType } from '@/lib/gatherings';
 
 /** What a social or a fundraiser asks for beyond when and where. All of it can be left empty. */
 export function GatheringFields({ type, form, over, onChange }: { type: GatheringType; form: GatheringForm; /** Already saved once: what was raised can be filled in. */ over: boolean; onChange: (form: GatheringForm) => void }) {
@@ -11,6 +11,7 @@ export function GatheringFields({ type, form, over, onChange }: { type: Gatherin
     </div>
   );
   const fundraising = type === 'fundraising';
+  const asked = askedOf(type);
   return (
     <div className="space-y-4">
       {fundraising ? field('raisingFor', 'Raising money for', 'New goals, a trip, a local charity', { maxLength: 120 }) : null}
@@ -20,10 +21,10 @@ export function GatheringFields({ type, form, over, onChange }: { type: Gatherin
           {over ? field('raised', 'Raised so far (£)', '320', { inputMode: 'decimal' }) : null}
         </div>
       ) : null}
-      {field('cost', 'Cost', '£5 a child, adults free', { maxLength: 80 })}
+      {field('cost', 'Cost', asked.cost, { maxLength: 80 })}
       <div>
-        {field('link', fundraising ? 'Link to donate' : 'Link to pay', 'Paste the address of your payment page', { maxLength: 500, inputMode: 'url' })}
-        <p className="mt-1 text-xs text-muted-foreground">Families open it from the event. Origin doesn't take the money.</p>
+        {field('link', asked.link, 'https://', { maxLength: 500, inputMode: 'url' })}
+        <p className="mt-1 text-xs text-muted-foreground">{asked.help}</p>
       </div>
     </div>
   );

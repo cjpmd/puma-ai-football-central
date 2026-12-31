@@ -11,7 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ApiError, getFixture, getSquad, type GetSquadOutput, saveEvent } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { atTime } from "@/lib/format";
-import { EMPTY_FORM, formOf, type Gathering, type GatheringForm, isGathering, readGathering } from "@/lib/gatherings";
+import { askedOf, EMPTY_FORM, formOf, type Gathering, type GatheringForm, isGathering, readGathering } from "@/lib/gatherings";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
 
@@ -308,10 +308,10 @@ export default function EditEventScreen() {
             {gatheringType ? (
               <>
                 <Label>COST</Label>
-                {moneyInput("cost", "Cost", "£5 a child, adults free", { maxLength: 80 })}
-                <Label>{gatheringType === "fundraising" ? "LINK TO DONATE" : "LINK TO PAY"}</Label>
-                {moneyInput("link", gatheringType === "fundraising" ? "Link to donate" : "Link to pay", "Paste your payment page's address", { maxLength: 500, keyboardType: "url", autoCapitalize: "none" })}
-                <Text className="mt-stack text-[13px] leading-[18px] text-muted-foreground">Families open it from the event. Origin doesn't take the money.</Text>
+                {moneyInput("cost", "Cost", askedOf(gatheringType).cost, { maxLength: 80 })}
+                <Label>{askedOf(gatheringType).link.toUpperCase()}</Label>
+                {moneyInput("link", askedOf(gatheringType).link, "https://", { maxLength: 500, keyboardType: "url", autoCapitalize: "none" })}
+                <Text className="mt-stack text-[13px] leading-[18px] text-muted-foreground">{askedOf(gatheringType).help}</Text>
               </>
             ) : (
               <>

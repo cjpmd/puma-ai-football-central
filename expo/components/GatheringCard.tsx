@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { type Gathering, linkLabel, raisedWords } from "@/lib/gatherings";
+import { type Gathering, linkLabel, linkSite, raisedWords } from "@/lib/gatherings";
 
 /** What a social or a fundraiser costs, how the money is going, and the way to pay. */
 export function GatheringCard({ type, gathering }: { type: string; gathering: Gathering }) {
@@ -36,14 +36,17 @@ export function GatheringCard({ type, gathering }: { type: string; gathering: Ga
         </View>
       ) : null}
       {link ? (
-        <Button
-          variant="tinted"
-          className="mt-inline min-h-[52px]"
-          accessibilityRole="link"
-          onPress={() => void Linking.openURL(link).catch(() => toast.show({ message: "That page couldn't be opened on this phone." }))}
-        >
-          {linkLabel(type)}
-        </Button>
+        <View>
+          <Button
+            variant="tinted"
+            className="mt-inline min-h-[52px]"
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL(link).catch(() => toast.show({ message: "That page couldn't be opened on this phone." }))}
+          >
+            {linkLabel(type)}
+          </Button>
+          <Text className="mt-inline text-center text-[13px] leading-[18px] text-muted-foreground">{linkSite(link)}</Text>
+        </View>
       ) : null}
     </View>
   );

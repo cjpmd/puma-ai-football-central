@@ -24648,7 +24648,7 @@
     "src/lib/event-alerts.ts": "sha256:179e96af65bdb823b38b7340b9026be5c9fe9b4210e5701d54a7260f1e6656d5",
     "src/lib/every-row.ts": "sha256:44db5c2a5c4189097c81a8c3752915e894380196d42d3938ea60aae0c912fd74",
     "src/lib/family-children.ts": "sha256:e87019792a17659659da2b6cdc9b8e9059d4182ba26991a5fed5612445d8fd7c",
-    "src/lib/gatherings.ts": "sha256:993f180d7f1525f73fb0dd613754063264baf7b5f3585c65bcbd70dd91e44fdd",
+    "src/lib/gatherings.ts": "sha256:373cbee7b2487082d752bda88f212d3ee2e8966fffc2dff266a99e0e902934cd",
     "src/lib/invitations.ts": "sha256:bcecfe7358703e3f00f8b9a30ac7ec5f88f4993f328157770b14f151550123fd",
     "src/lib/joining.ts": "sha256:e91b572bacb3767031580efbadf3f8c10b44597bb14726a161104b6554261097",
     "src/lib/line-up.ts": "sha256:5e65f66694ea39301c832655d6a62df4170daf3e53850c6ab421966023af4227",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formOf, fromRow, money, raisedWords, readGathering, toRow } from "@/lib/gatherings";
+import { formOf, fromRow, linkSite, money, raisedWords, readGathering, toRow } from "@/lib/gatherings";
 import web from "@/lib/gatherings.ts?raw";
 import phone from "../../expo/lib/gatherings.ts?raw";
 
@@ -33,6 +33,11 @@ describe("social and fundraising events", () => {
     expect(saved({ link: "www.justgiving.com/page/fernhill" })).toMatchObject({ link: "https://www.justgiving.com/page/fernhill" });
     expect(saved({ link: "http://pay.example.org/1?a=b" })).toMatchObject({ link: "https://pay.example.org/1?a=b" });
     for (const link of ["javascript:alert(1)", "data:text/html,hi", "pay me in cash", "https://justgiving", "https://good.com@bad.example/x", "mailto:a@b.co"]) expect(saved({ link })).toMatch(/link/);
+  });
+
+  it("name the site the button opens", () => {
+    expect(linkSite("https://www.GoFundMe.com/f/new-goals?x=1")).toBe("Opens gofundme.com");
+    expect(linkSite("https://pay.example.org")).toBe("Opens pay.example.org");
   });
 
   it("say how the money is going", () => {

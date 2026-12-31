@@ -65,6 +65,13 @@ export function raisedWords({ target, raised }: Pick<Gathering, "target" | "rais
 }
 
 export const linkLabel = (type: string) => (type === "fundraising" ? "Donate" : "Pay online");
+/** "Opens gofundme.com", so families know whose page they are going to. */
+export const linkSite = (link: string) => `Opens ${link.replace(/^https:\/\/(www\.)?/i, "").replace(/[/?#:].*$/, "").toLowerCase()}`;
+/** What the form says about the link and the cost, which are both optional. */
+export const askedOf = (type: GatheringType) =>
+  type === "fundraising"
+    ? { cost: "£2 a go, bring cash", link: "Online donation page (optional)", help: "Paste the link to your own page, such as GoFundMe or JustGiving. Collecting on the day? Leave it empty and no Donate button shows." }
+    : { cost: "£5 a child, adults free", link: "Online payment page (optional)", help: "Paste the link to your own payment page. Paying on the day? Leave it empty and no Pay button shows." };
 
 /** The event's columns in the database. */
 export interface GatheringRow {
