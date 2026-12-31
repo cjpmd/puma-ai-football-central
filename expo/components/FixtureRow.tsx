@@ -3,6 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { Pressable, Text, View } from "react-native";
 
 import type { Fixture } from "@/lib/club";
+import { colourOf } from "@/lib/event-kinds";
 import { fixtureStart, weekdayShort } from "@/lib/format";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -33,12 +34,13 @@ export function FixtureRow({ fixture }: { fixture: Fixture }) {
         </Text>
         <Text className="font-display-semi text-[13px] leading-[16px] text-muted-foreground">{weekdayShort(start)}</Text>
       </View>
+      <View className="h-[40px] w-[4px] rounded-full" style={{ backgroundColor: colourOf(fixture.typeLabel) }} />
       <View className="flex-1">
         <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
           {title}
         </Text>
         <Text className="text-[15px] leading-[20px] text-muted-foreground" numberOfLines={1}>
-          {detail || fixture.typeLabel}
+          {[detail, fixture.typeLabel].filter(Boolean).join(" · ")}
         </Text>
       </View>
       {fixture.replies.length === 0 ? (
@@ -57,5 +59,5 @@ export function FixtureRow({ fixture }: { fixture: Fixture }) {
 }
 
 export function FixtureSeparator() {
-  return <View className="ml-[80px] mr-margin h-hairline bg-border" />;
+  return <View className="ml-[100px] mr-margin h-hairline bg-border" />;
 }

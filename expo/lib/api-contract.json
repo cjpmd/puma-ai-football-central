@@ -18965,6 +18965,50 @@
                 },
                 "waiting": {
                   "type": "number"
+                },
+                "replyBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "own": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "playerId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "going": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "mayAnswer": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "playerId",
+                      "name",
+                      "going",
+                      "mayAnswer"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -18977,7 +19021,9 @@
                 "endsOn",
                 "status",
                 "runs",
-                "waiting"
+                "waiting",
+                "replyBy",
+                "own"
               ],
               "additionalProperties": false
             }
@@ -24671,7 +24717,7 @@
     "src/lib/tactics-data.ts": "sha256:fa373d77a4313c01a588d9eaf8818690892a208cd76ca44a3991777b8fcb89a1",
     "src/lib/tactics.ts": "sha256:008c366f03435b20d5e873c26508ee2b3cdc83379d67e0952e5b23d1b2c73e4a",
     "src/lib/tracker-file.ts": "sha256:df80e8d70dd8de9a3aa655dc7806bf9fde7844c888017cc835a72ade782031a5",
-    "src/lib/trips.ts": "sha256:557ff6e76a3da906188c160cbf55cd469116c6d6a708a77469e421c60edc1545",
+    "src/lib/trips.ts": "sha256:7b7f474a365ffc4e2bc95746ab68a9c2b6af7da7bc600f347963428545973bea",
     "src/routes/api/public/academies.ts": "sha256:fdc9503b40ee40ab7de70b98e914e11d600e26f9bb7f929e0290df38511d2bcc",
     "src/routes/api/public/academy-app.ts": "sha256:0775f4cc1b9d6ee77d88660be73bd0ce8d9af44390678ee6180d75a561ad75d8",
     "src/routes/api/public/academy-care.ts": "sha256:9c9e0d87995c07ed1aa24c53181de5ee9cc544a2b4f9e8cc182c81509e501a33",
@@ -24731,7 +24777,7 @@
     "src/routes/api/public/teams.ts": "sha256:70ccaaa0f540fcc710f04fca6f261eae22dd7cef8b260f55cb47b2c2fc88c505",
     "src/routes/api/public/training-plans.ts": "sha256:69b01b91e57a644e9917b81897b7a36664c0ed952eb445ec9e3803b3bc93b944",
     "src/routes/api/public/trip.ts": "sha256:6aaeb055701aa1c7e8046350f1ec8dda97cd6bbbe4ae29487a3f7542c02b4053",
-    "src/routes/api/public/trips.ts": "sha256:8a3f3af3db9c40c02df34a912ad8a9c707789d2b0b87e3403fe2a8f9b83cd196",
+    "src/routes/api/public/trips.ts": "sha256:2fda018315d293a94e06479347c3ead075a61b5d8c70ca6db1b26563f1bc3d18",
     "src/routes/api/public/users.ts": "sha256:129714e06d8831831a71268b5c231188c49f5876beeae315c8aa2e50445c2593",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/weather.ts": "sha256:11e4abaf0402311fd396d610799abfe94c49c663e6d2989774f8623ad3e42902",

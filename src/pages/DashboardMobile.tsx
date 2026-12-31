@@ -29,6 +29,11 @@ import { useEffectiveRole } from '@/hooks/useEffectiveRole';
 
 import { EditProfileModal } from '@/components/users/EditProfileModal';
 import { ManageConnectionsModal } from '@/components/users/ManageConnectionsModal';
+import { TripCard, TripReplies } from '@/components/trips/TripCard';
+import { useTrips } from '@/hooks/useTrips';
+import { localDay } from '@/lib/academy/rules';
+import { kindBar } from '@/lib/event-kinds';
+import { owedOn } from '@/lib/trips';
 import { QuickAvailabilityControls } from '@/components/events/QuickAvailabilityControls';
 import { MobileEventForm } from '@/components/events/MobileEventForm';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
@@ -51,6 +56,9 @@ export default function DashboardMobile() {
   // Someone with linked players sees every child together. The one-status-per-event parts below can't tell two children apart.
   const isFamily = (connectedPlayers?.length ?? 0) > 0;
   const showFamily = !!family && family.players.length > 0;
+  const today = localDay();
+  const trips = (useTrips().data?.trips ?? []).filter((trip) => trip.status === 'shared' && trip.ends_on >= today).reverse();
+  const tripsOwed = trips.filter((trip) => owedOn(trip, today).length > 0);
   const showTrips = useShowTrips();
   const showMedia = useShowMedia();
   const { toast } = useToast();
@@ -495,7 +503,7 @@ export default function DashboardMobile() {
           </div>
 
           {/* Availability Status Banner - hide for club-only users */}
-          {showFamily && <FamilyToday family={family} />}
+          {showFamily ? <FamilyToday family={family} /> : <TripReplies />}
           {!showFamily && !isClubOnlyUser() && stats.pendingAvailability.length > 0 && (
             <div className="ios-card overflow-hidden">
               <Link to="/calendar" className="flex items-center justify-between px-4 py-2.5">
@@ -515,7 +523,7 @@ export default function DashboardMobile() {
               </Link>
             </div>
           )}
-          {!isFamily && !isClubOnlyUser() && stats.pendingAvailability.length === 0 && (
+          {!isFamily && !isClubOnlyUser() && stats.pendingAvailability.length === 0 && tripsOwed.length === 0 && (
             <div className="ios-card px-4 py-2.5">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-success/15 flex items-center justify-center">
@@ -815,18 +823,8 @@ export default function DashboardMobile() {
                         </span>
                       </div>
                       
-                      {/* Colored accent - based on availability status */}
-                      <div className={`w-1 self-stretch rounded-full ${
-                        event.user_availability === 'available'
-                          ? 'bg-success'
-                          : event.user_availability === 'unavailable'
-                            ? 'bg-destructive'
-                            : event.user_availability === 'pending'
-                              ? 'bg-warning'
-                              : event.event_type === 'training'
-                                ? 'bg-primary'
-                                : 'bg-white/30'
-                      }`} />
+                      {/* Coloured by the kind of event */}
+                      <div className={`w-1 self-stretch rounded-full ${kindBar(event.event_type)}`} />
                       
                       {/* Event details */}
                       <div className="flex-1 min-w-0">
@@ -862,6 +860,7 @@ export default function DashboardMobile() {
                 No upcoming events
               </div>
             )}
+            {trips.filter((trip) => !tripsOwed.includes(trip)).map((trip) => <TripCard key={trip.id} trip={trip} className="h-auto rounded-none border-t border-white/10 bg-transparent px-4" />)}
           </div>}
 
           {/* Recent Results */}

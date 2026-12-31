@@ -8,6 +8,7 @@ import { alreadyPlayed, comingUp, EventGrid, useEventCards } from '@/components/
 import { FamilyDashboard } from '@/components/family/FamilyToday';
 import { EmptyNote, PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { Crest } from '@/components/layout/TeamPicker';
+import { TripCard, TripReplies } from '@/components/trips/TripCard';
 import { useRunsTeam } from '@/components/training/useTrainingPlayers';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,9 +16,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSmartView } from '@/contexts/SmartViewContext';
 import { useTeamContext } from '@/contexts/TeamContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useTrips } from '@/hooks/useTrips';
 import { isMatch } from '@/lib/event-scores';
 import { everyRow } from '@/lib/every-row';
 import { Link, useNavigate } from '@/lib/router-compat';
+import { inCalendar, owedOn } from '@/lib/trips';
 import type { DatabaseEvent } from '@/types/event';
 import { getPersonalizedGreeting } from '@/utils/nameUtils';
 
@@ -84,6 +87,10 @@ function TeamWeek() {
   const act = (action: EventAction, event: DatabaseEvent) => navigate(action === 'gameday' ? `/game-day/${event.id}` : `/calendar?eventId=${event.id}&open=${action}`);
   const card = useEventCards([...coming, ...results], act);
   const [next, ...later] = coming;
+  const day = format(today, 'yyyy-MM-dd');
+  // One waiting for this person's reply is already at the top of the page.
+  const trips = inCalendar(useTrips().data?.trips ?? [], ids, teams.map((team) => team.id))
+    .filter((trip) => trip.status === 'shared' && trip.ends_on >= day && trip.starts_on <= format(addDays(today, 120), 'yyyy-MM-dd') && owedOn(trip, day).length === 0);
   if (ids.length === 0) return null;
   if (read.isPending) return <div className="space-y-3" aria-busy="true"><Skeleton className="h-44 rounded-(--radius-panel)" /><Skeleton className="h-28 rounded-lg" /></div>;
   if (read.isError) return <EmptyNote title="Your schedule didn't load" action={<Button variant="outline" onClick={() => void read.refetch()}>Try again</Button>}>Check your connection.</EmptyNote>;
@@ -95,10 +102,10 @@ function TeamWeek() {
           <EmptyNote title="Nothing in the next month" action={ids.some((id) => runs?.(id)) ? <Button onClick={() => navigate('/calendar?add')}><CalendarPlus />Add event</Button> : null}>New matches and training appear here.</EmptyNote>
         )}
       </section>
-      {later.length ? (
+      {later.length + trips.length ? (
         <section aria-label="Coming up">
           <SectionHeading action={<SeeAll to="/calendar">Full schedule</SeeAll>}>Coming up</SectionHeading>
-          <EventGrid>{later.map((event) => <EventCard key={event.id} {...card(event)} />)}</EventGrid>
+          <EventGrid>{later.map((event) => <EventCard key={event.id} {...card(event)} />)}{trips.map((trip) => <TripCard key={trip.id} trip={trip} />)}</EventGrid>
         </section>
       ) : null}
       {results.length ? (
@@ -126,11 +133,12 @@ export function SmartDashboardContent() {
       <PageHeader title={`Hello, ${name}`} detail={format(new Date(), 'EEEE d MMMM')} actions={adds ? <Button onClick={() => navigate('/calendar?add')}><CalendarPlus />Add event</Button> : null} />
       {family ? <FamilyDashboard /> : (
         <>
+          <TripReplies />
           <TeamWeek />
           <MyTeams />
         </>
       )}
-      {!family && connectedPlayers.length > 0 ? <FamilyDashboard /> : null}
+      {!family && connectedPlayers.length > 0 ? <FamilyDashboard tripsAbove /> : null}
       {teams.length === 0 && connectedPlayers.length === 0 ? <EmptyNote title="No team here yet">Choose a place in the menu, or ask your club to add you to a team.</EmptyNote> : null}
     </div>
   );

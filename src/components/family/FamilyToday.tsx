@@ -5,9 +5,13 @@ import { ChevronRight } from 'lucide-react';
 import { DayBlock, dayWords } from '@/components/events/EventCard';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { TripCard } from '@/components/trips/TripCard';
+import { useTrips } from '@/hooks/useTrips';
 import { useFamily } from '@/hooks/useFamily';
 import type { Family } from '@/lib/api-schemas/family';
 import { localDay } from '@/lib/academy/rules';
+import { kindBar } from '@/lib/event-kinds';
+import { owedOn } from '@/lib/trips';
 import { Link } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
 import { saveReply } from '@/services/familyService';
@@ -49,16 +53,15 @@ function Answer({ event, reply }: { event: Event; reply: Reply }) {
 }
 
 function EventLine({ event, team, note }: { event: Event; team: string | null; note: string | null }) {
-  const owed = event.replies.some((reply) => reply.going === null), going = event.replies.some((reply) => reply.going);
   return (
     <li className="flex flex-col rounded-lg bg-card p-3">
       <div className="flex flex-1 gap-3">
         <DayBlock date={parseISO(event.date)} />
-        <span className={cn('w-1 shrink-0 self-stretch rounded-full', !event.replies.length ? 'bg-border' : owed ? 'bg-primary' : going ? 'bg-success' : 'bg-destructive')} />
+        <span className={cn('w-1 shrink-0 self-stretch rounded-full', kindBar(event.typeLabel))} />
         <div className="min-w-0 flex-1 self-center">
           <Link to={`/calendar?eventId=${event.id}`} className="block truncate rounded text-[17px] font-semibold leading-[22px] underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">{event.isMatch ? `v ${event.title}` : event.title}</Link>
           <p className="text-[15px] leading-5">{[dayWords(parseISO(event.date)), event.startTime].filter(Boolean).join(' at ')}</p>
-          <p className="truncate text-[13px] leading-[18px] text-muted-foreground">{[team, event.place].filter(Boolean).join(' · ')}</p>
+          <p className="truncate text-[13px] leading-[18px] text-muted-foreground">{[team, event.typeLabel, event.place].filter(Boolean).join(' · ')}</p>
           {note ? <p className="mt-1 text-[15px] font-semibold text-destructive">{note}</p> : null}
         </div>
       </div>
@@ -72,7 +75,7 @@ const heading = 'font-display text-[22px] font-bold uppercase leading-7';
 const card = 'rounded-lg bg-card p-4 text-card-foreground sm:p-5';
 
 /** Every child together: what needs a reply, what their academy has waiting, and what is coming up. */
-export function FamilyToday({ family }: { family: Family }) {
+export function FamilyToday({ family, tripsAbove = false }: { family: Family; /** Trips needing a reply are already at the top of the page. */ tripsAbove?: boolean }) {
   const [child, setChild] = useState<string | null>(null);
   const [replies, setReplies] = useState(4);
   const [later, setLater] = useState(3);
@@ -90,7 +93,11 @@ export function FamilyToday({ family }: { family: Family }) {
   }, [waiting, child]);
   const first = events.filter((event) => asked.includes(event.id) || open(event) > 0);
   const rest = events.filter((event) => !first.includes(event));
-  const missing = events.reduce((sum, event) => sum + open(event), 0);
+  const trips = (useTrips().data?.trips ?? []).filter((trip) => trip.status === 'shared' && trip.ends_on >= today && trip.own.some((player) => isTheirs(player.player_id))).reverse();
+  const owedTo = (trip: (typeof trips)[number]) => owedOn(trip, today).filter((player) => isTheirs(player.player_id)).length;
+  const tripsOwed = tripsAbove ? [] : trips.filter((trip) => owedTo(trip) > 0);
+  const missing = events.reduce((sum, event) => sum + open(event), 0) + tripsOwed.reduce((sum, trip) => sum + owedTo(trip), 0);
+  const coming = [...rest.map((event) => ({ day: event.date, event, trip: null })), ...trips.filter((trip) => owedTo(trip) === 0).map((trip) => ({ day: trip.starts_on, event: null, trip }))].sort((a, b) => a.day.localeCompare(b.day));
   const children = family.players.filter((player) => isTheirs(player.id));
   const academy = children.reduce((sum, player) => sum + player.items.filter((item) => item.waiting).length, 0);
   const unread = children.filter((player) => player.academyFailed);
@@ -115,8 +122,9 @@ export function FamilyToday({ family }: { family: Family }) {
       <div>
         <h2 className={heading}>{words ? `${words} waiting` : unread.length ? 'All replies in' : 'Nothing is waiting for you'}</h2>
         {unread.length ? <p className="mt-1 text-sm text-muted-foreground">{unread.map((player) => player.name).join(' and ')}: academy news couldn't be loaded. Refresh the page to try again.</p> : null}
-        {first.length ? (
+        {first.length + tripsOwed.length ? (
           <ul className={cn(lines, 'mt-3')}>
+            {tripsOwed.map((trip) => <li key={trip.id}><TripCard trip={trip} /></li>)}
             {first.slice(0, replies).map((event) => <EventLine key={event.id} event={event} team={event.squad ? `Called up to ${event.squad}` : teamOf(event.teamId)} note={noteOf(event.id)} />)}
           </ul>
         ) : null}
@@ -143,8 +151,8 @@ export function FamilyToday({ family }: { family: Family }) {
       ))}
       <div>
         <h2 className={cn(heading, 'mb-3')}>Coming up</h2>
-        {rest.length ? <ul className={lines}>{rest.slice(0, later).map((event) => <EventLine key={event.id} event={event} team={event.squad ? `Called up to ${event.squad}` : teamOf(event.teamId)} note={noteOf(event.id)} />)}</ul> : <p className="text-sm text-muted-foreground">Matches and training appear here once you've replied.</p>}
-        {rest.length > later ? <Button variant="outline" className="mt-4 min-h-11" onClick={() => setLater((now) => now + 10)}>Show more, {rest.length - later} left</Button> : null}
+        {coming.length ? <ul className={lines}>{coming.slice(0, later).map(({ event, trip }) => trip ? <li key={trip.id}><TripCard trip={trip} /></li> : <EventLine key={event.id} event={event} team={event.squad ? `Called up to ${event.squad}` : teamOf(event.teamId)} note={noteOf(event.id)} />)}</ul> : <p className="text-sm text-muted-foreground">Matches and training appear here once you've replied.</p>}
+        {coming.length > later ? <Button variant="outline" className="mt-4 min-h-11" onClick={() => setLater((now) => now + 10)}>Show more, {coming.length - later} left</Button> : null}
       </div>
       {family.players.length > 1 ? <Link to="/family-teams" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">One child in more than one team?</Link> : null}
     </section>
@@ -152,7 +160,7 @@ export function FamilyToday({ family }: { family: Family }) {
 }
 
 /** The family's part of the dashboard, for people with linked players. Nothing for anyone else. */
-export function FamilyDashboard() {
+export function FamilyDashboard({ tripsAbove = false }: { tripsAbove?: boolean }) {
   const { data } = useFamily();
-  return data?.players.length ? <FamilyToday family={data} /> : null;
+  return data?.players.length ? <FamilyToday family={data} tripsAbove={tripsAbove} /> : null;
 }

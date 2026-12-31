@@ -3,10 +3,10 @@ import { Pressable, Text, View } from "react-native";
 
 import { fixtureHeadline } from "@/components/FixtureHero";
 import type { Fixture } from "@/lib/club";
+import { colourOf } from "@/lib/event-kinds";
 import { fixtureStart, monthShort } from "@/lib/format";
-import { eventOutcome, OUTCOME, type Outcome, outcomeOf } from "@/lib/results";
+import { OUTCOME, type Outcome, outcomeOf } from "@/lib/results";
 
-const BAR: Record<Outcome, string> = { win: "bg-success", draw: "bg-muted-foreground", loss: "bg-destructive" };
 const BADGE: Record<Outcome, string> = { win: "bg-success", draw: "bg-muted-foreground", loss: "bg-destructive" };
 
 /** The day an event stands on, as a calendar leaf: the month over the number. */
@@ -23,10 +23,9 @@ export function DayBlock({ date }: { date: Date }) {
   );
 }
 
-/** One past event on its own card: its day, a bar in the colour of the result, and every team's score with it. */
+/** One past event on its own card: its day, a bar in the colour of its kind, and every team's score with it. */
 export function ResultCard({ event, team = null }: { event: Fixture; /** Named where several teams are listed together. */ team?: string | null }) {
   const date = fixtureStart(event);
-  const outcome = eventOutcome(event.scores);
   const title = fixtureHeadline(event);
   const side = event.isMatch ? (event.home === true ? "Home" : event.home === false ? "Away" : null) : null;
   const spoken = event.scores.map((score) => `${score.label ? `${score.label} ` : ""}${OUTCOME[outcomeOf(score)].word.toLowerCase()} ${score.scored} ${score.conceded}`).join(", ");
@@ -38,7 +37,7 @@ export function ResultCard({ event, team = null }: { event: Fixture; /** Named w
       className="flex-row gap-item rounded-control bg-card px-item py-item active:bg-secondary"
     >
       <DayBlock date={date} />
-      <View className={`w-[4px] self-stretch rounded-full ${outcome ? BAR[outcome] : event.isMatch ? "bg-primary" : "bg-border"}`} />
+      <View className="w-[4px] self-stretch rounded-full" style={{ backgroundColor: colourOf(event.typeLabel) }} />
       <View className="flex-1 justify-center">
         <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
           {title}

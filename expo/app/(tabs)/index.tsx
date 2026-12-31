@@ -12,6 +12,7 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { GettingStarted } from "@/components/GettingStarted";
 import { MenuButton } from "@/components/native";
 import { ReminderPrimer } from "@/components/ReminderPrimer";
+import { TripCard } from "@/components/TripCard";
 import { ResultCard } from "@/components/ResultCard";
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +25,7 @@ import { initials, longDay } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
+import { familyTrips, owedOn, teamTrips, together } from "@/lib/trip-list";
 import { useTrips } from "@/lib/trips";
 
 function Face({ name, photo, size }: { name: string; photo: string | null; size: number }) {
@@ -130,6 +132,9 @@ export default function HomeScreen() {
     const teamOf = (teamId: string) => (severalTeams ? (me.teams.find((option) => option.id === teamId)?.name ?? null) : null);
     const today = storedDay(now);
     const trip = trips?.trips.filter((entry) => entry.endsOn >= today && entry.status === "shared").at(-1) ?? null;
+    const ownTrips = familyTrips(trips?.trips ?? [], today, chosen);
+    const owes = (entry: (typeof ownTrips)[number]) => owedOn(entry, today, chosen).length;
+    const coming = together(upcoming, teamTrips(trips?.trips ?? [], team.id, me.teams.map((option) => option.id)).filter((entry) => entry.status === "shared" && entry.endsOn >= today), today);
     const actions: Action[] = team.isStaff
       ? [
           { symbol: "plus", label: "Add event", to: "/event/edit" },
@@ -201,8 +206,8 @@ export default function HomeScreen() {
               />
             ) : null}
             <SameChild family={family} onChanged={() => void refresh()} />
-            <WaitingLine family={family} chosen={chosen} />
-            <FamilyNeeds family={family} chosen={chosen} events={toAnswer} />
+            <WaitingLine family={family} chosen={chosen} trips={ownTrips.reduce((sum, entry) => sum + owes(entry), 0)} />
+            <FamilyNeeds family={family} chosen={chosen} events={toAnswer} trips={ownTrips.filter((entry) => owes(entry) > 0)} />
           </>
         ) : (
           owedLine
@@ -274,23 +279,21 @@ export default function HomeScreen() {
             <SymbolView {...symbolProps("bus")} size={24} tintColor={c.primary} />
             <View className="flex-1">
               <Text className="text-[17px] leading-[22px] text-foreground">Trips away</Text>
-              {trip ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{`${trip.name}, ${dayWords(trip.startsOn)}${!trip.runs && trip.waiting > 0 ? ". Reply needed" : ""}`}</Text> : null}
+              {trip ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{`${trip.name}, ${dayWords(trip.startsOn)}${ownTrips.some(owes) ? ". Reply needed" : ""}`}</Text> : null}
             </View>
             <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
           </Pressable>
         ) : null}
 
         {family ? (
-          <FamilyWeek family={family} chosen={chosen} events={rest} onPast={() => router.push("/past")} />
+          <FamilyWeek family={family} chosen={chosen} events={rest} trips={ownTrips.filter((entry) => owes(entry) === 0)} today={today} onPast={() => router.push("/past")} />
         ) : (
           <>
         <Heading>COMING UP</Heading>
         <View className="gap-stack">
-          {upcoming.slice(0, 3).map((fixture) => (
-            <EventCard key={fixture.id} fixture={fixture} />
-          ))}
-          {upcoming.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">Nothing yet. New matches and training appear here.</Text> : null}
-          {upcoming.length > 3 ? (
+          {coming.slice(0, 3).map(({ event, trip: away }) => (away ? <TripCard key={away.id} trip={away} /> : <EventCard key={event.id} fixture={event} />))}
+          {coming.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">Nothing yet. New matches and training appear here.</Text> : null}
+          {coming.length > 3 ? (
             <Button variant="tinted" onPress={() => router.push("/fixtures")}>
               Full schedule
             </Button>

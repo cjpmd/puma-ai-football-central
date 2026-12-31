@@ -120,6 +120,8 @@ export function useTrip(id: string) {
 /** Does one thing to a trip, then reads it again. Returns how many devices an alert reached. */
 export async function actOnTrip(id: string, act: ChangeTripInput["act"]): Promise<number | null> {
   const { sent } = await changeTrip({ id, act });
+  // Home and the calendar ask for the list again, so a reply just sent isn't asked for twice.
+  listAt = 0;
   if (saved) await fetchTrip(saved.userId, id).catch(() => undefined);
   return sent;
 }
