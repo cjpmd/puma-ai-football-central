@@ -1,3 +1,4 @@
+import { fromRow } from '@/lib/gatherings';
 import { everyRow } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
 import { useState, useEffect } from 'react';
@@ -117,7 +118,7 @@ export default function CalendarEvents() {
         supabase
           .from('events')
           .select(
-            'id,team_id,title,description,date,start_time,end_time,location,latitude,longitude,notes,event_type,opponent,is_home,game_format,game_duration,scores,player_of_match_id,coach_notes,staff_notes,training_notes,facility_id,facility_booking_id,meeting_time,total_minutes,teams,kit_selection,is_recurring,recurrence_pattern,recurrence_day_of_week,recurrence_end_date,recurrence_occurrences,recurring_group_id,created_at,updated_at',
+            'id,team_id,title,description,date,start_time,end_time,location,latitude,longitude,notes,event_type,opponent,is_home,game_format,game_duration,scores,player_of_match_id,coach_notes,staff_notes,training_notes,facility_id,facility_booking_id,meeting_time,total_minutes,teams,kit_selection,is_recurring,recurrence_pattern,recurrence_day_of_week,recurrence_end_date,recurrence_occurrences,recurring_group_id,cost,pay_link,raising_for,raise_target,raise_total,created_at,updated_at',
           )
           .or(
             teamsOrCallUps(
@@ -243,7 +244,8 @@ export default function CalendarEvents() {
       endTime: dbEvent.end_time,
       location: dbEvent.location,
       notes: dbEvent.notes,
-      type: dbEvent.event_type as 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'friendly',
+      type: dbEvent.event_type as 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'fundraising' | 'friendly',
+      gathering: fromRow(dbEvent),
       opponent: dbEvent.opponent,
       isHome: dbEvent.is_home,
       gameFormat: dbEvent.game_format as GameFormat,

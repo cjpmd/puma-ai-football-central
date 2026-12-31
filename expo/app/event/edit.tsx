@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ApiError, getFixture, getSquad, type GetSquadOutput, saveEvent } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { atTime } from "@/lib/format";
+import { askedOf, EMPTY_FORM, formOf, type Gathering, type GatheringForm, isGathering, readGathering } from "@/lib/gatherings";
 import { readable } from "@/lib/layout";
 import { space } from "@/lib/theme";
 
@@ -20,6 +21,8 @@ const TYPES = [
   { value: "friendly", label: "Friendly" },
   { value: "tournament", label: "Tournament" },
   { value: "festival", label: "Festival" },
+  { value: "social", label: "Social" },
+  { value: "fundraising", label: "Fundraising" },
 ] as const;
 type EventType = (typeof TYPES)[number]["value"];
 
@@ -58,7 +61,9 @@ export default function EditEventScreen() {
   const { team, refresh } = useClub();
 
   const [ready, setReady] = useState(!id);
-  const [teamId, setTeamId] = useState(team?.id ?? null);
+  // A saved event keeps its own team; a new one is for the team being looked at, which may still be loading.
+  const [ownTeam, setTeamId] = useState<string | null>(null);
+  const teamId = ownTeam ?? (id ? null : (team?.id ?? null));
   const [type, setType] = useState<EventType>("training");
   const [title, setTitle] = useState("");
   const [opponent, setOpponent] = useState("");
@@ -71,6 +76,7 @@ export default function EditEventScreen() {
   const [kit, setKit] = useState<"home" | "away" | "training">("home");
   const [ownTimes, setOwnTimes] = useState(false);
   const [notes, setNotes] = useState("");
+  const [money, setMoney] = useState<GatheringForm>(EMPTY_FORM);
   const [teams, setTeams] = useState(1);
   const [invite, setInvite] = useState<"everyone" | "players" | "staff" | "picked">("everyone");
   const [squad, setSquad] = useState<GetSquadOutput["players"]>([]);
@@ -85,7 +91,7 @@ export default function EditEventScreen() {
     if (!id) return;
     let live = true;
     getFixture({ id })
-      .then(({ fixture, entered, times }) => {
+      .then(({ fixture, entered, times, gathering }) => {
         if (!live) return;
         const known = TYPES.find((option) => option.value === entered?.type);
         setTeamId(fixture.teamId);
@@ -101,6 +107,7 @@ export default function EditEventScreen() {
         setKit(entered && entered.kit !== "__unknown__" ? entered.kit : "home");
         setOwnTimes(times.length > 1);
         setNotes(fixture.notes ?? "");
+        setMoney(formOf(gathering));
         setReady(true);
       })
       .catch(() => {
@@ -111,7 +118,12 @@ export default function EditEventScreen() {
     };
   }, [id]);
 
-  const game = type !== "training";
+  // A social or a fundraiser has no opponent, kit, meeting time or teams.
+  const gatheringType = isGathering(type) ? type : null;
+  const game = type !== "training" && !gatheringType;
+  const moneyInput = (key: keyof GatheringForm, label: string, placeholder: string, extra: { maxLength?: number; keyboardType?: "decimal-pad" | "url"; autoCapitalize?: "none" | "sentences" } = {}) => (
+    <Input accessibilityLabel={label} value={money[key]} onChangeText={(text) => setMoney((before) => ({ ...before, [key]: text }))} placeholder={placeholder} {...extra} />
+  );
 
   // The squad is read the first time a picked squad is chosen.
   useEffect(() => {
@@ -133,13 +145,22 @@ export default function EditEventScreen() {
       setProblem("The finish time is before the start time.");
       return;
     }
-    if (meetTime && startTime && meetTime > startTime) {
+    if (!gatheringType && meetTime && startTime && meetTime > startTime) {
       setProblem("The meeting time is after the start time.");
       return;
     }
     if (!id && invite === "picked" && picked.length === 0) {
       setProblem("Pick at least one player to invite.");
       return;
+    }
+    let gathering: Gathering | null = null;
+    if (gatheringType) {
+      const read = readGathering(gatheringType, money);
+      if ("problem" in read) {
+        setProblem(read.problem);
+        return;
+      }
+      gathering = read.gathering;
     }
     setBusy(true);
     setProblem(null);
@@ -153,11 +174,12 @@ export default function EditEventScreen() {
         date,
         startTime,
         endTime,
-        meetTime,
+        meetTime: gatheringType ? null : meetTime,
         place,
         home: home === "home",
         ...(game ? { kit } : {}),
         notes,
+        gathering,
         ...(id
           ? {}
           : {
@@ -252,30 +274,63 @@ export default function EditEventScreen() {
               </>
             ) : null}
 
+            {gatheringType ? (
+              <>
+                <Label>WHAT IS IT</Label>
+                <Input accessibilityLabel="What is it" value={title} onChangeText={setTitle} placeholder={gatheringType === "social" ? "End of season party" : "Race night"} autoCapitalize="sentences" />
+              </>
+            ) : null}
+
             <Label>WHEN</Label>
             <DateField label="Date" value={atTime(date, null)} onChange={(d) => setDate(dayOf(d))} />
-            <OptionalTime label="Meeting time" day={date} value={meetTime} fallback={shifted(startTime ?? "18:00", -30)} onChange={setMeetTime} />
+            {gatheringType ? null : <OptionalTime label="Meeting time" day={date} value={meetTime} fallback={shifted(startTime ?? "18:00", -30)} onChange={setMeetTime} />}
             <OptionalTime label="Start time" day={date} value={startTime} fallback="18:00" onChange={setStartTime} />
-            <OptionalTime label="Finish time" day={date} value={endTime} fallback={shifted(startTime ?? "18:00", game ? 90 : 60)} onChange={setEndTime} />
+            <OptionalTime label="Finish time" day={date} value={endTime} fallback={shifted(startTime ?? "18:00", gatheringType ? 180 : game ? 90 : 60)} onChange={setEndTime} />
             {ownTimes ? <Text className="mt-stack text-[15px] leading-[20px] text-muted-foreground">Your teams play at different times. Change each team's own times on the website.</Text> : null}
 
             <Label>WHERE</Label>
-            <Input accessibilityLabel="Place" value={place} onChangeText={setPlace} placeholder="Pitch or address" />
+            <Input accessibilityLabel="Place" value={place} onChangeText={setPlace} placeholder={gatheringType ? "Venue or address" : "Pitch or address"} />
 
-            <Label>TITLE (OPTIONAL)</Label>
-            <Input
-              accessibilityLabel="Title"
-              value={title}
-              onChangeText={setTitle}
-              placeholder={game ? (opponent.trim() ? `vs ${opponent.trim()}` : "Match") : "Training"}
-            />
+            {gatheringType === "fundraising" ? (
+              <>
+                <Label>RAISING MONEY FOR</Label>
+                {moneyInput("raisingFor", "Raising money for", "New goals, a trip, a local charity", { maxLength: 120 })}
+                <Label>TARGET (£)</Label>
+                {moneyInput("target", "Target in pounds", "500", { keyboardType: "decimal-pad" })}
+                {id ? (
+                  <>
+                    <Label>RAISED SO FAR (£)</Label>
+                    {moneyInput("raised", "Raised so far in pounds", "320", { keyboardType: "decimal-pad" })}
+                  </>
+                ) : null}
+              </>
+            ) : null}
+            {gatheringType ? (
+              <>
+                <Label>COST</Label>
+                {moneyInput("cost", "Cost", askedOf(gatheringType).cost, { maxLength: 80 })}
+                <Label>{askedOf(gatheringType).link.toUpperCase()}</Label>
+                {moneyInput("link", askedOf(gatheringType).link, "https://", { maxLength: 500, keyboardType: "url", autoCapitalize: "none" })}
+                <Text className="mt-stack text-[13px] leading-[18px] text-muted-foreground">{askedOf(gatheringType).help}</Text>
+              </>
+            ) : (
+              <>
+                <Label>TITLE (OPTIONAL)</Label>
+                <Input
+                  accessibilityLabel="Title"
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholder={game ? (opponent.trim() ? `vs ${opponent.trim()}` : "Match") : "Training"}
+                />
+              </>
+            )}
 
             <Label>NOTES</Label>
             <Input
               accessibilityLabel="Notes"
               value={notes}
               onChangeText={setNotes}
-              placeholder="Pitch type, parking, what to bring"
+              placeholder={gatheringType ? "What's happening, and what to bring" : "Pitch type, parking, what to bring"}
               multiline
               className="min-h-[96px]"
               style={{ textAlignVertical: "top" }}

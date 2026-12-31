@@ -11,7 +11,7 @@ export interface DatabaseEvent {
   latitude?: number;
   longitude?: number;
   notes?: string;
-  event_type: 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'friendly' | 'travel';
+  event_type: 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'fundraising' | 'friendly' | 'travel';
   opponent?: string;
   is_home?: boolean;
   game_format?: string;
@@ -41,6 +41,12 @@ export interface DatabaseEvent {
   recurrence_end_date?: string;
   recurrence_occurrences?: number;
   recurring_group_id?: string;
+  // Social and fundraising events only: see src/lib/gatherings.ts.
+  cost?: string | null;
+  pay_link?: string | null;
+  raising_for?: string | null;
+  raise_target?: number | null;
+  raise_total?: number | null;
   created_at: string;
   updated_at: string;
 }

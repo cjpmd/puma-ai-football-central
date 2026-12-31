@@ -10860,6 +10860,87 @@
             "default": 0,
             "type": "number"
           },
+          "gathering": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "cost": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "link": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500,
+                        "pattern": "^https:\\/\\/\\S+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "raisingFor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "target": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9999999
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "raised": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 9999999
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "cost",
+                  "link",
+                  "raisingFor",
+                  "target",
+                  "raised"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "canManage": {
             "default": false,
             "type": "boolean"
@@ -10910,6 +10991,7 @@
           "times",
           "staffing",
           "tactics",
+          "gathering",
           "canManage",
           "entered"
         ],
@@ -20679,7 +20761,9 @@
               "fixture",
               "friendly",
               "tournament",
-              "festival"
+              "festival",
+              "social",
+              "fundraising"
             ]
           },
           "title": {
@@ -20744,6 +20828,85 @@
               "home",
               "away",
               "training"
+            ]
+          },
+          "gathering": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "cost": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "link": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500,
+                        "pattern": "^https:\\/\\/\\S+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "raisingFor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "target": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9999999
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "raised": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 9999999
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "cost",
+                  "link",
+                  "raisingFor",
+                  "target",
+                  "raised"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "teams": {
@@ -24515,14 +24678,14 @@
     "src/lib/academy/playDown.ts": "sha256:2701c5b6bb1267f64b1b82766c16dafa0c09c9adc52c01e636d287d91454d933",
     "src/lib/academy/rules.ts": "sha256:52835bc51f78ef4b15c779e88ad25421276cde02ee66d27e75e48c22ea8d46da",
     "src/lib/academy/scouting.ts": "sha256:f5eb52c1b2ddcdbd9113e5b821361c5ca081eafc028a8f8a6b117818b2736a9d",
-    "src/lib/academy/squads.ts": "sha256:2bbf705eaa1479ae006743b3aae06aa6267c02055bd8deb11841aafb7d5d000f",
+    "src/lib/academy/squads.ts": "sha256:ceee64d7fe82e201693e84786200a3d1fad722b7fd849a42b2a888396f274b3f",
     "src/lib/academy/standards.ts": "sha256:e7bf861f0e799eb9833acb6427bb5a2899c14d034b38f9e76492a02058da3f5c",
     "src/lib/academy/today.ts": "sha256:b7555cd1204c19258ffb773647b931296d995b5afd271da568473fd4c8dae33d",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/family.ts": "sha256:538baddca45a0b418110661f5e50da4eed14ade0957d42254cca3f0efb3bae81",
     "src/lib/api-schemas/match.ts": "sha256:1f9da857057ba2faaf2e3691c4431abe04d60222b2b30184af0156489cf23963",
-    "src/lib/api-schemas/phone.ts": "sha256:14afc2c8f1cf619df8ba3b809e186695ea8708bd5a55ff5a3bd0032723679dd8",
+    "src/lib/api-schemas/phone.ts": "sha256:cf84a23729184aae10f4b946c13abf3bde04b04972e20a679f1383832713c827",
     "src/lib/api-schemas/session-care.ts": "sha256:3bebb05145b5a5629ef71eceec52867c1f000deefd5570492bd32af0e4834321",
     "src/lib/drill-board-schema.ts": "sha256:b5dd69e8704b48594e6c457b58af4b8c6fc2b66eeebca971bc80638d87d67f54",
     "src/lib/drill-board.ts": "sha256:12b0161cfa90840fe26130c0f98a0e719d838cb0baf0d00dfeed2a58cd623265",
@@ -24531,6 +24694,7 @@
     "src/lib/event-alerts.ts": "sha256:179e96af65bdb823b38b7340b9026be5c9fe9b4210e5701d54a7260f1e6656d5",
     "src/lib/every-row.ts": "sha256:44db5c2a5c4189097c81a8c3752915e894380196d42d3938ea60aae0c912fd74",
     "src/lib/family-children.ts": "sha256:e87019792a17659659da2b6cdc9b8e9059d4182ba26991a5fed5612445d8fd7c",
+    "src/lib/gatherings.ts": "sha256:373cbee7b2487082d752bda88f212d3ee2e8966fffc2dff266a99e0e902934cd",
     "src/lib/invitations.ts": "sha256:bcecfe7358703e3f00f8b9a30ac7ec5f88f4993f328157770b14f151550123fd",
     "src/lib/joining.ts": "sha256:e91b572bacb3767031580efbadf3f8c10b44597bb14726a161104b6554261097",
     "src/lib/line-up.ts": "sha256:5e65f66694ea39301c832655d6a62df4170daf3e53850c6ab421966023af4227",
@@ -24541,7 +24705,7 @@
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
     "src/lib/phone-data.server.ts": "sha256:173478641d69d042ec00ed2a170a4101f5b334a1627b32540caffa80c78e01d1",
     "src/lib/phone-match.server.ts": "sha256:c910c0e7fa5dfc23256ef47a330c59186760c675595008836cf74cac086fa95d",
-    "src/lib/phone-rules.ts": "sha256:8f58712ab3cf5d53af38e3a06ca1f2eb895c196c118e8512d4ef5757d9daaf54",
+    "src/lib/phone-rules.ts": "sha256:cc371a1ad4daf85543ba0d0a783a713d98fd659f714542ce69de8ad841317ce4",
     "src/lib/pitch.ts": "sha256:5a8b3e8769b434cc990d32030143d784874ab3a80a33bc84c10e0dbbf3398ea0",
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
@@ -24563,7 +24727,7 @@
     "src/routes/api/public/academy-review-draft.ts": "sha256:87d9f7ba874b5f58752973de887e5a89b9a2a01bfce6668afff7535af0e17628",
     "src/routes/api/public/academy-squad.ts": "sha256:120469c00bef68fb99f1346f246b7572492437f63feca1796b3b89f194b9d267",
     "src/routes/api/public/account.ts": "sha256:deeb2b77ad8728b53696a59c6d58773763b250d98bfb556c0e8c9b82da321918",
-    "src/routes/api/public/analytics.ts": "sha256:ce16df05be3bff8dad36ff6d441db1e942f7f37f50cc33be0e6daee0941e33a3",
+    "src/routes/api/public/analytics.ts": "sha256:61b2cb50798c43e14e8879a27c87af7ef85162fb5595ac9c9be370498141f061",
     "src/routes/api/public/availability.ts": "sha256:e68af41f0e1f797d977c818b80edc51aa4cac94147672f7dbc13258a5a7cb207",
     "src/routes/api/public/calendar.ts": "sha256:3f8fa2bc7f914fe6710ba2bc1c9b8a95bdf832a7623a437ea907090c97fbdef3",
     "src/routes/api/public/club-report.ts": "sha256:c4e4bfdd8e270824085d0a48b5fc508aa8ce15d18554b3d59026aab8dd6f90c7",
@@ -24575,11 +24739,11 @@
     "src/routes/api/public/drill-video.ts": "sha256:6da6b69c05e303782a437b920f52251e073d87af05f94912adac70579dba9a95",
     "src/routes/api/public/drills.ts": "sha256:ab61fa85bf3380b02b28e0fa88058d28c03cc1301797719ddf9a5a3d0a1337ed",
     "src/routes/api/public/event-staff.ts": "sha256:dba6064f441a26b905ea6e6740f18c3518365c5eaa6681181f1622c0bbcaa341",
-    "src/routes/api/public/events.ts": "sha256:22f461c5123d40c601c26e7e27b81074e30bc0e670e6fe5732c231069a95b258",
+    "src/routes/api/public/events.ts": "sha256:531bd7596839674cb0b8854a833190983164054b3659f07fd4fc40e992e71fb8",
     "src/routes/api/public/facility-bookings.ts": "sha256:321f85ff4b7ef32424ae48be70e61f0653860754b0429ef036788d25780a99f8",
     "src/routes/api/public/family.ts": "sha256:1b356096b0f5d9439e981336f77a9be473c0ae619190e308988212985aa2f9fb",
     "src/routes/api/public/fixtures-past.ts": "sha256:742798f74e995e03a1791cd512e180b68ed0a3bcb9d5ae1ec2bdfaee07983da2",
-    "src/routes/api/public/fixtures.$id.ts": "sha256:665589840d5647855f3cbe513a020b5ba9f85484901a0aba331edd31d3782e19",
+    "src/routes/api/public/fixtures.$id.ts": "sha256:e30cd8fe6b0baeeebb438358d4feca7e081db4490a9d0088e60cb3e301e7886c",
     "src/routes/api/public/fixtures.ts": "sha256:baa466848deb0fa157a98e39300c67557d63288df06f4c0631cfcf5c0e015e02",
     "src/routes/api/public/invite.ts": "sha256:078eff43d904b0b8d3c9bcbbf96775f0b5b0332943d08ad6e3bd3094f3a6ed46",
     "src/routes/api/public/join.ts": "sha256:ce7dc5648cc6e5dd9456074bed3a910b3432ad732f3853181221ed2453c32936",

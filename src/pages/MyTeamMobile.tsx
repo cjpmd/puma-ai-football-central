@@ -161,6 +161,8 @@ export default function MyTeamMobile() {
         .from('events')
         .select('*')
         .eq('team_id', currentTeam.id)
+        // Going to a party is not an appearance.
+        .not('event_type', 'in', '(social,fundraising)')
         .lt('date', new Date().toISOString().split('T')[0])
         .gte('date', selectedSeason.start)
         .lte('date', selectedSeason.end)

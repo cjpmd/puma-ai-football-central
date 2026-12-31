@@ -45,6 +45,15 @@ export const Fixture = z.object({
   squad: z.string().nullable().default(null),
 });
 
+// A social or fundraising event: what it costs, where to pay, and how the money is going. Origin never takes the money.
+export const Gathering = z.object({
+  cost: z.string().trim().min(1).max(80).nullable(),
+  link: z.string().max(500).regex(/^https:\/\/\S+$/).nullable(),
+  raisingFor: z.string().trim().min(1).max(120).nullable(),
+  target: z.number().positive().max(9_999_999).nullable(),
+  raised: z.number().min(0).max(9_999_999).nullable(),
+});
+
 export const SquadReplies = z.object({ going: z.number(), out: z.number(), waiting: z.number() });
 
 const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);

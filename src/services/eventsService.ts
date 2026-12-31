@@ -9,8 +9,12 @@
 import { logger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
+import { isGathering, toRow } from '@/lib/gatherings';
 import { Event } from '@/types';
 import { addWeeks, addMonths, format } from 'date-fns';
+
+/** What a social or fundraiser adds to its row; cleared when the event becomes another kind, left alone when the form didn't say. */
+const gatheringColumns = ({ type, gathering }: Partial<Event>) => (type && !isGathering(type) ? toRow(null) : gathering === undefined ? {} : toRow(gathering));
 
 // Helper function to generate recurring event dates
 const generateRecurringDates = (
@@ -89,7 +93,8 @@ export const eventsService = {
         facility_id: eventData.facilityId || null,
         meeting_time: eventData.meetingTime || null,
         notes: eventData.notes,
-        training_notes: eventData.trainingNotes
+        training_notes: eventData.trainingNotes,
+        ...gatheringColumns(eventData),
       };
       
       const { data, error } = await supabase
@@ -199,6 +204,7 @@ export const eventsService = {
       recurrence_pattern: eventData.recurrencePattern,
       recurrence_day_of_week: eventData.recurrenceDayOfWeek,
       recurring_group_id: recurringGroupId,
+      ...gatheringColumns(eventData),
     }));
     
     const { data, error } = await supabase
@@ -484,7 +490,8 @@ export const eventsService = {
         facility_id: eventData.facilityId || null, // Convert empty string to null
         meeting_time: eventData.meetingTime || null, // Convert empty string to null
         notes: eventData.notes,
-        training_notes: eventData.trainingNotes
+        training_notes: eventData.trainingNotes,
+        ...gatheringColumns(eventData),
       };
       
       console.log('[eventsService.updateEvent] Saving event id:', eventData.id, 'payload:', formattedData);

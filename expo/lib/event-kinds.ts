@@ -15,7 +15,7 @@ export const kindWords: Record<EventKind, string> = {
   friendly: "Friendly",
   cup: "Tournament or festival",
   training: "Training",
-  social: "Social",
+  social: "Social or fundraising",
   trip: "Trip",
   other: "Other",
 };
@@ -28,6 +28,7 @@ const kinds: Record<string, EventKind> = {
   festival: "cup",
   training: "training",
   social: "social",
+  fundraising: "social",
   travel: "trip",
   trip: "trip",
 };

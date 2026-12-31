@@ -48,7 +48,8 @@ export const Route = createFileRoute("/api/public/analytics")({
           const team = await supabase.from("teams").select("season_start, season_end").eq("id", input.teamId).maybeSingle();
           if (team.error) throw team.error;
 
-          let past = supabase.from("events").select("id, event_type, scores, is_home").eq("team_id", input.teamId).lt("date", dayFromToday(0)).order("date", { ascending: false }).limit(1000);
+          // Going to a party is not an appearance.
+          let past = supabase.from("events").select("id, event_type, scores, is_home").eq("team_id", input.teamId).not("event_type", "in", "(social,fundraising)").lt("date", dayFromToday(0)).order("date", { ascending: false }).limit(1000);
           if (team.data?.season_start) past = past.gte("date", team.data.season_start);
           if (team.data?.season_end) past = past.lte("date", team.data.season_end);
           const [events, squad, shown] = await Promise.all([past, supabase.from("players").select("id, name").eq("team_id", input.teamId).limit(500), playerNames(supabase, [input.teamId])]);

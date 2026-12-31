@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useEffectiveRole } from '@/hooks/useEffectiveRole';
 import { useTeamPrivacy } from '@/hooks/useTeamPrivacy';
+import { isGathering } from '@/lib/gatherings';
 import { headlineOf, isMatch } from '@/lib/event-scores';
 import type { DatabaseEvent } from '@/types/event';
 
@@ -22,7 +23,8 @@ export function EventActionButtons({ event, over, quiet = false, onAction }: { e
   const runs = useRunsTeam()?.(event.team_id) ?? false;
   const match = isMatch(event), training = event.event_type === 'training';
   const seesGameDay = match && !(isRestrictedParent && settings.hideGameDayFromParents) && !(isRestrictedPlayer && settings.hideGameDayFromPlayers);
-  const seesTeam = !(isRestrictedParent && settings.hideSetupFromParents) && !(isRestrictedPlayer && settings.hideSetupFromPlayers);
+  // Nobody is picked for a social or a fundraiser.
+  const seesTeam = !isGathering(event.event_type) && !(isRestrictedParent && settings.hideSetupFromParents) && !(isRestrictedPlayer && settings.hideSetupFromPlayers);
 
   const all = [
     ...(match && runs && over ? [{ action: 'report', label: 'Match report', Icon: FileText }] : []),

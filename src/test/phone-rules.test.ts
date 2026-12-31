@@ -180,7 +180,9 @@ describe("event titles", () => {
     expect(eventTitle("training", "", null)).toBe("Training");
     expect(eventTitle("fixture", null, "Riverside")).toBe("vs Riverside");
     expect(eventTitle("friendly", "", "")).toBe("Match");
-    expect(eventTitle("social", "", null)).toBe("Event");
+    expect(eventTitle("social", "", null)).toBe("Social");
+    expect(eventTitle("fundraising", " Race night ", null)).toBe("Race night");
+    expect(eventTitle("travel", "", null)).toBe("Event");
   });
 });
 

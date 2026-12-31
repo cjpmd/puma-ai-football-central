@@ -272,7 +272,7 @@ export type AttributeHistory = {
 
 export type EventType = 
   | "fixture" | "friendly" | "tournament" 
-  | "festival" | "training" | "social";
+  | "festival" | "training" | "social" | "fundraising";
 
 export type TeamSelection = {
   teamId: string;
@@ -303,7 +303,9 @@ export interface Event {
   endTime?: string;
   location?: string;
   notes?: string;
-  type: 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'friendly';
+  type: 'training' | 'match' | 'fixture' | 'tournament' | 'festival' | 'social' | 'fundraising' | 'friendly';
+  /** Social and fundraising events only. */
+  gathering?: import('@/lib/gatherings').Gathering | null;
   opponent?: string;
   isHome?: boolean;
   gameFormat?: GameFormat;

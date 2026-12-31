@@ -2170,6 +2170,13 @@ export interface GetFixtureOutput {
     }[];
   } | null;
   tactics: number;
+  gathering: {
+    cost: string | null;
+    link: string | null;
+    raisingFor: string | null;
+    target: number | null;
+    raised: number | null;
+  } | null;
   canManage: boolean;
   entered: {
     type: string;
@@ -4097,7 +4104,7 @@ export function saveDrill(input: SaveDrillInput): Promise<SaveDrillOutput> {
 export interface SaveEventInput {
   id?: string;
   teamId: string;
-  type: "training" | "fixture" | "friendly" | "tournament" | "festival";
+  type: "training" | "fixture" | "friendly" | "tournament" | "festival" | "social" | "fundraising";
   title?: string;
   opponent?: string;
   date: string;
@@ -4108,6 +4115,13 @@ export interface SaveEventInput {
   home?: boolean;
   notes?: string;
   kit?: "home" | "away" | "training";
+  gathering?: {
+    cost: string | null;
+    link: string | null;
+    raisingFor: string | null;
+    target: number | null;
+    raised: number | null;
+  } | null;
   teams?: number;
   invite?:
     | {

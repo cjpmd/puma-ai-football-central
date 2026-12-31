@@ -1,3 +1,6 @@
+import { EMPTY_FORM, type Gathering, isGathering, readGathering } from '@/lib/gatherings';
+import { kindOf } from '@/lib/event-scores';
+import { GatheringFields } from './GatheringFields';
 import { shownName } from '@/lib/playerNames';
 import { logger } from '@/lib/logger';
 import { useState, useEffect, useMemo } from 'react';
@@ -62,7 +65,8 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
     location: '',
     latitude: null as number | null,
     longitude: null as number | null,
-    type: 'training' as 'training' | 'match' | 'fixture' | 'friendly' | 'tournament' | 'festival',
+    type: 'training' as 'training' | 'match' | 'fixture' | 'friendly' | 'tournament' | 'festival' | 'social' | 'fundraising',
+    gathering: EMPTY_FORM,
     opponent: '',
     isHome: true,
     gameFormat: defaultGameFormat,
@@ -128,6 +132,7 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
     }));
   };
 
+  const gatheringKind = isGathering(formData.type) ? formData.type : null;
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentTeam?.id) {
@@ -139,6 +144,16 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
       return;
     }
 
+    let gathering: Gathering | null = null;
+    if (gatheringKind) {
+      const read = readGathering(gatheringKind, formData.gathering);
+      if ('problem' in read) {
+        toast({ title: 'Check the details', description: read.problem, variant: 'destructive' });
+        return;
+      }
+      gathering = read.gathering;
+    }
+
     setLoading(true);
     try {
       const fallbackTitle = (() => {
@@ -147,7 +162,7 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
         if (t === 'fixture' || t === 'friendly' || t === 'tournament' || t === 'festival') {
           return formData.opponent ? `vs ${formData.opponent}` : 'Match';
         }
-        return 'Event';
+        return gatheringKind ? kindOf(gatheringKind) : 'Event';
       })();
       const eventData: any = {
         title: (formData.title || '').trim() || fallbackTitle,
@@ -159,7 +174,8 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
         latitude: formData.latitude,
         longitude: formData.longitude,
         type: formData.type,
-        opponent: formData.opponent || undefined,
+        gathering,
+        opponent: (isMatchType && formData.opponent) || undefined,
         isHome: formData.isHome,
         gameFormat: formData.gameFormat,
         gameDuration: formData.gameDuration,
@@ -253,18 +269,20 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
                   <SelectItem value="friendly">Friendly</SelectItem>
                   <SelectItem value="tournament">Tournament</SelectItem>
                   <SelectItem value="festival">Festival</SelectItem>
+                  <SelectItem value="social">Social</SelectItem>
+                  <SelectItem value="fundraising">Fundraising</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {/* Title */}
             <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
+              <Label htmlFor="title">{gatheringKind ? 'What is it?' : 'Title'}</Label>
               <Input
                 id="title"
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                placeholder="Optional — defaults to opponent or event type"
+                placeholder={gatheringKind === 'social' ? 'End of season party' : gatheringKind ? 'Race night' : 'Optional — defaults to opponent or event type'}
               />
             </div>
 
@@ -342,6 +360,8 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
               label="Location"
               placeholder="Enter location or postcode"
             />
+
+            {gatheringKind ? <GatheringFields type={gatheringKind} form={formData.gathering} over={false} onChange={(gathering) => setFormData(prev => ({ ...prev, gathering }))} /> : null}
 
             {/* Match Settings */}
             {isMatchType && (
@@ -706,7 +726,7 @@ export const MobileEventForm: React.FC<MobileEventFormProps> = ({
             </div>
 
             {/* Notes */}
-            <div className="space-y-2">
+            <div className={gatheringKind ? 'hidden' : 'space-y-2'}>
               <Label htmlFor="notes">Notes</Label>
               <Textarea
                 id="notes"

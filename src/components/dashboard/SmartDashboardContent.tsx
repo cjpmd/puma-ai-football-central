@@ -24,7 +24,7 @@ import { inCalendar, owedOn } from '@/lib/trips';
 import type { DatabaseEvent } from '@/types/event';
 import { getPersonalizedGreeting } from '@/utils/nameUtils';
 
-const COLUMNS = 'id,team_id,title,description,date,start_time,end_time,location,latitude,longitude,notes,event_type,opponent,is_home,scores,meeting_time,kit_selection,teams,created_at,updated_at';
+const COLUMNS = 'id,team_id,title,description,date,start_time,end_time,location,latitude,longitude,notes,event_type,opponent,is_home,scores,meeting_time,kit_selection,teams,cost,pay_link,raising_for,raise_target,raise_total,created_at,updated_at';
 
 const SeeAll = ({ to, children }: { to: string; children: string }) => (
   <Link to={to} className="flex items-center gap-1 rounded text-[15px] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">{children}<ChevronRight className="h-4 w-4" aria-hidden /></Link>

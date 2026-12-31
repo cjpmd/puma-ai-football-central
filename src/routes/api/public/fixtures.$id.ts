@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { Fixture, KitDesign, Lineup, LineupLook, SquadAnswer, SquadReplies, TeamTime } from "@/lib/api-schemas/phone";
+import { Fixture, Gathering, KitDesign, Lineup, LineupLook, SquadAnswer, SquadReplies, TeamTime } from "@/lib/api-schemas/phone";
 import { staffFor, staffIds } from "@/lib/match-staff";
+import { fromRow, type GatheringRow, isGathering } from "@/lib/gatherings";
 import { replacedBy, type Standing } from "@/lib/pitch";
 import { squadFor } from "@/lib/squad";
 import { EVENT_COLUMNS, loadCaller, loadReplies, playerNames, requireEventAccess, teamView, toFixture, type EventRow } from "@/lib/phone-data.server";
@@ -48,16 +49,18 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             .default(null),
           // How many of the match's tactics the caller may see: all of them for the staff, the shared ones for a family.
           tactics: z.number().default(0),
+          // A social or a fundraiser: the cost, the link to pay and the money raised. Null for every other kind of event.
+          gathering: Gathering.nullable().default(null),
           // The team's staff may change or remove the event.
           canManage: z.boolean().default(false),
           // The event as it was typed, for the staff's edit form.
           entered: z.object({ type: z.string(), title: z.string(), kit: z.enum(["home", "away", "training"]).default("home") }).nullable().default(null),
         }),
         handler: async ({ input, supabase, userId }) => {
-          const found = await supabase.from("events").select(`${EVENT_COLUMNS}, game_format, lineup_shared`).eq("id", input.id).maybeSingle();
+          const found = await supabase.from("events").select(`${EVENT_COLUMNS}, game_format, lineup_shared, cost, pay_link, raising_for, raise_target, raise_total`).eq("id", input.id).maybeSingle();
           if (found.error) throw found.error;
           if (!found.data) throw apiError(404, "Event not found");
-          const event = found.data as EventRow & { game_format: string | null; lineup_shared: boolean | null };
+          const event = found.data as EventRow & { game_format: string | null; lineup_shared: boolean | null } & GatheringRow;
 
           const caller = await loadCaller(supabase, userId);
           requireEventAccess(caller, event);
@@ -203,6 +206,7 @@ export const Route = createFileRoute("/api/public/fixtures/$id")({
             times: teamTimes(event, teamRows.data, teamLabels),
             // An extra: the match still opens without it.
             tactics: tactics.data?.length ?? 0,
+            gathering: isGathering(event.event_type) ? fromRow(event) : null,
             canManage: view.staff,
             entered: view.staff ? { type: event.event_type, title: event.title, kit: (["home", "away", "training"] as const).find((key) => key === event.kit_selection) ?? "home" } : null,
           };

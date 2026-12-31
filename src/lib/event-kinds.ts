@@ -2,7 +2,7 @@
 export type EventKind = 'match' | 'friendly' | 'cup' | 'training' | 'social' | 'trip' | 'other';
 
 const kinds: Record<string, EventKind> = {
-  match: 'match', fixture: 'match', friendly: 'friendly', tournament: 'cup', festival: 'cup', training: 'training', social: 'social', travel: 'trip', trip: 'trip',
+  match: 'match', fixture: 'match', friendly: 'friendly', tournament: 'cup', festival: 'cup', training: 'training', social: 'social', fundraising: 'social', travel: 'trip', trip: 'trip',
 };
 export const kindOfEvent = (type: string): EventKind => kinds[type.toLowerCase()] ?? 'other';
 
@@ -12,5 +12,5 @@ const bars: Record<EventKind, string> = {
 export const kindBar = (type: string) => bars[kindOfEvent(type)];
 
 export const kindWords: Record<EventKind, string> = {
-  match: 'Match', friendly: 'Friendly', cup: 'Tournament or festival', training: 'Training', social: 'Social', trip: 'Trip', other: 'Other',
+  match: 'Match', friendly: 'Friendly', cup: 'Tournament or festival', training: 'Training', social: 'Social or fundraising', trip: 'Trip', other: 'Other',
 };

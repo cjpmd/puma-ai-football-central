@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { Gathering } from "@/lib/api-schemas/phone";
+import { isGathering, toRow } from "@/lib/gatherings";
 import { apiDelete, apiError, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
 import { sendEventAlert } from "@/lib/event-alerts";
@@ -36,6 +38,8 @@ export const Route = createFileRoute("/api/public/events")({
           notes: text(4000).optional(),
           // Which of the team's kits a match is played in; left as it was, or home for a new event, when absent.
           kit: z.enum(["home", "away", "training"]).optional(),
+          // What a social or a fundraiser adds; null for any other event. Builds from before it existed leave it out.
+          gathering: Gathering.nullable().optional(),
           // The three below apply to a new event only.
           // How many of the club's teams play in a game; each gets its own line-up and score.
           teams: z.number().int().min(1).max(8).optional(),
@@ -57,7 +61,7 @@ export const Route = createFileRoute("/api/public/events")({
           const caller = await loadCaller(supabase, userId);
           requireTeamStaff(caller, input.teamId);
 
-          const game = input.type !== "training";
+          const game = input.type !== "training" && !isGathering(input.type);
           const fields = {
             title: eventTitle(input.type, input.title, input.opponent),
             event_type: input.type,
@@ -70,11 +74,16 @@ export const Route = createFileRoute("/api/public/events")({
             is_home: game ? (input.home ?? true) : null,
             description: filled(input.notes),
             ...(input.kit ? { kit_selection: input.kit } : {}),
+            ...(input.gathering === undefined ? {} : toRow(isGathering(input.type) ? input.gathering : null)),
           };
 
           if (input.id) {
             // The phone shows the website's description and notes as one text, so what comes back holds both.
-            const changed = await supabase.from("events").update({ ...fields, notes: null }).eq("id", input.id).eq("team_id", input.teamId).select("id").maybeSingle();
+            // An older build can't show a social or a fundraiser and would send it back as training: it stays what it is.
+            const before = input.gathering === undefined ? await supabase.from("events").select("event_type").eq("id", input.id).eq("team_id", input.teamId).maybeSingle() : null;
+            if (before?.error) throw before.error;
+            const kept = before?.data && isGathering(before.data.event_type) ? { event_type: before.data.event_type } : {};
+            const changed = await supabase.from("events").update({ ...fields, ...kept, notes: null }).eq("id", input.id).eq("team_id", input.teamId).select("id").maybeSingle();
             if (changed.error) throw changed.error;
             if (!changed.data) throw apiError(404, "Event not found");
             // The website reads times from the event's teams. Teams that play at different times keep the times they were given.
