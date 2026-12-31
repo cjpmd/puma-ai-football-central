@@ -26,9 +26,11 @@ import { space, useThemeColors } from "@/lib/theme";
 export type YearMonth = { year: number; month: number };
 
 export type DayMark = {
-  /** Strength, drawn as the tint at one of three opacity steps. */
-  level: 1 | 2 | 3;
-  /** Read by VoiceOver after the date: "headache, moderate". */
+  /** A dot for each kind of thing on the day; the first three are drawn. */
+  dots: ColorValue[];
+  /** Something lasting several days: one band across them, rounded where it begins and ends. */
+  band?: { color: ColorValue; first: boolean; last: boolean };
+  /** Read by VoiceOver after the date: "training, trip to Holland". */
   label: string;
 };
 
@@ -47,9 +49,6 @@ export type MonthGridProps = {
   initialMonth?: YearMonth;
   /** Months the pager reaches; defaults to the 24 months up to this one. */
   range?: { from: YearMonth; to: YearMonth };
-  tint?: ColorValue;
-  /** Day numbers on a full-strength mark. */
-  onTint?: ColorValue;
   /** 0 is Sunday. Defaults to the device's calendar setting. */
   firstWeekday?: number;
   /** Days after this one are dimmed and can't be picked. */
@@ -60,11 +59,9 @@ export type MonthGridProps = {
 };
 
 const CELL = 46;
-const DISC = 34;
-const RING = 40;
+const RING = 30;
 const ROWS = 6;
 const TITLE = 28;
-const LEVEL_OPACITY = { 1: 0.22, 2: 0.5, 3: 1 } as const;
 
 export const dayKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -141,7 +138,7 @@ function weeksOf({ year, month }: YearMonth, firstWeekday: number): Cell[][] {
   return Array.from({ length: ROWS }, (_, r) => cells.slice(r * 7, r * 7 + 7));
 }
 
-/** A paging month calendar: seven `flex: 1` cells a row, marks in one hue at three strengths, today ringed. */
+/** A paging month calendar: seven `flex: 1` cells a row, a dot for each kind of thing on a day, today ringed. */
 export function MonthGrid({
   marks,
   selected = null,
@@ -149,15 +146,12 @@ export function MonthGrid({
   onMonthChange,
   initialMonth,
   range,
-  tint,
-  onTint = "#ffffff",
   firstWeekday,
   today = new Date(),
   futureOpen = false,
   ref,
 }: MonthGridProps) {
   const c = useThemeColors();
-  const color = tint ?? c.primary;
   const reduceMotion = useReduceMotion();
   const todayKey = dayKey(today);
   const thisMonth = { year: today.getFullYear(), month: today.getMonth() };
@@ -175,6 +169,8 @@ export function MonthGrid({
   const [width, setWidth] = useState(0);
   const list = useRef<Animated.FlatList<YearMonth>>(null);
   const scrollX = useSharedValue(0);
+  // Until someone moves it, the title is the month asked for: some phones report the far left first.
+  const moved = useSharedValue(false);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollX.value = e.contentOffset.x;
   });
@@ -192,6 +188,7 @@ export function MonthGrid({
   };
   const go = (next: number) => {
     if (next < 0 || next >= months.length) return;
+    moved.value = true;
     list.current?.scrollToIndex({ index: next, animated: !reduceMotion });
     settle(next);
   };
@@ -208,7 +205,7 @@ export function MonthGrid({
   };
 
   const roll = useAnimatedStyle(() => ({
-    transform: [{ translateY: width > 0 ? -(scrollX.value / width) * TITLE : -page * TITLE }],
+    transform: [{ translateY: width > 0 && moved.value ? -(scrollX.value / width) * TITLE : -page * TITLE }],
   }));
 
   return (
@@ -256,6 +253,16 @@ export function MonthGrid({
           initialNumToRender={1}
           maxToRenderPerBatch={2}
           keyExtractor={(m) => String(monthIndex(m))}
+          // Not every phone starts at initialScrollIndex inside another list, so it is put there once it has its size.
+          onLayout={() => {
+            if (!moved.value) list.current?.scrollToOffset({ offset: width * page, animated: false });
+          }}
+          onContentSizeChange={() => {
+            if (!moved.value) list.current?.scrollToOffset({ offset: width * page, animated: false });
+          }}
+          onScrollBeginDrag={() => {
+            moved.value = true;
+          }}
           onScroll={onScroll}
           scrollEventThrottle={16}
           onMomentumScrollEnd={(e) => settle(Math.round(e.nativeEvent.contentOffset.x / width))}
@@ -270,8 +277,6 @@ export function MonthGrid({
               selected={selected}
               todayKey={todayKey}
               futureOpen={futureOpen}
-              color={color}
-              onTint={onTint}
               reduceMotion={reduceMotion}
               onSelect={onSelect}
             />
@@ -311,14 +316,12 @@ type MonthPageProps = {
   selected: string | null;
   todayKey: string;
   futureOpen: boolean;
-  color: ColorValue;
-  onTint: ColorValue;
   reduceMotion: boolean;
   onSelect?: (key: string) => void;
 };
 
 const MonthPage = memo(
-  function MonthPage({ month, width, current, first, marks, selected, todayKey, futureOpen, color, onTint, reduceMotion, onSelect }: MonthPageProps) {
+  function MonthPage({ month, width, current, first, marks, selected, todayKey, futureOpen, reduceMotion, onSelect }: MonthPageProps) {
     const c = useThemeColors();
     const weeks = useMemo(() => weeksOf(month, first), [month, first]);
     const cellWidth = (width - space.margin * 2) / 7;
@@ -348,8 +351,6 @@ const MonthPage = memo(
                   isToday={cell.key === todayKey}
                   isSelected={cell.key === selected}
                   isFuture={!futureOpen && cell.key > todayKey}
-                  color={color}
-                  onTint={onTint}
                   foreground={c.foreground}
                   muted={c.mutedForeground}
                   onSelect={onSelect}
@@ -371,8 +372,6 @@ const MonthPage = memo(
     a.marks === b.marks &&
     a.todayKey === b.todayKey &&
     a.futureOpen === b.futureOpen &&
-    a.color === b.color &&
-    a.onTint === b.onTint &&
     a.reduceMotion === b.reduceMotion &&
     a.onSelect === b.onSelect &&
     // Only the pages holding the old or new selection redraw when it moves.
@@ -422,15 +421,13 @@ type DayProps = {
   isToday: boolean;
   isSelected: boolean;
   isFuture: boolean;
-  color: ColorValue;
-  onTint: ColorValue;
   foreground: string;
   muted: string;
   onSelect?: (key: string) => void;
 };
 
-const Day = memo(function Day({ dayKey: key, day, label, mark, isToday, isSelected, isFuture, color, onTint, foreground, muted, onSelect }: DayProps) {
-  const ink = isFuture ? muted : mark?.level === 3 ? onTint : foreground;
+const Day = memo(function Day({ dayKey: key, day, label, mark, isToday, isSelected, isFuture, foreground, muted, onSelect }: DayProps) {
+  const ink = isFuture ? muted : foreground;
   return (
     <Pressable
       style={styles.cell}
@@ -444,14 +441,24 @@ const Day = memo(function Day({ dayKey: key, day, label, mark, isToday, isSelect
       accessibilityLabel={[label, mark?.label, isToday ? "today" : null].filter(Boolean).join(", ")}
       accessibilityState={{ selected: isSelected, disabled: isFuture }}
     >
+      {mark?.band ? (
+        <View
+          style={[
+            styles.band,
+            { backgroundColor: mark.band.color },
+            mark.band.first ? { left: 4, borderTopLeftRadius: RING / 2, borderBottomLeftRadius: RING / 2 } : null,
+            mark.band.last ? { right: 4, borderTopRightRadius: RING / 2, borderBottomRightRadius: RING / 2 } : null,
+          ]}
+        />
+      ) : null}
       {isToday ? <View style={[styles.ring, { borderColor: foreground }]} /> : null}
-      {mark ? <View style={[styles.disc, { backgroundColor: color, opacity: LEVEL_OPACITY[mark.level] }]} /> : null}
       <Text
         style={[styles.number, { color: ink, fontWeight: isToday || isSelected ? "700" : "400", opacity: isFuture ? 0.5 : 1 }]}
         allowFontScaling={false}
       >
         {day}
       </Text>
+      <View style={styles.dots}>{mark?.dots.slice(0, 3).map((dot, i) => <View key={i} style={[styles.dot, { backgroundColor: dot }]} />)}</View>
     </Pressable>
   );
 });
@@ -465,9 +472,11 @@ const styles = StyleSheet.create({
   weekday: { flex: 1, textAlign: "center", fontSize: 13, lineHeight: 18, fontWeight: "600" },
   page: { paddingHorizontal: space.margin },
   week: { flexDirection: "row", height: CELL },
-  cell: { flex: 1, alignItems: "center", justifyContent: "center" },
+  cell: { flex: 1, alignItems: "center", paddingTop: 7 },
   plate: { position: "absolute", left: space.margin + 1, top: 1, height: CELL - 2, borderRadius: 14 },
-  ring: { position: "absolute", width: RING, height: RING, borderRadius: RING / 2, borderWidth: 1.5 },
-  disc: { position: "absolute", width: DISC, height: DISC, borderRadius: DISC / 2 },
+  band: { position: "absolute", top: 3, left: 0, right: 0, height: RING, opacity: 0.4 },
+  ring: { position: "absolute", top: 3, width: RING, height: RING, borderRadius: RING / 2, borderWidth: 1.5 },
+  dots: { flexDirection: "row", gap: 3, height: 6, marginTop: 5 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
   number: { fontSize: 17, lineHeight: 22, fontVariant: ["tabular-nums"] },
 });

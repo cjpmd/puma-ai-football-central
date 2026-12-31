@@ -10027,6 +10027,17 @@ export type Database = {
           until: string
         }[]
       }
+      my_trip_players: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          going: boolean | null
+          may_answer: boolean
+          name: string
+          player_id: string
+          reply_by: string | null
+          trip_id: string
+        }[]
+      }
       my_pathway_teams: {
         Args: never
         Returns: {

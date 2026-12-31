@@ -123,11 +123,28 @@ function changed(answer: { data: unknown[] | null; error: { message: string } | 
   if (must(answer).length === 0) throw new Error('not_allowed');
 }
 
+/** Each trip with the person's own players on it, whether or not they also run the team. */
 export async function loadTrips(supabase: Db) {
-  return must(await supabase.rpc('list_trips'));
+  const [trips, players] = await Promise.all([supabase.rpc('list_trips'), supabase.rpc('my_trip_players')]);
+  const own = must(players);
+  return must(trips).map((trip) => ({ ...trip, own: own.filter((player) => player.trip_id === trip.id) }));
 }
 export type TripRow = Awaited<ReturnType<typeof loadTrips>>[number];
 
+type Listed = Pick<TripRow, 'team_id' | 'starts_on' | 'ends_on' | 'status' | 'runs' | 'own'>;
+/** The person's own players who still need a reply, on a trip that is shared and not over. */
+export const owedOn = (trip: Listed, today: string) =>
+  trip.status === 'shared' && trip.ends_on >= today ? trip.own.filter((player) => player.going === null && player.may_answer) : [];
+export const onDay = (trip: Listed, day: string) => trip.starts_on <= day && trip.ends_on >= day;
+/**
+ * The trips a calendar shows, soonest first: nothing called off, and a draft only to those planning it. teams is what the calendar
+ * is about, or null for everything. known is every team the person has: a child called up to another side has their trip on every calendar.
+ */
+export const inCalendar = <T extends Listed>(trips: T[], teams: string[] | null, known: string[] = []): T[] =>
+  trips
+    .filter((trip) => trip.status !== 'cancelled' && (trip.status !== 'draft' || trip.runs))
+    .filter((trip) => !teams || teams.includes(trip.team_id) || (trip.own.length > 0 && !known.includes(trip.team_id)))
+    .sort((a, b) => a.starts_on.localeCompare(b.starts_on));
 /** Teams the person can plan for. The club's name tells two sides called the same apart. */
 export async function loadTripTeams(supabase: Db): Promise<{ id: string; name: string; club: string }[]> {
   return must(await supabase.rpc('trip_teams')).map((team) => ({ id: team.team_id, name: team.team_name, club: (team.club_name as string | null) ?? '' }));

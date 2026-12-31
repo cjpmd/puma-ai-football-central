@@ -1,6 +1,12 @@
 import { logger } from '@/lib/logger';
 import React, { useState, useEffect } from 'react';
 import { useCallUps } from '@/hooks/useCallUps';
+import { TripCard } from '@/components/trips/TripCard';
+import { useTrips } from '@/hooks/useTrips';
+import { localDay } from '@/lib/academy/rules';
+import { kindBar } from '@/lib/event-kinds';
+import { kindOf } from '@/lib/event-scores';
+import { owedOn } from '@/lib/trips';
 import { teamsOrCallUps } from '@/lib/squad';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +37,15 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
   const [loading, setLoading] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month'>('week');
 
+  // From Monday, by this device's own day: a day turned into UTC slips back one in summer.
+  const now = new Date(), monday = now.getDate() - ((now.getDay() + 6) % 7);
+  const [from, to] = selectedPeriod === 'week'
+    ? [localDay(new Date(now.getFullYear(), now.getMonth(), monday)), localDay(new Date(now.getFullYear(), now.getMonth(), monday + 6))]
+    : [localDay(new Date(now.getFullYear(), now.getMonth(), 1)), localDay(new Date(now.getFullYear(), now.getMonth() + 1, 0))];
+  // One that needs a reply shows whenever it is.
+  const trips = (useTrips().data?.trips ?? []).filter((trip) => trip.status === 'shared' && trip.own.some((player) => player.player_id === child.id)
+    && ((trip.starts_on <= to && trip.ends_on >= from) || owedOn(trip, localDay()).some((player) => player.player_id === child.id)));
+
   const { callUps } = useCallUps();
   useEffect(() => {
     loadCalendarEvents();
@@ -40,24 +55,13 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
     try {
       setLoading(true);
       
-      const today = new Date();
-      const startDate = new Date(today);
-      const endDate = new Date(today);
-      
-      if (selectedPeriod === 'week') {
-        startDate.setDate(today.getDate() - today.getDay()); // Start of week
-        endDate.setDate(startDate.getDate() + 6); // End of week
-      } else {
-        startDate.setDate(1); // Start of month
-        endDate.setMonth(today.getMonth() + 1, 0); // End of month
-      }
 
       const { data: eventsData, error } = await supabase
         .from('events')
         .select('*')
         .or(teamsOrCallUps([child.teamId], callUps.filter((call) => call.playerId === child.id)))
-        .gte('date', startDate.toISOString().split('T')[0])
-        .lte('date', endDate.toISOString().split('T')[0])
+        .gte('date', from)
+        .lte('date', to)
         .order('date', { ascending: true })
         .order('start_time', { ascending: true });
 
@@ -84,17 +88,6 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
         return <Target className="h-4 w-4" />;
       default:
         return <Calendar className="h-4 w-4" />;
-    }
-  };
-
-  const getEventColor = (eventType: string) => {
-    switch (eventType) {
-      case 'match':
-        return 'bg-primary';
-      case 'training':
-        return 'bg-success';
-      default:
-        return 'bg-gray-500';
     }
   };
 
@@ -161,7 +154,8 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
         </div>
       </div>
 
-      {Object.keys(groupedEvents).length === 0 ? (
+      {trips.map((trip) => <TripCard key={trip.id} trip={trip} className="h-auto" />)}
+      {Object.keys(groupedEvents).length === 0 ? trips.length ? null : (
         <Card>
           <CardContent className="p-8">
             <div className="text-center">
@@ -187,7 +181,7 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
                 {dayEvents.map((event) => (
                   <div key={event.id} className="p-3 border rounded-lg hover:bg-muted/50 transition-colors">
                     <div className="flex items-start gap-3">
-                      <div className={`p-1 rounded-full ${getEventColor(event.event_type)}`}>
+                      <div className={`p-1 rounded-full text-background ${kindBar(event.event_type)}`}>
                         {getEventIcon(event.event_type)}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -199,7 +193,7 @@ export const ChildCalendarView: React.FC<ChildCalendarViewProps> = ({ child }) =
                             )}
                           </div>
                           <Badge variant="outline" className="text-xs">
-                            {event.event_type}
+                            {kindOf(event.event_type)}
                           </Badge>
                         </div>
                         

@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 
 import { EnhancedKitAvatar } from '@/components/shared/EnhancedKitAvatar';
 import { type ReplyCount, useForecast } from '@/hooks/useEventDetails';
-import { headlineOf, isMatch, kindOf, overall, type Outcome, scoresOf, type TeamScore } from '@/lib/event-scores';
+import { kindBar } from '@/lib/event-kinds';
+import { headlineOf, isMatch, kindOf, type Outcome, scoresOf, type TeamScore } from '@/lib/event-scores';
 import { cn } from '@/lib/utils';
 import type { DatabaseEvent } from '@/types/event';
 import type { KitDesigns } from '@/types/team';
@@ -67,22 +68,20 @@ function Replies({ count }: { count: ReplyCount }) {
   );
 }
 
-/** An event on its own card, as on the phone: its day, a bar in the colour of where it stands, and what it needs next. */
+/** An event on its own card, as on the phone: its day, a bar in the colour of its kind, and what it needs next. */
 export function EventCard({ event, team, kits, names, time, asked = false, replies, actions }: EventCardProps) {
   const date = parseISO(event.date.slice(0, 10));
   const over = isEventPast(event);
   const scores = scoresOf(event, names);
-  const result = overall(scores);
   const kit = isMatch(event) && event.kit_selection ? kits?.[event.kit_selection] : null;
   const start = short(time?.displayTime.start_time ?? event.start_time), meet = short(time?.displayTime.meeting_time ?? event.meeting_time);
   const when = over ? null : [dayWords(date), start].filter(Boolean).join(' at ');
   const side = isMatch(event) && event.is_home !== undefined && event.is_home !== null ? (event.is_home ? 'Home' : 'Away') : null;
-  const bar = result ? BAR[result] : over ? 'bg-border' : replies ? (replies.waiting ? 'bg-primary' : 'bg-success') : isMatch(event) || asked ? 'bg-primary' : 'bg-border';
   return (
     <article aria-label={`${headlineOf(event)}, ${format(date, 'd MMMM')}`} className="flex h-full flex-col rounded-lg bg-card p-3">
       <div className="flex flex-1 gap-3">
         <DayBlock date={date} />
-        <div className={cn('w-1 shrink-0 self-stretch rounded-full', bar)} />
+        <div className={cn('w-1 shrink-0 self-stretch rounded-full', kindBar(event.event_type))} />
         <div className="min-w-0 flex-1 self-center">
           <h3 className="truncate text-[17px] font-semibold leading-[22px] text-foreground">{headlineOf(event)}</h3>
           {when ? <p className="text-[15px] leading-5 text-foreground">{when}{meet && meet !== start ? <span className="text-muted-foreground"> · meet {meet}</span> : null}</p> : null}
@@ -130,7 +129,7 @@ export function NextEvent({ event, team, kits, time, asked = false, replies, act
     <article aria-label={`Next: ${headlineOf(event)}`} className="overflow-hidden rounded-(--radius-panel) bg-[linear-gradient(115deg,hsl(var(--primary)/0.26),hsl(var(--primary)/0.05)_55%)] bg-card">
       <div className="flex items-center gap-5 p-6">
         <DayBlock date={date} large />
-        <div className="w-1 shrink-0 self-stretch rounded-full bg-primary" />
+        <div className={cn('w-1 shrink-0 self-stretch rounded-full', kindBar(event.event_type))} />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] leading-5 text-muted-foreground">{[dayWords(date), kindOf(event.event_type), team].filter(Boolean).join(' · ')}</p>
           <h3 className="font-display text-[34px] font-bold leading-10 text-foreground">{headlineOf(event)}</h3>

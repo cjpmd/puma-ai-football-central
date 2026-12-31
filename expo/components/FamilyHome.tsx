@@ -5,11 +5,13 @@ import { Pressable, Text, View } from "react-native";
 
 import { EventCard } from "@/components/EventCard";
 import { ResultCard } from "@/components/ResultCard";
+import { TripCard } from "@/components/TripCard";
 import { Button } from "@/components/ui/Button";
 import type { GetFamilyOutput } from "@/lib/api.gen";
 import { about, split, waitingWords, type Chosen } from "@/lib/family";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, useThemeColors } from "@/lib/theme";
+import { together, type TripLine } from "@/lib/trip-list";
 
 type Player = GetFamilyOutput["players"][number];
 type Child = GetFamilyOutput["children"][number];
@@ -91,10 +93,10 @@ function AcademyBlock({ child }: { child: Player }) {
 }
 
 /** How many replies and academy things are waiting across the family, said before anything else. */
-export function WaitingLine({ family, chosen }: { family: GetFamilyOutput; chosen: Chosen }) {
+export function WaitingLine({ family, chosen, trips }: { family: GetFamilyOutput; chosen: Chosen; /** Replies owed about trips. */ trips: number }) {
   const c = useThemeColors();
   const children = family.players.filter((child) => !chosen || chosen.includes(child.id));
-  const { missing } = split(about(family.upcoming, chosen), chosen);
+  const missing = split(about(family.upcoming, chosen), chosen).missing + trips;
   const academy = children.reduce((sum, child) => sum + child.items.filter((item) => item.waiting).length, 0);
   const unread = children.filter((child) => child.academyFailed);
   const clear = missing + academy === 0;
@@ -129,16 +131,19 @@ export function useReplies(family: GetFamilyOutput | null, chosen: Chosen) {
 }
 type Events = GetFamilyOutput["upcoming"];
 
-/** Events with someone's reply missing, then each child's academy. */
-export function FamilyNeeds({ family, chosen, events: list }: { family: GetFamilyOutput; chosen: Chosen; events: Events }) {
+/** Trips, then events, with someone's reply missing, then each child's academy. */
+export function FamilyNeeds({ family, chosen, events: list, trips }: { family: GetFamilyOutput; chosen: Chosen; events: Events; trips: TripLine[] }) {
   const [shown, setShown] = useState(4);
   const teamOf = (id: string) => (family.teams.length > 1 ? (family.teams.find((team) => team.id === id)?.name ?? null) : null);
   return (
     <>
-      {list.length ? (
+      {list.length + trips.length ? (
         <>
           <HomeHeading>REPLIES</HomeHeading>
           <View className="gap-stack">
+            {trips.map((trip) => (
+              <TripCard key={trip.id} trip={trip} chosen={chosen} />
+            ))}
             {list.slice(0, shown).map((event) => (
               <EventCard key={event.id} fixture={event} team={teamOf(event.teamId)} note={clashNote(family, event.id)} />
             ))}
@@ -160,17 +165,18 @@ export function FamilyNeeds({ family, chosen, events: list }: { family: GetFamil
 }
 
 /** Events already answered, and how recent games went, for everyone or one child. */
-export function FamilyWeek({ family, chosen, events: settled, onPast }: { family: GetFamilyOutput; chosen: Chosen; events: Events; onPast: () => void }) {
+export function FamilyWeek({ family, chosen, events, trips, today, onPast }: { family: GetFamilyOutput; chosen: Chosen; events: Events; trips: TripLine[]; today: string; onPast: () => void }) {
   const [shown, setShown] = useState(3);
+  const settled = together(events, trips, today);
   const results = about(family.recent, chosen).slice(0, 5);
   const teamOf = (id: string) => (family.teams.length > 1 ? (family.teams.find((team) => team.id === id)?.name ?? null) : null);
   return (
     <>
       <HomeHeading>COMING UP</HomeHeading>
       <View className="gap-stack">
-        {settled.slice(0, shown).map((event) => (
-          <EventCard key={event.id} fixture={event} team={teamOf(event.teamId)} note={clashNote(family, event.id)} />
-        ))}
+        {settled.slice(0, shown).map(({ event, trip }) =>
+          trip ? <TripCard key={trip.id} trip={trip} chosen={chosen} /> : <EventCard key={event.id} fixture={event} team={teamOf(event.teamId)} note={clashNote(family, event.id)} />,
+        )}
         {settled.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">Matches and training appear here once you've replied.</Text> : null}
         {settled.length > shown ? (
           <Button variant="tinted" onPress={() => setShown((now) => now + 10)}>

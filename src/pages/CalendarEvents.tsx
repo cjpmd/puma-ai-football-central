@@ -19,12 +19,15 @@ import { EventForm } from '@/components/events/EventForm';
 import { EnhancedTeamSelectionManager } from '@/components/events/EnhancedTeamSelectionManager';
 import { PostGameEditor } from '@/components/events/PostGameEditor';
 import type { EventAction } from '@/components/events/EventActionButtons';
+import { KindDot } from '@/components/events/KindKey';
 import { MonthView } from '@/components/events/MonthView';
 import { alreadyPlayed, comingUp, EventGrid, ScheduleList } from '@/components/events/ScheduleList';
 import { EmptyNote, PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { TrainingPackView } from '@/components/training/TrainingPackView';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { useTrips } from '@/hooks/useTrips';
 import { headlineOf, kindOf } from '@/lib/event-scores';
+import { inCalendar } from '@/lib/trips';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { DatabaseEvent } from '@/types/event';
 import { GameFormat } from '@/types';
@@ -314,10 +317,14 @@ export default function CalendarEvents() {
   };
 
   const teamName = selectedTeam === 'all' ? null : currentTeam?.name;
-  const eventTypes = Array.from(new Set(events.map((event) => event.event_type)));
+  const everyTeam = (allTeams?.length ? allTeams : authTeams ?? []).map((team) => team.id);
+  const teamTrips = inCalendar(useTrips().data?.trips ?? [], selectedTeam === 'all' ? null : [selectedTeam], everyTeam);
+  const eventTypes = Array.from(new Set([...events.map((event) => event.event_type), ...(teamTrips.length ? ['trip'] : [])]));
+  const trips = selectedEventType === 'all' || selectedEventType === 'trip' ? teamTrips : [];
   const coming = comingUp(filteredEvents),
     over = alreadyPlayed(filteredEvents);
   const today = format(new Date(), 'yyyy-MM-dd');
+  const tripsHere = trips.filter((trip) => (view === 'over' ? trip.ends_on < today : trip.ends_on >= today));
   const own = individualTrainingSessions.filter((session) => (view === 'over' ? session.date < today : session.date >= today));
   const nothing = addsEvents ? (
     <EmptyNote
@@ -340,7 +347,7 @@ export default function CalendarEvents() {
       <div className="space-y-6">
         <PageHeader
           title="Schedule"
-          detail={loading ? null : [teamName ?? 'All teams', `${coming.length} coming up`].join(' · ')}
+          detail={loading ? null : [teamName ?? 'All teams', `${coming.length + trips.filter((trip) => trip.ends_on >= today).length} coming up`].join(' · ')}
           actions={
             addsEvents ? (
               <Button onClick={addEvent}>
@@ -361,7 +368,7 @@ export default function CalendarEvents() {
               <div role="group" aria-label="Kind of event" className="flex flex-wrap gap-2">
                 {['all', ...eventTypes].map((type) => (
                   <Button key={type} size="sm" variant={selectedEventType === type ? 'outline' : 'ghost'} aria-pressed={selectedEventType === type} className="rounded-full" onClick={() => setSelectedEventType(type)}>
-                    {type === 'all' ? 'Everything' : kindOf(type)}
+                    {type === 'all' ? 'Everything' : <><KindDot type={type} />{kindOf(type)}</>}
                   </Button>
                 ))}
               </div>
@@ -374,10 +381,10 @@ export default function CalendarEvents() {
                 <LoadingSpinner />
               </div>
             ) : view === 'month' ? (
-              <MonthView events={filteredEvents} onAction={act} />
+              <MonthView events={filteredEvents} trips={trips} onAction={act} />
             ) : (
               <>
-                {(view === 'over' ? over : coming).length ? <ScheduleList key={`${view} ${selectedEventType}`} events={filteredEvents} when={view} onAction={act} /> : own.length ? null : nothing}
+                {(view === 'over' ? over : coming).length + tripsHere.length ? <ScheduleList key={`${view} ${selectedEventType}`} events={filteredEvents} trips={trips} when={view} onAction={act} /> : own.length ? null : nothing}
                 {performanceAppUrl && view === 'coming' && coming.some((event) => event.event_type === 'travel') ? (
                   <section aria-label="Trip details">
                     <SectionHeading>Trip details</SectionHeading>

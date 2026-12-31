@@ -27,6 +27,13 @@ import { useRunsTeam } from '@/components/training/useTrainingPlayers';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCallUps } from '@/hooks/useCallUps';
 import { teamsOrCallUps } from '@/lib/squad';
+import { KindKey } from '@/components/events/KindKey';
+import { TripCard, TripReplies } from '@/components/trips/TripCard';
+import { useTrips } from '@/hooks/useTrips';
+import { addDays, localDay } from '@/lib/academy/rules';
+import { kindBar } from '@/lib/event-kinds';
+import { kindOf } from '@/lib/event-scores';
+import { inCalendar as tripsInCalendar, onDay, owedOn } from '@/lib/trips';
 import { CallUpNote } from '@/components/events/CallUpNote';
 import { useClubContext } from '@/contexts/ClubContext';
 import { useTeamContext } from '@/contexts/TeamContext';
@@ -60,25 +67,6 @@ import { EventAvailabilitySection } from '@/components/events/EventAvailabilityS
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useEffectiveRole } from '@/hooks/useEffectiveRole';
 
-// Helper to get color-coded event type label
-const getEventTypeLabel = (eventType: string): { label: string; colorClass: string } => {
-  switch (eventType) {
-    case 'fixture':
-    case 'match':
-      return { label: 'Fixture', colorClass: 'text-primary' };
-    case 'friendly':
-      return { label: 'Friendly', colorClass: 'text-success' };
-    case 'training':
-      return { label: 'Training', colorClass: 'text-primary' };
-    case 'tournament':
-      return { label: 'Tournament', colorClass: 'text-warning' };
-    case 'festival':
-      return { label: 'Festival', colorClass: 'text-warning' };
-    default:
-      return { label: eventType.charAt(0).toUpperCase() + eventType.slice(1), colorClass: 'text-muted-foreground' };
-  }
-};
-
 // Compact mini month grid for the calendar header
 interface MiniMonthGridProps {
   month: Date;
@@ -89,40 +77,6 @@ interface MiniMonthGridProps {
   onCreate?: () => void;
   showCreate?: boolean;
 }
-
-// Map event type -> tile bg + dot colour. Returns null if no events.
-const getDayTint = (
-  types: Set<string> | undefined
-): { tile: string; dot: string } | null => {
-  if (!types || types.size === 0) return null;
-  // Normalise: match + fixture share blue
-  const norm = new Set<string>();
-  types.forEach((t) => norm.add(t === 'fixture' ? 'match' : t));
-
-  if (norm.size > 1) {
-    return {
-      tile: 'bg-white/15 border border-white/25',
-      dot: 'bg-white/80',
-    };
-  }
-  const only = Array.from(norm)[0];
-  switch (only) {
-    case 'match':
-      return { tile: 'bg-primary/15 border border-primary', dot: 'bg-primary' };
-    case 'friendly':
-      return { tile: 'bg-success/15 border border-success', dot: 'bg-success' };
-    case 'training':
-      return { tile: 'bg-primary/15 border border-primary', dot: 'bg-primary' };
-    case 'tournament':
-      return { tile: 'bg-warning/15 border border-warning', dot: 'bg-warning' };
-    case 'festival':
-      return { tile: 'bg-warning/15 border border-warning', dot: 'bg-warning' };
-    case 'social':
-      return { tile: 'bg-primary/15 border border-primary', dot: 'bg-primary' };
-    default:
-      return { tile: 'bg-white/10 border border-white/20', dot: 'bg-white/70' };
-  }
-};
 
 const MiniMonthGrid: React.FC<MiniMonthGridProps> = ({
   month,
@@ -185,14 +139,14 @@ const MiniMonthGrid: React.FC<MiniMonthGridProps> = ({
       {/* Day grid */}
       <div className="grid grid-cols-7 gap-0.5">
         {Array.from({ length: firstDayIdx }).map((_, i) => (
-          <div key={`pad-${i}`} className="h-7" />
+          <div key={`pad-${i}`} className="h-9" />
         ))}
         {days.map((day) => {
           const key = format(day, 'yyyy-MM-dd');
           const isSelected = selectedDate && format(selectedDate, 'yyyy-MM-dd') === key;
           const isCurrentDay = format(today, 'yyyy-MM-dd') === key;
-          const tint = getDayTint(eventTypesByDate.get(key));
-          const hasEvent = !!tint;
+          const kinds = [...new Map([...(eventTypesByDate.get(key) ?? [])].map((type) => [kindBar(type), type])).values()];
+          const hasEvent = kinds.length > 0;
           const isPastDay = isBefore(day, today) && !isCurrentDay;
 
           // Build tile classes with priority: selected > tint > hover
@@ -200,33 +154,34 @@ const MiniMonthGrid: React.FC<MiniMonthGridProps> = ({
           if (isSelected) {
             tileClasses = 'bg-white/20 border border-white/30 text-white font-semibold';
           } else if (hasEvent) {
-            tileClasses = `${tint!.tile} text-white font-medium`;
+            tileClasses = 'bg-white/10 text-white font-medium';
           } else if (isPastDay) {
             tileClasses = 'text-white/35';
           } else {
             tileClasses = 'text-white hover:bg-white/10';
           }
 
-          const ringClass = !isSelected && isCurrentDay ? 'ring-1 ring-white/70' : '';
+          const ringClass = isCurrentDay ? 'ring-1 ring-white/70' : '';
 
           return (
             <button
               key={key}
               onClick={() => onSelectDate(isSelected ? null : day)}
-              className={`h-7 flex flex-col items-center justify-center rounded-md text-xs relative transition-colors ${tileClasses} ${ringClass}`}
+              aria-pressed={!!isSelected}
+              aria-label={[format(day, 'EEEE d MMMM'), ...kinds.map(kindOf)].join(', ')}
+              className={`h-9 flex flex-col items-center justify-center rounded-md text-xs relative transition-colors ${tileClasses} ${ringClass}`}
             >
               <span className="leading-none">{format(day, 'd')}</span>
               {hasEvent && (
-                <span
-                  className={`w-1 h-1 rounded-full mt-0.5 ${
-                    isSelected ? 'bg-white' : tint!.dot
-                  }`}
-                />
+                <span className="mt-0.5 flex gap-0.5">
+                  {kinds.slice(0, 3).map((type) => <span key={type} className={`h-1.5 w-1.5 rounded-full ${kindBar(type)}`} />)}
+                </span>
               )}
             </button>
           );
         })}
       </div>
+      <KindKey className="mt-2 px-1" types={days.flatMap((day) => [...(eventTypesByDate.get(format(day, 'yyyy-MM-dd')) ?? [])])} />
     </div>
   );
 };
@@ -286,6 +241,7 @@ export default function CalendarEventsMobile() {
   const inCalendar = (teamIds: string[]) => teamsOrCallUps(teamIds, callUps.filter((call) => teamIds.includes(call.playerTeamId)));
   const { filteredTeams: teams } = useClubContext();
   const { currentTeam, viewMode, availableTeams } = useTeamContext();
+  const tripList = useTrips().data?.trips;
   const { hasPermission } = useAuthorization();
   const { hasStaffAccess, isRestrictedParent, isRestrictedPlayer } = useEffectiveRole();
 
@@ -486,6 +442,30 @@ export default function CalendarEventsMobile() {
     }
   };
 
+  /**
+   * A page of what is coming, soonest first, and of what is over, latest first. Read together newest first, a team with a full
+   * season ahead of it filled the page with its last months and the list opened there, not at today.
+   */
+  const readPage = async (teamIds: string[], offset: number) => {
+    const read = () => supabase
+      .from('events')
+      .select(
+        'id, team_id, title, date, start_time, end_time, event_type, opponent, ' +
+        'is_home, scores, location, latitude, longitude, description, notes, ' +
+        'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
+        'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
+      )
+      .or(inCalendar(teamIds));
+    const today = localDay(), to = offset + eventsPageSize - 1;
+    const [ahead, before] = await Promise.all([
+      read().gte('date', today).lte('date', format(dateRangeRef.current.end, 'yyyy-MM-dd')).order('date').order('id').range(offset, to),
+      read().lt('date', today).gte('date', format(dateRangeRef.current.start, 'yyyy-MM-dd')).order('date', { ascending: false }).order('id').range(offset, to),
+    ]);
+    if (ahead.error) throw ahead.error;
+    if (before.error) throw before.error;
+    return { data: [...ahead.data, ...before.data] as unknown as DatabaseEvent[], more: ahead.data.length === eventsPageSize || before.data.length === eventsPageSize };
+  };
+
   const loadEvents = async () => {
     try {
       // For "all" view mode, use ALL teams from AuthContext (across all clubs)
@@ -511,21 +491,8 @@ export default function CalendarEventsMobile() {
           .select('team_id, show_scores_to_parents, show_scores_to_players')
           .in('team_id', teamIds),
 
-        // Explicit column list instead of SELECT * — trims large/unused fields
-        // (status, facility_id, facility_booking_id, player_of_match_id, etc.)
-        supabase
-          .from('events')
-          .select(
-            'id, team_id, title, date, start_time, end_time, event_type, opponent, ' +
-            'is_home, scores, location, latitude, longitude, description, notes, ' +
-            'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
-            'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
-          )
-          .or(inCalendar(teamIds))
-          .gte('date', startDateStr)
-          .lte('date', endDateStr)
-          .order('date', { ascending: false })
-          .range(0, eventsPageSize - 1),
+        // From today forwards and from today backwards, a page of each.
+        readPage(teamIds, 0),
 
         // Lightweight markers for the mini-calendar dots — unaffected by list paging
         everyAnswer((from, to) => supabase
@@ -540,8 +507,6 @@ export default function CalendarEventsMobile() {
 
       console.timeEnd('[perf] CalendarEventsMobile.loadEvents');
 
-      if (eventsResult.error) throw eventsResult.error;
-
       const settingsMap = new Map<string, any>();
       privacyResult.data?.forEach(setting => {
         settingsMap.set(setting.team_id, setting);
@@ -549,7 +514,9 @@ export default function CalendarEventsMobile() {
       setTeamPrivacySettings(settingsMap);
 
       logger.log('Loaded events:', eventsResult.data?.length, 'View mode:', viewMode);
-      setEvents(((eventsResult.data || []) as unknown) as DatabaseEvent[]);
+      setEvents(eventsResult.data);
+      setEventsServerOffset(0);
+      setHasMoreEventsServer(eventsResult.more);
       // Write fresh events to offline cache and clear stale indicator
       if (eventsCacheKeyRef.current && eventsResult.data?.length) {
         writeCache(eventsCacheKeyRef.current, eventsResult.data);
@@ -560,7 +527,7 @@ export default function CalendarEventsMobile() {
 
       // Group selections by event_id for easy lookup
       const selectionsByEvent: {[key: string]: any[]} = {};
-      const teamNames = await matchTeamNames(((eventsResult.data || []) as unknown as DatabaseEvent[]).map(event => event.id));
+      const teamNames = await matchTeamNames(eventsResult.data.map(event => event.id));
       teamNames.filter(selection => selection.category_name).forEach(selection => {
         if (!selectionsByEvent[selection.event_id]) {
           selectionsByEvent[selection.event_id] = [];
@@ -587,31 +554,14 @@ export default function CalendarEventsMobile() {
     if (teamsToQuery.length === 0) return;
 
     const teamIds = teamsToQuery.map(t => t.id);
-    const startDateStr = format(dateRangeRef.current.start, 'yyyy-MM-dd');
-    const endDateStr = format(dateRangeRef.current.end, 'yyyy-MM-dd');
-
     const nextOffset = eventsServerOffset + eventsPageSize;
 
     setIsLoadingMoreEvents(true);
     try {
-      const { data, error } = await supabase
-        .from('events')
-        .select(
-          'id, team_id, title, date, start_time, end_time, event_type, opponent, ' +
-          'is_home, scores, location, latitude, longitude, description, notes, ' +
-          'coach_notes, staff_notes, training_notes, kit_selection, game_format, ' +
-          'game_duration, meeting_time, recurring_group_id, teams, created_at, updated_at'
-        )
-        .or(inCalendar(teamIds))
-        .gte('date', startDateStr)
-        .lte('date', endDateStr)
-        .order('date', { ascending: false })
-        .range(nextOffset, nextOffset + eventsPageSize - 1);
-
-      if (error) throw error;
-      const moreEvents = ((data || []) as unknown) as DatabaseEvent[];
-      setEvents(prev => [...prev, ...moreEvents]);
-      setHasMoreEventsServer(moreEvents.length === eventsPageSize);
+      const page = await readPage(teamIds, nextOffset);
+      // A day pressed in the grid may have brought some of these already.
+      setEvents(prev => [...prev, ...page.data.filter(event => !prev.some(old => old.id === event.id))]);
+      setHasMoreEventsServer(page.more);
       setEventsServerOffset(nextOffset);
     } catch (error: any) {
       toast({
@@ -780,15 +730,15 @@ export default function CalendarEventsMobile() {
     const grouped: { [key: string]: DatabaseEvent[] } = {};
     
     events.forEach(event => {
-      const eventDate = new Date(event.date);
+      const eventDate = parseISO(event.date.slice(0, 10));
       let periodKey: string;
       
-      if (eventDate <= endOfThisWeek && eventDate >= now) {
+      if (isEventPast(event)) {
+        periodKey = 'Past events';
+      } else if (eventDate <= endOfThisWeek) {
         periodKey = 'This week';
       } else if (eventDate <= endOfNextWeek && eventDate > endOfThisWeek) {
         periodKey = 'Next week';
-      } else if (eventDate < now) {
-        periodKey = 'Past events';
       } else {
         periodKey = format(eventDate, 'MMMM');
       }
@@ -821,32 +771,6 @@ export default function CalendarEventsMobile() {
   };
 
   // Get border color based on event type or availability
-  const getAccentColor = (event: DatabaseEvent): string => {
-    const status = getAvailabilityStatus(event.id);
-    
-    switch (status) {
-      case 'available':
-        return 'bg-success';
-      case 'unavailable':
-        return 'bg-destructive';
-      case 'pending':
-        return 'bg-warning';
-      default:
-        // Fall back to event type colors
-        switch (event.event_type) {
-          case 'fixture':
-          case 'match':
-            return 'bg-primary';
-          case 'friendly':
-            return 'bg-success';
-          case 'training':
-            return 'bg-primary';
-          default:
-            return 'bg-gray-400';
-        }
-    }
-  };
-
   const isMatchType = (eventType: string) => {
     return ['match', 'fixture', 'friendly'].includes(eventType);
   };
@@ -990,20 +914,6 @@ export default function CalendarEventsMobile() {
     };
   };
 
-  const getEventTypeBadgeColor = (eventType: string) => {
-    switch (eventType) {
-      case 'fixture':
-      case 'match':
-        return 'bg-primary';
-      case 'friendly':
-        return 'bg-success';
-      case 'training':
-        return 'bg-primary';
-      default:
-        return 'bg-gray-500';
-    }
-  };
-
   // Get kit design from team based on selection - uses the EVENT's team, not the first team in context
   const getKitDesign = (selection: 'home' | 'away' | 'training' | undefined): KitDesign | undefined => {
     // Look up the event's actual team from allTeams or authTeams
@@ -1064,9 +974,8 @@ export default function CalendarEventsMobile() {
   const filteredEvents = getFilteredEvents();
   
   // Separate upcoming and past events
-  const now = new Date();
-  const upcomingEvents = filteredEvents.filter(event => new Date(event.date) >= now);
-  const pastEvents = filteredEvents.filter(event => new Date(event.date) < now);
+  const upcomingEvents = filteredEvents.filter(event => !isEventPast(event));
+  const pastEvents = filteredEvents.filter(event => isEventPast(event));
   
   // Sort upcoming events by date (ascending - closest first)
   const sortedUpcomingEvents = upcomingEvents.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -1086,6 +995,9 @@ export default function CalendarEventsMobile() {
   
   const groupedEvents = groupEventsByPeriod(paginatedEvents);
 
+  const everyTeam = (authTeams?.length ? authTeams : allTeams || []).map((team) => team.id);
+  const trips = tripsInCalendar(tripList ?? [], viewMode === 'all' || !currentTeam ? null : [currentTeam.id], everyTeam);
+
   // Build event-types-by-date map for the mini grid.
   // Uses the lightweight markers query so dots appear for every event in the
   // loaded range, independent of the paged list, falling back to loaded events.
@@ -1098,8 +1010,12 @@ export default function CalendarEventsMobile() {
     };
     filteredEvents.forEach((e) => add(e.date, e.event_type));
     eventMarkers.forEach((m) => add(m.date, m.event_type));
+    trips.forEach((trip) => { for (let day = trip.starts_on; day <= trip.ends_on; day = addDays(day, 1)) add(day, 'trip'); });
     return map;
-  }, [filteredEvents, eventMarkers]);
+  }, [filteredEvents, eventMarkers, tripList]);
+  const selectedKey = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : null;
+  // One waiting for a reply is already at the top.
+  const visibleTrips = trips.filter((trip) => (selectedKey ? onDay(trip, selectedKey) : trip.ends_on >= localDay() && owedOn(trip, localDay()).length === 0));
 
 
   // Apply selected-date filter to ordered events when active
@@ -1148,6 +1064,7 @@ export default function CalendarEventsMobile() {
         </div>
       )}
       <div className="space-y-4 pb-8 px-1">
+        <TripReplies />
         {/* Pending Availability - First Priority (filtered to exclude past events) */}
         {(() => {
           const futurePendingAvailability = pendingAvailability.filter(availability => {
@@ -1225,11 +1142,18 @@ export default function CalendarEventsMobile() {
           showCreate={canCreateEvents()}
         />
 
+        {visibleTrips.length ? (
+          <div className="space-y-2">
+            <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">{selectedKey ? 'Trip on this day' : 'Trips away'}</h2>
+            {visibleTrips.map((trip) => <TripCard key={trip.id} trip={trip} className="h-auto" />)}
+          </div>
+        ) : null}
+
         {loading ? (
           <div className="text-center py-8">
             <LoadingSpinner size="md" message="Loading events..." />
           </div>
-        ) : paginatedVisibleEvents.length === 0 ? (
+        ) : paginatedVisibleEvents.length === 0 ? visibleTrips.length ? null : (
           <div className="text-center py-8">
             <p className="text-muted-foreground">
               {selectedDate ? 'No events on this day' : 'No events scheduled'}
@@ -1252,7 +1176,6 @@ export default function CalendarEventsMobile() {
                     const eventDate = new Date(event.date);
                     const teamScores = getAllTeamScores(event);
                     const isNextEvent = nextUpcomingEvent && event.id === nextUpcomingEvent.id;
-                    const accentColor = getAccentColor(event);
                     
                     return (
                     <div
@@ -1275,14 +1198,14 @@ export default function CalendarEventsMobile() {
                           </div>
                           
                           {/* Colored accent bar */}
-                          <div className={`w-1 self-stretch rounded-full ${accentColor}`} />
+                          <div className={`w-1 self-stretch rounded-full ${kindBar(event.event_type)}`} />
                           
                           {/* Right: Event Details */}
                           <div className="flex-1 min-w-0 space-y-0.5">
                             {/* Event Title with Color-Coded Type */}
                             <h3 className="font-semibold truncate text-sm">
                               <span className="text-muted-foreground mr-1">
-                                {getEventTypeLabel(event.event_type).label}
+                                {kindOf(event.event_type)}
                               </span>
                               <span className="text-white">
                                 {isMatchType(event.event_type) && event.opponent 
@@ -1394,8 +1317,8 @@ export default function CalendarEventsMobile() {
           {selectedEvent && (
             <div className="space-y-3 overflow-x-hidden max-sm:flex-1 max-sm:overflow-y-auto max-sm:px-4 max-sm:pb-[max(env(safe-area-inset-bottom),0.75rem)]">
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge className={`text-white ${getEventTypeBadgeColor(selectedEvent.event_type)}`}>
-                  {selectedEvent.event_type.charAt(0).toUpperCase() + selectedEvent.event_type.slice(1)}
+                <Badge className={`text-background ${kindBar(selectedEvent.event_type)}`}>
+                  {kindOf(selectedEvent.event_type)}
                 </Badge>
                 {getAvailabilityStatus(selectedEvent.id) && (
                   <AvailabilityStatusBadge status={getAvailabilityStatus(selectedEvent.id)!} size="md" />
