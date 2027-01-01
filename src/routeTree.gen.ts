@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AcademiesRouteImport } from './routes/academies'
 import { Route as AccountLinkingRouteImport } from './routes/account-linking'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -145,6 +146,11 @@ import { Route as ApiPublicPlayersIdRouteImport } from './routes/api/public/play
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademiesRoute = AcademiesRouteImport.update({
+  id: '/academies',
+  path: '/academies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountLinkingRoute = AccountLinkingRouteImport.update({
@@ -813,6 +819,7 @@ const ApiPublicPlayersIdRoute = ApiPublicPlayersIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/academies': typeof AcademiesRoute
   '/account-linking': typeof AccountLinkingRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
@@ -947,6 +954,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/academies': typeof AcademiesRoute
   '/account-linking': typeof AccountLinkingRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
@@ -1082,6 +1090,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/academies': typeof AcademiesRoute
   '/account-linking': typeof AccountLinkingRoute
   '/analytics': typeof AnalyticsRoute
   '/auth': typeof AuthRoute
@@ -1218,6 +1227,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/academies'
     | '/account-linking'
     | '/analytics'
     | '/auth'
@@ -1352,6 +1362,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/academies'
     | '/account-linking'
     | '/analytics'
     | '/auth'
@@ -1486,6 +1497,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/academies'
     | '/account-linking'
     | '/analytics'
     | '/auth'
@@ -1621,6 +1633,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AcademiesRoute: typeof AcademiesRoute
   AccountLinkingRoute: typeof AccountLinkingRoute
   AnalyticsRoute: typeof AnalyticsRoute
   AuthRoute: typeof AuthRoute
@@ -1758,6 +1771,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academies': {
+      id: '/academies'
+      path: '/academies'
+      fullPath: '/academies'
+      preLoaderRoute: typeof AcademiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account-linking': {
@@ -2716,6 +2736,7 @@ const ApiPublicPlayersRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AcademiesRoute: AcademiesRoute,
   AccountLinkingRoute: AccountLinkingRoute,
   AnalyticsRoute: AnalyticsRoute,
   AuthRoute: AuthRoute,
