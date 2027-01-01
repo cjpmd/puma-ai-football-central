@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Choice, Field, Loaded, Panel, useSave } from '@/components/academy/parts';
+import { PlayerDataLink } from '@/components/media/PlayerDataLinks';
 import { Toggle } from '@/components/media/Toggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,5 +43,5 @@ function Form({ club, start }: { club: string; start: ClubMedia }) {
 
 export function ClubMediaPanel({ club }: { club: string }) {
   const read = useQuery({ queryKey: ['media', 'club', club], queryFn: () => loadClubMedia(supabase, club) });
-  return <Loaded read={read}>{(start) => <Form key={club} club={club} start={start} />}</Loaded>;
+  return <Loaded read={read}>{(start) => <div className="space-y-4"><Form key={club} club={club} start={start} /><PlayerDataLink club={club} numbersOn={start.numbersOn} /></div>}</Loaded>;
 }
