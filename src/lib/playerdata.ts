@@ -8,6 +8,12 @@ import { suggestPlayer } from '@/lib/tracker-file';
 /** A club's own PlayerData account. What PlayerData itself is asked goes through `playerdata.server.ts`; everything here is Origin's side. */
 type Db = SupabaseClient<Database>;
 
+/** The club of invented players on the live site. Its PlayerData is made up too: see `playerdata-demo.ts`. */
+export const DEMO_CLUB = 'de300000-0000-4000-8000-000000000001';
+/** Whether a club, team or player belongs to the demo: all of their ids begin alike. */
+export const isDemo = (id: string): boolean => id.startsWith('de300000-0000-4000-8000-');
+export const DEMO_NOTE = "This is the demo club. Its PlayerData account is made up, and so is every number.";
+
 const Signin = z.object({ person: z.string(), name: z.string(), place: z.enum(['first', 'backup']), mine: z.boolean(), signedInAt: z.string().nullable(), expiresAt: z.string(), state: z.enum(['asked', 'expired', 'working', 'stopped', 'left']) });
 export const Connection = z.object({
   club: z.string(),
@@ -64,7 +70,7 @@ export const Answer = z.object({
   arrived: z.number().optional(),
   more: z.boolean().optional(),
 });
-export type Ask = { action: 'ready' } | { action: 'signIn'; club: string } | { action: 'finish'; code: string; state: string } | { action: 'clubs'; club: string } | { action: 'check'; team: string; pressed: boolean };
+export type Ask = { action: 'ready'; club: string } | { action: 'signIn'; club: string } | { action: 'finish'; code: string; state: string } | { action: 'clubs'; club: string } | { action: 'check'; team: string; pressed: boolean };
 export async function askPlayerData(db: Db, ask: Ask): Promise<z.infer<typeof Answer>> {
   const { data } = await db.auth.getSession();
   const answer = await fetch('/api/public/playerdata', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` }, body: JSON.stringify(ask) });

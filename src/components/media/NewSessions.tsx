@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { dayText, problemText } from '@/lib/academy/rules';
 import { kilometres, type TeamMedia } from '@/lib/media';
-import { askPlayerData, eventFor, firstMatches, keepWaiting, leaveWaiting, loadInbox, problemWords, savePeople, type Inbox, type WaitingSession } from '@/lib/playerdata';
+import { askPlayerData, DEMO_NOTE, eventFor, firstMatches, isDemo, keepWaiting, leaveWaiting, loadInbox, problemWords, savePeople, type Inbox, type WaitingSession } from '@/lib/playerdata';
 import { shownName } from '@/lib/playerNames';
 import { formatPlayerName } from '@/utils/nameUtils';
 
@@ -109,6 +109,7 @@ export function NewSessions({ team, media }: { team: string; media: TeamMedia })
   const open = inbox.sessions.find((session) => session.id === checking);
   return (
     <Panel title="New from PlayerData" {...(inbox.working ? { action: <Button variant="outline" className="min-h-11" disabled={looking} onClick={() => void look(true)}>{looking ? 'Looking…' : 'Look for new sessions'}</Button> } : {})}>
+      {isDemo(team) ? <p className="mb-3 max-w-xl text-xs text-muted-foreground">{DEMO_NOTE}</p> : null}
       <p aria-live="polite" className="text-sm text-muted-foreground">{said}</p>
       {inbox.working ? null : <p className="text-sm text-warning">The club's PlayerData sign-in has stopped working. A club administrator can ask for it again. Until then, import the file instead.</p>}
       {toMatch > 0 ? <div className="my-3 space-y-3"><p className="max-w-xl text-sm">{toMatch} {toMatch === 1 ? 'name' : 'names'} from PlayerData to match with your players. Their numbers come in once you have.</p><Button className="min-h-11" onClick={() => setMatching(true)}>Match players</Button></div> : null}

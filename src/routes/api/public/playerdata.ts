@@ -3,14 +3,14 @@ import { z } from "zod/v4";
 
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
 import { Answer } from "@/lib/playerdata";
-import { checkTeam, finishSignIn, outsideClubs, settings, signInAddress } from "@/lib/playerdata.server";
+import { canConnect, checkTeam, finishSignIn, outsideClubs, signInAddress } from "@/lib/playerdata.server";
 
 export const Route = createFileRoute("/api/public/playerdata")({
   server: {
     handlers: apiHandlers(
       apiPost({
         name: "askPlayerData",
-        summary: "A club's PlayerData account: whether the site can connect one, signing in, the teams there, and looking for a team's new sessions",
+        summary: "A club's PlayerData account: whether the site can connect that club's, signing in, the teams there, and looking for a team's new sessions",
         // One plain object, because the phone's generated client can't describe a choice of shapes.
         input: z.object({
           action: z.enum(["ready", "signIn", "finish", "clubs", "check"]),
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/playerdata")({
         handler: async ({ input, supabase, userId, request }) => {
           const site = (process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin).replace(/\/+$/, "");
           const { action, club, team, code, state, pressed } = input;
-          if (action === "ready") return { ready: settings() !== null };
+          if (action === "ready" && club) return { ready: canConnect(club) };
           if (action === "signIn" && club) return { address: await signInAddress(supabase, userId, club, site) };
           if (action === "finish" && code && state) return { club: await finishSignIn(supabase, userId, code, state, site) };
           if (action === "clubs" && club) return { clubs: await outsideClubs(supabase, club) };

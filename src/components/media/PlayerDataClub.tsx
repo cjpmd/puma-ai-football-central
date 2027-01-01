@@ -4,8 +4,9 @@ import { Choice, Empty, Field, Loaded, Panel, Tag, useSave } from '@/components/
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
+import { usePlayerDataReady } from '@/hooks/usePlayerData';
 import { addDays, dayText, localDay } from '@/lib/academy/rules';
-import { askPlayerData, askSignins, endConnection, loadConnection, logWords, saveLinks, signinWords, type Connection, type Signin } from '@/lib/playerdata';
+import { askPlayerData, askSignins, DEMO_NOTE, endConnection, isDemo, loadConnection, logWords, saveLinks, signinWords, type Connection, type Signin } from '@/lib/playerdata';
 
 const REFRESH = ['media'];
 /** Off to PlayerData's own page. It sends them back to /playerdata. */
@@ -168,6 +169,7 @@ function Connected({ club, now }: { club: string; now: Connection }) {
 
 /** One club's PlayerData, for whoever runs the club and the people it has asked to sign in. */
 export function PlayerDataClub({ club }: { club: string }) {
+  const ready = usePlayerDataReady(club);
   const read = useQuery({ queryKey: ['media', 'playerdata', club], queryFn: () => loadConnection(supabase, club), retry: 1 });
-  return <Loaded read={read}>{(now) => <div className="space-y-5"><p className="text-[15px] text-muted-foreground">{now.club}</p>{now.connection ? <Connected club={club} now={now} /> : now.numbersOn ? <Connect club={club} now={now} /> : <Panel><Empty>Switch tracker numbers on for the club first, under Video and numbers.</Empty></Panel>}</div>}</Loaded>;
+  return <Loaded read={read}>{(now) => <div className="space-y-5"><p className="text-[15px] text-muted-foreground">{now.club}</p>{isDemo(club) ? <p className="max-w-xl rounded-md bg-secondary p-3 text-sm text-secondary-foreground">{DEMO_NOTE}</p> : null}{now.connection ? <Connected club={club} now={now} /> : ready === false ? <Panel><Empty>Origin can't connect to PlayerData yet. Import the file from its website instead.</Empty></Panel> : now.numbersOn ? <Connect club={club} now={now} /> : <Panel><Empty>Switch tracker numbers on for the club first, under Video and numbers.</Empty></Panel>}</div>}</Loaded>;
 }

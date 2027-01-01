@@ -97,7 +97,7 @@ export interface AskPlayerDataOutput {
   arrived?: number;
   more?: boolean;
 }
-/** A club's PlayerData account: whether the site can connect one, signing in, the teams there, and looking for a team's new sessions */
+/** A club's PlayerData account: whether the site can connect that club's, signing in, the teams there, and looking for a team's new sessions */
 export function askPlayerData(input: AskPlayerDataInput): Promise<AskPlayerDataOutput> {
   return api.post<AskPlayerDataOutput>(`/api/public/playerdata`, input);
 }

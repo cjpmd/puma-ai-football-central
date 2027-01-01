@@ -4,6 +4,7 @@ import { z } from 'zod/v4';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { apiError } from '@/lib/api-route';
 import type { RowProblem } from '@/lib/playerdata';
+import { demoAnswer, isDemoClub } from '@/lib/playerdata-demo';
 
 /**
  * Talks to PlayerData for a club, with a sign-in one of its own staff gave. https://playerdata.github.io/playerdatapy/
@@ -27,6 +28,10 @@ export function settings(): Settings | null {
   if (!id || !secret || key.length !== 32) return null;
   return { base: (process.env['PLAYERDATA_BASE_URL'] ?? 'https://app.playerdata.co.uk').replace(/\/+$/, ''), id, secret, key };
 }
+/** The demo club's made-up account, which has no address, so nothing can be sent anywhere with it. */
+const DEMO = 'demo';
+const demo: Settings = { base: DEMO, id: '', secret: '', key: new Uint8Array(32) };
+export const canConnect = (club: string): boolean => isDemoClub(club) || settings() !== null;
 function needed(): Settings {
   const found = settings();
   if (!found) throw apiError(409, "PlayerData isn't set up on this site yet");
@@ -76,6 +81,7 @@ async function token({ base, id, secret }: Settings, fields: Record<string, stri
   return { access: body.data.access_token, refresh, until: Date.now() + body.data.expires_in * 1000 };
 }
 async function ask<T extends z.ZodType>({ base }: Settings, { access }: Token, query: string, variables: Record<string, unknown>, shape: T): Promise<z.output<T>> {
+  if (base === DEMO) return shape.parse(demoAnswer(query, variables));
   const answer = await post(`${base}/api/graphql`, { headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
   if (answer.status === 401) throw new Refused('401');
   if (answer.status === 403) throw new NotTheirs();
@@ -101,6 +107,11 @@ async function myPlace(db: Db, club: string): Promise<string> {
 }
 /** Where to send somebody so that PlayerData can sign them in. They come back with a code, and the state says who set off. */
 export async function signInAddress(db: Db, user: string, club: string, site: string): Promise<string> {
+  if (isDemoClub(club)) {
+    const { error } = await db.rpc('keep_tracker_signin', { p_signin: await myPlace(db, club), p_sealed: DEMO });
+    if (error) throw error;
+    return `${returnTo(site)}?club=${club}`;
+  }
   const { base, id, key } = needed();
   const signin = await myPlace(db, club);
   const verifier = toText(random(32));
@@ -131,7 +142,7 @@ export async function finishSignIn(db: Db, user: string, code: string, state: st
 
 /** Does some work with the first sign-in that can do it, renewing its token when it is nearly used up. */
 async function withSignin<T>(db: Db, club: string, team: string | null, work: (here: Settings, token: Token) => Promise<T>): Promise<T> {
-  const here = needed();
+  const here = isDemoClub(club) ? demo : needed();
   const list = async () => {
     const { data, error } = await db.rpc('tracker_signins_to_use', { p_club: club, ...(team ? { p_team: team } : {}) });
     if (error) throw error;
@@ -142,6 +153,8 @@ async function withSignin<T>(db: Db, club: string, team: string | null, work: (h
     if (error) throw error;
     return data;
   };
+  // Still only while somebody is signed in, so that disconnecting can be tried too.
+  if (here.base === DEMO && (await list()).length > 0) return work(here, { access: '', refresh: '', until: Infinity });
   let notTheirs = false;
   for (const { signin, sealed } of await list()) {
     let held = sealed;

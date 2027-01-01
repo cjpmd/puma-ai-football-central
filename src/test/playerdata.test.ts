@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { eventFor, firstMatches, problemWords, rowProblems } from '@/lib/playerdata';
-import { checkTeam, finishSignIn, headline, outsideClubs, queries, readRow, seal, settings, signInAddress, unseal } from '@/lib/playerdata.server';
+import { DEMO_CLUB, eventFor, firstMatches, problemWords, rowProblems } from '@/lib/playerdata';
+import { canConnect, checkTeam, finishSignIn, headline, outsideClubs, queries, readRow, seal, settings, signInAddress, unseal } from '@/lib/playerdata.server';
 
 const key = new Uint8Array(32).fill(7);
 const [CLUB, USER, TEAM, FIRST, BACKUP] = ['c', 'u', 't', 'first', 'backup'].map((name) => `id-${name}`) as [string, string, string, string, string];
@@ -204,6 +204,49 @@ describe('one player in one session', () => {
   it('names a session plainly', () => {
     const at = { id: 's', startTime: 'x', endTime: null, dataProcessing: false, sessionParticipationsCount: 1 };
     expect([headline({ ...at, __typename: 'MatchSession', opponent: ' ' }).title, headline({ ...at, __typename: 'TrainingSession' }).title]).toEqual(['Match', 'Training']);
+  });
+});
+
+describe('the demo club', () => {
+  const demoDb = (signedIn = true) => {
+    const got: { people: any[]; sessions: any[]; kept: any[] } = { people: [], sessions: [], kept: [] };
+    const rpc = (name: string, args: any) => {
+      if (name === 'receive_tracker_people') got.people.push(...args.p_people);
+      if (name === 'receive_tracker_session') got.sessions.push(args.p_session);
+      if (name === 'keep_tracker_signin') got.kept.push(args);
+      const data = name === 'tracker_signins_to_use' ? (signedIn ? [{ signin: FIRST, sealed: 'demo' }] : []) : name === 'my_tracker_signin' ? FIRST
+        : name === 'start_tracker_check' ? { due: true, club: DEMO_CLUB, startsOn: '2026-11-01', outside: ['demo-u16'], finished: [], here: [] } : null;
+      return Promise.resolve({ data, error: null });
+    };
+    return { db: { rpc } as never, got };
+  };
+  beforeEach(() => { vi.unstubAllEnvs(); vi.stubGlobal('fetch', () => { throw new Error('the demo asked the outside world'); }); });
+  it('works with no credentials, sends nothing anywhere, and is the only club that does', async () => {
+    expect([canConnect(DEMO_CLUB), canConnect(CLUB)]).toEqual([true, false]);
+    const { db, got } = demoDb();
+    expect(await signInAddress(db, USER, DEMO_CLUB, 'https://site.test')).toBe(`https://site.test/playerdata?club=${DEMO_CLUB}`);
+    expect(got.kept).toEqual([{ p_signin: FIRST, p_sealed: 'demo' }]);
+    await expect(signInAddress(db, USER, CLUB, 'https://site.test')).rejects.toThrow("isn't set up");
+    expect((await outsideClubs(db, DEMO_CLUB)).map((club) => club.players)).toEqual([15, 14, 3]);
+  });
+  it('has sessions that make sense, and the same ones every time', async () => {
+    const [one, two] = [demoDb(), demoDb()];
+    await checkTeam(one.db, TEAM, true); await checkTeam(two.db, TEAM, true);
+    expect(one.got).toEqual(two.got);
+    expect(one.got.people).toHaveLength(14);
+    expect(one.got.sessions.length).toBeGreaterThanOrEqual(7);
+    const rows = one.got.sessions.flatMap((session) => session.rows);
+    expect(rows.some((row) => row.problem === 'odd')).toBe(false);
+    expect(rows.filter((row) => row.problem === 'off')).toHaveLength(one.got.sessions.length);
+    for (const row of rows.filter((entry) => !entry.problem)) { expect(row.distance).toBeGreaterThan(2000); expect(row.distance).toBeLessThan(11_500); expect(row.topSpeed).toBeLessThan(33); }
+    expect(one.got.sessions.every((session) => Date.parse(session.endsAt) <= Date.now())).toBe(true);
+  });
+  it('stops when nobody is signed in', async () => { await expect(checkTeam(demoDb(false).db, TEAM, true)).rejects.toThrow('stopped working'); });
+  it("can't be reached with a demo sign-in at a real club", async () => {
+    vi.stubEnv('PLAYERDATA_CLIENT_ID', 'origin'); vi.stubEnv('PLAYERDATA_CLIENT_SECRET', 'hush'); vi.stubEnv('PLAYERDATA_TOKEN_KEY', Buffer.from(key).toString('base64'));
+    const { db, stopped } = fakeDb({ [FIRST]: 'demo' });
+    await expect(checkTeam(db, TEAM, true)).rejects.toThrow('stopped working');
+    expect(stopped).toEqual([FIRST]);
   });
 });
 
