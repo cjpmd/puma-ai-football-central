@@ -3,6 +3,7 @@
 // Strategy: serve localStorage instantly on mount, refresh in background.
 
 import { matchTeamNames } from '@/lib/match-teams';
+import { whoWent } from '@/lib/academy/weeks';
 import { everyRowFor } from '@/lib/every-row';
 import { shownName } from '@/lib/playerNames';
 import { MobileLayout } from '@/components/layout/MobileLayout';
@@ -287,8 +288,8 @@ export default function MyTeamMobile() {
         .order('id')
         .range(from, to));
 
-      // Confirmed availability ('available') — counts as attendance even if not selected
-      const confirmedAvail = await everyRowFor(allPastEventIds, (some, from, to) => supabase
+      // Confirmed availability ('available') counts as attendance even if not selected, until a register says who really came
+      const replied = await everyRowFor(allPastEventIds, (some, from, to) => supabase
         .from('event_availability')
         .select('event_id, player_id, players!inner(team_id)')
         .in('event_id', some)
@@ -297,6 +298,8 @@ export default function MyTeamMobile() {
         .eq('players.team_id', currentTeam.id)
         .order('id')
         .range(from, to));
+      const registers = await everyRowFor(allPastEventIds, (some, from, to) => supabase.rpc('session_attendance', { p_events: some }).range(from, to));
+      const confirmedAvail = whoWent(replied.flatMap((row) => (row.player_id ? [{ eventId: row.event_id, playerId: row.player_id }] : [])), registers);
 
       // Goals, assists, saves, cards — from match_events, season-scoped
       const matchEvData = await everyRowFor(eventIds, (some, from, to) => supabase
@@ -350,10 +353,9 @@ export default function MyTeamMobile() {
 
       // Add confirmed-available rows (overrides selection-only attendance)
       confirmedAvail?.forEach(a => {
-        if (!a.player_id) return;
-        attendedKeys.add(`${a.event_id}:${a.player_id}`);
-        if (!playerAppearedEvents.has(a.player_id)) playerAppearedEvents.set(a.player_id, new Set());
-        playerAppearedEvents.get(a.player_id)!.add(a.event_id);
+        attendedKeys.add(`${a.eventId}:${a.playerId}`);
+        if (!playerAppearedEvents.has(a.playerId)) playerAppearedEvents.set(a.playerId, new Set());
+        playerAppearedEvents.get(a.playerId)!.add(a.eventId);
       });
 
       // Bucket attendance by event type

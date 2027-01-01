@@ -9,8 +9,8 @@ export const Route = createFileRoute("/api/public/media-summary")({
     handlers: apiHandlers(
       apiGet({
         name: "getMediaSummary",
-        summary: "Whether to offer Video and numbers on the Home tab, and how many of the caller's players still need a permission answer",
-        output: z.object({ shown: z.boolean(), waiting: z.number() }),
+        summary: "Whether to offer Video and numbers on the Home tab, and how many of the caller's players still need a permission answer. Also how many academy notices they have, and how many are new or wait for a yes",
+        output: z.object({ shown: z.boolean(), waiting: z.number(), notices: z.number(), newNotices: z.number() }),
         handler: async ({ supabase, userId }) => mediaSummary({ supabase, userId, today: "" }),
       }),
     ),

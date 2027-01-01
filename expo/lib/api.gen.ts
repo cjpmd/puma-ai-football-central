@@ -2711,8 +2711,10 @@ export function getMediaScreen(input: GetMediaScreenInput): Promise<GetMediaScre
 export interface GetMediaSummaryOutput {
   shown: boolean;
   waiting: number;
+  notices: number;
+  newNotices: number;
 }
-/** Whether to offer Video and numbers on the Home tab, and how many of the caller's players still need a permission answer */
+/** Whether to offer Video and numbers on the Home tab, and how many of the caller's players still need a permission answer. Also how many academy notices they have, and how many are new or wait for a yes */
 export function getMediaSummary(): Promise<GetMediaSummaryOutput> {
   return api.get<GetMediaSummaryOutput>(`/api/public/media-summary`);
 }
