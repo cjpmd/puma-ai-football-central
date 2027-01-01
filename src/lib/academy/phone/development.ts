@@ -9,6 +9,7 @@ import { clipLink, clipSeconds, clipTime, goingLabel, helpedLabel, hoursText, ki
 import { bandLabel, quarterStart, summarise } from '../growth';
 import { addDays, audienceLabel, cornerLabel, CORNERS, dayText, GOAL_STATUSES, goalStatusLabel, reviewState, seasonOf, type Corner, type GoalStatus, type NoteAudience } from '../rules';
 import { eventName, isPlaying } from '../squads';
+import { peopleWith, roleWords } from '../staff';
 import { thingsToDo } from '../today';
 import { act, amount, count, dayAsked, id, ids, inSquad, nameIn, onePlayer, oneOf, people, perhaps, perhapsAmount, perhapsId, perhapsOneOf, perhapsTime, refuse, said, ticked, type Act, type Named, type Phone } from './kit';
 import { viewsSection } from './curriculum';
@@ -25,8 +26,7 @@ async function overview(phone: Phone): Promise<Screen> {
   const seesGrowth = academy.growth_enabled && seesReviews;
   const players = seesPlayers ? await phone.players() : [];
   const everyone = players.map((player) => player.id);
-  const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
-  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming] = await Promise.all([
+  const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming, found] = await Promise.all([
     seesReviews ? db.loadReviews(everyone) : [],
     seesGrowth ? db.loadGrowth(academy.id) : [],
     seesGrowth ? db.loadPlayDowns(everyone) : [],
@@ -48,7 +48,10 @@ async function overview(phone: Phone): Promise<Screen> {
     access.coach ? db.loadCallUps(academy.id) : [],
     phone.areas.includes('checks') ? db.loadStaffChecks(academy.id) : [],
     access.headInPerson && academy.availability_enabled ? db.loadAvailability(academy.id) : null,
+    seesPlayers ? db.loadTeams(academy.id).then(async (squads) => ({ squads, staff: await db.loadTeamPeople(squads.map((team) => team.id)) })) : { squads: [], staff: [] },
   ]);
+  // Staff can be put in place before the players are, so every squad shows.
+  const teams = [...new Map([...found.squads.map((team): [string, string] => [team.id, team.name]), ...players.map((player): [string, string] => [player.team_id, player.teamName])])];
   const todo = thingsToDo({ academy, access, userId, today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length, checks: checksToDo(checks, academy.book, today, userId, access.leads) });
   const due = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
   const measured = new Set(growth.filter((entry) => entry.measured_on >= quarterStart(today)).map((entry) => entry.player_id));
@@ -61,14 +64,17 @@ async function overview(phone: Phone): Promise<Screen> {
       const none = states.filter((state) => state === 'none').length;
       const changed = squad.filter((player) => player.change).length;
       const done = squad.filter((player) => measured.has(player.id)).length;
+      const staff = peopleWith(found.staff, team);
       return row(team, name, {
+        tags: [staff.length === 0 && tag('No staff', 'warn')],
         lines: [
           words(count(squad.length, 'player', 'players'), changed > 0 && `${changed} with changed training`),
-          seesReviews && `Reviews: ${words(late > 0 && `${late} overdue`, none > 0 && `${none} not planned`) || 'all planned'}`,
-          seesGrowth && `Measured this quarter: ${done} of ${squad.length}`,
+          ...staff.map((person) => `${person.name}, ${roleWords(person.roles).toLowerCase()}`),
+          seesReviews && squad.length > 0 && `Reviews: ${words(late > 0 && `${late} overdue`, none > 0 && `${none} not planned`) || 'all planned'}`,
+          seesGrowth && squad.length > 0 && `Measured this quarter: ${done} of ${squad.length}`,
         ],
       });
-    }), { empty: access.head ? 'No squads yet. Add them in Teams.' : 'No players are in your squads yet.' }),
+    }), { empty: access.head ? 'No squads yet. Add them in Teams.' : 'No players are in your squads yet.', buttons: [phone.areas.includes('staff') && go('All staff', 'staff')] }),
     coming && section('Not fully available', [...coming].sort(byAvailability).flatMap((entry) => {
       const who = players.find((one) => one.id === entry.player_id);
       return who ? [row(who.id, who.shown, { lines: [who.teamName, lookAgainText(entry)], tags: [tag(availabilityLabel[entry.stage], entry.stage === 'not_training' ? 'warn' : 'plain')], buttons: [go('Open', 'player', who.id)] })] : [];

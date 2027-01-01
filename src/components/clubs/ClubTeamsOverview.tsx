@@ -1,5 +1,7 @@
 
 import { AcademyMark, ofKind, TeamKindFilter, type TeamKind } from '@/components/academy/AcademyTeams';
+import { peopleWith, roleWords, type TeamPerson } from '@/lib/academy/staff';
+import { loadTeamPeople } from '@/services/academySquadsService';
 import { useAcademyTeams } from '@/hooks/useAcademyTeams';
 import { everyRow } from '@/lib/every-row';
 import { logger } from '@/lib/logger';
@@ -17,7 +19,7 @@ interface TeamSummary {
   ageGroup: string;
   gameFormat: string;
   playerCount: number;
-  staffCount: number;
+  staff: TeamPerson[];
   upcomingEventsCount: number;
   recentEventTitle?: string | undefined;
   recentEventDate?: string | undefined;
@@ -78,14 +80,14 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
       // How many players and staff each team has, and what is coming up
       const [playersData, staffData, eventsData] = await Promise.all([
         everyRow((from, to) => supabase.from('players').select('team_id').in('team_id', teamIds).eq('status', 'active').order('id').range(from, to)),
-        everyRow((from, to) => supabase.from('team_staff').select('team_id').in('team_id', teamIds).order('id').range(from, to)),
+        // The team's own staff and, for an academy squad, the academy staff who work with it.
+        loadTeamPeople(teamIds),
         everyRow((from, to) => supabase.from('events').select('team_id, title, date').in('team_id', teamIds).gte('date', new Date().toISOString().slice(0, 10)).order('date').order('id').range(from, to)),
       ]);
 
       // Calculate stats for each team
       const teamSummaries: TeamSummary[] = teamsData.map(team => {
         const playerCount = playersData?.filter(p => p.team_id === team.id).length || 0;
-        const staffCount = staffData?.filter(s => s.team_id === team.id).length || 0;
         const teamEvents = eventsData?.filter(e => e.team_id === team.id) || [];
         const upcomingEventsCount = teamEvents.length;
         const recentEvent = teamEvents[0];
@@ -96,7 +98,7 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
           ageGroup: team.age_group || 'Unknown',
           gameFormat: team.game_format || 'Unknown',
           playerCount,
-          staffCount,
+          staff: peopleWith(staffData, team.id),
           upcomingEventsCount,
           recentEventTitle: recentEvent?.title,
           recentEventDate: recentEvent?.date
@@ -105,7 +107,8 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
 
       // Calculate total stats
       const totalPlayers = teamSummaries.reduce((sum, team) => sum + team.playerCount, 0);
-      const totalStaff = teamSummaries.reduce((sum, team) => sum + team.staffCount, 0);
+      // Somebody who works with three teams is still one person.
+      const totalStaff = new Set(staffData.map((person) => person.id)).size;
       const totalEvents = teamSummaries.reduce((sum, team) => sum + team.upcomingEventsCount, 0);
       
       const playersByAgeGroup = teamSummaries.reduce((acc, team) => {
@@ -176,7 +179,7 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
           <CardContent>
             <div className="text-2xl font-bold">{totalStats.totalStaff}</div>
             <div className="text-xs text-muted-foreground mt-1">
-              All coaching staff
+              People working with these teams
             </div>
           </CardContent>
         </Card>
@@ -263,7 +266,7 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
                           </div>
                           <div className="flex items-center gap-2">
                             <Users className="h-4 w-4 text-muted-foreground" />
-                            <span>{team.staffCount} staff</span>
+                            <span>{team.staff.length} staff</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -278,6 +281,16 @@ export const ClubTeamsOverview: React.FC<ClubTeamsOverviewProps> = ({
                             </div>
                           )}
                         </div>
+                        {team.staff.length > 0 && (
+                          <ul aria-label={`${team.name} staff`} className="mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-3 text-sm">
+                            {team.staff.map((person) => (
+                              <li key={person.id} className="max-w-full sm:max-w-xs">
+                                <span className="block font-medium">{person.name}</span>
+                                <span className="block text-xs text-muted-foreground">{roleWords(person.roles)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                       
                       {onViewTeamDetails && (

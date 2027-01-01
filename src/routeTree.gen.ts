@@ -70,6 +70,7 @@ import { Route as AcademyIdReportRouteImport } from './routes/academy/$id/report
 import { Route as AcademyIdSchoolRouteImport } from './routes/academy/$id/school'
 import { Route as AcademyIdSeasonRouteImport } from './routes/academy/$id/season'
 import { Route as AcademyIdSettingsRouteImport } from './routes/academy/$id/settings'
+import { Route as AcademyIdStaffRouteImport } from './routes/academy/$id/staff'
 import { Route as AcademyIdStandardsRouteImport } from './routes/academy/$id/standards'
 import { Route as AcademyIdStepsRouteImport } from './routes/academy/$id/steps'
 import { Route as AcademyIdTeamsRouteImport } from './routes/academy/$id/teams'
@@ -452,6 +453,11 @@ const AcademyIdSeasonRoute = AcademyIdSeasonRouteImport.update({
 const AcademyIdSettingsRoute = AcademyIdSettingsRouteImport.update({
   id: '/academy/$id/settings',
   path: '/academy/$id/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdStaffRoute = AcademyIdStaffRouteImport.update({
+  id: '/academy/$id/staff',
+  path: '/academy/$id/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIdStandardsRoute = AcademyIdStandardsRouteImport.update({
@@ -908,6 +914,7 @@ export interface FileRoutesByFullPath {
   '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
+  '/academy/$id/staff': typeof AcademyIdStaffRoute
   '/academy/$id/standards': typeof AcademyIdStandardsRoute
   '/academy/$id/steps': typeof AcademyIdStepsRoute
   '/academy/$id/teams': typeof AcademyIdTeamsRoute
@@ -1048,6 +1055,7 @@ export interface FileRoutesByTo {
   '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
+  '/academy/$id/staff': typeof AcademyIdStaffRoute
   '/academy/$id/standards': typeof AcademyIdStandardsRoute
   '/academy/$id/steps': typeof AcademyIdStepsRoute
   '/academy/$id/teams': typeof AcademyIdTeamsRoute
@@ -1189,6 +1197,7 @@ export interface FileRoutesById {
   '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
+  '/academy/$id/staff': typeof AcademyIdStaffRoute
   '/academy/$id/standards': typeof AcademyIdStandardsRoute
   '/academy/$id/steps': typeof AcademyIdStepsRoute
   '/academy/$id/teams': typeof AcademyIdTeamsRoute
@@ -1331,6 +1340,7 @@ export interface FileRouteTypes {
     | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
+    | '/academy/$id/staff'
     | '/academy/$id/standards'
     | '/academy/$id/steps'
     | '/academy/$id/teams'
@@ -1471,6 +1481,7 @@ export interface FileRouteTypes {
     | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
+    | '/academy/$id/staff'
     | '/academy/$id/standards'
     | '/academy/$id/steps'
     | '/academy/$id/teams'
@@ -1611,6 +1622,7 @@ export interface FileRouteTypes {
     | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
+    | '/academy/$id/staff'
     | '/academy/$id/standards'
     | '/academy/$id/steps'
     | '/academy/$id/teams'
@@ -1752,6 +1764,7 @@ export interface RootRouteChildren {
   AcademyIdSchoolRoute: typeof AcademyIdSchoolRoute
   AcademyIdSeasonRoute: typeof AcademyIdSeasonRoute
   AcademyIdSettingsRoute: typeof AcademyIdSettingsRoute
+  AcademyIdStaffRoute: typeof AcademyIdStaffRoute
   AcademyIdStandardsRoute: typeof AcademyIdStandardsRoute
   AcademyIdStepsRoute: typeof AcademyIdStepsRoute
   AcademyIdTeamsRoute: typeof AcademyIdTeamsRoute
@@ -2256,6 +2269,13 @@ declare module '@tanstack/react-router' {
       path: '/academy/$id/settings'
       fullPath: '/academy/$id/settings'
       preLoaderRoute: typeof AcademyIdSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/staff': {
+      id: '/academy/$id/staff'
+      path: '/academy/$id/staff'
+      fullPath: '/academy/$id/staff'
+      preLoaderRoute: typeof AcademyIdStaffRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/$id/standards': {
@@ -2895,6 +2915,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcademyIdSchoolRoute: AcademyIdSchoolRoute,
   AcademyIdSeasonRoute: AcademyIdSeasonRoute,
   AcademyIdSettingsRoute: AcademyIdSettingsRoute,
+  AcademyIdStaffRoute: AcademyIdStaffRoute,
   AcademyIdStandardsRoute: AcademyIdStandardsRoute,
   AcademyIdStepsRoute: AcademyIdStepsRoute,
   AcademyIdTeamsRoute: AcademyIdTeamsRoute,

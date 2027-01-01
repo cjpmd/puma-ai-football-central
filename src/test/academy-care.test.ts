@@ -64,7 +64,7 @@ describe('who opens what', () => {
     expect(areasFor(accessFrom(['head_of_academy'], false, false))).not.toContain('injuries');
     expect(areasFor(accessFrom(['head_of_academy'], false, false))).toContain('season');
     expect(areasFor(accessFrom([], false, true))).not.toContain('season');
-    expect(areasFor(accessFrom(['nutritionist'], false, false))).toEqual(['overview', 'fixtures', 'food', 'wellbeing', 'checks']);
+    expect(areasFor(accessFrom(['nutritionist'], false, false))).toEqual(['overview', 'fixtures', 'food', 'wellbeing', 'staff', 'checks']);
   });
 });
 

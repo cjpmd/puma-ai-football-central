@@ -9441,6 +9441,18 @@ export type Database = {
           wellbeing_on: string
         }[]
       }
+      academy_staff_list: {
+        Args: { p_academy: string }
+        Returns: {
+          email: string
+          jobs: Json
+          person_name: string
+          phone: string
+          photo_url: string
+          roles: Json
+          user_id: string
+        }[]
+      }
       academy_teams: {
         Args: { p_academy: string }
         Returns: {
@@ -10677,6 +10689,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      team_people: {
+        Args: { p_teams: string[] }
+        Returns: {
+          person: string
+          person_name: string
+          roles: string[]
+          team_id: string
+        }[]
       }
       training_drill_team: {
         Args: { p_session_drill: string }

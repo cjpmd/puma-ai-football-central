@@ -6,7 +6,7 @@ export * from '@/lib/academy/db/squads';
 
 const db = squadsDb(supabase);
 export const {
-  loadTeams, createTeam, changeTeam, setTeamStaff, removeTeamStaff,
+  loadTeams, loadTeamPeople, loadStaffList, createTeam, changeTeam, setTeamStaff, removeTeamStaff,
   loadCalendar, addFixtures, changeFixture, removeFixture,
   loadCallUpChoices, loadCallUpsFor, loadCallUps, callUp, answerCallUp, endCallUp, loadOtherSquads, setOtherSquad, loadPathwayTeams, setPathwayTeam, loadMyPathwayTeams,
   loadYearMove, startYearMove, changeYearMoveDay, decideYearMove, confirmYearMove, cancelYearMove, undoYearMove,

@@ -88,9 +88,9 @@ export interface AcademyAccess {
 
 export type Area =
   | 'overview' | 'meeting' | 'notices' | 'teams' | 'joining' | 'fixtures' | 'callups' | 'yearmove' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
-  | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'coaches' | 'checks' | 'curriculum' | 'training' | 'standards' | 'report' | 'settings';
+  | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'staff' | 'coaches' | 'checks' | 'curriculum' | 'training' | 'standards' | 'report' | 'settings';
 
-/** Twenty-nine tabs in a row is a wall, so areas sit in seven groups. */
+/** Thirty tabs in a row is a wall, so areas sit in seven groups. */
 export const areaGroups: { label: string; areas: Area[] }[] = [
   { label: 'Today', areas: ['overview', 'meeting', 'notices'] },
   { label: 'Teams', areas: ['teams', 'joining', 'fixtures', 'callups', 'yearmove'] },
@@ -98,7 +98,7 @@ export const areaGroups: { label: string; areas: Area[] }[] = [
   { label: 'Body', areas: ['growth', 'late', 'tests', 'injuries', 'food'] },
   { label: 'Pathway', areas: ['season', 'steps', 'recruitment'] },
   { label: 'Wellbeing', areas: ['wellbeing'] },
-  { label: 'Club', areas: ['coaches', 'checks', 'standards', 'report', 'settings'] },
+  { label: 'Club', areas: ['staff', 'coaches', 'checks', 'standards', 'report', 'settings'] },
 ];
 
 export const areaLabel: Record<Area, string> = {
@@ -124,6 +124,7 @@ export const areaLabel: Record<Area, string> = {
   steps: 'First-team steps',
   recruitment: 'Recruitment',
   wellbeing: 'Wellbeing',
+  staff: 'Staff',
   coaches: 'Coaches',
   checks: 'Staff checks',
   curriculum: 'Curriculum',
@@ -161,6 +162,8 @@ export function areasFor(access: AcademyAccess): Area[] {
     steps: coach,
     recruitment: head || access.scout,
     wellbeing: true,
+    // Everyone who works here sees who else does. A scout works alone.
+    staff: head || access.onStaff || officer || education || psychologist || access.nutritionist,
     coaches: access.leads || access.onStaff,
     // Everyone who works here can see their own. A scout's are in Recruitment.
     checks: access.leads || access.onStaff || officer || education || psychologist || access.nutritionist,
