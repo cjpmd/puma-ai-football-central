@@ -77,6 +77,31 @@ export function addTrip(input: AddTripInput): Promise<AddTripOutput> {
   return api.post<AddTripOutput>(`/api/public/trips`, input);
 }
 
+export interface AskPlayerDataInput {
+  action: "ready" | "signIn" | "finish" | "clubs" | "check";
+  club?: string;
+  team?: string;
+  code?: string;
+  state?: string;
+  pressed?: boolean;
+}
+export interface AskPlayerDataOutput {
+  ready?: boolean;
+  address?: string;
+  club?: string;
+  clubs?: {
+    id: string;
+    name: string;
+    players: number;
+  }[];
+  arrived?: number;
+  more?: boolean;
+}
+/** A club's PlayerData account: whether the site can connect one, signing in, the teams there, and looking for a team's new sessions */
+export function askPlayerData(input: AskPlayerDataInput): Promise<AskPlayerDataOutput> {
+  return api.post<AskPlayerDataOutput>(`/api/public/playerdata`, input);
+}
+
 export interface ChangeAcademyCareInput {
   playerId: string;
   change:

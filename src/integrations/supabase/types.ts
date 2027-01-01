@@ -7969,6 +7969,7 @@ export type Database = {
         Row: {
           day: string
           event_id: string | null
+          from_connection: boolean
           id: string
           imported_at: string
           imported_by_name: string
@@ -7982,6 +7983,7 @@ export type Database = {
         Insert: {
           day: string
           event_id?: string | null
+          from_connection?: boolean
           id?: string
           imported_at?: string
           imported_by_name: string
@@ -7994,6 +7996,7 @@ export type Database = {
         Update: {
           day?: string
           event_id?: string | null
+          from_connection?: boolean
           id?: string
           imported_at?: string
           imported_by_name?: string
@@ -9936,6 +9939,77 @@ export type Database = {
       i_may_invite: {
         Args: { p_club: string; p_role: string; p_team: string }
         Returns: boolean
+      }
+      ask_tracker_signins: {
+        Args: { p_agrees: boolean; p_backup: string; p_club: string; p_first: string }
+        Returns: undefined
+      }
+      end_tracker_connection: {
+        Args: { p_club: string; p_delete: boolean }
+        Returns: undefined
+      }
+      keep_tracker_session: {
+        Args: { p_event: string; p_label: string; p_session: string }
+        Returns: string
+      }
+      keep_tracker_signin: {
+        Args: { p_sealed: string; p_signin: string }
+        Returns: undefined
+      }
+      leave_tracker_session: {
+        Args: { p_session: string }
+        Returns: undefined
+      }
+      my_tracker_signin: {
+        Args: { p_club: string }
+        Returns: string
+      }
+      my_tracker_signins: {
+        Args: never
+        Returns: {
+          club_id: string
+          club_name: string
+          waiting: boolean
+        }[]
+      }
+      open_tracker_connection: {
+        Args: { p_club: string }
+        Returns: Json
+      }
+      open_tracker_inbox: {
+        Args: { p_team: string }
+        Returns: Json
+      }
+      receive_tracker_people: {
+        Args: { p_people: Json; p_team: string }
+        Returns: undefined
+      }
+      receive_tracker_session: {
+        Args: { p_session: Json; p_team: string }
+        Returns: undefined
+      }
+      renew_tracker_signin: {
+        Args: { p_sealed: string; p_signin: string; p_was: string }
+        Returns: boolean
+      }
+      save_tracker_links: {
+        Args: { p_club: string; p_links: Json; p_starts_on: string }
+        Returns: undefined
+      }
+      save_tracker_people: {
+        Args: { p_people: Json; p_team: string }
+        Returns: undefined
+      }
+      start_tracker_check: {
+        Args: { p_pressed: boolean; p_team: string }
+        Returns: Json
+      }
+      tracker_signins_to_use: {
+        Args: { p_club: string; p_team?: string }
+        Returns: {
+          sealed: string
+          signin: string
+        }[]
       }
       import_tracker: {
         Args: {

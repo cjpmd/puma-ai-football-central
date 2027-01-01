@@ -70,6 +70,11 @@ const PROBLEMS: Record<string, string> = {
   no_rows: 'Match at least one player.',
   no_permission: "One of these players doesn't have permission to wear a tracker. Leave them out.",
   already_imported: 'That session is already in. Remove it first, or give this one another name.',
+  club_must_agree: 'Tick the box to say the club agrees first.',
+  two_people: 'Choose somebody to sign in, and a different person as backup.',
+  not_club_staff: 'Choose somebody who works for the club.',
+  not_connected: "The club isn't connected to PlayerData.",
+  player_twice: 'One player is chosen twice.',
   tracker_numbers: "A number in the file can't be right. Check the columns and their units.",
 };
 /** The words staff and families see. `problemText` passes on anything that starts with "said: ". */

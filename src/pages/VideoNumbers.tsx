@@ -5,6 +5,7 @@ import { MobileLayout } from '@/components/layout/MobileLayout';
 import { SafeDashboardLayout } from '@/components/layout/SafeDashboardLayout';
 import { ClubMediaPanel } from '@/components/media/ClubMediaPanel';
 import { FamilyMediaPanel } from '@/components/media/FamilyMediaPanel';
+import { AskedToSignIn } from '@/components/media/PlayerDataLinks';
 import { TeamMediaPanel } from '@/components/media/TeamMediaPanel';
 import { useMedia } from '@/hooks/useMedia';
 import { useMobileDetection } from '@/hooks/useMobileDetection';
@@ -31,6 +32,7 @@ export default function VideoNumbers() {
   const body = (
     <div className="space-y-5 pb-10">
       <PageTitle title="Video and numbers" />
+      <AskedToSignIn />
       <Loaded read={read}>
         {({ family, teams }) => {
           const options = [

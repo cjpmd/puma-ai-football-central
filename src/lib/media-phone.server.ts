@@ -16,6 +16,7 @@ import {
 } from '@/lib/media';
 import { nationLabel, nationOf, nations, otherTeamWords } from '@/lib/nations';
 import { playerNames } from '@/lib/phone-data.server';
+import { eventFor, keepWaiting, leaveWaiting, loadInbox, problemWords, type Inbox } from '@/lib/playerdata';
 import { supplierLabel } from '@/lib/tracker-file';
 
 /**
@@ -148,9 +149,43 @@ const shareButtons = (media: TeamMedia, session: TeamMedia['sessions'][number]) 
   media.shares && press(session.sharedAt ? 'Stop sharing' : 'Ready to share', 'share_session', { session: session.id, share: session.sharedAt ? '' : 'yes' }, session.sharedAt ? {} : { tone: 'main', confirm: 'Share this with families? Each sees their own player only.' }),
   media.adds && press('Delete', 'remove_session', { session: session.id }, { tone: 'danger', confirm: `Delete the numbers for ${session.label}?` }),
 ];
-function sessionsScreen(team: string, { media, name }: Squad): Screen {
+/** Sessions that came from the club's own PlayerData and wait for a coach. Looking for new ones and matching players stay on the website. */
+const waitingIn = async ({ supabase }: Asking, team: string, { media }: Squad): Promise<Inbox['sessions']> => (media.adds && media.numbersOn ? (await loadInbox(supabase, team)).sessions : []);
+const goodRows = (session: Inbox['sessions'][number]) => session.rows.filter((entry) => !entry.problem);
+async function waitingScreen(asking: Asking, team: string, squad: Squad, inside: string): Promise<Screen> {
+  const { media, nameOf } = squad;
+  const session = (await waitingIn(asking, team, squad)).find((entry) => entry.id === inside);
+  if (!session) throw apiError(404, 'This session has been checked or left out');
+  const good = goodRows(session).map((entry) => ({ entry, name: nameOf(entry.player) })).sort((a, b) => a.name.localeCompare(b.name));
+  const event = eventFor(session, media.events);
+  const found = media.events.find((entry) => entry.id === event);
+  const wrong = session.rows.filter((entry) => entry.problem);
+  return screen(session.title, [
+    wrong.length + session.unmatched > 0 && section('Look at these', [
+      ...wrong.map((entry) => row(entry.player, nameOf(entry.player), { lines: [problemWords[entry.problem!](nameOf(entry.player))] })),
+      ...(session.unmatched > 0 ? [row('unmatched', `${session.unmatched} not matched yet`, { lines: ['Match them with your players on the website, under Video and numbers.'] })] : []),
+    ]),
+    section('Players', good.map(({ entry, name }) => row(entry.player, name, { lines: [
+      words(entry.distance !== null && kilometres(entry.distance), entry.sprints !== null && `${entry.sprints} ${entry.sprints === 1 ? 'sprint' : 'sprints'}`, entry.topSpeed !== null && `top speed ${entry.topSpeed.toFixed(1)} km/h`),
+    ] })), { empty: 'There are no numbers to keep in this one.', note: "Make sure each player's numbers look like theirs: vests get swapped. Families see nothing until it's shared." }),
+  ], {
+    detail: `${dayText(session.day, true)}, from PlayerData`,
+    buttons: [
+      good.length > 0 && form('Looks right', 'keep_waiting', 'Keep this session', [
+        pick('event', 'Match or session', [{ value: '', label: 'Not on the calendar' }, ...media.events.map((entry) => ({ value: entry.id, label: `${dayText(entry.day)}: ${entry.match ? 'v ' : ''}${entry.title}` }))], { value: event, needed: false }),
+        ask('text', 'label', 'What families will see it called', { value: found ? `${found.match ? 'v ' : ''}${found.title}` : session.title, max: 120 }),
+      ], { tone: 'main', submit: 'Keep it', fixed: { session: session.id } }),
+      press('Leave it out', 'leave_waiting', { session: session.id }, { tone: 'danger', confirm: "Leave this session out? It won't come in again." }),
+    ],
+  });
+}
+async function sessionsScreen(asking: Asking, team: string, squad: Squad): Promise<Screen> {
+  const { media, name } = squad;
   if (!media.numbersOn) return screen('Tracker numbers', [section(null, [], { empty: OFF.numbers })], { detail: name });
-  return screen('Tracker numbers', [section(null, media.sessions.map((session) => row(session.id, session.label, {
+  const waiting = await waitingIn(asking, team, squad);
+  return screen('Tracker numbers', [waiting.length > 0 && section('New from PlayerData', waiting.map((session) => row(session.id, session.title, {
+    lines: [words(dayText(session.day, true), `${goodRows(session).length} ${goodRows(session).length === 1 ? 'player' : 'players'}`)], tags: [tag('To check', 'warn')], buttons: [to('Open', 'waiting', `${team}:${session.id}`)],
+  }))), section(waiting.length > 0 ? 'Checked' : null, media.sessions.map((session) => row(session.id, session.label, {
     lines: [words(dayText(session.day, true), supplierLabel[session.supplier]), `${session.rows.length} ${session.rows.length === 1 ? 'player' : 'players'}`],
     tags: [session.sharedAt ? tag('Shared with families', 'good') : tag('Not shared', 'warn')],
     buttons: [to('Open', 'session', `${team}:${session.id}`)],
@@ -342,12 +377,12 @@ export async function showMedia(asking: Asking, name: string, thing: string | nu
       return childScreen(child);
     }
     const [team, inside] = (thing ?? '').split(':');
-    const draw: Record<string, (squad: Squad) => Screen> = {
-      team: (squad) => teamScreen(team!, squad), videos: (squad) => videosScreen(asking, team!, squad), sessions: (squad) => sessionsScreen(team!, squad), session: (squad) => sessionScreen(squad, uuid(inside)),
+    const draw: Record<string, (squad: Squad) => Screen | Promise<Screen>> = {
+      team: (squad) => teamScreen(team!, squad), videos: (squad) => videosScreen(asking, team!, squad), sessions: (squad) => sessionsScreen(asking, team!, squad), waiting: (squad) => waitingScreen(asking, team!, squad, uuid(inside)), session: (squad) => sessionScreen(squad, uuid(inside)),
       permission: permissionScreen, sharing: (squad) => sharingScreen(team!, squad),
     };
     if (!Object.hasOwn(draw, name)) throw apiError(404, 'Not found');
-    return draw[name]!(await squadOf(asking, uuid(team)));
+    return await draw[name]!(await squadOf(asking, uuid(team)));
   } catch (error) {
     throw inWords(error);
   }
@@ -388,6 +423,8 @@ const acts: Record<string, ReturnType<typeof act>> = {
   share_session: act(z.object({ session: id, share: ticked }), async ({ supabase }, input) => { await shareSession(supabase, input.session, input.share); return input.share ? 'Shared. Each family sees their own player only.' : 'Families can no longer see it'; }),
   // An empty place to go sends the phone back to the list.
   remove_session: act(z.object({ session: id }), async ({ supabase }, input) => { await removeSession(supabase, input.session); return { message: 'Deleted', go: { screen: 'sessions', id: '' } }; }),
+  keep_waiting: act(z.object({ session: id, event: perhapsId, label: said(120) }), async ({ supabase }, input) => { await keepWaiting(supabase, input.session, input.event, input.label); return { message: 'Checked. Not shared yet.', go: { screen: 'sessions', id: '' } }; }),
+  leave_waiting: act(z.object({ session: id }), async ({ supabase }, input) => { await leaveWaiting(supabase, input.session); return { message: 'Left out', go: { screen: 'sessions', id: '' } }; }),
   save_sharing: act(z.object({ team: id, who: oneOf(['manager', 'coaches']), clips: ticked, full: ticked, distance: ticked, sprints: ticked, speed: ticked, eights: ticked }), async ({ supabase }, input) => {
     await saveSharing(supabase, input.team, { who: input.who, clips: input.clips, fullMatches: input.full, distance: input.distance, sprints: input.sprints, speed: input.speed, underEights: input.eights });
     return 'Saved';

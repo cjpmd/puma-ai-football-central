@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Choice, Empty, Field, Loaded, Panel, Sheet, Tag, useSave } from '@/components/academy/parts';
 import { ImportTracker } from '@/components/media/ImportTracker';
+import { NewSessions } from '@/components/media/NewSessions';
 import { Toggle } from '@/components/media/Toggle';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -172,7 +173,7 @@ export function TeamMediaPanel({ team, nation }: { team: string; nation: Nation 
               {[['video', 'Video'], ['numbers', 'Numbers'], ['permission', 'Permission'], ['sharing', 'What families see']].map(([value, label]) => <TabsTrigger key={value} value={value!} className="min-h-11">{label}</TabsTrigger>)}
             </TabsList>
             <TabsContent value="video"><Videos {...here} /></TabsContent>
-            <TabsContent value="numbers"><NumbersTab {...here} /></TabsContent>
+            <TabsContent value="numbers"><div className="space-y-4"><NewSessions team={team} media={media} /><NumbersTab {...here} /></div></TabsContent>
             <TabsContent value="permission"><Permissions {...here} /></TabsContent>
             <TabsContent value="sharing"><SharingTab {...here} /></TabsContent>
           </Tabs>

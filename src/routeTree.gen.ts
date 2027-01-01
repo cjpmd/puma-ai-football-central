@@ -29,6 +29,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MatchTacticsRouteImport } from './routes/match-tactics'
 import { Route as MyTeamRouteImport } from './routes/my-team'
 import { Route as PlayerRouteImport } from './routes/player'
+import { Route as PlayerdataRouteImport } from './routes/playerdata'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -122,6 +123,7 @@ import { Route as ApiPublicPlayerCardRouteImport } from './routes/api/public/pla
 import { Route as ApiPublicPlayerDevelopmentRouteImport } from './routes/api/public/player-development'
 import { Route as ApiPublicPlayerPhotoRouteImport } from './routes/api/public/player-photo'
 import { Route as ApiPublicPlayerPlayStylesRouteImport } from './routes/api/public/player-play-styles'
+import { Route as ApiPublicPlayerdataRouteImport } from './routes/api/public/playerdata'
 import { Route as ApiPublicPlayersRouteImport } from './routes/api/public/players'
 import { Route as ApiPublicPrivacyRouteImport } from './routes/api/public/privacy'
 import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
@@ -250,6 +252,11 @@ const MyTeamRoute = MyTeamRouteImport.update({
 const PlayerRoute = PlayerRouteImport.update({
   id: '/player',
   path: '/player',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayerdataRoute = PlayerdataRouteImport.update({
+  id: '/playerdata',
+  path: '/playerdata',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -722,6 +729,11 @@ const ApiPublicPlayerPlayStylesRoute =
     path: '/api/public/player-play-styles',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPlayerdataRoute = ApiPublicPlayerdataRouteImport.update({
+  id: '/api/public/playerdata',
+  path: '/api/public/playerdata',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPlayersRoute = ApiPublicPlayersRouteImport.update({
   id: '/api/public/players',
   path: '/api/public/players',
@@ -886,6 +898,7 @@ export interface FileRoutesByFullPath {
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
+  '/playerdata': typeof PlayerdataRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -978,6 +991,7 @@ export interface FileRoutesByFullPath {
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/player-photo': typeof ApiPublicPlayerPhotoRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
+  '/api/public/playerdata': typeof ApiPublicPlayerdataRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
@@ -1029,6 +1043,7 @@ export interface FileRoutesByTo {
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
+  '/playerdata': typeof PlayerdataRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1121,6 +1136,7 @@ export interface FileRoutesByTo {
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/player-photo': typeof ApiPublicPlayerPhotoRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
+  '/api/public/playerdata': typeof ApiPublicPlayerdataRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
@@ -1173,6 +1189,7 @@ export interface FileRoutesById {
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
   '/player': typeof PlayerRoute
+  '/playerdata': typeof PlayerdataRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1265,6 +1282,7 @@ export interface FileRoutesById {
   '/api/public/player-development': typeof ApiPublicPlayerDevelopmentRoute
   '/api/public/player-photo': typeof ApiPublicPlayerPhotoRoute
   '/api/public/player-play-styles': typeof ApiPublicPlayerPlayStylesRoute
+  '/api/public/playerdata': typeof ApiPublicPlayerdataRoute
   '/api/public/players': typeof ApiPublicPlayersRouteWithChildren
   '/api/public/privacy': typeof ApiPublicPrivacyRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
@@ -1318,6 +1336,7 @@ export interface FileRouteTypes {
     | '/match-tactics'
     | '/my-team'
     | '/player'
+    | '/playerdata'
     | '/privacy'
     | '/profile'
     | '/reset-password'
@@ -1410,6 +1429,7 @@ export interface FileRouteTypes {
     | '/api/public/player-development'
     | '/api/public/player-photo'
     | '/api/public/player-play-styles'
+    | '/api/public/playerdata'
     | '/api/public/players'
     | '/api/public/privacy'
     | '/api/public/profile'
@@ -1461,6 +1481,7 @@ export interface FileRouteTypes {
     | '/match-tactics'
     | '/my-team'
     | '/player'
+    | '/playerdata'
     | '/privacy'
     | '/profile'
     | '/reset-password'
@@ -1553,6 +1574,7 @@ export interface FileRouteTypes {
     | '/api/public/player-development'
     | '/api/public/player-photo'
     | '/api/public/player-play-styles'
+    | '/api/public/playerdata'
     | '/api/public/players'
     | '/api/public/privacy'
     | '/api/public/profile'
@@ -1604,6 +1626,7 @@ export interface FileRouteTypes {
     | '/match-tactics'
     | '/my-team'
     | '/player'
+    | '/playerdata'
     | '/privacy'
     | '/profile'
     | '/reset-password'
@@ -1696,6 +1719,7 @@ export interface FileRouteTypes {
     | '/api/public/player-development'
     | '/api/public/player-photo'
     | '/api/public/player-play-styles'
+    | '/api/public/playerdata'
     | '/api/public/players'
     | '/api/public/privacy'
     | '/api/public/profile'
@@ -1748,6 +1772,7 @@ export interface RootRouteChildren {
   MatchTacticsRoute: typeof MatchTacticsRoute
   MyTeamRoute: typeof MyTeamRoute
   PlayerRoute: typeof PlayerRoute
+  PlayerdataRoute: typeof PlayerdataRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -1840,6 +1865,7 @@ export interface RootRouteChildren {
   ApiPublicPlayerDevelopmentRoute: typeof ApiPublicPlayerDevelopmentRoute
   ApiPublicPlayerPhotoRoute: typeof ApiPublicPlayerPhotoRoute
   ApiPublicPlayerPlayStylesRoute: typeof ApiPublicPlayerPlayStylesRoute
+  ApiPublicPlayerdataRoute: typeof ApiPublicPlayerdataRoute
   ApiPublicPlayersRoute: typeof ApiPublicPlayersRouteWithChildren
   ApiPublicPrivacyRoute: typeof ApiPublicPrivacyRoute
   ApiPublicProfileRoute: typeof ApiPublicProfileRoute
@@ -2008,6 +2034,13 @@ declare module '@tanstack/react-router' {
       path: '/player'
       fullPath: '/player'
       preLoaderRoute: typeof PlayerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/playerdata': {
+      id: '/playerdata'
+      path: '/playerdata'
+      fullPath: '/playerdata'
+      preLoaderRoute: typeof PlayerdataRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -2661,6 +2694,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPlayerPlayStylesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/playerdata': {
+      id: '/api/public/playerdata'
+      path: '/api/public/playerdata'
+      fullPath: '/api/public/playerdata'
+      preLoaderRoute: typeof ApiPublicPlayerdataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/players': {
       id: '/api/public/players'
       path: '/api/public/players'
@@ -2915,6 +2955,7 @@ const rootRouteChildren: RootRouteChildren = {
   MatchTacticsRoute: MatchTacticsRoute,
   MyTeamRoute: MyTeamRoute,
   PlayerRoute: PlayerRoute,
+  PlayerdataRoute: PlayerdataRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -3007,6 +3048,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPlayerDevelopmentRoute: ApiPublicPlayerDevelopmentRoute,
   ApiPublicPlayerPhotoRoute: ApiPublicPlayerPhotoRoute,
   ApiPublicPlayerPlayStylesRoute: ApiPublicPlayerPlayStylesRoute,
+  ApiPublicPlayerdataRoute: ApiPublicPlayerdataRoute,
   ApiPublicPlayersRoute: ApiPublicPlayersRouteWithChildren,
   ApiPublicPrivacyRoute: ApiPublicPrivacyRoute,
   ApiPublicProfileRoute: ApiPublicProfileRoute,
