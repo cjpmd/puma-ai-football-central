@@ -1,4 +1,4 @@
--- Follows 20270121090000_running_the_week.sql, with an academy of its own.
+-- Follows 20270121100000_running_the_week.sql, with an academy of its own.
 -- 901 head, 902 administrator, 903 coach of A by role, 904 coach of B by team, 905 physio, 906 scout, 907 parent of A's first player, 908 the same player's other parent, 909 stranger,
 -- 910 system administrator, 911 head of another academy, 912 parent of B's player
 TRUNCATE t.passed;

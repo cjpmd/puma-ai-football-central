@@ -52,7 +52,7 @@ function PlanView({ plan, player }: { plan: Plan; player: { id: string; label: s
           </ul>
         </Panel>
       ) : null}
-      <Button asChild variant="outline" className="min-h-11"><Link to={`/passport/${player.id}`}>Player passport</Link></Button>
+      <Button asChild variant="outline" className="min-h-11"><Link to={`/passport/${player.id}`}>Development passport</Link></Button>
       {plan.concernsOpen ? <Button variant="outline" className="min-h-11" onClick={() => setReporting(true)}>Raise a wellbeing concern</Button> : null}
       {reporting ? <Sheet title="Raise a concern" onClose={() => setReporting(false)}><ReportConcern academyId={plan.academyId} about={player} /></Sheet> : null}
     </div>
@@ -62,6 +62,6 @@ function PlanView({ plan, player }: { plan: Plan; player: { id: string; label: s
 /** A child's academy plan for the player and their family. Draws nothing for a child who isn't in an academy. */
 export function FamilyPlan({ player }: { player: { id: string; label: string } }) {
   const read = useQuery({ queryKey: ['family-plan', player.id], queryFn: () => loadFamilyPlan(player.id) });
-  if (read.data === null) return <Empty>{player.label} isn't in an academy squad. If they were before, their <Link to={`/passport/${player.id}`} className="underline underline-offset-4">player passport</Link> is still here.</Empty>;
+  if (read.data === null) return <Empty>{player.label} isn't in an academy squad. If they were before, their <Link to={`/passport/${player.id}`} className="underline underline-offset-4">development passport</Link> is still here.</Empty>;
   return <Loaded read={read}>{(plan) => (plan ? <PlanView plan={plan} player={player} /> : null)}</Loaded>;
 }

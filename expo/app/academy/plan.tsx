@@ -69,7 +69,12 @@ export default function AcademyPlanScreen() {
       <FormScreen title="ACADEMY PLAN" who={who}>
         <View className="mt-group">
           {plan === null ? (
-            <Text className="text-[17px] leading-[22px] text-muted-foreground">This player isn't in an academy squad.</Text>
+            <>
+              <Text className="text-[17px] leading-[22px] text-muted-foreground">This player isn't in an academy squad. If they were before, their development passport is still here.</Text>
+              <Button variant="tinted" className="mt-item min-h-[52px]" onPress={() => router.push({ pathname: "/academy/passport", params: { playerId } })}>
+                Development passport
+              </Button>
+            </>
           ) : failed ? (
             <LoadFailed what="the plan" unavailable={failed === "unavailable"} onRetry={() => void load()} />
           ) : (
@@ -215,6 +220,10 @@ export default function AcademyPlanScreen() {
           ) : null}
         </View>
       ))}
+
+      <Button variant="tinted" className="mt-group min-h-[52px]" onPress={() => router.push({ pathname: "/academy/passport", params: { playerId } })}>
+        Development passport
+      </Button>
 
       {plan.concernsOpen ? (
         <Button variant="ghost" className="mt-pause min-h-[52px]" onPress={() => router.push({ pathname: "/academy/concern", params: { academyId: plan.academyId, playerId } })}>
