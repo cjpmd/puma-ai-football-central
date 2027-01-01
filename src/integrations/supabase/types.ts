@@ -10264,6 +10264,19 @@ export type Database = {
         }
         Returns: string
       }
+      save_passport_summary: {
+        Args: { p_player: string; p_summary: string }
+        Returns: undefined
+      }
+      save_passport_words: {
+        Args: {
+          p_about: string
+          p_foot: string
+          p_likes: string
+          p_player: string
+        }
+        Returns: undefined
+      }
       save_practice: {
         Args: {
           p_day: string

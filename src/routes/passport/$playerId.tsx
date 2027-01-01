@@ -7,6 +7,6 @@ const Passport = lazy(() => import("@/pages/academy/Passport"));
 
 export const Route = createFileRoute("/passport/$playerId")({
   component: () => (
-    <ProtectedRoute><Page name="Player passport"><Passport /></Page></ProtectedRoute>
+    <ProtectedRoute><Page name="Development passport"><Passport /></Page></ProtectedRoute>
   ),
 });
