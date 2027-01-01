@@ -1,3 +1,4 @@
+import { Passport, type Foot } from '../passport';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod/v4';
 import type { Database, Tables, TablesUpdate } from '@/integrations/supabase/types';
@@ -40,16 +41,6 @@ export interface CheckinRow {
   talk_to: TalkTo | null;
   seen_at: string | null;
   seen_by_name: string | null;
-}
-
-export interface Passport {
-  name: string;
-  teamName: string | null;
-  clubName: string | null;
-  milestones: { kind: MilestoneKind; day: string; until: string | null; detail: string | null }[];
-  goals: { title: string; corner: string; status: string; since: string }[];
-  reviews: { on: string; agreed: string; coach: string }[];
-  notes: { body: string; author: string; at: string }[];
 }
 
 /** Everything, asked as whoever the client is signed in as. The website passes its own client and the phone's operations pass the caller's. */
@@ -168,7 +159,15 @@ export function careDb(supabase: SupabaseClient<Database>) {
     if (answer.error) throw answer.error;
   }
   async function loadPassport(playerId: string): Promise<Passport> {
-    return must(await supabase.rpc('player_passport', { p_player: playerId })) as unknown as Passport;
+    return Passport.parse(must(await supabase.rpc('player_passport', { p_player: playerId })));
+  }
+  async function savePassportWords(playerId: string, words: { about: string; foot: Foot | ''; likes: string }): Promise<void> {
+    const answer = await supabase.rpc('save_passport_words', { p_player: playerId, p_about: words.about, p_foot: words.foot, p_likes: words.likes });
+    if (answer.error) throw answer.error;
+  }
+  async function savePassportSummary(playerId: string, summary: string): Promise<void> {
+    const answer = await supabase.rpc('save_passport_summary', { p_player: playerId, p_summary: summary });
+    if (answer.error) throw answer.error;
   }
 
   return {
@@ -201,5 +200,7 @@ export function careDb(supabase: SupabaseClient<Database>) {
     agreeToCheckins,
     saveCheckin,
     loadPassport,
+    savePassportWords,
+    savePassportSummary,
   };
 }

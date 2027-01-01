@@ -80,6 +80,7 @@ import { Route as ApiPublicAcademyAppRouteImport } from './routes/api/public/aca
 import { Route as ApiPublicAcademyCareRouteImport } from './routes/api/public/academy-care'
 import { Route as ApiPublicAcademyConcernRouteImport } from './routes/api/public/academy-concern'
 import { Route as ApiPublicAcademyGrowingRouteImport } from './routes/api/public/academy-growing'
+import { Route as ApiPublicAcademyPassportRouteImport } from './routes/api/public/academy-passport'
 import { Route as ApiPublicAcademyPlanRouteImport } from './routes/api/public/academy-plan'
 import { Route as ApiPublicAcademyReviewDraftRouteImport } from './routes/api/public/academy-review-draft'
 import { Route as ApiPublicAcademySquadRouteImport } from './routes/api/public/academy-squad'
@@ -500,6 +501,12 @@ const ApiPublicAcademyGrowingRoute = ApiPublicAcademyGrowingRouteImport.update({
   path: '/api/public/academy-growing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAcademyPassportRoute =
+  ApiPublicAcademyPassportRouteImport.update({
+    id: '/api/public/academy-passport',
+    path: '/api/public/academy-passport',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAcademyPlanRoute = ApiPublicAcademyPlanRouteImport.update({
   id: '/api/public/academy-plan',
   path: '/api/public/academy-plan',
@@ -893,6 +900,7 @@ export interface FileRoutesByFullPath {
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
   '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
+  '/api/public/academy-passport': typeof ApiPublicAcademyPassportRoute
   '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
   '/api/public/academy-review-draft': typeof ApiPublicAcademyReviewDraftRoute
   '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
@@ -1029,6 +1037,7 @@ export interface FileRoutesByTo {
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
   '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
+  '/api/public/academy-passport': typeof ApiPublicAcademyPassportRoute
   '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
   '/api/public/academy-review-draft': typeof ApiPublicAcademyReviewDraftRoute
   '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
@@ -1166,6 +1175,7 @@ export interface FileRoutesById {
   '/api/public/academy-care': typeof ApiPublicAcademyCareRoute
   '/api/public/academy-concern': typeof ApiPublicAcademyConcernRoute
   '/api/public/academy-growing': typeof ApiPublicAcademyGrowingRoute
+  '/api/public/academy-passport': typeof ApiPublicAcademyPassportRoute
   '/api/public/academy-plan': typeof ApiPublicAcademyPlanRoute
   '/api/public/academy-review-draft': typeof ApiPublicAcademyReviewDraftRoute
   '/api/public/academy-squad': typeof ApiPublicAcademySquadRoute
@@ -1304,6 +1314,7 @@ export interface FileRouteTypes {
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
     | '/api/public/academy-growing'
+    | '/api/public/academy-passport'
     | '/api/public/academy-plan'
     | '/api/public/academy-review-draft'
     | '/api/public/academy-squad'
@@ -1440,6 +1451,7 @@ export interface FileRouteTypes {
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
     | '/api/public/academy-growing'
+    | '/api/public/academy-passport'
     | '/api/public/academy-plan'
     | '/api/public/academy-review-draft'
     | '/api/public/academy-squad'
@@ -1576,6 +1588,7 @@ export interface FileRouteTypes {
     | '/api/public/academy-care'
     | '/api/public/academy-concern'
     | '/api/public/academy-growing'
+    | '/api/public/academy-passport'
     | '/api/public/academy-plan'
     | '/api/public/academy-review-draft'
     | '/api/public/academy-squad'
@@ -1713,6 +1726,7 @@ export interface RootRouteChildren {
   ApiPublicAcademyCareRoute: typeof ApiPublicAcademyCareRoute
   ApiPublicAcademyConcernRoute: typeof ApiPublicAcademyConcernRoute
   ApiPublicAcademyGrowingRoute: typeof ApiPublicAcademyGrowingRoute
+  ApiPublicAcademyPassportRoute: typeof ApiPublicAcademyPassportRoute
   ApiPublicAcademyPlanRoute: typeof ApiPublicAcademyPlanRoute
   ApiPublicAcademyReviewDraftRoute: typeof ApiPublicAcademyReviewDraftRoute
   ApiPublicAcademySquadRoute: typeof ApiPublicAcademySquadRoute
@@ -2275,6 +2289,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAcademyGrowingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/academy-passport': {
+      id: '/api/public/academy-passport'
+      path: '/api/public/academy-passport'
+      fullPath: '/api/public/academy-passport'
+      preLoaderRoute: typeof ApiPublicAcademyPassportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/academy-plan': {
       id: '/api/public/academy-plan'
       path: '/api/public/academy-plan'
@@ -2824,6 +2845,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAcademyCareRoute: ApiPublicAcademyCareRoute,
   ApiPublicAcademyConcernRoute: ApiPublicAcademyConcernRoute,
   ApiPublicAcademyGrowingRoute: ApiPublicAcademyGrowingRoute,
+  ApiPublicAcademyPassportRoute: ApiPublicAcademyPassportRoute,
   ApiPublicAcademyPlanRoute: ApiPublicAcademyPlanRoute,
   ApiPublicAcademyReviewDraftRoute: ApiPublicAcademyReviewDraftRoute,
   ApiPublicAcademySquadRoute: ApiPublicAcademySquadRoute,

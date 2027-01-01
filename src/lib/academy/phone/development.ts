@@ -1,3 +1,4 @@
+import { byCorner, bySeason, byTest, footLabel } from '../passport';
 import { z } from 'zod/v4';
 import { availabilityLabel, availabilityNote, byAvailability, injuriesKept, injuryHistory, lookAgainText, nextSeason, painUp, type InjuryLine } from '../care';
 import { checksToDo } from '../checks';
@@ -228,12 +229,22 @@ async function player(phone: Phone, playerId: string | null): Promise<Screen> {
 async function passport(phone: Phone, playerId: string | null): Promise<Screen> {
   const who = await onePlayer(phone, playerId);
   const found = await phone.db.loadPassport(who.id);
-  return screen(`${who.shown}'s passport`, [
-    found.milestones.length > 0 && section('Steps', found.milestones.map((step, at) => row(`s${at}`, milestoneLabel[step.kind], { lines: [words(dayText(step.day, true), step.until && `until ${dayText(step.until, true)}`, step.detail)] }))),
+  const number = (value: number) => value.toLocaleString('en-GB');
+  return screen(`${who.shown}'s development passport`, [
+    (found.about || found.likesToPlay) && section('In their own words', [row('about', found.about ?? `Likes to play: ${found.likesToPlay}`, { lines: [found.about && found.likesToPlay && `Likes to play: ${found.likesToPlay}`] })]),
+    found.played.length > 0 && section('Matches and minutes', bySeason(found).map((season) => row(`m${season.season}`, season.label, { lines: [season.teams.join(', '), words(count(season.matches, 'match', 'matches'), `${number(season.minutes)} minutes`), season.positions.join(', ')] }))),
+    found.goals.length > 0 && section('Development', byCorner(found.goals).map((area) => row(`c${area.corner}`, cornerLabel[area.corner], { lines: [`${area.achieved} of ${count(area.worked, 'goal', 'goals')} achieved`], bar: { share: area.achieved / area.worked, mark: null } }))),
     section('Goals', found.goals.map((goal, at) => row(`g${at}`, goal.title, { lines: [`${cornerLabel[goal.corner as Corner]}, since ${dayText(goal.since, true)}`], tags: [tag(goalStatusLabel[goal.status as GoalStatus])] })), { empty: 'None yet.' }),
+    found.tests.length > 0 && section('Fitness tests', byTest(found.tests).map(({ test, unit, points }) => row(`t${test}`, test, { lines: [`${points.at(-1)!.value} ${unit}, ${dayText(points.at(-1)!.day, true)}`, points.length > 1 && `First: ${points[0]!.value} ${unit}, ${dayText(points[0]!.day, true)}`] }))),
+    found.milestones.length > 0 && section('Steps', found.milestones.map((step, at) => row(`s${at}`, milestoneLabel[step.kind], { lines: [words(dayText(step.day, true), step.until && `until ${dayText(step.until, true)}`, step.detail)] }))),
     section('Reviews', found.reviews.map((review, at) => row(`r${at}`, dayText(review.on, true), { lines: [review.agreed, review.coach] })), { empty: 'None signed yet.' }),
     section('Notes shared with the family', found.notes.map((note, at) => row(`n${at}`, note.body, { lines: [`${note.author}, ${dayText(note.at, true)}`] })), { empty: 'None yet.' }),
-  ], { detail: words(found.teamName, found.clubName) || null });
+    (found.summary || found.maySum) && section('Closing summary', found.summary ? [row('summary', found.summary, { lines: [words(found.summaryBy, found.summaryAt && dayText(found.summaryAt, true))] })] : [], {
+      empty: 'Nothing yet. Write it when the player is moving on, before they leave the squad.',
+      buttons: [found.maySum && form(found.summary ? 'Change it' : 'Write it', 'save_passport_summary', `Closing summary for ${who.shown}`, [maybe('long', 'summary', 'What should the next club know?', { value: found.summary ?? '', max: 2000 })],
+        { fixed: { player: who.id }, note: 'The family sees it as soon as you save, and can take it to a new club. Leave out injuries, growth and anything private. Empty it to take it away.' })],
+    }),
+  ], { detail: words(found.teamName, found.clubName, found.foot && footLabel[found.foot].toLowerCase()) || null });
 }
 
 // Reviews -------------------------------------------------------------------
@@ -415,6 +426,7 @@ async function school(phone: Phone): Promise<Screen> {
 export const developmentScreens: Screens = { overview, meeting, players, player, passport, review, playing, video, mind, school };
 
 export const developmentActs = {
+  save_passport_summary: act(z.object({ player: id, summary: z.string().trim().max(2000).default('') }), async ({ db }, input) => { await db.savePassportSummary(input.player, input.summary); return input.summary ? 'Saved. The family can see it' : 'Taken away'; }),
   finish_action: act(z.object({ id }), async ({ db }, input) => { await db.finishAction(input.id); return 'Done'; }),
   add_action: act(z.object({ player: id, body: said(300), owner: id, due: dayAsked }), async ({ db }, input) => { await db.addAction(input.player, input.body, input.owner, input.due); return 'Action added'; }),
   add_note: act(z.object({ player: id, body: said(2000), goal: z.string().default(''), audience: oneOf(['family', 'staff', 'medical']) }), async ({ db }, input) => {
