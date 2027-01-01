@@ -47,20 +47,22 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
   // Medical notes are kept apart from the record. Null until they are read, and saved only when changed, so a failed read never clears them.
   const [medical, setMedical] = useState<Medical | null>(null);
   const [savedMedical, setSavedMedical] = useState<Medical | null>(null);
+  // Someone who runs the team without looking after its players is told so, never shown an empty box.
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     let current = true;
     setMedical(null);
     setSavedMedical(null);
-    void supabase
-      .from('player_medical')
-      .select('conditions, treatment')
-      .eq('player_id', player.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
+    setHidden(false);
+    void Promise.all([
+      supabase.from('player_medical').select('conditions, treatment').eq('player_id', player.id).maybeSingle(),
+      supabase.rpc('sees_player_medical', { p_player: player.id }),
+    ]).then(([{ data, error }, sees]) => {
         if (!current) return;
-        if (error) {
+        if (!sees.error && !sees.data) return setHidden(true);
+        if (error || sees.error) {
           toast({ title: 'Error', description: "Couldn't read the medical notes", variant: 'destructive' });
           return;
         }
@@ -212,8 +214,8 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
                   <Heart className="h-4 w-4 text-destructive" />
                   Medical Information
                 </h4>
-                
-                <div className="space-y-2">
+                {hidden ? <p className="text-sm text-muted-foreground">Only staff who look after this player can read or change medical notes.</p> : null}
+                <div className={hidden ? 'hidden' : 'space-y-2'}>
                   <Label htmlFor="medicalConditions">Medical Conditions</Label>
                   <Textarea
                     id="medicalConditions"
@@ -225,7 +227,7 @@ export const EditPlayerModal: React.FC<EditPlayerModalProps> = ({
                   />
                 </div>
                 
-                <div className="space-y-2">
+                <div className={hidden ? 'hidden' : 'space-y-2'}>
                   <Label htmlFor="medicalTreatment">Treatment / Medicines</Label>
                   <Textarea
                     id="medicalTreatment"

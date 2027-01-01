@@ -9,7 +9,7 @@ type Db = SupabaseClient<Database>;
 
 const state = z.enum(['yes', 'no', 'waiting']);
 export type PermissionState = z.infer<typeof state>;
-export const permissionKinds = ['filming', 'tracker', 'outside'] as const;
+export const permissionKinds = ['filming', 'tracker', 'outside', 'photos'] as const;
 export type PermissionKind = (typeof permissionKinds)[number];
 
 const nation = z.enum(nations).nullable();
@@ -153,6 +153,12 @@ export const permissionWords: Record<PermissionKind, { title: string; detail: st
     title: 'Clips used outside the club',
     detail: 'On its website, on social media or sent to another club. Yes here only means the club may ask you each time.',
     no: 'The club will not ask.',
+  },
+  // Asked only on the joining form.
+  photos: {
+    title: 'Photos used by the club',
+    detail: "Photos from matches, training and club days, on the club's website, on social media or in a programme.",
+    no: 'Staff will see "no photos". Ask the club about any already published.',
   },
 };
 

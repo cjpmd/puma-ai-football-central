@@ -39,6 +39,7 @@ export default function EditPlayerScreen() {
   const [fitness, setFitness] = useState<"green" | "amber" | "red">("green");
   const [membership, setMembership] = useState<"full_squad" | "training" | "trialist">("full_squad");
   const [shirt, setShirt] = useState("");
+  const [medicalHidden, setMedicalHidden] = useState(false);
   const [conditions, setConditions] = useState("");
   const [treatment, setTreatment] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
@@ -61,6 +62,7 @@ export default function EditPlayerScreen() {
         setFitness(player.fitness === "amber" || player.fitness === "red" ? player.fitness : "green");
         setMembership(player.manage.subscriptionType === "training" || player.manage.subscriptionType === "trialist" ? player.manage.subscriptionType : "full_squad");
         setShirt(player.manage.nameOnShirt ?? "");
+        setMedicalHidden(player.medicalHidden);
         setConditions(player.medical?.conditions ?? "");
         setTreatment(player.medical?.treatment ?? "");
         setReady(true);
@@ -145,10 +147,12 @@ export default function EditPlayerScreen() {
             <SegmentedControl options={[{ label: "Full squad", value: "full_squad" }, { label: "Training", value: "training" }, { label: "Trialist", value: "trialist" }]} value={membership} onChange={setMembership} />
             <Label>NAME ON SHIRT (OPTIONAL)</Label>
             <Input accessibilityLabel="Name on shirt" value={shirt} onChangeText={setShirt} placeholder="As printed on the kit" autoCapitalize="characters" />
+            {medicalHidden ? <Text className="mt-inset text-[15px] leading-[20px] text-muted-foreground">Only staff who look after this player can read or change medical notes.</Text> : <>
             <Label>MEDICAL CONDITIONS</Label>
             <Input accessibilityLabel="Medical conditions" value={conditions} onChangeText={setConditions} placeholder="Asthma, allergies" multiline className="min-h-[72px]" style={{ textAlignVertical: "top" }} />
             <Label>TREATMENT</Label>
             <Input accessibilityLabel="Treatment" value={treatment} onChangeText={setTreatment} placeholder="What to do, where the medication is" multiline className="min-h-[72px]" style={{ textAlignVertical: "top" }} />
+            </>}
             {problem ? (
               <Text accessibilityLiveRegion="polite" className="mt-inset text-[15px] leading-[20px] text-destructive">
                 {problem}

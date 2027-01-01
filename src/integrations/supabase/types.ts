@@ -30,6 +30,7 @@ export type Database = {
           founded_year: number | null
           framework: string
           growth_enabled: boolean
+          joining_enabled: boolean
           head_of_academy_user_id: string | null
           id: string
           level: string | null
@@ -60,6 +61,7 @@ export type Database = {
           founded_year?: number | null
           framework: string
           growth_enabled?: boolean
+          joining_enabled?: boolean
           head_of_academy_user_id?: string | null
           id?: string
           level?: string | null
@@ -89,6 +91,7 @@ export type Database = {
           founded_year?: number | null
           framework?: string
           growth_enabled?: boolean
+          joining_enabled?: boolean
           head_of_academy_user_id?: string | null
           id?: string
           level?: string | null
@@ -5599,6 +5602,75 @@ export type Database = {
           },
         ]
       }
+      player_joining: {
+        Row: {
+          contact_one_name: string | null
+          contact_one_phone: string | null
+          contact_one_who: string | null
+          contact_two_name: string | null
+          contact_two_phone: string | null
+          contact_two_who: string | null
+          contacts_at: string | null
+          details_at: string | null
+          details_wrong: string | null
+          dietary: string | null
+          health_at: string | null
+          kit_at: string | null
+          player_id: string
+          reminded_at: string | null
+          treatment_ok: boolean | null
+          updated_at: string
+          updated_by_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contact_one_name?: string | null
+          contact_one_phone?: string | null
+          contact_one_who?: string | null
+          contact_two_name?: string | null
+          contact_two_phone?: string | null
+          contact_two_who?: string | null
+          contacts_at?: string | null
+          details_at?: string | null
+          details_wrong?: string | null
+          dietary?: string | null
+          health_at?: string | null
+          kit_at?: string | null
+          player_id: string
+          reminded_at?: string | null
+          treatment_ok?: boolean | null
+          updated_at?: string
+          updated_by_name?: string | null
+        }
+        Update: {
+          contact_one_name?: string | null
+          contact_one_phone?: string | null
+          contact_one_who?: string | null
+          contact_two_name?: string | null
+          contact_two_phone?: string | null
+          contact_two_who?: string | null
+          contacts_at?: string | null
+          details_at?: string | null
+          details_wrong?: string | null
+          dietary?: string | null
+          health_at?: string | null
+          kit_at?: string | null
+          player_id?: string
+          reminded_at?: string | null
+          treatment_ok?: boolean | null
+          updated_at?: string
+          updated_by_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_joining_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_medical: {
         Row: {
           conditions: string | null
@@ -10058,6 +10130,30 @@ export type Database = {
         }[]
       }
       my_name: { Args: Record<PropertyKey, never>; Returns: string }
+      academy_joining: {
+        Args: { p_academy: string }
+        Returns: {
+          linked: boolean
+          may_open: boolean
+          missing: string[]
+          player_id: string
+          player_name: string
+          reminded_at: string
+          team_id: string
+          team_name: string
+          to_check: string[]
+          wrong: string
+        }[]
+      }
+      follows_joining: { Args: { p_team: string }; Returns: boolean }
+      joining_put_right: { Args: { p_player: string }; Returns: undefined }
+      joining_reminded: { Args: { p_team: string }; Returns: undefined }
+      my_joining: { Args: never; Returns: Json }
+      player_joining_card: { Args: { p_player: string }; Returns: Json }
+      save_joining: {
+        Args: { p_answers?: Json; p_part: string; p_player: string }
+        Returns: undefined
+      }
       my_notices: {
         Args: never
         Returns: {

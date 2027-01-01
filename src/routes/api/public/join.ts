@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { joiningDb } from "@/lib/academy/db/joining";
+import { leftOf } from "@/lib/academy/joining";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { findCode, JoinError, joinWithCode } from "@/lib/joining";
 
@@ -57,6 +59,8 @@ export const Route = createFileRoute("/api/public/join")({
           // True when the team's staff still have to approve the request.
           pending: z.boolean(),
           playerName: z.string().nullable(),
+          // The player whose academy joining form is waiting for this person, if there is one.
+          joiningPlayer: z.uuid().nullable(),
         }),
         handler: async ({ input, supabase }) => {
           const code = input.as === "staff" ? input.teamCode : input.playerCode;
@@ -68,7 +72,27 @@ export const Route = createFileRoute("/api/public/join")({
                 : "Enter the player's code",
             );
           try {
-            return await joinWithCode(supabase, input.as, code, input.teamCode);
+            const { playerId, ...joined } = await joinWithCode(
+              supabase,
+              input.as,
+              code,
+              input.teamCode,
+            );
+            // They have joined whatever happens here, and Home offers the form.
+            const waiting =
+              playerId && !joined.pending
+                ? await joiningDb(supabase)
+                    .loadMyJoining()
+                    .catch(() => [])
+                : [];
+            return {
+              ...joined,
+              joiningPlayer:
+                waiting.find(
+                  (joiner) =>
+                    joiner.player === playerId && leftOf(joiner).length > 0,
+                )?.player ?? null,
+            };
           } catch (error) {
             if (error instanceof JoinError) throw REFUSED[error.problem]();
             throw error;

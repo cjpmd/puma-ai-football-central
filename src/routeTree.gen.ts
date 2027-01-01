@@ -24,6 +24,7 @@ import { Route as EmailTestRouteImport } from './routes/email-test'
 import { Route as FamilyTeamsRouteImport } from './routes/family-teams'
 import { Route as FitnessTestingRouteImport } from './routes/fitness-testing'
 import { Route as IndividualTrainingRouteImport } from './routes/individual-training'
+import { Route as JoiningRouteImport } from './routes/joining'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MatchTacticsRouteImport } from './routes/match-tactics'
 import { Route as MyTeamRouteImport } from './routes/my-team'
@@ -58,6 +59,7 @@ import { Route as AcademyIdFixturesRouteImport } from './routes/academy/$id/fixt
 import { Route as AcademyIdFoodRouteImport } from './routes/academy/$id/food'
 import { Route as AcademyIdGrowthRouteImport } from './routes/academy/$id/growth'
 import { Route as AcademyIdInjuriesRouteImport } from './routes/academy/$id/injuries'
+import { Route as AcademyIdJoiningRouteImport } from './routes/academy/$id/joining'
 import { Route as AcademyIdLateRouteImport } from './routes/academy/$id/late'
 import { Route as AcademyIdMeetingRouteImport } from './routes/academy/$id/meeting'
 import { Route as AcademyIdMindRouteImport } from './routes/academy/$id/mind'
@@ -220,6 +222,11 @@ const FitnessTestingRoute = FitnessTestingRouteImport.update({
 const IndividualTrainingRoute = IndividualTrainingRouteImport.update({
   id: '/individual-training',
   path: '/individual-training',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoiningRoute = JoiningRouteImport.update({
+  id: '/joining',
+  path: '/joining',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -390,6 +397,11 @@ const AcademyIdGrowthRoute = AcademyIdGrowthRouteImport.update({
 const AcademyIdInjuriesRoute = AcademyIdInjuriesRouteImport.update({
   id: '/academy/$id/injuries',
   path: '/academy/$id/injuries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdJoiningRoute = AcademyIdJoiningRouteImport.update({
+  id: '/academy/$id/joining',
+  path: '/academy/$id/joining',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIdLateRoute = AcademyIdLateRouteImport.update({
@@ -851,6 +863,7 @@ export interface FileRoutesByFullPath {
   '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
+  '/joining': typeof JoiningRoute
   '/login': typeof LoginRoute
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
@@ -884,6 +897,7 @@ export interface FileRoutesByFullPath {
   '/academy/$id/food': typeof AcademyIdFoodRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/injuries': typeof AcademyIdInjuriesRoute
+  '/academy/$id/joining': typeof AcademyIdJoiningRoute
   '/academy/$id/late': typeof AcademyIdLateRoute
   '/academy/$id/meeting': typeof AcademyIdMeetingRoute
   '/academy/$id/mind': typeof AcademyIdMindRoute
@@ -989,6 +1003,7 @@ export interface FileRoutesByTo {
   '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
+  '/joining': typeof JoiningRoute
   '/login': typeof LoginRoute
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
@@ -1022,6 +1037,7 @@ export interface FileRoutesByTo {
   '/academy/$id/food': typeof AcademyIdFoodRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/injuries': typeof AcademyIdInjuriesRoute
+  '/academy/$id/joining': typeof AcademyIdJoiningRoute
   '/academy/$id/late': typeof AcademyIdLateRoute
   '/academy/$id/meeting': typeof AcademyIdMeetingRoute
   '/academy/$id/mind': typeof AcademyIdMindRoute
@@ -1128,6 +1144,7 @@ export interface FileRoutesById {
   '/family-teams': typeof FamilyTeamsRoute
   '/fitness-testing': typeof FitnessTestingRoute
   '/individual-training': typeof IndividualTrainingRoute
+  '/joining': typeof JoiningRoute
   '/login': typeof LoginRoute
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
@@ -1161,6 +1178,7 @@ export interface FileRoutesById {
   '/academy/$id/food': typeof AcademyIdFoodRoute
   '/academy/$id/growth': typeof AcademyIdGrowthRoute
   '/academy/$id/injuries': typeof AcademyIdInjuriesRoute
+  '/academy/$id/joining': typeof AcademyIdJoiningRoute
   '/academy/$id/late': typeof AcademyIdLateRoute
   '/academy/$id/meeting': typeof AcademyIdMeetingRoute
   '/academy/$id/mind': typeof AcademyIdMindRoute
@@ -1268,6 +1286,7 @@ export interface FileRouteTypes {
     | '/family-teams'
     | '/fitness-testing'
     | '/individual-training'
+    | '/joining'
     | '/login'
     | '/match-tactics'
     | '/my-team'
@@ -1301,6 +1320,7 @@ export interface FileRouteTypes {
     | '/academy/$id/food'
     | '/academy/$id/growth'
     | '/academy/$id/injuries'
+    | '/academy/$id/joining'
     | '/academy/$id/late'
     | '/academy/$id/meeting'
     | '/academy/$id/mind'
@@ -1406,6 +1426,7 @@ export interface FileRouteTypes {
     | '/family-teams'
     | '/fitness-testing'
     | '/individual-training'
+    | '/joining'
     | '/login'
     | '/match-tactics'
     | '/my-team'
@@ -1439,6 +1460,7 @@ export interface FileRouteTypes {
     | '/academy/$id/food'
     | '/academy/$id/growth'
     | '/academy/$id/injuries'
+    | '/academy/$id/joining'
     | '/academy/$id/late'
     | '/academy/$id/meeting'
     | '/academy/$id/mind'
@@ -1544,6 +1566,7 @@ export interface FileRouteTypes {
     | '/family-teams'
     | '/fitness-testing'
     | '/individual-training'
+    | '/joining'
     | '/login'
     | '/match-tactics'
     | '/my-team'
@@ -1577,6 +1600,7 @@ export interface FileRouteTypes {
     | '/academy/$id/food'
     | '/academy/$id/growth'
     | '/academy/$id/injuries'
+    | '/academy/$id/joining'
     | '/academy/$id/late'
     | '/academy/$id/meeting'
     | '/academy/$id/mind'
@@ -1683,6 +1707,7 @@ export interface RootRouteChildren {
   FamilyTeamsRoute: typeof FamilyTeamsRoute
   FitnessTestingRoute: typeof FitnessTestingRoute
   IndividualTrainingRoute: typeof IndividualTrainingRoute
+  JoiningRoute: typeof JoiningRoute
   LoginRoute: typeof LoginRoute
   MatchTacticsRoute: typeof MatchTacticsRoute
   MyTeamRoute: typeof MyTeamRoute
@@ -1716,6 +1741,7 @@ export interface RootRouteChildren {
   AcademyIdFoodRoute: typeof AcademyIdFoodRoute
   AcademyIdGrowthRoute: typeof AcademyIdGrowthRoute
   AcademyIdInjuriesRoute: typeof AcademyIdInjuriesRoute
+  AcademyIdJoiningRoute: typeof AcademyIdJoiningRoute
   AcademyIdLateRoute: typeof AcademyIdLateRoute
   AcademyIdMeetingRoute: typeof AcademyIdMeetingRoute
   AcademyIdMindRoute: typeof AcademyIdMindRoute
@@ -1908,6 +1934,13 @@ declare module '@tanstack/react-router' {
       path: '/individual-training'
       fullPath: '/individual-training'
       preLoaderRoute: typeof IndividualTrainingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/joining': {
+      id: '/joining'
+      path: '/joining'
+      fullPath: '/joining'
+      preLoaderRoute: typeof JoiningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -2146,6 +2179,13 @@ declare module '@tanstack/react-router' {
       path: '/academy/$id/injuries'
       fullPath: '/academy/$id/injuries'
       preLoaderRoute: typeof AcademyIdInjuriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/joining': {
+      id: '/academy/$id/joining'
+      path: '/academy/$id/joining'
+      fullPath: '/academy/$id/joining'
+      preLoaderRoute: typeof AcademyIdJoiningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/$id/late': {
@@ -2810,6 +2850,7 @@ const rootRouteChildren: RootRouteChildren = {
   FamilyTeamsRoute: FamilyTeamsRoute,
   FitnessTestingRoute: FitnessTestingRoute,
   IndividualTrainingRoute: IndividualTrainingRoute,
+  JoiningRoute: JoiningRoute,
   LoginRoute: LoginRoute,
   MatchTacticsRoute: MatchTacticsRoute,
   MyTeamRoute: MyTeamRoute,
@@ -2843,6 +2884,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcademyIdFoodRoute: AcademyIdFoodRoute,
   AcademyIdGrowthRoute: AcademyIdGrowthRoute,
   AcademyIdInjuriesRoute: AcademyIdInjuriesRoute,
+  AcademyIdJoiningRoute: AcademyIdJoiningRoute,
   AcademyIdLateRoute: AcademyIdLateRoute,
   AcademyIdMeetingRoute: AcademyIdMeetingRoute,
   AcademyIdMindRoute: AcademyIdMindRoute,

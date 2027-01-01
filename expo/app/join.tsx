@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, findJoinCode, type FindJoinCodeOutput, joinTeam } from "@/lib/api.gen";
+import { MEDIA } from "@/lib/academy-app";
 import { useClub } from "@/lib/club";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
@@ -69,7 +70,8 @@ export default function JoinScreen() {
         // The team already open is only loaded again, so its new player or role shows.
         if (me?.teams.some((team) => team.id === joined.teamId)) await refresh();
         selectTeam(joined.teamId);
-        router.back();
+        if (joined.joiningPlayer) router.replace({ pathname: "/academy/area", params: { academyId: MEDIA, screen: "joining", id: joined.joiningPlayer } });
+        else router.back();
       }
     } catch (error) {
       const status = statusOf(error);

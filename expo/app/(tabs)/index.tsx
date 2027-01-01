@@ -81,6 +81,23 @@ function MediaCard() {
   ) : null;
 }
 
+/** The way in to an academy's joining form, for each player it isn't finished for. */
+function JoiningCard() {
+  const c = useThemeColors();
+  const router = useRouter();
+  const summary = useMediaSummary();
+  return summary?.joining.map((joiner) => (
+    <Pressable key={joiner.player} accessibilityRole="button" onPress={() => router.push({ pathname: "/academy/area", params: { academyId: MEDIA, screen: "joining", id: joiner.player } })} className="mt-stack min-h-[56px] flex-row items-center gap-item rounded-control bg-card px-item py-stack active:bg-secondary">
+      <SymbolView {...symbolProps("list.bullet.clipboard", { android: "assignment" })} size={24} tintColor={c.primary} />
+      <View className="flex-1">
+        <Text className="text-[17px] leading-[22px] text-foreground">{`Joining form for ${joiner.name}`}</Text>
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">{`${joiner.left} ${joiner.left === 1 ? "thing" : "things"} to do`}</Text>
+      </View>
+      <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+    </Pressable>
+  ));
+}
+
 /** The way in to what an academy has sent this person. It isn't there until something has been. */
 function NoticesCard() {
   const c = useThemeColors();
@@ -135,6 +152,7 @@ export default function HomeScreen() {
       <>
         <View className="mb-group px-margin">
           <AcademyCard />
+          <JoiningCard />
           <NoticesCard />
           <MediaCard />
         </View>
@@ -286,6 +304,7 @@ export default function HomeScreen() {
         </View>
 
         <AcademyCard />
+        <JoiningCard />
         <NoticesCard />
         <MediaCard />
 

@@ -5,6 +5,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { afterJoining } from "@/lib/after-joining";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 interface TeamJoinModalProps {
@@ -19,6 +21,7 @@ export function TeamJoinModal({
   onClose,
   onSuccess,
 }: TeamJoinModalProps) {
+  const navigate = useNavigate();
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
@@ -35,6 +38,7 @@ export function TeamJoinModal({
             );
             onSuccess();
             onClose();
+            void afterJoining(joined, null).then((path) => path && navigate(path));
           }}
         />
       </DialogContent>

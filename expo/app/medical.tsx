@@ -4,7 +4,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ListSkeleton, LoadFailed } from "@/components/ScreenStates";
-import { getMedicalSummary, type GetMedicalSummaryOutput } from "@/lib/api.gen";
+import { ApiError, getMedicalSummary, type GetMedicalSummaryOutput } from "@/lib/api.gen";
 import { useClub } from "@/lib/club";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
@@ -16,7 +16,7 @@ export default function MedicalScreen() {
   const { team } = useClub();
   const teamId = team?.id ?? null;
   const [players, setPlayers] = useState<GetMedicalSummaryOutput["players"] | null>(null);
-  const [failed, setFailed] = useState<"error" | "unavailable" | null>(null);
+  const [failed, setFailed] = useState<"error" | "unavailable" | "private" | null>(null);
 
   const load = useCallback(async () => {
     if (!teamId) return;
@@ -24,7 +24,7 @@ export default function MedicalScreen() {
     try {
       setPlayers((await getMedicalSummary({ teamId })).players);
     } catch (error) {
-      setFailed(error instanceof BackendUnavailableError ? "unavailable" : "error");
+      setFailed(error instanceof ApiError && error.status === 403 ? "private" : error instanceof BackendUnavailableError ? "unavailable" : "error");
     }
   }, [teamId]);
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function MedicalScreen() {
           <Text accessibilityRole="header" className="mb-item px-margin font-display text-[40px] leading-[46px] text-foreground">
             MEDICAL
           </Text>
-          {players ? undefined : failed ? <LoadFailed what="the medical summary" unavailable={failed === "unavailable"} onRetry={() => void load()} /> : <ListSkeleton hero={false} />}
+          {players ? undefined : failed === "private" ? <Text className="px-margin text-[17px] leading-[22px] text-muted-foreground">Only staff who look after this squad can read medical notes.</Text> : failed ? <LoadFailed what="the medical summary" unavailable={failed === "unavailable"} onRetry={() => void load()} /> : <ListSkeleton hero={false} />}
         </View>
       }
       ListEmptyComponent={players ? <Text className="px-margin text-[17px] leading-[22px] text-muted-foreground">No player in this team has a medical condition or treatment recorded.</Text> : undefined}

@@ -11,11 +11,14 @@ const corsHeaders = {
 interface About {
   eventId?: string;
   tripId?: string;
+  // The joining form. The phone app opens at Home, where the way in is.
+  joining?: boolean;
 }
 const aboutData = (about: About): Record<string, string> => ({
   eventId: about.eventId ?? '',
   // The website's alerts open the url they carry.
   ...(about.tripId ? { tripId: about.tripId, url: `/trips/${about.tripId}` } : {}),
+  ...(about.joining ? { url: '/joining' } : {}),
 });
 
 type TripAlert = 'shared' | 'changed' | 'cancelled' | 'reminder';
@@ -30,6 +33,8 @@ interface NotificationPayload {
   // A trip's alert. Its words and who gets it are decided here, never by the caller.
   tripId?: string;
   tripAlert?: TripAlert;
+  // A squad whose families are asked to finish the joining form. Who is told, and the words, are decided here too.
+  joiningTeamId?: string;
   eventId?: string;
   title: string;
   body: string;
@@ -699,9 +704,9 @@ serve(async (req) => {
     }
 
     const payload: NotificationPayload = await req.json()
-    const { eventId, userIds, askReply, reminder, tripId, tripAlert } = payload
+    const { eventId, userIds, askReply, reminder, tripId, tripAlert, joiningTeamId } = payload
     let { title, body } = payload
-    const about: About = tripId ? { tripId } : eventId ? { eventId } : {}
+    const about: About = joiningTeamId ? { joining: true } : tripId ? { tripId } : eventId ? { eventId } : {}
     console.log('[Push] Notification request:', { eventId, title, userIds: userIds?.length || 0 });
 
     let targetUserIds = userIds
@@ -729,6 +734,24 @@ serve(async (req) => {
       targetUserIds = (people.data as { user_id: string }[]).map((row) => row.user_id)
     }
 
+    if (joiningTeamId) {
+      const respond = (status: number, error: string) =>
+        new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      if (eventId || tripId) return respond(400, 'Say which alert this is')
+      // As with a trip, the database decides, asked as the caller.
+      const asCaller = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+        global: { headers: { Authorization: `Bearer ${callerToken}` } },
+      })
+      const allowed = await asCaller.rpc('follows_joining', { p_team: joiningTeamId })
+      if (allowed.error || allowed.data !== true) return respond(403, "Only the squad's staff can remind its families")
+      const people = await supabaseClient.rpc('joining_alert_people', { p_team: joiningTeamId })
+      if (people.error) throw new Error('The families could not be read')
+      // No child's name and nothing about health: an alert shows on a locked phone.
+      title = 'Joining form'
+      body = 'There are a few things to finish or check for your player.'
+      targetUserIds = (people.data as { user_id: string }[]).map((row) => row.user_id)
+    }
+
     // An alert about an event comes from the people who run its team. Any other alert a person sends goes to
     // themselves alone, which is what the test buttons do.
     if (eventId) {
@@ -737,7 +760,7 @@ serve(async (req) => {
       teamId = owner.data?.team_id ?? null
     }
     const refused =
-      callerId !== null && !tripId &&
+      callerId !== null && !tripId && !joiningTeamId &&
       (eventId ? !teamId || !(await mayAlertTeam(supabaseClient, callerId, teamId)) : (userIds ?? []).some((id) => id !== callerId))
     if (refused) {
       return new Response(JSON.stringify({ error: "Only the team's staff can send alerts to its people" }), {

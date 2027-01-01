@@ -7,13 +7,14 @@ import { dayText } from '@/lib/academy/rules';
 import { answerPermission, askedOf, familyMeasures, NUMBERS_NOTE, permissionWords, startText, usualFor, VIDEO_NOTE, type ChildMedia, type PermissionKind } from '@/lib/media';
 import { shownName } from '@/lib/playerNames';
 
-function Permission({ child, kind, state, mine }: { child: ChildMedia; kind: PermissionKind; state: 'yes' | 'no' | 'waiting'; mine: boolean | null }) {
+/** One yes or no from a family. The joining form asks with it too. */
+export function Permission({ child, kind, state, mine, refresh = ['media'] }: { child: Pick<ChildMedia, 'player' | 'name' | 'self' | 'adult'>; kind: PermissionKind; state: 'yes' | 'no' | 'waiting'; mine: boolean | null; refresh?: string[] }) {
   const { save, saving } = useSave();
   const [asked, setAsked] = useState(false);
   const own = child.self;
   const name = shownName({ id: child.player, name: child.name });
   const theirs = child.adult && !own;
-  const answer = (agrees: boolean) => save(() => answerPermission(supabase, child.player, kind, agrees, asked), agrees ? 'Saved: yes' : 'Saved: no', ['media']).then((saved) => { if (saved) setAsked(false); });
+  const answer = (agrees: boolean) => save(() => answerPermission(supabase, child.player, kind, agrees, asked), agrees ? 'Saved: yes' : 'Saved: no', refresh).then((saved) => { if (saved) setAsked(false); });
   const { title, detail, no } = permissionWords[kind];
   const id = `${kind}-${child.player}`;
   return (
