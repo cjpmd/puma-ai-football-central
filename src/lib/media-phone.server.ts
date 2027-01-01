@@ -4,7 +4,9 @@ import type { Database } from '@/integrations/supabase/types';
 import { inWords } from '@/lib/academy/phone/index.server';
 import { id, oneOf, perhaps, perhapsDay, perhapsId, refuse, said, ticked } from '@/lib/academy/phone/kit';
 import { ask, form, from, maybe, pick, press, row, screen, section, tag, visit, words, type Button, type Done, type Field, type Screen } from '@/lib/academy/phone/screen';
+import { joiningDb } from '@/lib/academy/db/joining';
 import { weeksDb } from '@/lib/academy/db/weeks';
+import { leftOf, leftText, onlyToCheck, partLabel, PRIVACY, stateText, type Joiner, type JoiningAnswers, type JoiningPart } from '@/lib/academy/joining';
 import { addDays, dayText } from '@/lib/academy/rules';
 import { noticeWaits } from '@/lib/academy/weeks';
 import { apiError } from '@/lib/api-route';
@@ -45,7 +47,7 @@ async function family({ supabase }: Asking) {
 }
 type Child = ChildMedia & { shown: string };
 
-function permissionRow(child: Child, { kind, state, mine }: ChildMedia['permissions'][number]) {
+function permissionRow(child: Pick<Child, 'player' | 'shown' | 'self' | 'adult'>, { kind, state, mine }: Omit<ChildMedia['permissions'][number], 'at'>) {
   const { title, detail, no } = permissionWords[kind];
   const theirs = child.adult && !child.self;
   const fixed = { player: child.player, kind };
@@ -238,12 +240,82 @@ async function noticeScreen(asking: Asking, thing: string): Promise<Screen> {
   })])], { detail: dayText(notice.sentAt, true) });
 }
 
+// ---- The joining form, for whoever answers for a player. Each part is saved by itself. ----
+/** Two players who read the same are told apart by their whole names, which a family's own pages show anyway. */
+const joinerName = (joiner: Joiner) => joiner.name.trim();
+const firstWord = (joiner: Joiner) => joinerName(joiner).split(/\s+/)[0] ?? joinerName(joiner);
+function joiningForm(joiner: Joiner, answers: JoiningAnswers, part: JoiningPart, again: boolean) {
+  const label = again ? 'Look and change' : 'Fill in';
+  const extras = { tone: again ? ('plain' as const) : ('main' as const), fixed: { player: joiner.player } };
+  const name = firstWord(joiner);
+  if (part === 'details') {
+    return form('Something is wrong', 'joining_details', 'What should it say?', [ask('long', 'wrong', 'What should it say?', { value: answers.wrong ?? '', max: 500 })], { fixed: { player: joiner.player }, submit: 'Send', note: 'Staff will put it right.' });
+  }
+  if (part === 'contacts') {
+    return form(label, 'joining_contacts', partLabel.contacts, [
+      ask('text', 'oneName', 'Call first', { value: answers.oneName ?? answers.myName ?? '', max: 120, hint: 'Their full name.' }),
+      ask('phone', 'onePhone', 'Their phone', { value: answers.onePhone ?? answers.myPhone ?? '', max: 40 }),
+      maybe('text', 'oneWho', `Who they are to ${name}`, { value: answers.oneWho ?? '', max: 60, hint: 'Such as mum or carer.' }),
+      maybe('text', 'twoName', "If they don't answer", { value: answers.twoName ?? '', max: 120 }),
+      maybe('phone', 'twoPhone', "The second person's phone", { value: answers.twoPhone ?? '', max: 40 }),
+      maybe('text', 'twoWho', `Who the second person is to ${name}`, { value: answers.twoWho ?? '', max: 60, hint: 'Such as gran or neighbour.' }),
+    ], { ...extras, note: PRIVACY.contacts });
+  }
+  if (part === 'health') {
+    return form(label, 'joining_health', partLabel.health, [
+      maybe('long', 'conditions', 'Conditions and allergies', { value: answers.conditions ?? '', max: 2000 }),
+      maybe('long', 'treatment', 'Medicines and what to do', { value: answers.treatment ?? '', max: 2000, hint: 'Include doses, and where they are kept.' }),
+      maybe('tick', 'nothing', 'There is nothing to tell you', { value: again && !answers.conditions && !answers.treatment ? 'yes' : '', hint: 'Only if both boxes above are empty.' }),
+      maybe('long', 'dietary', 'Food needs', { value: answers.dietary ?? '', max: 1000 }),
+      pick('urgent', joiner.self ? 'If you need urgent treatment and nobody can be reached, may staff agree to it?' : `If ${name} needs urgent treatment and nobody can reach you, may staff agree to it?`,
+        [{ value: 'yes', label: 'Yes, they may agree' }, { value: 'no', label: 'No, keep trying me' }], { value: answers.treatmentOk === null ? '' : answers.treatmentOk ? 'yes' : 'no' }),
+    ], { ...extras, note: PRIVACY.health });
+  }
+  return form(label, 'joining_kit', partLabel.kit, answers.kit.map((item) => {
+    const sizes = [...new Set([...item.sizes, ...(item.size ? [item.size] : [])])];
+    return item.sizes.length ? pick(`k:${item.name}`, item.name, [{ value: '', label: 'Not sure yet' }, ...sizes.map((value) => ({ value, label: value }))], { value: item.size ?? '', needed: false }) : maybe('text', `k:${item.name}`, item.name, { value: item.size ?? '', max: 40 });
+  }), extras);
+}
+/** What was said, so a family can see it without opening the form. */
+function saidLines(answers: JoiningAnswers, part: JoiningPart): (string | null)[] {
+  if (part === 'details') return [answers.born ? `Born ${dayText(answers.born, true)}` : 'No birthday added yet', answers.wrong && `You told staff: ${answers.wrong}`];
+  if (part === 'contacts') return [answers.oneName && words(answers.oneName, answers.onePhone), answers.twoName && words(answers.twoName, answers.twoPhone)];
+  if (part === 'kit') return [words(...answers.kit.map((item) => item.size && `${item.name} ${item.size}`))];
+  return [];
+}
+function joinerScreen(joiner: Joiner): Screen {
+  const { answers } = joiner;
+  const about = { detail: words(joiner.team, joiner.academy) };
+  if (!joiner.mayAnswer || !answers) return screen(joinerName(joiner), [section(null, [], { empty: joiner.self ? 'Your parent or carer fills this in for you.' : `${firstWord(joiner)} is an adult, so only they can fill this in.` })], about);
+  const left = leftOf(joiner);
+  const asked = joiner.parts.filter((entry) => entry.part !== 'permission' && entry.part !== 'documents');
+  return screen(joinerName(joiner), [
+    section(left.length ? leftText(left.length) : "That's everything. Thank you.", asked.map(({ part, state }) => row(part, part === 'details' ? joinerName(joiner) : partLabel[part], {
+      lines: saidLines(answers, part), tags: [tag(stateText[state], state === 'done' ? 'good' : 'warn')],
+      buttons: [part === 'details' && state !== 'done' && press('This is right', 'joining_right', { player: joiner.player }, { tone: 'main' }), joiningForm(joiner, answers, part, state !== 'todo')],
+    })), { note: 'Each part is saved as you go.', buttons: [onlyToCheck(joiner) && press('Nothing has changed', 'joining_same', { player: joiner.player }, { tone: 'main', confirm: 'Is everything here still right for this season?' })] }),
+    section('Permission', answers.permissions.map((permission) => permissionRow({ player: joiner.player, shown: firstWord(joiner), self: joiner.self, adult: joiner.self }, permission)), { note: 'Yes or no is up to your family, and you can change it whenever you like. It never affects who gets picked.' }),
+    answers.documents.length > 0 && section('To read and agree', answers.documents.map((item) => row(item.id, item.title, {
+      lines: item.body.split(/\n+/), tags: [item.agreed ? tag('Agreed', 'good') : tag('Needs your answer', 'warn')],
+      buttons: [item.link && visit('Open the document', item.link), !item.agreed && press('I have read this and agree', 'agree_notice', { id: item.id }, { tone: 'main' })],
+    }))),
+  ], about);
+}
+async function joiningScreen(asking: Asking, thing: string | null): Promise<Screen> {
+  const joiners = await joiningDb(asking.supabase).loadMyJoining();
+  const chosen = thing ? joiners.find((entry) => entry.player === thing) : joiners.length === 1 ? joiners[0] : undefined;
+  if (chosen) return joinerScreen(chosen);
+  return screen('Joining form', [section(null, joiners.map((joiner) => row(joiner.player, joinerName(joiner), { lines: [joiner.team], tags: [leftOf(joiner).length > 0 && tag(leftText(leftOf(joiner).length), 'warn')], buttons: [to('Open', 'joining', joiner.player)] })), { empty: "There's no joining form for you." })]);
+}
+
 // ---- The way in ----
 const usesIt = (child: ChildMedia) => child.videoOn || child.numbersOn || child.permissions.some(({ mine }) => mine !== null);
 /** Whether to offer the way in, by the website's rule, and how many of a family's players still need an answer. */
-export async function mediaSummary(asking: Asking): Promise<{ shown: boolean; waiting: number; notices: number; newNotices: number }> {
-  const [children, teams, clubs, sent] = await Promise.all([loadFamilyMedia(asking.supabase), loadMediaTeams(asking.supabase), clubsRun(asking), weeksDb(asking.supabase).loadMyNotices()]);
-  return { notices: sent.length, newNotices: sent.filter(noticeWaits).length, shown: teams.length > 0 || clubs.length > 0 || children.some(usesIt), waiting: children.filter(owesAnswer).length };
+export async function mediaSummary(asking: Asking): Promise<{ shown: boolean; waiting: number; notices: number; newNotices: number; joining: { player: string; name: string; left: number }[] }> {
+  const [children, teams, clubs, sent, joiners] = await Promise.all([loadFamilyMedia(asking.supabase), loadMediaTeams(asking.supabase), clubsRun(asking), weeksDb(asking.supabase).loadMyNotices(), joiningDb(asking.supabase).loadMyJoining()]);
+  return {
+    joining: joiners.filter((joiner) => leftOf(joiner).length > 0).map((joiner) => ({ player: joiner.player, name: firstWord(joiner), left: leftOf(joiner).length })),
+    notices: sent.length, newNotices: sent.filter(noticeWaits).length, shown: teams.length > 0 || clubs.length > 0 || children.some(usesIt), waiting: children.filter(owesAnswer).length };
 }
 async function home(asking: Asking): Promise<Screen> {
   const [children, teams, clubs] = await Promise.all([family(asking), loadMediaTeams(asking.supabase), clubsRun(asking)]);
@@ -260,6 +332,7 @@ async function home(asking: Asking): Promise<Screen> {
 export async function showMedia(asking: Asking, name: string, thing: string | null): Promise<Screen> {
   try {
     if (name === 'home') return await home(asking);
+    if (name === 'joining') return await joiningScreen(asking, thing);
     if (name === 'notices') return await noticesScreen(asking);
     if (name === 'notice') return await noticeScreen(asking, uuid(thing));
     if (name === 'club') return await clubScreen(asking, uuid(thing));
@@ -284,6 +357,22 @@ export async function showMedia(asking: Asking, name: string, thing: string | nu
 const act = <T extends z.ZodType>(takes: T, run: (asking: Asking, answers: z.output<T>) => Promise<string | Partial<Done> & { message: string }>) => ({ takes, run: run as (asking: Asking, answers: unknown) => Promise<string | Partial<Done> & { message: string }> });
 const permission = { player: id, kind: oneOf(permissionKinds) };
 const acts: Record<string, ReturnType<typeof act>> = {
+  joining_right: act(z.object({ player: id }), async ({ supabase }, input) => { await joiningDb(supabase).saveJoining(input.player, { part: 'details', wrong: '' }); return 'Thank you'; }),
+  joining_details: act(z.object({ player: id, wrong: said(500) }), async ({ supabase }, input) => { await joiningDb(supabase).saveJoining(input.player, { part: 'details', wrong: input.wrong }); return 'Sent to staff'; }),
+  joining_contacts: act(z.object({ player: id, oneName: said(120), onePhone: said(40), oneWho: z.string().max(60).default(''), twoName: z.string().max(120).default(''), twoPhone: z.string().max(40).default(''), twoWho: z.string().max(60).default('') }), async ({ supabase }, { player, ...input }) => {
+    await joiningDb(supabase).saveJoining(player, { part: 'contacts', ...input });
+    return 'Saved';
+  }),
+  joining_health: act(z.object({ player: id, conditions: z.string().max(2000).default(''), treatment: z.string().max(2000).default(''), dietary: z.string().max(1000).default(''), nothing: ticked, urgent: oneOf(['yes', 'no']) }), async ({ supabase }, { player, urgent, ...input }) => {
+    // Something written beats the tick: an allergy must never be lost to it.
+    await joiningDb(supabase).saveJoining(player, { part: 'health', ...input, nothing: input.nothing && !input.conditions.trim() && !input.treatment.trim(), treatmentOk: urgent === 'yes' });
+    return 'Saved';
+  }),
+  joining_kit: act(z.looseObject({ player: id }), async ({ supabase }, { player, ...sizes }) => {
+    await joiningDb(supabase).saveJoining(player, { part: 'kit', sizes: Object.fromEntries(Object.entries(sizes).filter(([key]) => key.startsWith('k:')).map(([key, value]) => [key.slice(2), String(value)])) });
+    return 'Saved';
+  }),
+  joining_same: act(z.object({ player: id }), async ({ supabase }, input) => { await joiningDb(supabase).saveJoining(input.player, { part: 'same' }); return 'Thank you'; }),
   agree_notice: act(z.object({ id }), async ({ supabase }, input) => { await weeksDb(supabase).readNotice(input.id, true); return 'Thank you'; }),
   say_yes: act(z.object({ ...permission, asked: ticked }), async ({ supabase }, input) => { await answerPermission(supabase, input.player, input.kind, true, input.asked); return 'Saved: yes'; }),
   say_no: act(z.object(permission), async ({ supabase }, input) => { await answerPermission(supabase, input.player, input.kind, false, false); return 'Saved: no'; }),

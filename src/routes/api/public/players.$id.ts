@@ -103,6 +103,8 @@ const Player = z.object({
   parents: z.array(z.object({ name: z.string(), email: z.string().nullable(), phone: z.string().nullable(), linked: z.boolean() })).default([]),
   // Null when nothing is recorded.
   medical: z.object({ conditions: z.string().nullable(), treatment: z.string().nullable() }).nullable(),
+  // There may be notes this person can't read, which isn't the same as none.
+  medicalHidden: z.boolean(),
 });
 
 export const Route = createFileRoute("/api/public/players/$id")({
@@ -131,12 +133,14 @@ export const Route = createFileRoute("/api/public/players/$id")({
           if (!view.staff && !caller.players.some((linked) => linked.id === record.id)) throw apiError(403, "This player's profile is not shared with you");
           const player = await withDetails(supabase, record);
 
-          const [teamAttributes, showsCards, notes, codes] = await Promise.all([
+          const [teamAttributes, showsCards, notes, codes, sees] = await Promise.all([
             supabase.from("teams").select("player_attributes").eq("id", player.team_id).maybeSingle(),
             teamShowsCards(supabase, player.team_id),
             supabase.from("player_medical").select("conditions, treatment").eq("player_id", player.id).maybeSingle(),
             view.staff ? supabase.from("player_codes").select("linking_code, parent_linking_code, parent_linking_code_expires_at").eq("player_id", player.id).maybeSingle() : null,
+            supabase.rpc("sees_player_medical", { p_player: player.id }),
           ]);
+          if (sees.error) throw sees.error;
           if (notes.error) throw notes.error;
           if (codes?.error) throw codes.error;
           const access = parentAccess({ staff: view.staff, relationship: caller.players.find((linked) => linked.id === player.id)?.relationship ?? null });
@@ -259,6 +263,7 @@ export const Route = createFileRoute("/api/public/players/$id")({
               : null,
             parents,
             medical: medical.conditions || medical.treatment ? medical : null,
+            medicalHidden: !sees.data && !caller.players.some((linked) => linked.id === player.id),
           };
         },
       }),

@@ -34,6 +34,7 @@ export const trialChecks = [
 ] as const;
 /** What an academy can switch on once its data protection assessment is signed. */
 export const academySwitches = [
+  { key: 'joining_enabled', label: 'Joining form', detail: 'Families give emergency contacts, health and food details, permissions and kit sizes when a player joins, and check them each season. Deleted 28 days after they leave' },
   { key: 'growth_enabled', label: 'Growth measurements', detail: 'Height, weight and growth bands' },
   { key: 'concerns_enabled', label: 'Report a concern', detail: "Needs a wellbeing officer. Test it with them before you tell anyone it's there." },
   { key: 'recovery_enabled', label: 'Family recovery plans', detail: 'The physio shares a plan and exercises, and families say how each day went' },
@@ -86,13 +87,13 @@ export interface AcademyAccess {
 }
 
 export type Area =
-  | 'overview' | 'meeting' | 'notices' | 'teams' | 'fixtures' | 'callups' | 'yearmove' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
+  | 'overview' | 'meeting' | 'notices' | 'teams' | 'joining' | 'fixtures' | 'callups' | 'yearmove' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
   | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'coaches' | 'checks' | 'curriculum' | 'training' | 'standards' | 'report' | 'settings';
 
-/** Twenty-eight tabs in a row is a wall, so areas sit in seven groups. */
+/** Twenty-nine tabs in a row is a wall, so areas sit in seven groups. */
 export const areaGroups: { label: string; areas: Area[] }[] = [
   { label: 'Today', areas: ['overview', 'meeting', 'notices'] },
-  { label: 'Teams', areas: ['teams', 'fixtures', 'callups', 'yearmove'] },
+  { label: 'Teams', areas: ['teams', 'joining', 'fixtures', 'callups', 'yearmove'] },
   { label: 'Development', areas: ['players', 'training', 'curriculum', 'playing', 'video', 'mind', 'school'] },
   { label: 'Body', areas: ['growth', 'late', 'tests', 'injuries', 'food'] },
   { label: 'Pathway', areas: ['season', 'steps', 'recruitment'] },
@@ -105,6 +106,7 @@ export const areaLabel: Record<Area, string> = {
   meeting: 'Staff meeting',
   notices: 'Notices',
   teams: 'Teams',
+  joining: 'Joining',
   fixtures: 'Fixtures',
   callups: 'Call-ups',
   yearmove: 'End of year',
@@ -141,6 +143,8 @@ export function areasFor(access: AcademyAccess): Area[] {
     notices: access.leads || access.onStaff && coach,
     teams: coach || physio || officer || education || psychologist,
     fixtures: coach || physio || officer || education || psychologist || access.nutritionist,
+    // What is missing. Only staff who look after the squad can open the answers, and the database holds that.
+    joining: access.leads || access.onStaff && coach || physio || officer,
     callups: coach,
     yearmove: access.leads,
     players: coach || physio || officer,
@@ -220,6 +224,11 @@ export function seasonOf(day: string): { from: string; to: string; label: string
 }
 
 const PROBLEMS: Record<string, string> = {
+  joining_contact: 'Each person to call needs a name and a phone number.',
+  joining_phone: "That phone number doesn't look right. Check it.",
+  joining_health: 'Write anything we should know, or tick that there is nothing, and answer the question about urgent treatment.',
+  ask_the_child: 'Ask your child first, then tick the box.',
+  adult_answers: 'This player is an adult, so only they can answer.',
   register_ahead: "That session hasn't happened yet.",
   session_registers_minutes_check: 'A session lasts between 1 and 300 minutes.',
   squad_list_length: 'Add between 1 and 60 players at a time.',

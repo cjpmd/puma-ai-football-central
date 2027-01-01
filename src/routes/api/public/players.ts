@@ -19,6 +19,10 @@ export const Route = createFileRoute("/api/public/players")({
         output: z.object({ players: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), conditions: z.string().nullable(), treatment: z.string().nullable() })) }),
         handler: async ({ input, supabase, userId }) => {
           requireTeamStaff(await loadCaller(supabase, userId), input.teamId);
+          // An empty list would say nobody has a condition.
+          const sees = await supabase.rpc("cares_on_team_trips", { p_team: input.teamId });
+          if (sees.error) throw sees.error;
+          if (!sees.data) throw apiError(403, "Only staff who look after this squad can read medical notes");
           const found = await supabase
             .from("players")
             .select("id, name, squad_number, status, player_medical!inner(conditions, treatment)")
@@ -70,6 +74,10 @@ export const Route = createFileRoute("/api/public/players")({
           };
           const medical = { conditions: filled(input.medicalConditions), treatment: filled(input.medicalTreatment) };
           const saveMedical = async (playerId: string) => {
+            const sees = await supabase.rpc("sees_player_medical", { p_player: playerId });
+            if (sees.error) throw sees.error;
+            // Somebody who can't read the notes sent an empty box, which says nothing about them.
+            if (!sees.data && !medical.conditions && !medical.treatment) return;
             const saved = await supabase.from("player_medical").upsert({ player_id: playerId, ...medical, updated_at: new Date().toISOString() });
             if (saved.error) throw saved.error;
           };

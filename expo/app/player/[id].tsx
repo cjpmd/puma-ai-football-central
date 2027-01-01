@@ -388,6 +388,11 @@ export default function PlayerScreen() {
             </View>
           ) : null}
         </>
+      ) : player.medicalHidden ? (
+        <>
+          <Heading>MEDICAL</Heading>
+          <Text className="py-stack text-[15px] leading-[20px] text-muted-foreground">Only staff who look after this player can read medical notes.</Text>
+        </>
       ) : null}
     </View>
   );

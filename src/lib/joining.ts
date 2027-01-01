@@ -36,6 +36,8 @@ export interface Joined {
   teamId: string;
   teamName: string;
   playerName: string | null;
+  /** The player a parent or player joined as or for; null for staff. */
+  playerId: string | null;
   /** True when the team's staff still have to approve the person. */
   pending: boolean;
 }
@@ -129,6 +131,7 @@ export async function joinWithCode(
     teamId: row.team_id,
     teamName: row.team_name,
     playerName,
+    playerId: row.player_id ?? null,
     pending: row.pending,
   };
 }

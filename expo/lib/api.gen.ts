@@ -2631,8 +2631,13 @@ export interface GetMediaSummaryOutput {
   waiting: number;
   notices: number;
   newNotices: number;
+  joining: {
+    player: string;
+    name: string;
+    left: number;
+  }[];
 }
-/** Whether to offer Video and numbers on the Home tab, and how many of the caller's players still need a permission answer. Also how many academy notices they have, and how many are new or wait for a yes */
+/** Whether to offer Video and numbers on the Home tab, and how many of the caller's players still need a permission answer. Also how many academy notices they have, and how many are new or wait for a yes, and the joining forms they still have to finish */
 export function getMediaSummary(): Promise<GetMediaSummaryOutput> {
   return api.get<GetMediaSummaryOutput>(`/api/public/media-summary`);
 }
@@ -2754,6 +2759,7 @@ export interface GetPlayerOutput {
     conditions: string | null;
     treatment: string | null;
   } | null;
+  medicalHidden: boolean;
 }
 /** One player's profile: match numbers, recent games, attributes, objectives and coach comments. Staff of the team, or the account linked to the player */
 export function getPlayer(input: GetPlayerInput): Promise<GetPlayerOutput> {
@@ -3317,6 +3323,7 @@ export interface JoinTeamOutput {
   teamName: string;
   pending: boolean;
   playerName: string | null;
+  joiningPlayer: string | null;
 }
 /** Joins a team: a parent or player with that player's code, staff with the team's code and its staff's approval */
 export function joinTeam(input: JoinTeamInput): Promise<JoinTeamOutput> {

@@ -7,6 +7,7 @@ import { StartTeam } from "@/components/start/StartTeam";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { afterJoining } from "@/lib/after-joining";
 import { logger } from "@/lib/logger";
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { wayFrom, type Way } from "@/lib/starting";
@@ -99,7 +100,8 @@ export default function Welcome() {
         {way === "join" ? (
           <JoinTeam
             onJoined={(joined) => {
-              if (!joined.pending) return leaveTo("/dashboard");
+              if (!joined.pending)
+                return void afterJoining(joined).then(leaveTo);
               setJustAsked(joined.teamName);
               void loadWaiting();
             }}
