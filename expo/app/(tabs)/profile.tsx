@@ -183,6 +183,12 @@ export default function ProfileScreen() {
           </Text>
           <LinkRow label="Edit profile" detail="Name, phone, photo, coaching kit and linked players" onPress={() => router.push("/edit-profile")} />
           <View className="mx-margin h-hairline bg-border" />
+          {me.worksHere ? (
+            <>
+              <LinkRow label="Your qualifications" detail="Coaching badges, courses and first aid" onPress={() => router.push("/qualifications")} />
+              <View className="mx-margin h-hairline bg-border" />
+            </>
+          ) : null}
           <LinkRow label="Change password" onPress={() => router.push("/change-password")} />
           <View className="mx-margin h-hairline bg-border" />
           <NotificationsRow />

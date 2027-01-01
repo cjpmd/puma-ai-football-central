@@ -777,7 +777,28 @@ export interface ChangeTeamStaffOutput {
     roleLabel: string;
     hasAccount: boolean;
     you: boolean;
+    qualifications: {
+      id: string;
+      title: string;
+      detail: string;
+      when: string;
+      state: "ok" | "soon" | "over" | "__unknown__";
+    }[];
   }[];
+  academyStaff: {
+    id: string;
+    name: string;
+    roleLabel: string;
+    you: boolean;
+    qualifications: {
+      id: string;
+      title: string;
+      detail: string;
+      when: string;
+      state: "ok" | "soon" | "over" | "__unknown__";
+    }[];
+  }[];
+  qualificationsNote: string;
   requests: {
     id: string;
     userId: string;
@@ -788,7 +809,7 @@ export interface ChangeTeamStaffOutput {
 }
 /** One change to a team's staff: approve or turn down a request, change someone's role, remove someone, or list a person who has no account yet */
 export function changeTeamStaff(input: ChangeTeamStaffInput): Promise<ChangeTeamStaffOutput> {
-  return api.post<ChangeTeamStaffOutput>(`/api/public/staff`, input);
+  return api.post<ChangeTeamStaffOutput>(`/api/public/staff`, input).then((data) => _knownEnums(data, {"props":{"staff":{"items":{"props":{"qualifications":{"items":{"props":{"state":{"enum":["ok","soon","over"]}}}}}}},"academyStaff":{"items":{"props":{"qualifications":{"items":{"props":{"state":{"enum":["ok","soon","over"]}}}}}}}}}) as ChangeTeamStaffOutput);
 }
 
 export interface ChangeTrainingPlanInput {
@@ -2476,6 +2497,7 @@ export interface GetMeOutput {
     teamId: string;
     photoUrl: string | null;
   }[];
+  worksHere: boolean;
   waitingFor: {
     id: string;
     name: string;
@@ -2739,6 +2761,30 @@ export interface GetMedicalSummaryOutput {
 /** Every player in a team with a medical condition or treatment recorded; the team's staff only */
 export function getMedicalSummary(input: GetMedicalSummaryInput): Promise<GetMedicalSummaryOutput> {
   return api.get<GetMedicalSummaryOutput>(`/api/public/players` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetMyQualificationsOutput {
+  kinds: {
+    value: string;
+    label: string;
+  }[];
+  who: string;
+  hint: string;
+  items: {
+    id: string;
+    title: string;
+    detail: string;
+    when: string;
+    state: "ok" | "soon" | "over" | "__unknown__";
+    kind: string;
+    awardedBy: string | null;
+    gotOn: string | null;
+    until: string | null;
+  }[];
+}
+/** The signed-in person's own coaching badges, courses, first aid and other qualifications */
+export function getMyQualifications(): Promise<GetMyQualificationsOutput> {
+  return api.get<GetMyQualificationsOutput>(`/api/public/qualifications`).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"state":{"enum":["ok","soon","over"]}}}}}}) as GetMyQualificationsOutput);
 }
 
 export interface GetPlayerInput {
@@ -3730,7 +3776,28 @@ export interface ListTeamStaffOutput {
     roleLabel: string;
     hasAccount: boolean;
     you: boolean;
+    qualifications: {
+      id: string;
+      title: string;
+      detail: string;
+      when: string;
+      state: "ok" | "soon" | "over" | "__unknown__";
+    }[];
   }[];
+  academyStaff: {
+    id: string;
+    name: string;
+    roleLabel: string;
+    you: boolean;
+    qualifications: {
+      id: string;
+      title: string;
+      detail: string;
+      when: string;
+      state: "ok" | "soon" | "over" | "__unknown__";
+    }[];
+  }[];
+  qualificationsNote: string;
   requests: {
     id: string;
     userId: string;
@@ -3741,7 +3808,7 @@ export interface ListTeamStaffOutput {
 }
 /** A team's staff and the people waiting to join it as staff; the team's staff only */
 export function listTeamStaff(input: ListTeamStaffInput): Promise<ListTeamStaffOutput> {
-  return api.get<ListTeamStaffOutput>(`/api/public/staff` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+  return api.get<ListTeamStaffOutput>(`/api/public/staff` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"staff":{"items":{"props":{"qualifications":{"items":{"props":{"state":{"enum":["ok","soon","over"]}}}}}}},"academyStaff":{"items":{"props":{"qualifications":{"items":{"props":{"state":{"enum":["ok","soon","over"]}}}}}}}}}) as ListTeamStaffOutput);
 }
 
 export interface ListTrainingPlansInput {
@@ -4095,6 +4162,33 @@ export function removeMatchEvent(input: RemoveMatchEventInput): Promise<RemoveMa
   return api.delete<RemoveMatchEventOutput>(`/api/public/match` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as RemoveMatchEventOutput);
 }
 
+export interface RemoveMyQualificationInput {
+  id: string;
+}
+export interface RemoveMyQualificationOutput {
+  kinds: {
+    value: string;
+    label: string;
+  }[];
+  who: string;
+  hint: string;
+  items: {
+    id: string;
+    title: string;
+    detail: string;
+    when: string;
+    state: "ok" | "soon" | "over" | "__unknown__";
+    kind: string;
+    awardedBy: string | null;
+    gotOn: string | null;
+    until: string | null;
+  }[];
+}
+/** Removes one of the signed-in person's own qualifications */
+export function removeMyQualification(input: RemoveMyQualificationInput): Promise<RemoveMyQualificationOutput> {
+  return api.delete<RemoveMyQualificationOutput>(`/api/public/qualifications` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"state":{"enum":["ok","soon","over"]}}}}}}) as RemoveMyQualificationOutput);
+}
+
 export interface RemovePlayerFromTeamInput {
   id: string;
   comments?: string;
@@ -4377,6 +4471,38 @@ export interface SaveMatchReportOutput {
 /** Saves a match's result for each team, its player of the match and the staff's notes */
 export function saveMatchReport(input: SaveMatchReportInput): Promise<SaveMatchReportOutput> {
   return api.post<SaveMatchReportOutput>(`/api/public/match-report`, input).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as SaveMatchReportOutput);
+}
+
+export interface SaveMyQualificationInput {
+  id: string | null;
+  kind: "badge" | "first_aid" | "wellbeing" | "course" | "other";
+  title: string;
+  awardedBy: string | null;
+  gotOn: string | null;
+  until: string | null;
+}
+export interface SaveMyQualificationOutput {
+  kinds: {
+    value: string;
+    label: string;
+  }[];
+  who: string;
+  hint: string;
+  items: {
+    id: string;
+    title: string;
+    detail: string;
+    when: string;
+    state: "ok" | "soon" | "over" | "__unknown__";
+    kind: string;
+    awardedBy: string | null;
+    gotOn: string | null;
+    until: string | null;
+  }[];
+}
+/** Adds one of the signed-in person's own qualifications, or changes one when its id is given; staff only */
+export function saveMyQualification(input: SaveMyQualificationInput): Promise<SaveMyQualificationOutput> {
+  return api.post<SaveMyQualificationOutput>(`/api/public/qualifications`, input).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"state":{"enum":["ok","soon","over"]}}}}}}) as SaveMyQualificationOutput);
 }
 
 export interface SavePassportWordsInput {

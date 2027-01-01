@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AcademyShell, areaPath, type AcademyContext } from '@/components/academy/AcademyShell';
 import { Empty, Loaded, PageTitle, Panel } from '@/components/academy/parts';
@@ -6,6 +7,7 @@ import { checksToDo } from '@/lib/academy/checks';
 import { availabilityLabel, availabilityNote, byAvailability, lookAgainText, nextSeason, painUp } from '@/lib/academy/care';
 import { quarterStart } from '@/lib/academy/growth';
 import { eventName, isPlaying } from '@/lib/academy/squads';
+import { peopleWith, roleWords, type TeamPerson } from '@/lib/academy/staff';
 import { thingsToDo } from '@/lib/academy/today';
 import { addDays, areasFor, dayText, localDay, reviewState } from '@/lib/academy/rules';
 import { shownName } from '@/lib/playerNames';
@@ -14,8 +16,18 @@ import { loadAftercare, loadAvailability, loadCheckins, loadPathway, loadRecover
 import { loadStaffChecks } from '@/services/academyCurriculumService';
 import { loadFutures, loadOpenActions } from '@/services/academyGrowingService';
 import { loadConcerns, loadGrowth, loadInjuries, loadPlayDowns, loadPlayers, loadProspects, loadReviews } from '@/services/academyService';
-import { loadCalendar, loadCallUps } from '@/services/academySquadsService';
+import { loadCalendar, loadCallUps, loadTeamPeople, loadTeams } from '@/services/academySquadsService';
 import { loadVisits } from '@/services/academyScoutingService';
+
+/** Everyone who works with one squad, under its row. */
+function SquadStaff({ people }: { people: TeamPerson[] }) {
+  if (people.length === 0) return <p className="text-sm font-medium text-warning">No staff yet</p>;
+  return (
+    <ul aria-label="Staff" className="flex flex-wrap gap-x-6 gap-y-2">
+      {people.map((person) => <li key={person.id} className="max-w-full sm:max-w-xs"><span className="block font-medium">{person.name}</span><span className="block text-xs text-muted-foreground">{roleWords(person.roles)}</span></li>)}
+    </ul>
+  );
+}
 
 function OverviewBody({ academy, access }: AcademyContext) {
   const today = localDay();
@@ -27,7 +39,7 @@ function OverviewBody({ academy, access }: AcademyContext) {
     queryFn: async () => {
       const players = seesPlayers ? await loadPlayers(academy.id) : [];
       const ids = players.map((player) => player.id);
-      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming] = await Promise.all([
+      const [reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming, squads] = await Promise.all([
         access.coach || access.physio ? loadReviews(ids) : [],
         seesGrowth ? loadGrowth(academy.id) : [],
         seesGrowth ? loadPlayDowns(ids) : [],
@@ -49,20 +61,23 @@ function OverviewBody({ academy, access }: AcademyContext) {
         access.coach ? loadCallUps(academy.id) : [],
         areasFor(access).includes('checks') ? loadStaffChecks(academy.id) : [],
         access.headInPerson && academy.availability_enabled ? loadAvailability(academy.id) : null,
+        seesPlayers ? loadTeams(academy.id).then(async (found) => ({ teams: found, people: await loadTeamPeople(found.map((team) => team.id)) })) : { teams: [], people: [] },
       ]);
-      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming };
+      return { players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming, squads };
     },
   });
 
   return (
     <Loaded read={read}>
-      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming }) => {
+      {({ players, reviews, growth, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, fixtures, callUps, checks, coming, squads }) => {
         const open = new Map(reviews.filter((review) => !review.coach_signed_at).map((review) => [review.player_id, review.due_on]));
         const state = (id: string) => reviewState(open.get(id), today);
         const measured = new Set(growth.filter((row) => row.measured_on >= quarterStart(today)).map((row) => row.player_id));
         const items = thingsToDo({ academy, access, userId: user?.id ?? '', today, players, reviews, playDowns, prospects, visits, concerns, checkins, sore, leavers, season, actions, futures, callUps: callUps.filter((row) => row.mayAnswer).length, checks: checksToDo(checks, academy.book, today, user?.id ?? '', access.leads) });
         const seesReviews = access.coach || access.physio;
-        const teams = [...new Map(players.map((player) => [player.team_id, player.teamName]))];
+        // Staff can be put in place before the players are, so every squad shows.
+        const teams = [...new Map([...squads.teams.map((team): [string, string] => [team.id, team.name]), ...players.map((player): [string, string] => [player.team_id, player.teamName])])];
+        const columns = 2 + Number(seesReviews) + Number(seesGrowth);
         const total = items.length;
         return (
           <>
@@ -79,7 +94,7 @@ function OverviewBody({ academy, access }: AcademyContext) {
             ) : null}
 
             {seesPlayers ? (
-              <Panel title="Squads">
+              <Panel title="Squads" action={areasFor(access).includes('staff') ? <Link to={areaPath(academy.id, 'staff')} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">All staff</Link> : null}>
                 {teams.length === 0 ? (
                   <Empty>{access.head ? 'No squads yet. Add them in Teams.' : 'No players are in your squads yet.'}</Empty>
                 ) : (
@@ -100,18 +115,24 @@ function OverviewBody({ academy, access }: AcademyContext) {
                           const late = squad.filter((player) => state(player.id) === 'overdue').length;
                           const unplanned = squad.filter((player) => state(player.id) === 'none').length;
                           const done = squad.filter((player) => measured.has(player.id)).length;
+                          const staff = peopleWith(squads.people, teamId);
                           return (
-                            <tr key={teamId} className="border-t border-border">
+                            <Fragment key={teamId}>
+                            <tr className="border-t border-border">
                               <th scope="row" className="py-3 pr-4 text-left font-semibold">{teamName}</th>
                               <td className="py-3 pr-4 tabular-nums">{squad.length}</td>
                               <td className="hidden py-3 pr-4 tabular-nums sm:table-cell">{squad.filter((player) => player.change).length || 'None'}</td>
                               {seesReviews ? (
                                 <td className={`py-3 pr-4 ${late ? 'font-semibold text-red-300' : unplanned ? 'text-amber-300' : ''}`}>
-                                  {[late ? `${late} overdue` : null, unplanned ? `${unplanned} not planned` : null].filter(Boolean).join(', ') || 'All planned'}
+                                  {squad.length === 0 ? '' : [late ? `${late} overdue` : null, unplanned ? `${unplanned} not planned` : null].filter(Boolean).join(', ') || 'All planned'}
                                 </td>
                               ) : null}
-                              {seesGrowth ? <td className={`py-3 ${done < squad.length ? 'text-amber-300' : ''}`}>{done === squad.length ? `All ${done}` : `${done} of ${squad.length}`}</td> : null}
+                              {seesGrowth ? <td className={`py-3 ${done < squad.length ? 'text-amber-300' : ''}`}>{squad.length === 0 ? '' : done === squad.length ? `All ${done}` : `${done} of ${squad.length}`}</td> : null}
                             </tr>
+                            <tr>
+                              <td colSpan={columns + 1} className="pb-4"><SquadStaff people={staff} /></td>
+                            </tr>
+                            </Fragment>
                           );
                         })}
                       </tbody>

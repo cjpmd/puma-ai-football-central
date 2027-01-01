@@ -15,6 +15,8 @@ const Me = z.object({
     z.object({ id: z.uuid(), name: z.string(), logoUrl: z.string().nullable(), role: z.string(), isStaff: z.boolean(), kit: KitDesign.nullable().default(null) }),
   ),
   players: z.array(z.object({ id: z.uuid(), name: z.string(), squadNumber: z.number(), teamId: z.uuid(), photoUrl: z.string().nullable() })),
+  // Whether they work for any team, club or academy, so may list their own qualifications.
+  worksHere: z.boolean().default(false),
   // Teams whose staff have not answered the person's request to join them yet.
   waitingFor: z.array(z.object({ id: z.uuid(), name: z.string() })),
 });
@@ -27,10 +29,11 @@ export const Route = createFileRoute("/api/public/me")({
         summary: "The signed-in person, their teams and the players linked to their account",
         output: Me,
         handler: async ({ supabase, userId }) => {
-          const [caller, profile, requests] = await Promise.all([
+          const [caller, profile, requests, works] = await Promise.all([
             loadCaller(supabase, userId),
             supabase.from("profiles").select("name, email, avatar_url").eq("id", userId).maybeSingle(),
             supabase.from("staff_requests").select("team_id").eq("user_id", userId).eq("status", "pending").limit(20),
+            supabase.rpc("works_as_staff"),
           ]);
           if (profile.error) throw profile.error;
           if (requests.error) throw requests.error;
@@ -65,6 +68,8 @@ export const Route = createFileRoute("/api/public/me")({
               };
             }),
             players: caller.players.map(({ id, name, squadNumber, teamId, photoUrl }) => ({ id, name, squadNumber, teamId, photoUrl })),
+            // Signing in must never fail over this.
+            worksHere: works.data === true,
             waitingFor: waiting.data,
           };
         },

@@ -754,3 +754,6 @@ export function kitSizesOf(stored: unknown): { item: string; size: string }[] {
     .filter((entry): entry is [string, string] => entry[0] !== "nameOnShirt" && typeof entry[1] === "string" && entry[1].trim() !== "")
     .map(([item, size]) => ({ item, size: size.trim() }));
 }
+
+/** Today in the UK, where every club is, for a request that doesn't carry the phone's own day. */
+export const ukToday = (now: Date = new Date()): string => now.toLocaleDateString("en-CA", { timeZone: "Europe/London" });

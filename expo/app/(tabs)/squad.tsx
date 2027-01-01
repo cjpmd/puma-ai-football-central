@@ -156,9 +156,14 @@ export default function SquadScreen() {
           </View>
         ) : null}
         {team.isStaff ? (
-          <Button variant="tinted" className="mt-stack" onPress={() => router.push("/analytics")}>
-            Team analytics
-          </Button>
+          <View className="mt-stack flex-row gap-stack">
+            <Button variant="tinted" className="flex-1" onPress={() => router.push("/staff")}>
+              Staff
+            </Button>
+            <Button variant="tinted" className="flex-1" onPress={() => router.push("/analytics")}>
+              Analytics
+            </Button>
+          </View>
         ) : null}
         {current.academy ? (
           <Button variant="tinted" className="mt-stack" onPress={() => router.push({ pathname: "/academy/squad", params: { teamId: team.id } })}>

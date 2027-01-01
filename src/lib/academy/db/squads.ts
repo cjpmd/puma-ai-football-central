@@ -1,6 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
+import { everyRow } from '@/lib/every-row';
+import { loadAcademyQualifications } from '@/lib/qualifications';
 import { sendEventAlert } from '@/lib/event-alerts';
+import type { StaffPerson, TeamPerson } from '@/lib/academy/staff';
 import { titleFor, type Commitment, type FixtureKind } from '@/lib/academy/squads';
 
 export interface TeamRow {
@@ -135,6 +138,20 @@ export function squadsDb(supabase: SupabaseClient<Database>) {
         runs: row.runs, manages: row.manages, joinCode: maybe(row.join_code),
       }));
     },
+    /** Who works with each of these teams. Only the teams the person may ask about come back. */
+    async loadTeamPeople(teamIds: string[]): Promise<TeamPerson[]> {
+      if (teamIds.length === 0) return [];
+      const rows = await everyRow((from, to) => supabase.rpc('team_people', { p_teams: teamIds }).range(from, to));
+      return rows.map((row) => ({ teamId: row.team_id, id: row.person, name: row.person_name, roles: maybe(row.roles) ?? [] }));
+    },
+    async loadStaffList(academyId: string): Promise<StaffPerson[]> {
+      const rows = await everyRow((from, to) => supabase.rpc('academy_staff_list', { p_academy: academyId }).range(from, to));
+      return rows.map((row) => ({
+        id: row.user_id, name: row.person_name, photo: maybe(row.photo_url), email: maybe(row.email), phone: maybe(row.phone),
+        roles: row.roles as unknown as StaffPerson['roles'], jobs: row.jobs as unknown as StaffPerson['jobs'],
+      }));
+    },
+    loadQualifications: (academyId: string) => loadAcademyQualifications(supabase, academyId),
     async createTeam(academyId: string, name: string, ageGroup: string, gameFormat: string): Promise<string> {
       return must(await supabase.rpc('create_academy_team', { p_academy: academyId, p_name: name, p_age_group: ageGroup, p_game_format: gameFormat }));
     },

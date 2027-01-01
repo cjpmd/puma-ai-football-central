@@ -96,3 +96,6 @@ export const Lineup = z.object({ label: z.string(), periods: z.array(LineupPerio
 
 // One squad member's reply to an event, for the team's staff.
 export const SquadAnswer = z.object({ name: z.string(), squadNumber: z.number(), going: z.boolean().nullable() });
+
+// Something a member of staff says they have trained in, in the words to show.
+export const QualificationLine = z.object({ id: z.uuid(), title: z.string(), detail: z.string(), when: z.string(), state: z.enum(["ok", "soon", "over"]) });

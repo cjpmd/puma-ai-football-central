@@ -9341,6 +9341,18 @@ export type Database = {
           squad_minutes: number
         }[]
       }
+      academy_qualifications: {
+        Args: { p_academy: string }
+        Returns: {
+          awarded_by: string
+          got_on: string
+          id: string
+          kind: string
+          person: string
+          runs_out_on: string
+          title: string
+        }[]
+      }
       academy_registers: {
         Args: { p_academy: string; p_from: string; p_to: string }
         Returns: {
@@ -9439,6 +9451,18 @@ export type Database = {
           updated_by_name: string
           user_id: string
           wellbeing_on: string
+        }[]
+      }
+      academy_staff_list: {
+        Args: { p_academy: string }
+        Returns: {
+          email: string
+          jobs: Json
+          person_name: string
+          phone: string
+          photo_url: string
+          roles: Json
+          user_id: string
         }[]
       }
       academy_teams: {
@@ -10149,7 +10173,19 @@ export type Database = {
       joining_put_right: { Args: { p_player: string }; Returns: undefined }
       joining_reminded: { Args: { p_team: string }; Returns: undefined }
       my_joining: { Args: never; Returns: Json }
+      my_qualifications: {
+        Args: never
+        Returns: {
+          awarded_by: string
+          got_on: string
+          id: string
+          kind: string
+          runs_out_on: string
+          title: string
+        }[]
+      }
       player_joining_card: { Args: { p_player: string }; Returns: Json }
+      remove_my_qualification: { Args: { p_id: string }; Returns: boolean }
       save_joining: {
         Args: { p_answers?: Json; p_part: string; p_player: string }
         Returns: undefined
@@ -10435,6 +10471,17 @@ export type Database = {
         }
         Returns: string
       }
+      save_my_qualification: {
+        Args: {
+          p_awarded_by?: string
+          p_got_on?: string
+          p_id?: string
+          p_kind: string
+          p_runs_out_on?: string
+          p_title: string
+        }
+        Returns: string
+      }
       save_passport_summary: {
         Args: { p_player: string; p_summary: string }
         Returns: undefined
@@ -10678,6 +10725,27 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      team_people: {
+        Args: { p_teams: string[] }
+        Returns: {
+          person: string
+          person_name: string
+          roles: string[]
+          team_id: string
+        }[]
+      }
+      team_qualifications: {
+        Args: { p_teams: string[] }
+        Returns: {
+          awarded_by: string
+          got_on: string
+          id: string
+          kind: string
+          person: string
+          runs_out_on: string
+          title: string
+        }[]
+      }
       training_drill_team: {
         Args: { p_session_drill: string }
         Returns: string
@@ -10807,6 +10875,7 @@ export type Database = {
       }
       works_with_player: { Args: { p_player: string }; Returns: boolean }
       writes_food_guides: { Args: { p_academy: string }; Returns: boolean }
+      works_as_staff: { Args: never; Returns: boolean }
     }
     Enums: {
       user_group_tier: "grassroots_junior" | "amateur_professional"

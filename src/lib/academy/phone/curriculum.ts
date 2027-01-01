@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod/v4';
 import type { Database } from '@/integrations/supabase/types';
+import { QUALIFICATIONS_NOTE, qualificationLines } from '@/lib/qualifications';
+import { duties, inOrder, staffNote, worksWith } from '../staff';
 import { checkLines, checksDue, checksNote, checksSummary, checkTone, type CheckLine } from '../checks';
 import { coverageOf, differenceIn, differenceText, listFor, newTitles, viewAnswerLabel, viewAnswers, type TrainingSession, type ViewAnswer } from '../curriculum';
 import { curriculumDb, type CurriculumTopic, type StaffCheckRow } from '../db/curriculum';
@@ -8,7 +10,7 @@ import { addDays, cornerLabel, CORNERS, dayText, roleLabel, seasonOf, type Corne
 import { underText } from '../scouting';
 import { AGE_GROUPS } from '../squads';
 import { act, count, id, oneOf, perhaps, perhapsDay, refuse, said, type Act, type Phone } from './kit';
-import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, words, type Row, type Screen, type ScreenName, type Section } from './screen';
+import { ask, form, from, go, maybe, pick, press, row, screen, section, tag, visit, words, type Row, type Screen, type ScreenName, type Section } from './screen';
 
 type Screens = Partial<Record<ScreenName, (phone: Phone, id: string | null) => Promise<Screen>>>;
 const cornerOf = (topic: { corner: string }) => cornerLabel[topic.corner as Corner];
@@ -126,6 +128,27 @@ async function checks(phone: Phone): Promise<Screen> {
   }), { empty: 'Nobody yet. Add them in Settings.', note: `${checksNote(academy.book)} Scouts' checks are in Recruitment.` })], { detail: needing === 0 ? 'Everyone is up to date.' : `${needing} of ${people.length} staff have something to sort out.` });
 }
 
+// Staff ----------------------------------------------------------------------
+async function staff(phone: Phone): Promise<Screen> {
+  const { academy, access, db, squad, today } = phone;
+  const [people, added, checked, squads] = await Promise.all([db.loadStaffList(academy.id), db.loadQualifications(academy.id), access.leads ? db.loadStaffChecks(academy.id) : [], db.loadTeams(academy.id)]);
+  const team = squads.some((entry) => entry.id === squad) ? squad : '';
+  const shown = inOrder(people).filter((person) => !team || worksWith(person, team));
+  return screen('Staff', [section(null, shown.map((person) => {
+    const checks = checked.find((entry) => entry.user_id === person.id);
+    const summary = checks && checksSummary(checkLines(checks, academy.book, today));
+    return row(person.id, person.name, {
+      lines: [...duties(person).map((duty) => words(duty.what, duty.where)), person.phone, person.email, checks?.licence && `Licence: ${checks.licence}`, ...qualificationLines(added.get(person.id) ?? [], today).map((line) => [line.title, line.when].filter(Boolean).join('. '))],
+      buttons: [person.phone && visit('Call', `tel:${person.phone.replace(/[^\d+]/g, '')}`), person.email && visit('Email', `mailto:${person.email}`)],
+      tags: [summary && tag(`Checks: ${summary.text.toLowerCase()}`, summary.tone)],
+    });
+  }), { empty: team ? 'Nobody works with this squad yet.' : 'Nobody yet.', note: `${staffNote(access.head)} Qualifications: ${QUALIFICATIONS_NOTE.charAt(0).toLowerCase()}${QUALIFICATIONS_NOTE.slice(1)}` })], {
+    detail: count(people.length, 'person works here', 'people work here'),
+    squads: squads.length > 1 ? { squads: [{ value: '', label: 'Every squad' }, ...squads.map((entry) => ({ value: entry.id, label: entry.name }))], squad: team } : { squads: [], squad: '' },
+    buttons: [access.head && go('Add or remove people', 'settings')],
+  });
+}
+
 // Two coaches' views ----------------------------------------------------------
 export async function viewsSection(phone: Phone, reviewId: string, name: string, signed: boolean): Promise<Section | null> {
   // A coach who is this child's family takes no part, and the rest of the review still opens for them.
@@ -152,7 +175,7 @@ export async function viewsSection(phone: Phone, reviewId: string, name: string,
   });
 }
 
-export const curriculumScreens: Screens = { curriculum, agelist, checks };
+export const curriculumScreens: Screens = { curriculum, agelist, checks, staff };
 const answer = oneOf<readonly [ViewAnswer, ...ViewAnswer[]]>(viewAnswers);
 export const curriculumActs = {
   add_topics: act(z.object({ age: z.string().refine((value) => AGE_GROUPS.includes(value)), corner: oneOf(CORNERS), lines: said(8000) }), async ({ academy, db }, input) => {

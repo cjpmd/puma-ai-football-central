@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -31,10 +32,22 @@ function Heading({ children }: { children: string }) {
   );
 }
 
+/** What someone says they have trained in, under their name. */
+function Trained({ items }: { items: ListTeamStaffOutput["academyStaff"][number]["qualifications"] }) {
+  return items.map((item) => (
+    <View key={item.id} accessible className="mt-stack">
+      <Text className="text-[15px] leading-[20px] text-foreground">{item.title}</Text>
+      <Text className="text-[13px] leading-[18px] text-muted-foreground">{item.detail}</Text>
+      {item.when ? <Text className={`text-[13px] leading-[18px] ${item.state === "over" ? "text-destructive" : item.state === "soon" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{item.when}</Text> : null}
+    </View>
+  ));
+}
+
 /** A team's staff: who they are, requests to join them, and for the manager, approving, changing and removing. */
 export default function StaffScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const router = useRouter();
   const { team } = useClub();
   const teamId = team?.id ?? null;
   const [data, setData] = useState<ListTeamStaffOutput | null>(null);
@@ -54,9 +67,12 @@ export default function StaffScreen() {
       setFailed(error instanceof BackendUnavailableError ? "unavailable" : error instanceof ApiError && error.status === 403 ? "staff" : "error");
     }
   }, [teamId]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  // Read again on coming back, so what was just added to your own list is here.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
   const change = async (work: Parameters<typeof changeTeamStaff>[0]["change"], done: string): Promise<boolean> => {
     if (!teamId) return false;
@@ -82,6 +98,12 @@ export default function StaffScreen() {
     }
   };
 
+  const yours = (some: boolean) => (
+    <Button variant="ghost" className="-ml-4 mt-inline self-start" onPress={() => router.push("/qualifications")}>
+      {some ? "Change your qualifications" : "Add your qualifications"}
+    </Button>
+  );
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
@@ -91,7 +113,7 @@ export default function StaffScreen() {
         contentContainerStyle={[readable, { paddingTop: space.inset, paddingBottom: insets.bottom + space.group, paddingHorizontal: space.margin }]}
       >
         <Text accessibilityRole="header" className="font-display text-[40px] leading-[46px] text-foreground">
-          TEAM STAFF
+          STAFF
         </Text>
         {team ? <Text className="mt-inline text-[15px] leading-[20px] text-muted-foreground">{team.name}</Text> : null}
         {!data ? (
@@ -130,10 +152,10 @@ export default function StaffScreen() {
               </View>
             ))}
 
-            <Heading>STAFF</Heading>
+            {data.requests.length > 0 ? <Heading>ON THE STAFF</Heading> : <View className="mt-group" />}
             {data.staff.length === 0 ? <Text className="text-[17px] leading-[22px] text-muted-foreground">Nobody is listed as staff yet.</Text> : null}
             {data.staff.map((person, index) => (
-              <View key={person.userId ?? person.staffId ?? person.name} className="min-h-[56px] flex-row items-center gap-item py-stack" style={{ zIndex: data.staff.length - index }}>
+              <View key={person.userId ?? person.staffId ?? person.name} className="min-h-[56px] flex-row items-start gap-item py-stack" style={{ zIndex: data.staff.length - index }}>
                 <View className="flex-1">
                   <Text className="text-[17px] leading-[22px] text-foreground">
                     {person.name}
@@ -142,6 +164,8 @@ export default function StaffScreen() {
                   <Text className="text-[13px] leading-[16px] text-muted-foreground">
                     {[person.roleLabel, person.hasAccount ? null : "No account yet", person.email].filter(Boolean).join(" · ")}
                   </Text>
+                  <Trained items={person.qualifications} />
+                  {person.you ? yours(person.qualifications.length > 0) : null}
                 </View>
                 {data.canManage && !person.you ? (
                   <MenuButton
@@ -161,6 +185,20 @@ export default function StaffScreen() {
                 ) : null}
               </View>
             ))}
+
+            {data.academyStaff.length > 0 ? <Heading>FROM THE ACADEMY</Heading> : null}
+            {data.academyStaff.map((person) => (
+              <View key={person.id} className="py-stack">
+                <Text className="text-[17px] leading-[22px] text-foreground">
+                  {person.name}
+                  {person.you ? " (you)" : ""}
+                </Text>
+                <Text className="text-[13px] leading-[16px] text-muted-foreground">{person.roleLabel}</Text>
+                <Trained items={person.qualifications} />
+                {person.you ? yours(person.qualifications.length > 0) : null}
+              </View>
+            ))}
+            {data.qualificationsNote ? <Text className="mt-item text-[13px] leading-[18px] text-muted-foreground">{data.qualificationsNote}</Text> : null}
 
             {data.canManage && teamId ? <InviteByEmail label="Invite a coach by email" roles={ROLES} to={team?.name ?? "the team"} teamId={teamId} /> : null}
             {adding ? (
