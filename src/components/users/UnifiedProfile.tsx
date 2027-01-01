@@ -27,6 +27,7 @@ import {
 import { EditProfileModal } from './EditProfileModal';
 import { UnifiedLinkedAccounts } from './UnifiedLinkedAccounts';
 import { RoleAwareCalendar } from './RoleAwareCalendar';
+import { MyQualifications } from '@/components/staff/MyQualifications';
 import { StaffKitSection } from '@/components/staff/StaffKitSection';
 import { AdminAssociationManager } from './AdminAssociationManager';
 
@@ -273,6 +274,7 @@ export const UnifiedProfile: React.FC<UnifiedProfileProps> = ({
             </ul>
           </section>
         ) : null}
+        <MyQualifications />
         {staff && effectiveUserId ? <section aria-label="Your kit"><SectionHeading>Your kit</SectionHeading><StaffKitSection userId={effectiveUserId} onUpdate={loadProfileData} /></section> : null}
         {showEditModal ? <EditProfileModal isOpen onClose={() => setShowEditModal(false)} /> : null}
         {showLinkedAccounts ? <UnifiedLinkedAccounts isOpen onClose={() => setShowLinkedAccounts(false)} onUpdate={loadProfileData} /> : null}

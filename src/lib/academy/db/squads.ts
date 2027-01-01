@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { everyRow } from '@/lib/every-row';
+import { loadAcademyQualifications } from '@/lib/qualifications';
 import { sendEventAlert } from '@/lib/event-alerts';
 import type { StaffPerson, TeamPerson } from '@/lib/academy/staff';
 import { titleFor, type Commitment, type FixtureKind } from '@/lib/academy/squads';
@@ -150,6 +151,7 @@ export function squadsDb(supabase: SupabaseClient<Database>) {
         roles: row.roles as unknown as StaffPerson['roles'], jobs: row.jobs as unknown as StaffPerson['jobs'],
       }));
     },
+    loadQualifications: (academyId: string) => loadAcademyQualifications(supabase, academyId),
     async createTeam(academyId: string, name: string, ageGroup: string, gameFormat: string): Promise<string> {
       return must(await supabase.rpc('create_academy_team', { p_academy: academyId, p_name: name, p_age_group: ageGroup, p_game_format: gameFormat }));
     },

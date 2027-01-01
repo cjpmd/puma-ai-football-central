@@ -1,9 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { squadsDb } from "@/lib/academy/db/squads";
+import { peopleWith, roleWords } from "@/lib/academy/staff";
+import { QualificationLine } from "@/lib/api-schemas/phone";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 import { loadCaller, requireTeamStaff } from "@/lib/phone-data.server";
-import { STAFF_ROLE_CHOICES, staffRoleWord } from "@/lib/phone-rules";
+import { STAFF_ROLE_CHOICES, staffRoleWord, ukToday } from "@/lib/phone-rules";
+import { loadTeamQualifications, qualificationLines, QUALIFICATIONS_NOTE } from "@/lib/qualifications";
 
 type Db = Parameters<Parameters<typeof apiGet>[0]["handler"]>[0]["supabase"];
 
@@ -22,8 +26,13 @@ const Staff = z.object({
       roleLabel: z.string(),
       hasAccount: z.boolean(),
       you: z.boolean(),
+      // What they have added about themselves, in words.
+      qualifications: z.array(QualificationLine).default([]),
     }),
   ),
+  // People who work with the team through its academy, such as a physio. The academy's own settings change them.
+  academyStaff: z.array(z.object({ id: z.uuid(), name: z.string(), roleLabel: z.string(), you: z.boolean(), qualifications: z.array(QualificationLine) })).default([]),
+  qualificationsNote: z.string().default(""),
   // People who signed up with the team's code as staff and wait for a yes.
   requests: z.array(z.object({ id: z.uuid(), userId: z.uuid(), name: z.string(), email: z.string(), requestedAt: z.string() })),
 });
@@ -33,12 +42,14 @@ const USER_TEAM_STAFF = ["team_manager", "team_assistant_manager", "team_coach",
 
 async function readStaff(supabase: Db, userId: string, teamId: string): Promise<z.input<typeof Staff>> {
   requireTeamStaff(await loadCaller(supabase, userId), teamId);
-  const [listed, members, links, requests, canManage] = await Promise.all([
+  const [listed, members, links, requests, canManage, working, added] = await Promise.all([
     supabase.from("team_staff").select("id, user_id, name, email, role").eq("team_id", teamId).order("name"),
     supabase.rpc("get_consolidated_team_staff", { p_team_id: teamId }),
     supabase.from("user_staff").select("user_id, staff_id"),
     supabase.from("staff_requests").select("id, user_id, name, email, requested_at, status").eq("team_id", teamId).eq("status", "pending").order("requested_at"),
     supabase.rpc("can_manage_team_staff", { p_team_id: teamId }),
+    squadsDb(supabase).loadTeamPeople([teamId]),
+    loadTeamQualifications(supabase, [teamId]),
   ]);
   if (listed.error) throw listed.error;
   if (members.error) throw members.error;
@@ -68,10 +79,17 @@ async function readStaff(supabase: Db, userId: string, teamId: string): Promise<
       people.set(row.user_id, { userId: row.user_id, staffId: null, name: row.name, email: row.email?.trim() || null, role: row.role, roleLabel: staffRoleWord(row.role), hasAccount: true, you: row.user_id === userId });
   }
 
+  const today = ukToday();
+  const lines = (id: string | null) => qualificationLines((id && added.get(id)) || [], today);
+  const listedIds = new Set([...people.values()].flatMap((person) => [person.userId, person.staffId]));
   return {
     teamId,
     canManage: canManage.data === true,
-    staff: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    staff: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)).map((person) => ({ ...person, qualifications: lines(person.userId) })),
+    academyStaff: peopleWith(working, teamId)
+      .filter((person) => !listedIds.has(person.id))
+      .map((person) => ({ id: person.id, name: person.name, roleLabel: roleWords(person.roles), you: person.id === userId, qualifications: lines(person.id) })),
+    qualificationsNote: added.size > 0 ? QUALIFICATIONS_NOTE : "",
     requests: requests.data.map((row) => ({ id: row.id, userId: row.user_id, name: row.name, email: row.email, requestedAt: row.requested_at })),
   };
 }

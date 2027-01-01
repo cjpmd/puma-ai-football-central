@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod/v4';
 import type { Database } from '@/integrations/supabase/types';
+import { QUALIFICATIONS_NOTE, qualificationLines } from '@/lib/qualifications';
 import { duties, inOrder, staffNote, worksWith } from '../staff';
 import { checkLines, checksDue, checksNote, checksSummary, checkTone, type CheckLine } from '../checks';
 import { coverageOf, differenceIn, differenceText, listFor, newTitles, viewAnswerLabel, viewAnswers, type TrainingSession, type ViewAnswer } from '../curriculum';
@@ -130,18 +131,18 @@ async function checks(phone: Phone): Promise<Screen> {
 // Staff ----------------------------------------------------------------------
 async function staff(phone: Phone): Promise<Screen> {
   const { academy, access, db, squad, today } = phone;
-  const [people, checked, squads] = await Promise.all([db.loadStaffList(academy.id), access.leads ? db.loadStaffChecks(academy.id) : [], db.loadTeams(academy.id)]);
+  const [people, added, checked, squads] = await Promise.all([db.loadStaffList(academy.id), db.loadQualifications(academy.id), access.leads ? db.loadStaffChecks(academy.id) : [], db.loadTeams(academy.id)]);
   const team = squads.some((entry) => entry.id === squad) ? squad : '';
   const shown = inOrder(people).filter((person) => !team || worksWith(person, team));
   return screen('Staff', [section(null, shown.map((person) => {
     const checks = checked.find((entry) => entry.user_id === person.id);
     const summary = checks && checksSummary(checkLines(checks, academy.book, today));
     return row(person.id, person.name, {
-      lines: [...duties(person).map((duty) => words(duty.what, duty.where)), person.phone, person.email, checks?.licence && `Licence: ${checks.licence}`],
+      lines: [...duties(person).map((duty) => words(duty.what, duty.where)), person.phone, person.email, checks?.licence && `Licence: ${checks.licence}`, ...qualificationLines(added.get(person.id) ?? [], today).map((line) => [line.title, line.when].filter(Boolean).join('. '))],
       buttons: [person.phone && visit('Call', `tel:${person.phone.replace(/[^\d+]/g, '')}`), person.email && visit('Email', `mailto:${person.email}`)],
       tags: [summary && tag(`Checks: ${summary.text.toLowerCase()}`, summary.tone)],
     });
-  }), { empty: team ? 'Nobody works with this squad yet.' : 'Nobody yet.', note: staffNote(access.head) })], {
+  }), { empty: team ? 'Nobody works with this squad yet.' : 'Nobody yet.', note: `${staffNote(access.head)} Qualifications: ${QUALIFICATIONS_NOTE.charAt(0).toLowerCase()}${QUALIFICATIONS_NOTE.slice(1)}` })], {
     detail: count(people.length, 'person works here', 'people work here'),
     squads: squads.length > 1 ? { squads: [{ value: '', label: 'Every squad' }, ...squads.map((entry) => ({ value: entry.id, label: entry.name }))], squad: team } : { squads: [], squad: '' },
     buttons: [access.head && go('Add or remove people', 'settings')],

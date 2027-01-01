@@ -7,6 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useChosenTeam } from '@/hooks/useChosenTeam';
+import { useRunsTeam } from '@/hooks/useRunsTeam';
+import { Link } from '@/lib/router-compat';
 import { Search, Plus, Key, UserPlus, Heart, LayoutGrid, List, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -88,6 +91,9 @@ export default function PlayerManagementMobile() {
   const { toast } = useToast();
   const { filteredTeams: teams } = useClubContext();
   const { currentTeam, viewMode } = useTeamContext();
+  // The Staff page is about one team, even while every team's players are listed here.
+  const { team: staffTeam } = useChosenTeam();
+  const runsTeam = useRunsTeam(staffTeam?.id);
   const { user } = useAuth();
 
   const { hasPermission, isGlobalAdmin } = useAuthorization();
@@ -679,7 +685,8 @@ export default function PlayerManagementMobile() {
               <button
                 onClick={() => setShowStaffManagement(true)}
                 className="flex-shrink-0 flex items-center justify-center ios-card h-10 px-3 text-white active:scale-[0.98] transition-transform"
-                title="Staff"
+                title="Add or change staff"
+                aria-label="Add or change staff"
               >
                 <UserPlus className="h-4 w-4" />
               </button>
@@ -693,6 +700,13 @@ export default function PlayerManagementMobile() {
             </button>
           </div>
         )}
+
+        {runsTeam && staffTeam ? (
+          <Link to={`/players/staff?team=${staffTeam.id}`} className="flex min-h-12 items-center justify-between ios-card px-4 text-[17px] text-white">
+            Staff
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </Link>
+        ) : null}
 
         {/* View toggle + Player Count */}
         <div className="flex items-center justify-between">
