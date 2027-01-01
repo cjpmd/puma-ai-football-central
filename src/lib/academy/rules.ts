@@ -86,23 +86,24 @@ export interface AcademyAccess {
 }
 
 export type Area =
-  | 'overview' | 'meeting' | 'teams' | 'fixtures' | 'callups' | 'yearmove' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
-  | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'coaches' | 'checks' | 'curriculum' | 'standards' | 'settings';
+  | 'overview' | 'meeting' | 'notices' | 'teams' | 'fixtures' | 'callups' | 'yearmove' | 'players' | 'playing' | 'video' | 'mind' | 'school' | 'growth' | 'late' | 'tests' | 'injuries' | 'food'
+  | 'season' | 'steps' | 'recruitment' | 'wellbeing' | 'coaches' | 'checks' | 'curriculum' | 'training' | 'standards' | 'report' | 'settings';
 
-/** Twenty-five tabs in a row is a wall, so areas sit in seven groups. */
+/** Twenty-eight tabs in a row is a wall, so areas sit in seven groups. */
 export const areaGroups: { label: string; areas: Area[] }[] = [
-  { label: 'Today', areas: ['overview', 'meeting'] },
+  { label: 'Today', areas: ['overview', 'meeting', 'notices'] },
   { label: 'Teams', areas: ['teams', 'fixtures', 'callups', 'yearmove'] },
-  { label: 'Development', areas: ['players', 'curriculum', 'playing', 'video', 'mind', 'school'] },
+  { label: 'Development', areas: ['players', 'training', 'curriculum', 'playing', 'video', 'mind', 'school'] },
   { label: 'Body', areas: ['growth', 'late', 'tests', 'injuries', 'food'] },
   { label: 'Pathway', areas: ['season', 'steps', 'recruitment'] },
   { label: 'Wellbeing', areas: ['wellbeing'] },
-  { label: 'Club', areas: ['coaches', 'checks', 'standards', 'settings'] },
+  { label: 'Club', areas: ['coaches', 'checks', 'standards', 'report', 'settings'] },
 ];
 
 export const areaLabel: Record<Area, string> = {
   overview: 'Overview',
   meeting: 'Staff meeting',
+  notices: 'Notices',
   teams: 'Teams',
   fixtures: 'Fixtures',
   callups: 'Call-ups',
@@ -124,7 +125,9 @@ export const areaLabel: Record<Area, string> = {
   coaches: 'Coaches',
   checks: 'Staff checks',
   curriculum: 'Curriculum',
+  training: 'Training',
   standards: 'Standards',
+  report: 'Report',
   settings: 'Settings',
 };
 
@@ -134,6 +137,8 @@ export function areasFor(access: AcademyAccess): Area[] {
   const open: Record<Area, boolean> = {
     overview: true,
     meeting: coach || physio || officer || education || psychologist,
+    // A coach writes to their own squads, and leaders to everyone.
+    notices: access.leads || access.onStaff && coach,
     teams: coach || physio || officer || education || psychologist,
     fixtures: coach || physio || officer || education || psychologist || access.nutritionist,
     callups: coach,
@@ -156,7 +161,10 @@ export function areasFor(access: AcademyAccess): Area[] {
     // Everyone who works here can see their own. A scout's are in Recruitment.
     checks: access.leads || access.onStaff || officer || education || psychologist || access.nutritionist,
     curriculum: coach,
+    training: coach,
     standards: head,
+    // Counts injuries, so a system admin has no business in it.
+    report: access.leads,
     settings: head,
   };
   return areaGroups.flatMap((group) => group.areas).filter((area) => open[area]);
@@ -212,6 +220,12 @@ export function seasonOf(day: string): { from: string; to: string; label: string
 }
 
 const PROBLEMS: Record<string, string> = {
+  register_ahead: "That session hasn't happened yet.",
+  session_registers_minutes_check: 'A session lasts between 1 and 300 minutes.',
+  squad_list_length: 'Add between 1 and 60 players at a time.',
+  squad_list_details: 'Every player needs a name and a date of birth that makes sense.',
+  academy_notices_link_check: 'A link has to start with https://',
+  report_dates: 'Choose a first day before the last, and no more than a year or so between them.',
   not_allowed: "You don't have access to do that.",
   last_academy_admin: 'An academy keeps at least one administrator or head, with no end date. Give someone else the role first.',
   level_unknown: "That level isn't one of this association's.",

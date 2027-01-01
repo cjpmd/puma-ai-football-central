@@ -4,7 +4,9 @@ import type { Database } from '@/integrations/supabase/types';
 import { inWords } from '@/lib/academy/phone/index.server';
 import { id, oneOf, perhaps, perhapsDay, perhapsId, refuse, said, ticked } from '@/lib/academy/phone/kit';
 import { ask, form, from, maybe, pick, press, row, screen, section, tag, visit, words, type Button, type Done, type Field, type Screen } from '@/lib/academy/phone/screen';
+import { weeksDb } from '@/lib/academy/db/weeks';
 import { addDays, dayText } from '@/lib/academy/rules';
+import { noticeWaits } from '@/lib/academy/weeks';
 import { apiError } from '@/lib/api-route';
 import {
   answerPermission, askedOf, familyMeasures, keepVideo, kilometres, loadClubMedia, loadFamilyMedia, loadMediaTeams, loadTeamMedia, NUMBERS_NOTE, owesAnswer, permissionKinds, permissionWords,
@@ -217,12 +219,31 @@ async function clubScreen(asking: Asking, club: string): Promise<Screen> {
   ], { fixed: { club } })] })], { detail: 'Video and numbers' });
 }
 
+// ---- Notices from an academy. They come this way because whoever reads one may have no part in running the academy. ----
+async function noticesScreen(asking: Asking): Promise<Screen> {
+  const notices = await weeksDb(asking.supabase).loadMyNotices();
+  return screen('Notices', [section(null, notices.map((notice) => row(notice.id, notice.title, {
+    lines: [notice.academy, dayText(notice.sentAt)], tags: [noticeWaits(notice) && tag(notice.agree && !notice.agreedAt ? 'Needs your answer' : 'New', 'warn')], buttons: [to('Open', 'notice', notice.id)],
+  })), { empty: 'Nothing has been sent to you.' })]);
+}
+async function noticeScreen(asking: Asking, thing: string): Promise<Screen> {
+  const db = weeksDb(asking.supabase);
+  const notice = (await db.loadMyNotices()).find((entry) => entry.id === thing);
+  if (!notice) throw apiError(404, 'This notice has been taken down.');
+  // Opening it is reading it.
+  if (!notice.readAt) await db.readNotice(notice.id);
+  return screen(notice.title, [section(null, [row('words', notice.from, {
+    lines: [notice.academy, ...notice.body.split(/\n+/)], tags: [notice.agreedAt && tag(`You agreed on ${dayText(notice.agreedAt)}`, 'good')],
+    buttons: [notice.link && visit('Open the document', notice.link), notice.agree && !notice.agreedAt && press('I have read this and agree', 'agree_notice', { id: notice.id }, { tone: 'main' })],
+  })])], { detail: dayText(notice.sentAt, true) });
+}
+
 // ---- The way in ----
 const usesIt = (child: ChildMedia) => child.videoOn || child.numbersOn || child.permissions.some(({ mine }) => mine !== null);
 /** Whether to offer the way in, by the website's rule, and how many of a family's players still need an answer. */
-export async function mediaSummary(asking: Asking): Promise<{ shown: boolean; waiting: number }> {
-  const [children, teams, clubs] = await Promise.all([loadFamilyMedia(asking.supabase), loadMediaTeams(asking.supabase), clubsRun(asking)]);
-  return { shown: teams.length > 0 || clubs.length > 0 || children.some(usesIt), waiting: children.filter(owesAnswer).length };
+export async function mediaSummary(asking: Asking): Promise<{ shown: boolean; waiting: number; notices: number; newNotices: number }> {
+  const [children, teams, clubs, sent] = await Promise.all([loadFamilyMedia(asking.supabase), loadMediaTeams(asking.supabase), clubsRun(asking), weeksDb(asking.supabase).loadMyNotices()]);
+  return { notices: sent.length, newNotices: sent.filter(noticeWaits).length, shown: teams.length > 0 || clubs.length > 0 || children.some(usesIt), waiting: children.filter(owesAnswer).length };
 }
 async function home(asking: Asking): Promise<Screen> {
   const [children, teams, clubs] = await Promise.all([family(asking), loadMediaTeams(asking.supabase), clubsRun(asking)]);
@@ -239,6 +260,8 @@ async function home(asking: Asking): Promise<Screen> {
 export async function showMedia(asking: Asking, name: string, thing: string | null): Promise<Screen> {
   try {
     if (name === 'home') return await home(asking);
+    if (name === 'notices') return await noticesScreen(asking);
+    if (name === 'notice') return await noticeScreen(asking, uuid(thing));
     if (name === 'club') return await clubScreen(asking, uuid(thing));
     if (name === 'child') {
       const child = (await family(asking)).find((entry) => entry.player === thing);
@@ -261,6 +284,7 @@ export async function showMedia(asking: Asking, name: string, thing: string | nu
 const act = <T extends z.ZodType>(takes: T, run: (asking: Asking, answers: z.output<T>) => Promise<string | Partial<Done> & { message: string }>) => ({ takes, run: run as (asking: Asking, answers: unknown) => Promise<string | Partial<Done> & { message: string }> });
 const permission = { player: id, kind: oneOf(permissionKinds) };
 const acts: Record<string, ReturnType<typeof act>> = {
+  agree_notice: act(z.object({ id }), async ({ supabase }, input) => { await weeksDb(supabase).readNotice(input.id, true); return 'Thank you'; }),
   say_yes: act(z.object({ ...permission, asked: ticked }), async ({ supabase }, input) => { await answerPermission(supabase, input.player, input.kind, true, input.asked); return 'Saved: yes'; }),
   say_no: act(z.object(permission), async ({ supabase }, input) => { await answerPermission(supabase, input.player, input.kind, false, false); return 'Saved: no'; }),
   save_video: act(z.object({ team: id, video: perhapsId, kind: oneOf(['clip', 'match']), event: perhapsId, title: said(160), url: said(500), start: z.string().max(8).default(''), told: ticked, looked: ticked, families: ticked }), async ({ supabase }, input) => {

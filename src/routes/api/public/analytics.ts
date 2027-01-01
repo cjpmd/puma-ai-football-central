@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { whoWent } from "@/lib/academy/weeks";
 import { everyRow } from "@/lib/every-row";
 import { dayFromToday, loadCaller, playerNames, requireTeamStaff } from "@/lib/phone-data.server";
 import { parseScores, seasonRecord, teamAnalytics } from "@/lib/phone-rules";
@@ -65,14 +66,17 @@ export const Route = createFileRoute("/api/public/analytics")({
           const confirmed = [];
           const recorded = [];
           for (const slice of slices) {
-            const [stats, replies, match] = await Promise.all([
+            const [stats, replies, match, registers] = await Promise.all([
               everyRow((from, to) => supabase.from("event_player_stats").select("event_id, player_id, minutes_played, position, is_captain").in("event_id", slice).gt("minutes_played", 0).order("id").range(from, to)),
               everyRow((from, to) => supabase.from("event_availability").select("event_id, player_id").in("event_id", slice).eq("role", "player").eq("status", "available").order("id").range(from, to)),
               everyRow((from, to) => supabase.from("match_events").select("player_id, event_type").in("event_id", slice).order("id").range(from, to)),
+              everyRow((from, to) => supabase.rpc("session_attendance", { p_events: slice }).range(from, to)),
             ]);
             for (const row of stats)
               if (names.has(row.player_id)) played.push({ eventId: row.event_id, playerId: row.player_id, minutes: row.minutes_played ?? 0, position: row.position, captain: row.is_captain === true });
-            for (const row of replies) if (row.player_id && names.has(row.player_id)) confirmed.push({ eventId: row.event_id, playerId: row.player_id });
+            // A register says who really came, so it stands in place of a reply.
+            const said = replies.flatMap((row) => (row.player_id ? [{ eventId: row.event_id, playerId: row.player_id }] : []));
+            for (const row of whoWent(said, registers)) if (names.has(row.playerId)) confirmed.push(row);
             for (const row of match) if (names.has(row.player_id)) recorded.push({ playerId: row.player_id, type: row.event_type });
           }
 

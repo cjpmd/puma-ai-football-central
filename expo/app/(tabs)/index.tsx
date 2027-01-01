@@ -81,6 +81,23 @@ function MediaCard() {
   ) : null;
 }
 
+/** The way in to what an academy has sent this person. It isn't there until something has been. */
+function NoticesCard() {
+  const c = useThemeColors();
+  const router = useRouter();
+  const summary = useMediaSummary();
+  return summary?.notices ? (
+    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/academy/area", params: { academyId: MEDIA, screen: "notices" } })} className="mt-stack min-h-[56px] flex-row items-center gap-item rounded-control bg-card px-item py-stack active:bg-secondary">
+      <SymbolView {...symbolProps("bell")} size={24} tintColor={c.primary} />
+      <View className="flex-1">
+        <Text className="text-[17px] leading-[22px] text-foreground">Notices</Text>
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">{summary.newNotices > 0 ? `${summary.newNotices} to read` : "All read"}</Text>
+      </View>
+      <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+    </Pressable>
+  ) : null;
+}
+
 /** The first screen: what needs an answer, the person's players, what is coming and how the last games went. */
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -118,6 +135,7 @@ export default function HomeScreen() {
       <>
         <View className="mb-group px-margin">
           <AcademyCard />
+          <NoticesCard />
           <MediaCard />
         </View>
         <GettingStarted onCheck={pulled} />
@@ -268,6 +286,7 @@ export default function HomeScreen() {
         </View>
 
         <AcademyCard />
+        <NoticesCard />
         <MediaCard />
 
         {trips && (trips.trips.length > 0 || trips.teams.length > 0) ? (

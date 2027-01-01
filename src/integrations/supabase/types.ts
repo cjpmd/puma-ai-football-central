@@ -9269,6 +9269,19 @@ export type Database = {
           squad_minutes: number
         }[]
       }
+      academy_registers: {
+        Args: { p_academy: string; p_from: string; p_to: string }
+        Returns: {
+          came: number
+          event_id: string
+          listed: number
+          minutes: number
+        }[]
+      }
+      academy_report: {
+        Args: { p_academy: string; p_from: string; p_to: string }
+        Returns: Json
+      }
       academy_rulebook: {
         Args: { p_academy: string }
         Returns: {
@@ -9392,6 +9405,16 @@ export type Database = {
           topics: string[]
         }[]
       }
+      academy_weeks: {
+        Args: { p_academy: string; p_from: string; p_to: string }
+        Returns: {
+          focus: string
+          team_id: string
+          topics: string[]
+          updated_by_name: string
+          week_on: string
+        }[]
+      }
       accept_invitation: { Args: { p_code: string }; Returns: undefined }
       add_academy_fixtures: {
         Args: { p_academy: string; p_rows: Json }
@@ -9425,6 +9448,10 @@ export type Database = {
         Returns: string
       }
       add_my_profile_role: { Args: { p_role: string }; Returns: undefined }
+      add_squad_players: {
+        Args: { p_rows: Json; p_team: string }
+        Returns: Json
+      }
       adds_team_media: { Args: { p_team: string }; Returns: boolean }
       agree_to_checkins: {
         Args: { p_agree: boolean; p_player: string }
@@ -10031,6 +10058,21 @@ export type Database = {
         }[]
       }
       my_name: { Args: Record<PropertyKey, never>; Returns: string }
+      my_notices: {
+        Args: never
+        Returns: {
+          academy_name: string
+          agree: boolean
+          agreed_at: string
+          body: string
+          id: string
+          link: string
+          read_at: string
+          sent_at: string
+          sent_by_name: string
+          title: string
+        }[]
+      }
       my_other_squads: {
         Args: never
         Returns: {
@@ -10059,6 +10101,35 @@ export type Database = {
           academy_name: string
           team_id: string
           youngest: number
+        }[]
+      }
+      notice_progress: {
+        Args: { p_notice: string }
+        Returns: {
+          agreed: boolean
+          key: string
+          linked: boolean
+          person_name: string
+          read: boolean
+          squad: string
+        }[]
+      }
+      notices_sent: {
+        Args: { p_academy: string }
+        Returns: {
+          agree: boolean
+          agreed: number
+          audience: string
+          body: string
+          id: string
+          link: string
+          people: number
+          reached: number
+          sent_at: string
+          sent_by_name: string
+          squads: string[]
+          taken_down: boolean
+          title: string
         }[]
       }
       open_club_media: { Args: { p_club: string }; Returns: Json }
@@ -10134,6 +10205,10 @@ export type Database = {
         }[]
       }
       player_passport: { Args: { p_player: string }; Returns: Json }
+      read_notice: {
+        Args: { p_agree?: boolean; p_notice: string }
+        Returns: undefined
+      }
       read_year_move: {
         Args: { p_academy: string }
         Returns: Json
@@ -10278,6 +10353,10 @@ export type Database = {
         Args: { p_body: string; p_review: string }
         Returns: undefined
       }
+      save_session_register: {
+        Args: { p_came: string[]; p_event: string; p_minutes: number; p_staff: string[]; p_why: Json }
+        Returns: undefined
+      }
       save_staff_checks: {
         Args: {
           p_academy: string
@@ -10304,6 +10383,10 @@ export type Database = {
           p_under_eights: boolean
           p_who: string
         }
+        Returns: undefined
+      }
+      save_week_plan: {
+        Args: { p_focus: string; p_team: string; p_topics: string[]; p_week: string }
         Returns: undefined
       }
       save_workshop: {
@@ -10338,7 +10421,23 @@ export type Database = {
         Args: { p_event_id: string }
         Returns: undefined
       }
+      send_notice: {
+        Args: { p_academy: string; p_agree: boolean; p_audience: string; p_body: string; p_link: string; p_squads: string[]; p_title: string }
+        Returns: string
+      }
       separate_child_record: { Args: { p_player: string }; Returns: undefined }
+      session_attendance: {
+        Args: { p_events: string[] }
+        Returns: {
+          came: boolean
+          event_id: string
+          player_id: string
+        }[]
+      }
+      session_register: {
+        Args: { p_event: string }
+        Returns: Json
+      }
       set_other_squad: {
         Args: {
           p_on: boolean
@@ -10425,6 +10524,10 @@ export type Database = {
       }
       studies_academy_player: { Args: { p_player: string }; Returns: boolean }
       studies_academy_team: { Args: { p_team: string }; Returns: boolean }
+      take_down_notice: {
+        Args: { p_notice: string }
+        Returns: undefined
+      }
       take_due_notifications: {
         Args: Record<PropertyKey, never>
         Returns: {

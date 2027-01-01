@@ -60,8 +60,10 @@ import { Route as AcademyIdInjuriesRouteImport } from './routes/academy/$id/inju
 import { Route as AcademyIdLateRouteImport } from './routes/academy/$id/late'
 import { Route as AcademyIdMeetingRouteImport } from './routes/academy/$id/meeting'
 import { Route as AcademyIdMindRouteImport } from './routes/academy/$id/mind'
+import { Route as AcademyIdNoticesRouteImport } from './routes/academy/$id/notices'
 import { Route as AcademyIdPlayingRouteImport } from './routes/academy/$id/playing'
 import { Route as AcademyIdRecruitmentRouteImport } from './routes/academy/$id/recruitment'
+import { Route as AcademyIdReportRouteImport } from './routes/academy/$id/report'
 import { Route as AcademyIdSchoolRouteImport } from './routes/academy/$id/school'
 import { Route as AcademyIdSeasonRouteImport } from './routes/academy/$id/season'
 import { Route as AcademyIdSettingsRouteImport } from './routes/academy/$id/settings'
@@ -69,6 +71,7 @@ import { Route as AcademyIdStandardsRouteImport } from './routes/academy/$id/sta
 import { Route as AcademyIdStepsRouteImport } from './routes/academy/$id/steps'
 import { Route as AcademyIdTeamsRouteImport } from './routes/academy/$id/teams'
 import { Route as AcademyIdTestsRouteImport } from './routes/academy/$id/tests'
+import { Route as AcademyIdTrainingRouteImport } from './routes/academy/$id/training'
 import { Route as AcademyIdVideoRouteImport } from './routes/academy/$id/video'
 import { Route as AcademyIdWellbeingRouteImport } from './routes/academy/$id/wellbeing'
 import { Route as AcademyIdYearmoveRouteImport } from './routes/academy/$id/yearmove'
@@ -397,6 +400,11 @@ const AcademyIdMindRoute = AcademyIdMindRouteImport.update({
   path: '/academy/$id/mind',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademyIdNoticesRoute = AcademyIdNoticesRouteImport.update({
+  id: '/academy/$id/notices',
+  path: '/academy/$id/notices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AcademyIdPlayingRoute = AcademyIdPlayingRouteImport.update({
   id: '/academy/$id/playing',
   path: '/academy/$id/playing',
@@ -405,6 +413,11 @@ const AcademyIdPlayingRoute = AcademyIdPlayingRouteImport.update({
 const AcademyIdRecruitmentRoute = AcademyIdRecruitmentRouteImport.update({
   id: '/academy/$id/recruitment',
   path: '/academy/$id/recruitment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdReportRoute = AcademyIdReportRouteImport.update({
+  id: '/academy/$id/report',
+  path: '/academy/$id/report',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIdSchoolRoute = AcademyIdSchoolRouteImport.update({
@@ -440,6 +453,11 @@ const AcademyIdTeamsRoute = AcademyIdTeamsRouteImport.update({
 const AcademyIdTestsRoute = AcademyIdTestsRouteImport.update({
   id: '/academy/$id/tests',
   path: '/academy/$id/tests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIdTrainingRoute = AcademyIdTrainingRouteImport.update({
+  id: '/academy/$id/training',
+  path: '/academy/$id/training',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIdVideoRoute = AcademyIdVideoRouteImport.update({
@@ -855,8 +873,10 @@ export interface FileRoutesByFullPath {
   '/academy/$id/late': typeof AcademyIdLateRoute
   '/academy/$id/meeting': typeof AcademyIdMeetingRoute
   '/academy/$id/mind': typeof AcademyIdMindRoute
+  '/academy/$id/notices': typeof AcademyIdNoticesRoute
   '/academy/$id/playing': typeof AcademyIdPlayingRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/report': typeof AcademyIdReportRoute
   '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
@@ -864,6 +884,7 @@ export interface FileRoutesByFullPath {
   '/academy/$id/steps': typeof AcademyIdStepsRoute
   '/academy/$id/teams': typeof AcademyIdTeamsRoute
   '/academy/$id/tests': typeof AcademyIdTestsRoute
+  '/academy/$id/training': typeof AcademyIdTrainingRoute
   '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
   '/academy/$id/yearmove': typeof AcademyIdYearmoveRoute
@@ -988,8 +1009,10 @@ export interface FileRoutesByTo {
   '/academy/$id/late': typeof AcademyIdLateRoute
   '/academy/$id/meeting': typeof AcademyIdMeetingRoute
   '/academy/$id/mind': typeof AcademyIdMindRoute
+  '/academy/$id/notices': typeof AcademyIdNoticesRoute
   '/academy/$id/playing': typeof AcademyIdPlayingRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/report': typeof AcademyIdReportRoute
   '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
@@ -997,6 +1020,7 @@ export interface FileRoutesByTo {
   '/academy/$id/steps': typeof AcademyIdStepsRoute
   '/academy/$id/teams': typeof AcademyIdTeamsRoute
   '/academy/$id/tests': typeof AcademyIdTestsRoute
+  '/academy/$id/training': typeof AcademyIdTrainingRoute
   '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
   '/academy/$id/yearmove': typeof AcademyIdYearmoveRoute
@@ -1122,8 +1146,10 @@ export interface FileRoutesById {
   '/academy/$id/late': typeof AcademyIdLateRoute
   '/academy/$id/meeting': typeof AcademyIdMeetingRoute
   '/academy/$id/mind': typeof AcademyIdMindRoute
+  '/academy/$id/notices': typeof AcademyIdNoticesRoute
   '/academy/$id/playing': typeof AcademyIdPlayingRoute
   '/academy/$id/recruitment': typeof AcademyIdRecruitmentRoute
+  '/academy/$id/report': typeof AcademyIdReportRoute
   '/academy/$id/school': typeof AcademyIdSchoolRoute
   '/academy/$id/season': typeof AcademyIdSeasonRoute
   '/academy/$id/settings': typeof AcademyIdSettingsRoute
@@ -1131,6 +1157,7 @@ export interface FileRoutesById {
   '/academy/$id/steps': typeof AcademyIdStepsRoute
   '/academy/$id/teams': typeof AcademyIdTeamsRoute
   '/academy/$id/tests': typeof AcademyIdTestsRoute
+  '/academy/$id/training': typeof AcademyIdTrainingRoute
   '/academy/$id/video': typeof AcademyIdVideoRoute
   '/academy/$id/wellbeing': typeof AcademyIdWellbeingRoute
   '/academy/$id/yearmove': typeof AcademyIdYearmoveRoute
@@ -1257,8 +1284,10 @@ export interface FileRouteTypes {
     | '/academy/$id/late'
     | '/academy/$id/meeting'
     | '/academy/$id/mind'
+    | '/academy/$id/notices'
     | '/academy/$id/playing'
     | '/academy/$id/recruitment'
+    | '/academy/$id/report'
     | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
@@ -1266,6 +1295,7 @@ export interface FileRouteTypes {
     | '/academy/$id/steps'
     | '/academy/$id/teams'
     | '/academy/$id/tests'
+    | '/academy/$id/training'
     | '/academy/$id/video'
     | '/academy/$id/wellbeing'
     | '/academy/$id/yearmove'
@@ -1390,8 +1420,10 @@ export interface FileRouteTypes {
     | '/academy/$id/late'
     | '/academy/$id/meeting'
     | '/academy/$id/mind'
+    | '/academy/$id/notices'
     | '/academy/$id/playing'
     | '/academy/$id/recruitment'
+    | '/academy/$id/report'
     | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
@@ -1399,6 +1431,7 @@ export interface FileRouteTypes {
     | '/academy/$id/steps'
     | '/academy/$id/teams'
     | '/academy/$id/tests'
+    | '/academy/$id/training'
     | '/academy/$id/video'
     | '/academy/$id/wellbeing'
     | '/academy/$id/yearmove'
@@ -1523,8 +1556,10 @@ export interface FileRouteTypes {
     | '/academy/$id/late'
     | '/academy/$id/meeting'
     | '/academy/$id/mind'
+    | '/academy/$id/notices'
     | '/academy/$id/playing'
     | '/academy/$id/recruitment'
+    | '/academy/$id/report'
     | '/academy/$id/school'
     | '/academy/$id/season'
     | '/academy/$id/settings'
@@ -1532,6 +1567,7 @@ export interface FileRouteTypes {
     | '/academy/$id/steps'
     | '/academy/$id/teams'
     | '/academy/$id/tests'
+    | '/academy/$id/training'
     | '/academy/$id/video'
     | '/academy/$id/wellbeing'
     | '/academy/$id/yearmove'
@@ -1657,8 +1693,10 @@ export interface RootRouteChildren {
   AcademyIdLateRoute: typeof AcademyIdLateRoute
   AcademyIdMeetingRoute: typeof AcademyIdMeetingRoute
   AcademyIdMindRoute: typeof AcademyIdMindRoute
+  AcademyIdNoticesRoute: typeof AcademyIdNoticesRoute
   AcademyIdPlayingRoute: typeof AcademyIdPlayingRoute
   AcademyIdRecruitmentRoute: typeof AcademyIdRecruitmentRoute
+  AcademyIdReportRoute: typeof AcademyIdReportRoute
   AcademyIdSchoolRoute: typeof AcademyIdSchoolRoute
   AcademyIdSeasonRoute: typeof AcademyIdSeasonRoute
   AcademyIdSettingsRoute: typeof AcademyIdSettingsRoute
@@ -1666,6 +1704,7 @@ export interface RootRouteChildren {
   AcademyIdStepsRoute: typeof AcademyIdStepsRoute
   AcademyIdTeamsRoute: typeof AcademyIdTeamsRoute
   AcademyIdTestsRoute: typeof AcademyIdTestsRoute
+  AcademyIdTrainingRoute: typeof AcademyIdTrainingRoute
   AcademyIdVideoRoute: typeof AcademyIdVideoRoute
   AcademyIdWellbeingRoute: typeof AcademyIdWellbeingRoute
   AcademyIdYearmoveRoute: typeof AcademyIdYearmoveRoute
@@ -2096,6 +2135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademyIdMindRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academy/$id/notices': {
+      id: '/academy/$id/notices'
+      path: '/academy/$id/notices'
+      fullPath: '/academy/$id/notices'
+      preLoaderRoute: typeof AcademyIdNoticesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/academy/$id/playing': {
       id: '/academy/$id/playing'
       path: '/academy/$id/playing'
@@ -2108,6 +2154,13 @@ declare module '@tanstack/react-router' {
       path: '/academy/$id/recruitment'
       fullPath: '/academy/$id/recruitment'
       preLoaderRoute: typeof AcademyIdRecruitmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/report': {
+      id: '/academy/$id/report'
+      path: '/academy/$id/report'
+      fullPath: '/academy/$id/report'
+      preLoaderRoute: typeof AcademyIdReportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/$id/school': {
@@ -2157,6 +2210,13 @@ declare module '@tanstack/react-router' {
       path: '/academy/$id/tests'
       fullPath: '/academy/$id/tests'
       preLoaderRoute: typeof AcademyIdTestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$id/training': {
+      id: '/academy/$id/training'
+      path: '/academy/$id/training'
+      fullPath: '/academy/$id/training'
+      preLoaderRoute: typeof AcademyIdTrainingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/$id/video': {
@@ -2744,8 +2804,10 @@ const rootRouteChildren: RootRouteChildren = {
   AcademyIdLateRoute: AcademyIdLateRoute,
   AcademyIdMeetingRoute: AcademyIdMeetingRoute,
   AcademyIdMindRoute: AcademyIdMindRoute,
+  AcademyIdNoticesRoute: AcademyIdNoticesRoute,
   AcademyIdPlayingRoute: AcademyIdPlayingRoute,
   AcademyIdRecruitmentRoute: AcademyIdRecruitmentRoute,
+  AcademyIdReportRoute: AcademyIdReportRoute,
   AcademyIdSchoolRoute: AcademyIdSchoolRoute,
   AcademyIdSeasonRoute: AcademyIdSeasonRoute,
   AcademyIdSettingsRoute: AcademyIdSettingsRoute,
@@ -2753,6 +2815,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcademyIdStepsRoute: AcademyIdStepsRoute,
   AcademyIdTeamsRoute: AcademyIdTeamsRoute,
   AcademyIdTestsRoute: AcademyIdTestsRoute,
+  AcademyIdTrainingRoute: AcademyIdTrainingRoute,
   AcademyIdVideoRoute: AcademyIdVideoRoute,
   AcademyIdWellbeingRoute: AcademyIdWellbeingRoute,
   AcademyIdYearmoveRoute: AcademyIdYearmoveRoute,

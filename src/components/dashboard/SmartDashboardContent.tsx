@@ -5,6 +5,7 @@ import { CalendarPlus, ChevronRight } from 'lucide-react';
 import type { EventAction } from '@/components/events/EventActionButtons';
 import { EventCard, NextEvent } from '@/components/events/EventCard';
 import { alreadyPlayed, comingUp, EventGrid, useEventCards } from '@/components/events/ScheduleList';
+import { MyNotices } from '@/components/family/MyNotices';
 import { FamilyDashboard } from '@/components/family/FamilyToday';
 import { EmptyNote, PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { Crest } from '@/components/layout/TeamPicker';
@@ -131,6 +132,7 @@ export function SmartDashboardContent() {
   return (
     <div className="space-y-8">
       <PageHeader title={`Hello, ${name}`} detail={format(new Date(), 'EEEE d MMMM')} actions={adds ? <Button onClick={() => navigate('/calendar?add')}><CalendarPlus />Add event</Button> : null} />
+      <MyNotices />
       {family ? <FamilyDashboard /> : (
         <>
           <TripReplies />

@@ -12,6 +12,7 @@ import { Link, useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTeamContext } from '@/contexts/TeamContext';
 import { Fragment, useState, useEffect, useMemo } from 'react';
+import { MyNotices } from '@/components/family/MyNotices';
 import { FamilyToday } from '@/components/family/FamilyToday';
 import { useFamily } from '@/hooks/useFamily';
 import { useMyAcademies } from '@/hooks/useMyAcademies';
@@ -503,6 +504,7 @@ export default function DashboardMobile() {
           </div>
 
           {/* Availability Status Banner - hide for club-only users */}
+          <MyNotices />
           {showFamily ? <FamilyToday family={family} /> : <TripReplies />}
           {!showFamily && !isClubOnlyUser() && stats.pendingAvailability.length > 0 && (
             <div className="ios-card overflow-hidden">

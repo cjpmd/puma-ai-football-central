@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AcademyShell, areaPath, type AcademyContext } from '@/components/academy/AcademyShell';
 import { Choice, Empty, Field, Loaded, PageTitle, Panel, Sheet, Tag, useSave } from '@/components/academy/parts';
+import { SquadListSheet } from '@/components/academy/SquadListSheet';
 import { InvitePerson } from '@/components/invitations/InvitePerson';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -185,7 +186,7 @@ function TeamsBody({ academy, access }: AcademyContext) {
   const { setCurrentTeam } = useTeamContext();
   const navigate = useNavigate();
   const [adding, setAdding] = useState(false);
-  const [open, setOpen] = useState<{ team: string; what: 'change' | 'coaches' } | null>(null);
+  const [open, setOpen] = useState<{ team: string; what: 'change' | 'coaches' | 'list' } | null>(null);
   const read = useQuery({ queryKey: ['academy', academy.id, 'teams'], queryFn: () => loadTeams(academy.id) });
   const visit = (teamId: string, path: string) => {
     const team = mine?.find((entry) => entry.id === teamId);
@@ -215,6 +216,7 @@ function TeamsBody({ academy, access }: AcademyContext) {
                     {team.runs ? (
                       <div className="mt-auto flex flex-wrap gap-2 pt-1">
                         <Button variant="outline" size="sm" className="min-h-11" aria-label={`${team.name} squad`} onClick={() => visit(team.id, '/players')}>Squad</Button>
+                        <Button variant="outline" size="sm" className="min-h-11" aria-label={`Bring in players for ${team.name}`} onClick={() => setOpen({ team: team.id, what: 'list' })}>Bring in players</Button>
                         <Button variant="outline" size="sm" className="min-h-11" asChild><Link to={`${areaPath(academy.id, 'fixtures')}?squad=${team.id}`} aria-label={`${team.name} fixtures`}>Fixtures</Link></Button>
                         {team.manages ? <Button variant="outline" size="sm" className="min-h-11" aria-label={`${team.name} coaches`} onClick={() => setOpen({ team: team.id, what: 'coaches' })}>Coaches</Button> : null}
                         <Button variant="outline" size="sm" className="min-h-11" aria-label={`Change ${team.name}`} onClick={() => setOpen({ team: team.id, what: 'change' })}>Change</Button>
@@ -227,6 +229,7 @@ function TeamsBody({ academy, access }: AcademyContext) {
             <UpPanel academy={academy} leads={access.leads} squads={teams.map((team) => team.id)} />
             {adding ? <AddSheet academy={academy} taken={teams.map((team) => team.id)} onClose={() => setAdding(false)} onAdded={refreshUserData} /> : null}
             {chosen && open?.what === 'change' ? <ChangeSheet key={chosen.id} academy={academy} team={chosen} head={access.head} onClose={() => setOpen(null)} onChanged={refreshUserData} /> : null}
+            {chosen && open?.what === 'list' ? <SquadListSheet key={chosen.id} academyId={academy.id} team={chosen} onClose={() => setOpen(null)} onAdded={refreshUserData} /> : null}
             {chosen && open?.what === 'coaches' ? <CoachesSheet key={chosen.id} academyId={academy.id} team={chosen} onClose={() => setOpen(null)} /> : null}
           </>
         );

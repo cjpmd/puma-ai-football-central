@@ -77,3 +77,6 @@ sql -At -f "$here/availability.sql" | grep -v "^$"
 sql -c 'ALTER TABLE events ADD COLUMN IF NOT EXISTS meeting_time time'
 sql -1 -f "$migrations/20270118090000_tactics.sql"
 sql -At -f "$here/tactics.sql" | grep -v "^$"
+sql -f "$here/weeks_before.sql"
+sql -1 -f "$migrations/20270121090000_running_the_week.sql"
+sql -At -f "$here/weeks.sql" | grep -v "^$"
