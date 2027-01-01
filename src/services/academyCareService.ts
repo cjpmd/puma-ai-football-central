@@ -35,6 +35,8 @@ export const {
   agreeToCheckins,
   saveCheckin,
   loadPassport,
+  savePassportWords,
+  savePassportSummary,
 } = db;
 
 /** A first draft of what was agreed, for the coach to correct. Throws words that can be shown as they are. */

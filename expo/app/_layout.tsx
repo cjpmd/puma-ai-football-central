@@ -122,6 +122,7 @@ function Screens() {
         <Stack.Screen name="academy/exams" options={pushed("Back")} />
         <Stack.Screen name="academy/clips" options={pushed("Back")} />
         <Stack.Screen name="academy/mind" options={pushed("Back")} />
+        <Stack.Screen name="academy/passport" options={pushed("Back")} />
         <Stack.Screen name="academy/progress" options={pushed("Back")} />
         <Stack.Screen name="academy/session" options={pushed("Back")} />
         <Stack.Screen name="academy/concern" options={pushed("Back")} />

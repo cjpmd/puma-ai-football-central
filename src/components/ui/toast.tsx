@@ -17,7 +17,7 @@ const ToastViewport = React.forwardRef<
       // Mobile stacks from the top, desktop from the bottom-right: inset the
       // edge each one actually touches so toasts clear the status bar /
       // Dynamic Island and the home indicator.
-      "fixed top-0 z-[100] flex max-h-dvh w-full flex-col-reverse p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:pt-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))] md:max-w-[420px]",
+      "fixed top-0 z-[100] flex print:hidden max-h-dvh w-full flex-col-reverse p-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:pt-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))] md:max-w-[420px]",
       className
     )}
     {...props}

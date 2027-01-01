@@ -1877,6 +1877,88 @@ export function getClubSetup(input: GetClubSetupInput): Promise<GetClubSetupOutp
   return api.get<GetClubSetupOutput>(`/api/public/club-setup` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetDevelopmentPassportInput {
+  playerId: string;
+}
+export interface GetDevelopmentPassportOutput {
+  passport: {
+    name: string;
+    teamName: string | null;
+    clubName: string | null;
+    ageGroup: string | null;
+    photoUrl: string | null;
+    about: string | null;
+    foot: ("right" | "left" | "both" | "__unknown__") | null;
+    likesToPlay: string | null;
+    summary: string | null;
+    summaryBy: string | null;
+    summaryAt: string | null;
+    mayWrite: boolean;
+    maySum: boolean;
+    played: {
+      season: number;
+      team: string;
+      matches: number;
+      minutes: number;
+    }[];
+    positions: {
+      season: number;
+      position: string;
+      minutes: number;
+    }[];
+    tests: {
+      test: string;
+      unit: string | null;
+      day: string;
+      value: number;
+    }[];
+    clips: {
+      id: string;
+      title: string;
+      url: string;
+      startsAt: number | null;
+      goal: string;
+    }[];
+    milestones: {
+      kind:
+        | "trained_up"
+        | "played_up"
+        | "dual_registration"
+        | "loan"
+        | "first_team_training"
+        | "first_team_squad"
+        | "debut"
+        | "international"
+        | "contract"
+        | "__unknown__";
+      day: string;
+      until: string | null;
+      detail: string | null;
+    }[];
+    goals: {
+      title: string;
+      corner: string;
+      status: string;
+      since: string;
+      changed: string;
+    }[];
+    reviews: {
+      on: string;
+      agreed: string | null;
+      coach: string | null;
+    }[];
+    notes: {
+      body: string;
+      author: string;
+      at: string;
+    }[];
+  };
+}
+/** A player's development passport, for them, their family and their academy coaches: matches by season, goals, tests, steps, reviews, shared notes and clips, the player's own words and the closing summary. It stays after they leave */
+export function getDevelopmentPassport(input: GetDevelopmentPassportInput): Promise<GetDevelopmentPassportOutput> {
+  return api.get<GetDevelopmentPassportOutput>(`/api/public/academy-passport` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"passport":{"props":{"foot":{"anyOf":{"string":{"enum":["right","left","both"]}}},"milestones":{"items":{"props":{"kind":{"enum":["trained_up","played_up","dual_registration","loan","first_team_training","first_team_squad","debut","international","contract"]}}}}}}}}) as GetDevelopmentPassportOutput);
+}
+
 export interface GetDrillVideoInput {
   drillId: string;
 }
@@ -2742,6 +2824,7 @@ export interface GetPlayerOutput {
     parentCodeExpires: string | null;
   } | null;
   academyPlan: boolean;
+  oldPassport: boolean;
   parents: {
     name: string;
     email: string | null;
@@ -4285,6 +4368,20 @@ export interface SaveMatchReportOutput {
 /** Saves a match's result for each team, its player of the match and the staff's notes */
 export function saveMatchReport(input: SaveMatchReportInput): Promise<SaveMatchReportOutput> {
   return api.post<SaveMatchReportOutput>(`/api/public/match-report`, input).then((data) => _knownEnums(data, {"props":{"look":{"props":{"kit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}},"keeperKit":{"props":{"pattern":{"enum":["solid","stripes","hoops","halves","sash","pinstripes","band","chevron","shoulders","fade"]},"collarStyle":{"enum":["crew","v"]}}}}}}}) as SaveMatchReportOutput);
+}
+
+export interface SavePassportWordsInput {
+  playerId: string;
+  about: string;
+  foot: ("right" | "left" | "both") | null;
+  likesToPlay: string;
+}
+export interface SavePassportWordsOutput {
+  saved: boolean;
+}
+/** The player's own part of their development passport, written by them or their family. Empty words take it away */
+export function savePassportWords(input: SavePassportWordsInput): Promise<SavePassportWordsOutput> {
+  return api.post<SavePassportWordsOutput>(`/api/public/academy-passport`, input);
 }
 
 export interface SavePlayerInput {

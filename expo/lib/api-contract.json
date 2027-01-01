@@ -9194,6 +9194,446 @@
       }
     },
     {
+      "name": "getDevelopmentPassport",
+      "method": "GET",
+      "path": "/api/public/academy-passport",
+      "file": "src/routes/api/public/academy-passport.ts",
+      "summary": "A player's development passport, for them, their family and their academy coaches: matches by season, goals, tests, steps, reviews, shared notes and clips, the player's own words and the closing summary. It stays after they leave",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "playerId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "passport": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "teamName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "clubName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ageGroup": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "photoUrl": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "about": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "foot": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "right",
+                      "left",
+                      "both"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "likesToPlay": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "summary": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "summaryBy": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "summaryAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mayWrite": {
+                "type": "boolean"
+              },
+              "maySum": {
+                "type": "boolean"
+              },
+              "played": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "season": {
+                      "type": "number"
+                    },
+                    "team": {
+                      "type": "string"
+                    },
+                    "matches": {
+                      "type": "number"
+                    },
+                    "minutes": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "season",
+                    "team",
+                    "matches",
+                    "minutes"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "positions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "season": {
+                      "type": "number"
+                    },
+                    "position": {
+                      "type": "string"
+                    },
+                    "minutes": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "season",
+                    "position",
+                    "minutes"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "tests": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "test": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "test",
+                    "unit",
+                    "day",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "clips": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "goal": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "url",
+                    "startsAt",
+                    "goal"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "milestones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "trained_up",
+                        "played_up",
+                        "dual_registration",
+                        "loan",
+                        "first_team_training",
+                        "first_team_squad",
+                        "debut",
+                        "international",
+                        "contract"
+                      ]
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "until": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "day",
+                    "until",
+                    "detail"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "goals": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "corner": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "since": {
+                      "type": "string"
+                    },
+                    "changed": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "corner",
+                    "status",
+                    "since",
+                    "changed"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "reviews": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "string"
+                    },
+                    "agreed": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "coach": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "agreed",
+                    "coach"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "body": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "body",
+                    "author",
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "teamName",
+              "clubName",
+              "ageGroup",
+              "photoUrl",
+              "about",
+              "foot",
+              "likesToPlay",
+              "summary",
+              "summaryBy",
+              "summaryAt",
+              "mayWrite",
+              "maySum",
+              "played",
+              "positions",
+              "tests",
+              "clips",
+              "milestones",
+              "goals",
+              "reviews",
+              "notes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "passport"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getDrillVideo",
       "method": "GET",
       "path": "/api/public/drill-video",
@@ -13827,6 +14267,10 @@
             "default": false,
             "type": "boolean"
           },
+          "oldPassport": {
+            "default": false,
+            "type": "boolean"
+          },
           "parents": {
             "default": [],
             "type": "array",
@@ -13926,6 +14370,7 @@
           "card",
           "manage",
           "academyPlan",
+          "oldPassport",
           "parents",
           "medical"
         ],
@@ -21663,6 +22108,67 @@
       }
     },
     {
+      "name": "savePassportWords",
+      "method": "POST",
+      "path": "/api/public/academy-passport",
+      "file": "src/routes/api/public/academy-passport.ts",
+      "summary": "The player's own part of their development passport, written by them or their family. Empty words take it away",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "foot": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "right",
+                  "left",
+                  "both"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "likesToPlay": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "playerId",
+          "about",
+          "foot",
+          "likesToPlay"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "savePlayer",
       "method": "POST",
       "path": "/api/public/players",
@@ -24655,7 +25161,7 @@
     "src/lib/academy/care.ts": "sha256:2ab623c6ae847c09b9da11566a6976f78b0d1cefcd033b3a2836ef2b1fc1f1fb",
     "src/lib/academy/checks.ts": "sha256:952c986eac5a8e63d71168d26d9df7ca0f6a363a8b26bcc8d3c88ce6f2860f36",
     "src/lib/academy/curriculum.ts": "sha256:4de5be938a5842ff043d3a9c982f33bca4f8271caaeb23ccde7c2d4dd4ce7d31",
-    "src/lib/academy/db/care.ts": "sha256:471084da65de6698809c1224e78cb73a70c13d97974f1b161d0d5b82348ef9a7",
+    "src/lib/academy/db/care.ts": "sha256:b4a43bd88c4115752f3201451e97678ccc7eaa96b0600c4e8a5a208dd93d2f80",
     "src/lib/academy/db/core.ts": "sha256:129245c9c77c35789d962f63295ca4c7db5a628f5575805dd2382fe561af9e50",
     "src/lib/academy/db/curriculum.ts": "sha256:31807f9061d52e7e9fa4a02c3e8c34d15c665e2bbfa1d12268c3c7f954a241c4",
     "src/lib/academy/db/growing.ts": "sha256:663d0dd497e3d89850ba6662bf6221cce9f42d1d684d8f6ae3c1f03787139c5e",
@@ -24666,10 +25172,11 @@
     "src/lib/academy/family.ts": "sha256:65a35d856a7eb3774ae9b8d25daf232d6f9c4f4f6093d109035b7d15bdf7c581",
     "src/lib/academy/growing.ts": "sha256:1e443f48fe6e60a95e8f724c63cf4295823552f59e2e2b06925e81d0d5764d7a",
     "src/lib/academy/growth.ts": "sha256:c5092924897b9e82f83f68cefb258355ef2e3242cc6f3bea05f5af60aa3d43e2",
+    "src/lib/academy/passport.ts": "sha256:96366ed4de9ad48ec9a5c20b9f233322646d2303be256edbe9e259b606c667b0",
     "src/lib/academy/phone/body.ts": "sha256:323e9e1fa45630bd536a99b762dee5e0fde66b692d5d8b56b94bfc2bd5e928c6",
     "src/lib/academy/phone/club.ts": "sha256:46d66c23d950c7f6b3df7b4ee908df1bb41fe390f14448f80030cb6f277dc5da",
     "src/lib/academy/phone/curriculum.ts": "sha256:835c3943e3aa67524a4371064b9a370d300c4f4327b5ea57189803e5b5a79f79",
-    "src/lib/academy/phone/development.ts": "sha256:0dcead826b18f667971f53a3d0ad0b2fa3c1a36f6d9bf8b5f2cda22d3210c6b8",
+    "src/lib/academy/phone/development.ts": "sha256:3943cf0ba92062a150495d6d88060a8af9636e821fb70335c4d23aa046e71b61",
     "src/lib/academy/phone/index.server.ts": "sha256:52397c60a3342a287e2639a07213aa43687777bc244a9bf29a8bff5abd653fd7",
     "src/lib/academy/phone/kit.ts": "sha256:dce8d3672b1df9edd53e29c879e787f8a0084aa01bcd7609ebe8ef8d8d3e73bb",
     "src/lib/academy/phone/scouting.ts": "sha256:bd47f03dccaca541a134debca0c0f5d67383583e7b6f50abb52a7dcd5e338791",
@@ -24723,6 +25230,7 @@
     "src/routes/api/public/academy-care.ts": "sha256:9c9e0d87995c07ed1aa24c53181de5ee9cc544a2b4f9e8cc182c81509e501a33",
     "src/routes/api/public/academy-concern.ts": "sha256:6ddd520efb046c3dc94f07f13de5b56f9bd8b9e31a63ec4e3e040292db7ecbb9",
     "src/routes/api/public/academy-growing.ts": "sha256:8be3abb04695df9c1d15e2cafab22867eba26d18103889d18fa2619d5e7b5b4d",
+    "src/routes/api/public/academy-passport.ts": "sha256:cd19afe6591df66038dcd005c04359bd6537b56286ce0b9842bd270ab7612455",
     "src/routes/api/public/academy-plan.ts": "sha256:0a8bc60dbb94953b8c4268eff6415f0b5dbe30b4af33957a081135d688955eb8",
     "src/routes/api/public/academy-review-draft.ts": "sha256:87d9f7ba874b5f58752973de887e5a89b9a2a01bfce6668afff7535af0e17628",
     "src/routes/api/public/academy-squad.ts": "sha256:120469c00bef68fb99f1346f246b7572492437f63feca1796b3b89f194b9d267",
@@ -24761,7 +25269,7 @@
     "src/routes/api/public/player-development.ts": "sha256:099ed30e988579347fb8c76e315699aefff4773e394555d026b55c5a1f05d3c2",
     "src/routes/api/public/player-photo.ts": "sha256:844e90ea25c1335b882597d0d37feb20cd622a4c8a28269ab1af2682935c147f",
     "src/routes/api/public/player-play-styles.ts": "sha256:9f60207ee9eaa013a82169eb36c052da1eee33053512af1b5e88c2f48f7c7522",
-    "src/routes/api/public/players.$id.ts": "sha256:fc8b70da624ef18fb1a4fb88377eea981fce6aa5297d1320f57746cc8d453948",
+    "src/routes/api/public/players.$id.ts": "sha256:3d973a467362a8dc1b1fb950add104d9959f51f1ca9e28d0bf81954dbfb065db",
     "src/routes/api/public/players.ts": "sha256:314b885453a4d28fef8c1318708d11c5aee044a96c2a2d3db1672435cca84fbe",
     "src/routes/api/public/privacy.ts": "sha256:5527aa61d66a3e93039f92ae2d2180c2ee89d445ac0b401cca635f3d0600b52a",
     "src/routes/api/public/profile.ts": "sha256:a30f7e1524f4bacc0d580b37395edc949c51fb4b5c9cc3489660dc5759c9193e",
