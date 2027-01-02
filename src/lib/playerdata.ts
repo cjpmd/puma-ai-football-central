@@ -58,7 +58,7 @@ export const saveLinks = async (db: Db, club: string, startsOn: string, links: C
 export const endConnection = async (db: Db, club: string, remove: boolean): Promise<void> => void must(await db.rpc('end_tracker_connection', { p_club: club, p_delete: remove }));
 export const loadInbox = async (db: Db, team: string): Promise<Inbox> => Inbox.parse(must(await db.rpc('open_tracker_inbox', { p_team: team })));
 export const savePeople = async (db: Db, team: string, people: { id: string; player: string | null }[]): Promise<void> => void must(await db.rpc('save_tracker_people', { p_team: team, p_people: people as unknown as Json }));
-export const keepWaiting = async (db: Db, id: string, event: string | null, label: string): Promise<void> => void must(await db.rpc('keep_tracker_session', { p_session: id, p_event: orNothing(event), p_label: label }));
+export const keepWaiting = async (db: Db, id: string, event: string | null, label: string): Promise<string> => must(await db.rpc('keep_tracker_session', { p_session: id, p_event: orNothing(event), p_label: label })) ?? '';
 export const leaveWaiting = async (db: Db, id: string): Promise<void> => void must(await db.rpc('leave_tracker_session', { p_session: id }));
 
 /** What only the server can do, because it holds the key to PlayerData. Throws words that can be shown as they are. */

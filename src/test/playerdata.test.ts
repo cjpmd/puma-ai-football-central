@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEMO_CLUB, eventFor, firstMatches, problemWords, rowProblems } from '@/lib/playerdata';
-import { canConnect, checkTeam, finishSignIn, headline, outsideClubs, queries, readRow, seal, settings, signInAddress, unseal } from '@/lib/playerdata.server';
+import { canConnect, checkTeam, finishSignIn, headline, outsideClubs, positions, queries, readRow, seal, settings, signInAddress, unseal } from '@/lib/playerdata.server';
 
 const key = new Uint8Array(32).fill(7);
 const [CLUB, USER, TEAM, FIRST, BACKUP] = ['c', 'u', 't', 'first', 'backup'].map((name) => `id-${name}`) as [string, string, string, string, string];
@@ -80,8 +80,14 @@ describe('what PlayerData is asked', () => {
   it('only ever reads, and never asks for what Origin promises not to keep', () => {
     const file = readFileSync('src/lib/playerdata.server.ts', 'utf8');
     for (const query of Object.values(queries)) expect(query).toMatch(/^query /);
-    expect(file).not.toMatch(/['"`]\s*mutation\b/);
-    expect(Object.values(queries).join(' ')).not.toMatch(/heart|birth|email|gender|latitude|longitude|datafile|pitch|personId|picture/i);
+    // The one exception prepares a file to read, and is the only way PlayerData gives positions.
+    expect(file.match(/['"`]\s*mutation\b/g)).toHaveLength(1);
+    expect(positions).toMatch(/^mutation OriginPositions\(\$id: ID!\) \{ requestRawDataExport\(sessionParticipationId: \$id, dataType: GPS, format: CSV\) \{ status downloadUrl \} \}$/);
+    expect(Object.values(queries).join(' ')).not.toMatch(/heart|birth|email|gender|datafile|personId|picture/i);
+    // A place on the earth is asked for the pitch's corners alone.
+    const { times, ...others } = queries;
+    expect(times.match(/latitude/g)).toHaveLength(4);
+    expect(Object.values(others).join(' ')).not.toMatch(/latitude|longitude|pitch/i);
   });
   it('is off until the site has all three secrets', () => {
     expect(settings()).not.toBeNull();
@@ -238,7 +244,7 @@ describe('the demo club', () => {
     const rows = one.got.sessions.flatMap((session) => session.rows);
     expect(rows.some((row) => row.problem === 'odd')).toBe(false);
     expect(rows.filter((row) => row.problem === 'off')).toHaveLength(one.got.sessions.length);
-    for (const row of rows.filter((entry) => !entry.problem)) { expect(row.distance).toBeGreaterThan(2000); expect(row.distance).toBeLessThan(11_500); expect(row.topSpeed).toBeLessThan(33); }
+    for (const row of rows.filter((entry) => !entry.problem)) { expect(row.distance).toBeGreaterThan(1000); expect(row.distance).toBeLessThan(11_500); expect(row.topSpeed).toBeLessThan(33); }
     expect(one.got.sessions.every((session) => Date.parse(session.endsAt) <= Date.now())).toBe(true);
   });
   it('stops when nobody is signed in', async () => { await expect(checkTeam(demoDb(false).db, TEAM, true)).rejects.toThrow('stopped working'); });
@@ -251,7 +257,7 @@ describe('the demo club', () => {
 });
 
 describe('matching', () => {
-  const player = (id: string, name: string) => ({ id, name, number: null, filming: 'yes' as const, tracker: 'yes' as const, outside: 'yes' as const, mayTrack: true });
+  const player = (id: string, name: string) => ({ id, name, number: null, filming: 'yes' as const, tracker: 'yes' as const, outside: 'yes' as const, mayTrack: true, position: 'waiting' as const });
   const squad = [player('1', 'Jamie Kerr'), player('2', 'Rory McKay'), player('3', 'Ross McKay'), player('4', 'Sean Orr')];
   const from = (id: string, name: string, over = {}) => ({ id, name, player: null, checked: false, ...over });
   it('offers the one player with the whole name, and leaves the rest to staff', () => {

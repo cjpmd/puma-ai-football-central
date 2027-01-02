@@ -32,7 +32,8 @@ function Form({ club, start }: { club: string; start: ClubMedia }) {
       <Panel title="What teams can use">
         <div className="divide-y divide-border">
           <Toggle id="video-on" label="Match video and team clips" detail="Coaches add links to film that stays on Veo, Hudl or wherever it already is." checked={next.videoOn} disabled={!signed && !next.videoOn} onChange={(videoOn) => change({ videoOn })} />
-          <Toggle id="numbers-on" label="Tracker numbers" detail="Coaches import the summary file from GPS vests. No location trails, heart rate or sleep." checked={next.numbersOn} disabled={!signed && !next.numbersOn} onChange={(numbersOn) => change({ numbersOn })} />
+          <Toggle id="numbers-on" label="Tracker numbers" detail="Coaches import the summary file from GPS vests. No heart rate or sleep." checked={next.numbersOn} disabled={!signed && !next.numbersOn} onChange={(numbersOn) => change({ numbersOn, ...(numbersOn ? {} : { positionsOn: false }) })} />
+          <Toggle id="positions-on" label="Heat maps" detail="Where each player spent a match, from PlayerData. Switch this on only once your assessment covers where players are on the pitch. Each family is asked separately. Turning it off deletes the heat maps held." checked={next.positionsOn} disabled={!next.numbersOn} onChange={(positionsOn) => change({ positionsOn })} />
           <Toggle id="full-on" label="Families can watch full matches" detail="Each team manager then decides for their own team. Off, families see clips only." checked={next.fullMatchesOk} disabled={!next.videoOn && !next.fullMatchesOk} onChange={(fullMatchesOk) => change({ fullMatchesOk })} />
         </div>
       </Panel>

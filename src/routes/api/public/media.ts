@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/public/media")({
       apiGet({
         name: "getMediaScreen",
         summary: "One Video and numbers screen, described for the phone to draw. `home` is the way in, or the only child or team the caller has.",
-        input: z.object({ today: day, screen: z.string().max(40).default("home"), id: z.string().max(100).nullable().default(null) }),
+        input: z.object({ today: day, screen: z.string().max(40).default("home"), id: z.string().max(160).nullable().default(null) }),
         output: z.object({ screen: Screen }),
         handler: async ({ input, supabase, userId }) => ({ screen: await showMedia({ supabase, userId, today: near(input.today) }, input.screen, input.id) }),
       }),

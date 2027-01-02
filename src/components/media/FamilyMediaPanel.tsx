@@ -5,6 +5,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { dayText } from '@/lib/academy/rules';
 import { answerPermission, askedOf, familyMeasures, NUMBERS_NOTE, permissionWords, startText, usualFor, VIDEO_NOTE, type ChildMedia, type PermissionKind } from '@/lib/media';
+import { describedPath } from '@/lib/described';
+import { Link } from '@/lib/router-compat';
 import { shownName } from '@/lib/playerNames';
 
 /** One yes or no from a family. The joining form asks with it too. */
@@ -37,7 +39,7 @@ export function Permission({ child, kind, state, mine, refresh = ['media'] }: { 
   );
 }
 
-function NumbersList({ numbers }: { numbers: ChildMedia['numbers'] }) {
+function NumbersList({ player, numbers }: { player: string; numbers: ChildMedia['numbers'] }) {
   const [all, setAll] = useState(false);
   return (
     <>
@@ -60,6 +62,7 @@ function NumbersList({ numbers }: { numbers: ChildMedia['numbers'] }) {
                 );
               })}
             </dl>
+            <Button asChild variant="outline" className="mt-3 min-h-11"><Link to={describedPath('mine', `${session.id}:${player}`)} aria-label={`Open ${session.label}, ${dayText(session.day)}`}>Open</Link></Button>
           </li>
         ))}
       </ul>
@@ -96,7 +99,7 @@ function Child({ child }: { child: ChildMedia }) {
           )}
         </Panel>
       ) : null}
-      {child.numbersOn ? <Panel title="Tracker numbers">{child.numbers.length === 0 ? <Empty>Nothing has been shared yet.</Empty> : <NumbersList numbers={child.numbers} />}</Panel> : null}
+      {child.numbersOn ? <Panel title="Tracker numbers">{child.numbers.length === 0 ? <Empty>Nothing has been shared yet.</Empty> : <NumbersList player={child.player} numbers={child.numbers} />}</Panel> : null}
     </div>
   );
 }

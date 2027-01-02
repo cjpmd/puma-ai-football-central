@@ -16,7 +16,9 @@ import {
 } from '@/lib/media';
 import { nationLabel, nationOf, nations, otherTeamWords } from '@/lib/nations';
 import { playerNames } from '@/lib/phone-data.server';
-import { eventFor, keepWaiting, leaveWaiting, loadInbox, problemWords, type Inbox } from '@/lib/playerdata';
+import { familyScreen, performanceActs, performanceScreens } from '@/lib/performance-phone.server';
+import { eventFor, firstMatches, keepWaiting, leaveWaiting, loadInbox, problemWords, savePeople, type Inbox } from '@/lib/playerdata';
+import { checkTeam } from '@/lib/playerdata.server';
 import { supplierLabel } from '@/lib/tracker-file';
 
 /**
@@ -26,7 +28,7 @@ import { supplierLabel } from '@/lib/tracker-file';
 type Db = SupabaseClient<Database>;
 export interface Asking { supabase: Db; userId: string; today: string }
 
-const to = (label: string, name: string, thing: string | null = null): Button => ({ label, tone: 'plain', go: { screen: name, id: thing }, form: null, act: null, link: null });
+export const to = (label: string, name: string, thing: string | null = null): Button => ({ label, tone: 'plain', go: { screen: name, id: thing }, form: null, act: null, link: null });
 const tick = (key: string, label: string, on: boolean, hint: string | null = null): Field => maybe('tick', key, label, { value: on ? 'yes' : '', hint });
 const uuid = (value: string | null | undefined): string => {
   const found = z.uuid().safeParse(value);
@@ -86,19 +88,20 @@ function childScreen(child: Child): Screen {
           return `${label}: ${text(value)}${usual ? `, ${usual.words} (${text(Math.round(usual.from * 10) / 10)} to ${text(Math.round(usual.to * 10) / 10)})` : ''}`;
         }),
       ],
+      buttons: [to('Open', 'mine', `${session.id}:${child.player}`)],
     })), { empty: 'Nothing has been shared yet.', note: child.numbers.length ? NUMBERS_NOTE : null }),
     !child.videoOn && !child.numbersOn && section(null, [], { empty: "This club isn't using video or trackers in Origin." }),
   ], { detail: child.team });
 }
 
 // ---- Staff ----
-async function squadOf({ supabase }: Asking, teamId: string) {
+export async function squadOf({ supabase }: Asking, teamId: string) {
   const [media, team, nameOf] = await Promise.all([loadTeamMedia(supabase, teamId), supabase.from('teams').select('name, clubs!teams_club_id_fkey(nation)').eq('id', teamId).maybeSingle(), playerNames(supabase, [teamId])]);
   if (team.error) throw team.error;
   const names = new Map(media.players.map((player) => [player.id, nameOf(player)]));
   return { media, name: team.data?.name ?? 'Team', nation: nationOf((team.data?.clubs as { nation?: unknown } | null)?.nation), nameOf: (player: string) => names.get(player) ?? 'Former player' };
 }
-type Squad = Awaited<ReturnType<typeof squadOf>>;
+export type Squad = Awaited<ReturnType<typeof squadOf>>;
 const OFF = { video: "The club hasn't switched video on. A club administrator can, once its data protection assessment is signed.", numbers: "The club hasn't switched tracker numbers on. A club administrator can, once its data protection assessment is signed." };
 
 function videoForm(label: string, team: string, { media, nation, nameOf }: Squad, video: MatchVideo | null) {
@@ -145,16 +148,25 @@ function videosScreen({ today }: Asking, team: string, squad: Squad): Screen {
     ],
   })), { empty: 'No video yet.' })], { detail: squad.name, buttons: [media.adds && videoForm('Add video', team, squad, null)] });
 }
-const shareButtons = (media: TeamMedia, session: TeamMedia['sessions'][number]) => [
+export const shareButtons = (media: TeamMedia, session: TeamMedia['sessions'][number]) => [
   media.shares && press(session.sharedAt ? 'Stop sharing' : 'Ready to share', 'share_session', { session: session.id, share: session.sharedAt ? '' : 'yes' }, session.sharedAt ? {} : { tone: 'main', confirm: 'Share this with families? Each sees their own player only.' }),
   media.adds && press('Delete', 'remove_session', { session: session.id }, { tone: 'danger', confirm: `Delete the numbers for ${session.label}?` }),
 ];
-/** Sessions that came from the club's own PlayerData and wait for a coach. Looking for new ones and matching players stay on the website. */
-const waitingIn = async ({ supabase }: Asking, team: string, { media }: Squad): Promise<Inbox['sessions']> => (media.adds && media.numbersOn ? (await loadInbox(supabase, team)).sessions : []);
+/** Sessions that came from the club's own PlayerData and wait for a coach. */
+const inboxOf = async ({ supabase }: Asking, team: string, { media }: Squad): Promise<Inbox | null> => (media.adds && media.numbersOn ? await loadInbox(supabase, team) : null);
+/** Saying who each of PlayerData's names is. The whole name and number: the wrong choice gives one player another's numbers. */
+function matchForm(team: string, { media }: Squad, people: Inbox['people']): Button {
+  const options = [{ value: 'out', label: 'Leave out' }, ...media.players.map((player) => ({ value: player.id, label: `${player.name}${player.number === null ? '' : ` (${player.number})`}` }))];
+  const start = firstMatches(people, media.players);
+  return form(people.some((person) => !person.checked) ? 'Match' : 'Change', 'match_people', 'Match players', [
+    ...[...start].sort((a, b) => Number(!!a.player) - Number(!!b.player)).map((entry) => pick(`m:${entry.id}`, entry.name, options, { value: entry.player, hint: entry.player ? null : entry.why === 'shared' ? 'PlayerData has this name twice. Choose which is which.' : 'No one player has this name.' })),
+    ask('tick', 'checked', "I've checked every name"),
+  ], { note: "You do this once. After that Origin goes by PlayerData's own record of each player, even if a name changes.", fixed: { team } });
+}
 const goodRows = (session: Inbox['sessions'][number]) => session.rows.filter((entry) => !entry.problem);
 async function waitingScreen(asking: Asking, team: string, squad: Squad, inside: string): Promise<Screen> {
   const { media, nameOf } = squad;
-  const session = (await waitingIn(asking, team, squad)).find((entry) => entry.id === inside);
+  const session = (await inboxOf(asking, team, squad))?.sessions.find((entry) => entry.id === inside);
   if (!session) throw apiError(404, 'This session has been checked or left out');
   const good = goodRows(session).map((entry) => ({ entry, name: nameOf(entry.player) })).sort((a, b) => a.name.localeCompare(b.name));
   const event = eventFor(session, media.events);
@@ -163,7 +175,7 @@ async function waitingScreen(asking: Asking, team: string, squad: Squad, inside:
   return screen(session.title, [
     wrong.length + session.unmatched > 0 && section('Look at these', [
       ...wrong.map((entry) => row(entry.player, nameOf(entry.player), { lines: [problemWords[entry.problem!](nameOf(entry.player))] })),
-      ...(session.unmatched > 0 ? [row('unmatched', `${session.unmatched} not matched yet`, { lines: ['Match them with your players on the website, under Video and numbers.'] })] : []),
+      ...(session.unmatched > 0 ? [row('unmatched', `${session.unmatched} not matched yet`, { lines: ['Match them with your players first: go back, then Players.'] })] : []),
     ]),
     section('Players', good.map(({ entry, name }) => row(entry.player, name, { lines: [
       words(entry.distance !== null && kilometres(entry.distance), entry.sprints !== null && `${entry.sprints} ${entry.sprints === 1 ? 'sprint' : 'sprints'}`, entry.topSpeed !== null && `top speed ${entry.topSpeed.toFixed(1)} km/h`),
@@ -182,33 +194,28 @@ async function waitingScreen(asking: Asking, team: string, squad: Squad, inside:
 async function sessionsScreen(asking: Asking, team: string, squad: Squad): Promise<Screen> {
   const { media, name } = squad;
   if (!media.numbersOn) return screen('Tracker numbers', [section(null, [], { empty: OFF.numbers })], { detail: name });
-  const waiting = await waitingIn(asking, team, squad);
-  return screen('Tracker numbers', [waiting.length > 0 && section('New from PlayerData', waiting.map((session) => row(session.id, session.title, {
+  const inbox = await inboxOf(asking, team, squad);
+  const waiting = inbox?.sessions ?? [];
+  const toMatch = inbox?.people.filter((person) => !person.checked).length ?? 0;
+  const latest = media.sessions[0];
+  return screen('Tracker numbers', [!!latest && section(null, [
+    row('week', "The team's week", { lines: ['How much was done each day, and over the last six weeks'], buttons: [to('Open', 'week', `${team}:${latest.day}`)] }),
+  ]), inbox?.linked && inbox.people.length > 0 && section('PlayerData', [
+    row('match', 'Players', { lines: [toMatch > 0 ? 'Their numbers come in once you have said who each one is.' : 'Everybody is matched.'], tags: [toMatch > 0 && tag(`${toMatch} to match`, 'warn')], buttons: [matchForm(team, squad, inbox.people)] }),
+  ]), waiting.length > 0 && section('New from PlayerData', waiting.map((session) => row(session.id, session.title, {
     lines: [words(dayText(session.day, true), `${goodRows(session).length} ${goodRows(session).length === 1 ? 'player' : 'players'}`)], tags: [tag('To check', 'warn')], buttons: [to('Open', 'waiting', `${team}:${session.id}`)],
   }))), section(waiting.length > 0 ? 'Checked' : null, media.sessions.map((session) => row(session.id, session.label, {
     lines: [words(dayText(session.day, true), supplierLabel[session.supplier]), `${session.rows.length} ${session.rows.length === 1 ? 'player' : 'players'}`],
     tags: [session.sharedAt ? tag('Shared with families', 'good') : tag('Not shared', 'warn')],
-    buttons: [to('Open', 'session', `${team}:${session.id}`)],
-  })), { empty: 'Nothing imported yet.', note: media.adds ? 'To add numbers, open Video and numbers on the website, where you can choose the file from your computer.' : null })], { detail: name });
-}
-function sessionScreen({ media, nameOf }: Squad, sessionId: string): Screen {
-  const session = media.sessions.find((entry) => entry.id === sessionId);
-  if (!session) throw apiError(404, "These numbers aren't here any more");
-  const rows = session.rows.map((entry) => ({ entry, name: nameOf(entry.player) })).sort((a, b) => a.name.localeCompare(b.name));
-  return screen(session.label, [section(null, rows.map(({ entry, name }) => row(entry.player, name, { lines: [
-    words(typeof entry.minutes === 'number' && `${Math.round(entry.minutes)} minutes`, typeof entry.distance === 'number' && kilometres(entry.distance)),
-    words(typeof entry.highSpeed === 'number' && `${kilometres(entry.highSpeed)} at high speed`, typeof entry.sprintDistance === 'number' && `${kilometres(entry.sprintDistance)} sprinting`),
-    words(typeof entry.sprints === 'number' && `${entry.sprints} ${entry.sprints === 1 ? 'sprint' : 'sprints'}`, typeof entry.topSpeed === 'number' && `top speed ${entry.topSpeed.toFixed(1)} km/h`),
-  ] })), { empty: 'No numbers are held for this session.', note: "Suppliers count sprints and high speed differently, so don't compare one make with another. These say how much was done. They don't say who should play." })], {
-    detail: `${words(dayText(session.day, true), supplierLabel[session.supplier])}. Imported by ${session.importedBy}. ${session.sharedAt ? 'Shared with families.' : 'Not shared.'}`,
-    buttons: shareButtons(media, session),
-  });
+    buttons: [to('Open', 'report', session.id)],
+  })), { empty: 'Nothing imported yet.', note: media.adds ? 'To add numbers, open Video and numbers on the website, where you can choose the file from your computer.' : null })], { detail: name, buttons: [inbox?.linked && inbox.working && press('Look for new sessions', 'look_sessions', { team })] });
 }
 function permissionScreen({ media, name, nameOf }: Squad): Screen {
   const answer = (label: string, state: PermissionState, no: string) => (state === 'yes' ? tag(`${label}: yes`, 'good') : state === 'no' ? tag(no, 'bad') : tag(`${label}: waiting`, 'warn'));
   return screen('Permission', [section(null, media.players.map((player) => row(player.id, nameOf(player.id), { tags: [
     answer('Filming', player.filming, "Don't film"),
     player.tracker === 'yes' && !player.mayTrack ? tag('Tracker: off under 8') : answer('Tracker', player.tracker, 'No tracker'),
+    media.positionsOn && player.tracker === 'yes' && answer('Heat maps', player.position, 'No heat maps'),
     player.outside === 'yes' ? tag('Outside the club: ask each time') : player.outside === 'no' && tag('Not outside the club'),
   ] })), { empty: 'No players yet.', note: 'You see the answer, never who gave it or why. It must never affect who plays.' })], { detail: name });
 }
@@ -220,11 +227,12 @@ function sharingScreen(team: string, { media, name }: Squad): Screen {
     section(null, [
       row('who', 'Who can share', { lines: [now.who === 'manager' ? 'Only the team manager' : 'Any of the coaches'] }),
       line('clips', 'Team clips', now.clips), line('full', 'Full matches', now.fullMatches, media.fullMatchesOk ? null : "The club hasn't allowed this."), line('distance', 'Distance', now.distance), line('sprints', 'Sprints', now.sprints),
-      line('speed', 'Speed', now.speed, 'Never shown for under-13s.'), line('eights', 'Trackers for under-8s', now.underEights),
+      line('speed', 'Speed', now.speed, 'Never shown for under-13s.'), ...(media.positionsOn ? [line('positions', 'Heat maps', now.positions)] : []), line('eights', 'Trackers for under-8s', now.underEights),
     ], { note: "A family only ever sees their own player's numbers, and only after they've been shared. A family's no always comes first.", buttons: [form('Change', 'save_sharing', 'What families see', [
       pick('who', 'Who can share with families?', [{ value: 'manager', label: 'Only the team manager' }, { value: 'coaches', label: 'Any of the coaches' }], { value: now.who }),
       tick('clips', 'Team clips', now.clips, 'Clips you mark for families.'), tick('full', 'Full matches', now.fullMatches, media.fullMatchesOk ? 'Matches you mark for families.' : "The club hasn't allowed this, so families won't see them yet."),
       tick('distance', 'Distance', now.distance), tick('sprints', 'Sprints', now.sprints), tick('speed', 'Speed', now.speed, 'Top speed and high-speed distance. Never shown for under-13s.'),
+      ...(media.positionsOn ? [tick('positions', 'Heat maps', now.positions, "Each family sees their own player's only.")] : []),
       tick('eights', 'Trackers for under-8s', now.underEights, 'Check that the maker says its tracker suits their age.'),
     ], { fixed: { team } })] }),
     !!media.opened?.length && section('Staff who opened this in the last 60 days', media.opened.map((entry, at) => row(`o${at}`, entry.name, { lines: [`Last on ${dayText(entry.day)}`] }))),
@@ -246,12 +254,13 @@ async function clubScreen(asking: Asking, club: string): Promise<Screen> {
   return screen(clubs.find((entry) => entry.id === club)?.name ?? 'Club', [section(null, [
     row('nation', 'Nation', { lines: [now.nation ? nationLabel[now.nation] : 'Not chosen'] }),
     row('signed', 'Data protection assessment', { lines: [now.signedOn ? `Signed by ${now.signedBy} on ${dayText(now.signedOn, true)}` : 'Not signed yet. Video and trackers stay off until it is.'] }),
-    line('video', 'Match video and team clips', now.videoOn), line('numbers', 'Tracker numbers', now.numbersOn), line('full', 'Families can watch full matches', now.fullMatchesOk),
+    line('video', 'Match video and team clips', now.videoOn), line('numbers', 'Tracker numbers', now.numbersOn), line('positions', 'Heat maps', now.positionsOn), line('full', 'Families can watch full matches', now.fullMatchesOk),
   ], { buttons: [form('Change', 'save_club', 'Club settings', [
     pick('nation', 'Nation', from(nationLabel, nations), { value: now.nation ?? '', hint: 'Sets the heading limits, and the formats suggested for each age.' }),
     maybe('text', 'by', 'Assessment signed by', { value: now.signedBy ?? '', max: 120, hint: 'Only once the club has a signed data protection assessment that covers this.' }), maybe('date', 'on', 'Signed on', { value: now.signedOn ?? '' }),
     tick('video', 'Match video and team clips', now.videoOn, 'Coaches add links to film that stays on Veo, Hudl or wherever it already is.'),
-    tick('numbers', 'Tracker numbers', now.numbersOn, 'Totals from GPS vests. No location trails, heart rate or sleep.'),
+    tick('numbers', 'Tracker numbers', now.numbersOn, 'Totals from GPS vests. No heart rate or sleep.'),
+    tick('positions', 'Heat maps, and our assessment covers where players are on the pitch', now.positionsOn, 'Needs tracker numbers. Each family is asked separately. Turning this off deletes the heat maps held.'),
     tick('full', 'Families can watch full matches', now.fullMatchesOk, 'Each team manager then decides for their own team.'),
   ], { fixed: { club } })] })], { detail: 'Video and numbers' });
 }
@@ -376,9 +385,16 @@ export async function showMedia(asking: Asking, name: string, thing: string | nu
       if (!child) throw new Error('not_allowed');
       return childScreen(child);
     }
+    if (name === 'mine') {
+      const [session, player] = (thing ?? '').split(':');
+      const child = (await family(asking)).find((entry) => entry.player === player);
+      if (!child) throw new Error('not_allowed');
+      return await familyScreen(asking, uuid(session), child.player, child.shown, false);
+    }
+    if (Object.hasOwn(performanceScreens, name)) return await performanceScreens[name]!(asking, thing ?? '');
     const [team, inside] = (thing ?? '').split(':');
     const draw: Record<string, (squad: Squad) => Screen | Promise<Screen>> = {
-      team: (squad) => teamScreen(team!, squad), videos: (squad) => videosScreen(asking, team!, squad), sessions: (squad) => sessionsScreen(asking, team!, squad), waiting: (squad) => waitingScreen(asking, team!, squad, uuid(inside)), session: (squad) => sessionScreen(squad, uuid(inside)),
+      team: (squad) => teamScreen(team!, squad), videos: (squad) => videosScreen(asking, team!, squad), sessions: (squad) => sessionsScreen(asking, team!, squad), waiting: (squad) => waitingScreen(asking, team!, squad, uuid(inside)), session: () => performanceScreens['report']!(asking, uuid(inside)),
       permission: permissionScreen, sharing: (squad) => sharingScreen(team!, squad),
     };
     if (!Object.hasOwn(draw, name)) throw apiError(404, 'Not found');
@@ -391,7 +407,21 @@ export async function showMedia(asking: Asking, name: string, thing: string | nu
 // ---- What the buttons do. The database decides whether this person may. ----
 const act = <T extends z.ZodType>(takes: T, run: (asking: Asking, answers: z.output<T>) => Promise<string | Partial<Done> & { message: string }>) => ({ takes, run: run as (asking: Asking, answers: unknown) => Promise<string | Partial<Done> & { message: string }> });
 const permission = { player: id, kind: oneOf(permissionKinds) };
+/** A name from PlayerData for each choice on the matching form. */
+const MATCH = 'm:';
 const acts: Record<string, ReturnType<typeof act>> = {
+  look_sessions: act(z.object({ team: id }), async ({ supabase }, { team }) => {
+    const { arrived, more } = await checkTeam(supabase, team, true);
+    return `${arrived === 0 ? 'Nothing new' : `${arrived} new ${arrived === 1 ? 'session' : 'sessions'}`}${more ? '. There are more: look again' : ''}`;
+  }),
+  match_people: act(z.looseObject({ team: id, checked: ticked }), async ({ supabase }, { team, checked, ...chosen }) => {
+    if (!checked) throw refuse('Check every name first, then tick the box.');
+    const people = Object.entries(chosen).filter(([key]) => key.startsWith(MATCH)).map(([key, player]) => ({ id: key.slice(MATCH.length), player: player === 'out' ? null : String(player) }));
+    if (people.some(({ player }) => player === '')) throw refuse('Choose who each one is, or leave them out.');
+    await savePeople(supabase, team, people);
+    await checkTeam(supabase, team, true);
+    return 'Players matched';
+  }),
   joining_right: act(z.object({ player: id }), async ({ supabase }, input) => { await joiningDb(supabase).saveJoining(input.player, { part: 'details', wrong: '' }); return 'Thank you'; }),
   joining_details: act(z.object({ player: id, wrong: said(500) }), async ({ supabase }, input) => { await joiningDb(supabase).saveJoining(input.player, { part: 'details', wrong: input.wrong }); return 'Sent to staff'; }),
   joining_contacts: act(z.object({ player: id, oneName: said(120), onePhone: said(40), oneWho: z.string().max(60).default(''), twoName: z.string().max(120).default(''), twoPhone: z.string().max(40).default(''), twoWho: z.string().max(60).default('') }), async ({ supabase }, { player, ...input }) => {
@@ -423,19 +453,19 @@ const acts: Record<string, ReturnType<typeof act>> = {
   share_session: act(z.object({ session: id, share: ticked }), async ({ supabase }, input) => { await shareSession(supabase, input.session, input.share); return input.share ? 'Shared. Each family sees their own player only.' : 'Families can no longer see it'; }),
   // An empty place to go sends the phone back to the list.
   remove_session: act(z.object({ session: id }), async ({ supabase }, input) => { await removeSession(supabase, input.session); return { message: 'Deleted', go: { screen: 'sessions', id: '' } }; }),
-  keep_waiting: act(z.object({ session: id, event: perhapsId, label: said(120) }), async ({ supabase }, input) => { await keepWaiting(supabase, input.session, input.event, input.label); return { message: 'Checked. Not shared yet.', go: { screen: 'sessions', id: '' } }; }),
+  keep_waiting: act(z.object({ session: id, event: perhapsId, label: said(120) }), async ({ supabase }, input) => { const kept = await keepWaiting(supabase, input.session, input.event, input.label); return { message: 'Checked. Not shared yet.', go: kept ? { screen: 'report', id: kept } : { screen: 'sessions', id: '' } }; }),
   leave_waiting: act(z.object({ session: id }), async ({ supabase }, input) => { await leaveWaiting(supabase, input.session); return { message: 'Left out', go: { screen: 'sessions', id: '' } }; }),
-  save_sharing: act(z.object({ team: id, who: oneOf(['manager', 'coaches']), clips: ticked, full: ticked, distance: ticked, sprints: ticked, speed: ticked, eights: ticked }), async ({ supabase }, input) => {
-    await saveSharing(supabase, input.team, { who: input.who, clips: input.clips, fullMatches: input.full, distance: input.distance, sprints: input.sprints, speed: input.speed, underEights: input.eights });
+  save_sharing: act(z.object({ team: id, who: oneOf(['manager', 'coaches']), clips: ticked, full: ticked, distance: ticked, sprints: ticked, speed: ticked, eights: ticked, positions: ticked.nullish() }), async ({ supabase }, input) => {
+    await saveSharing(supabase, input.team, { who: input.who, clips: input.clips, fullMatches: input.full, distance: input.distance, sprints: input.sprints, speed: input.speed, underEights: input.eights, positions: input.positions ?? false });
     return 'Saved';
   }),
-  save_club: act(z.object({ club: id, nation: oneOf(nations), by: perhaps(120), on: perhapsDay, video: ticked, numbers: ticked, full: ticked }), async ({ supabase }, input) => {
-    await saveClubMedia(supabase, input.club, { nation: input.nation, videoOn: input.video, numbersOn: input.numbers, fullMatchesOk: input.full, signedOn: input.on, signedBy: input.by });
+  save_club: act(z.object({ club: id, nation: oneOf(nations), by: perhaps(120), on: perhapsDay, video: ticked, numbers: ticked, full: ticked, positions: ticked }), async ({ supabase }, input) => {
+    await saveClubMedia(supabase, input.club, { nation: input.nation, videoOn: input.video, numbersOn: input.numbers, fullMatchesOk: input.full, positionsOn: input.numbers && input.positions, signedOn: input.on, signedBy: input.by });
     return 'Club settings saved';
   }),
 };
 export async function doMedia(asking: Asking, name: string, answers: Record<string, string>): Promise<Done> {
-  const found = Object.hasOwn(acts, name) ? acts[name] : undefined;
+  const found = Object.hasOwn(acts, name) ? acts[name] : Object.hasOwn(performanceActs, name) ? performanceActs[name] : undefined;
   if (!found) throw apiError(404, "This version of the app can't do that. Update it and try again.");
   const parsed = found.takes.safeParse(answers);
   if (!parsed.success) throw apiError(400, 'Something is missing or too long. Check the form.');

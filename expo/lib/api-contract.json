@@ -7420,6 +7420,32 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "on": {
+                            "type": "number"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "range": {
+                            "type": "object",
+                            "properties": {
+                              "at": {
+                                "type": "number"
+                              },
+                              "from": {
+                                "type": "number"
+                              },
+                              "to": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "at",
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -7745,6 +7771,382 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "tabs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "art": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string"
+                          },
+                          "on": {
+                            "type": "number"
+                          },
+                          "big": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "said": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "value",
+                              "unit",
+                              "label",
+                              "said"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "range": {
+                            "type": "object",
+                            "properties": {
+                              "at": {
+                                "type": "number"
+                              },
+                              "from": {
+                                "type": "number"
+                              },
+                              "to": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "at",
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "facts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "value",
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "groups": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "bars": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "share": {
+                                        "type": "number"
+                                      },
+                                      "text": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "share",
+                                      "text",
+                                      "label"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "bars"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "line": {
+                            "type": "object",
+                            "properties": {
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              },
+                              "low": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "high": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "from": {
+                                "type": "string"
+                              },
+                              "to": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "points",
+                              "low",
+                              "high",
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "split": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "share": {
+                                  "type": "number"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "share",
+                                "label",
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "heat": {
+                            "type": "object",
+                            "properties": {
+                              "squares": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              },
+                              "thirds": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "squares",
+                              "thirds"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "together": {
+                            "type": "object",
+                            "properties": {
+                              "sides": {
+                                "type": "number"
+                              },
+                              "parts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "start": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "players": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "shown": {
+                                      "type": "string"
+                                    },
+                                    "number": {
+                                      "type": "string"
+                                    },
+                                    "detail": {
+                                      "type": "string"
+                                    },
+                                    "distance": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "highSpeed": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "sprints": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "topSpeed": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "ground": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "part": {
+                                            "type": "number"
+                                          },
+                                          "squares": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "number"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "part",
+                                          "squares"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "shown",
+                                    "number",
+                                    "detail",
+                                    "distance",
+                                    "highSpeed",
+                                    "sprints",
+                                    "topSpeed",
+                                    "ground"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "pairs": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "one": {
+                                      "type": "string"
+                                    },
+                                    "two": {
+                                      "type": "string"
+                                    },
+                                    "part": {
+                                      "type": "number"
+                                    },
+                                    "seconds": {
+                                      "type": "number"
+                                    },
+                                    "apart": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "one",
+                                    "two",
+                                    "part",
+                                    "seconds",
+                                    "apart"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "sides",
+                              "parts",
+                              "start",
+                              "players",
+                              "pairs"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "words"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -7756,6 +8158,28 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "then": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "fixed": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "action",
+                  "fixed"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -8231,6 +8655,32 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "on": {
+                          "type": "number"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "range": {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "number"
+                            },
+                            "from": {
+                              "type": "number"
+                            },
+                            "to": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -8553,6 +9003,382 @@
                         "form",
                         "act",
                         "link"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "tabs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "art": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        },
+                        "words": {
+                          "type": "string"
+                        },
+                        "on": {
+                          "type": "number"
+                        },
+                        "big": {
+                          "type": "object",
+                          "properties": {
+                            "value": {
+                              "type": "string"
+                            },
+                            "unit": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "said": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "value",
+                            "unit",
+                            "label",
+                            "said"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "range": {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "number"
+                            },
+                            "from": {
+                              "type": "number"
+                            },
+                            "to": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "note": {
+                          "type": "string"
+                        },
+                        "facts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "value",
+                              "label"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "groups": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "bars": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "share": {
+                                      "type": "number"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "share",
+                                    "text",
+                                    "label"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "bars"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "line": {
+                          "type": "object",
+                          "properties": {
+                            "points": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            },
+                            "low": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "high": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "points",
+                            "low",
+                            "high",
+                            "from",
+                            "to"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "split": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "share": {
+                                "type": "number"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "share",
+                              "label",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "heat": {
+                          "type": "object",
+                          "properties": {
+                            "squares": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            },
+                            "thirds": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "squares",
+                            "thirds"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "together": {
+                          "type": "object",
+                          "properties": {
+                            "sides": {
+                              "type": "number"
+                            },
+                            "parts": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "start": {
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "players": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "shown": {
+                                    "type": "string"
+                                  },
+                                  "number": {
+                                    "type": "string"
+                                  },
+                                  "detail": {
+                                    "type": "string"
+                                  },
+                                  "distance": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "highSpeed": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "sprints": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "topSpeed": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "ground": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "part": {
+                                          "type": "number"
+                                        },
+                                        "squares": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "number"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "part",
+                                        "squares"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "shown",
+                                  "number",
+                                  "detail",
+                                  "distance",
+                                  "highSpeed",
+                                  "sprints",
+                                  "topSpeed",
+                                  "ground"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "pairs": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "one": {
+                                    "type": "string"
+                                  },
+                                  "two": {
+                                    "type": "string"
+                                  },
+                                  "part": {
+                                    "type": "number"
+                                  },
+                                  "seconds": {
+                                    "type": "number"
+                                  },
+                                  "apart": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "one",
+                                  "two",
+                                  "part",
+                                  "seconds",
+                                  "apart"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "sides",
+                            "parts",
+                            "start",
+                            "players",
+                            "pairs"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "words"
                       ],
                       "additionalProperties": false
                     }
@@ -12695,7 +13521,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 100
+                "maxLength": 160
               },
               {
                 "type": "null"
@@ -13481,6 +14307,32 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "on": {
+                            "type": "number"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "range": {
+                            "type": "object",
+                            "properties": {
+                              "at": {
+                                "type": "number"
+                              },
+                              "from": {
+                                "type": "number"
+                              },
+                              "to": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "at",
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -13806,6 +14658,382 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "tabs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "art": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "words": {
+                            "type": "string"
+                          },
+                          "on": {
+                            "type": "number"
+                          },
+                          "big": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string"
+                              },
+                              "unit": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "said": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "value",
+                              "unit",
+                              "label",
+                              "said"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "range": {
+                            "type": "object",
+                            "properties": {
+                              "at": {
+                                "type": "number"
+                              },
+                              "from": {
+                                "type": "number"
+                              },
+                              "to": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "at",
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "facts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "value",
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "groups": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "bars": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "share": {
+                                        "type": "number"
+                                      },
+                                      "text": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "share",
+                                      "text",
+                                      "label"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "bars"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "line": {
+                            "type": "object",
+                            "properties": {
+                              "points": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              },
+                              "low": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "high": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "from": {
+                                "type": "string"
+                              },
+                              "to": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "points",
+                              "low",
+                              "high",
+                              "from",
+                              "to"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "split": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "share": {
+                                  "type": "number"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "share",
+                                "label",
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "heat": {
+                            "type": "object",
+                            "properties": {
+                              "squares": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                }
+                              },
+                              "thirds": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "squares",
+                              "thirds"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "together": {
+                            "type": "object",
+                            "properties": {
+                              "sides": {
+                                "type": "number"
+                              },
+                              "parts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "start": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "players": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "shown": {
+                                      "type": "string"
+                                    },
+                                    "number": {
+                                      "type": "string"
+                                    },
+                                    "detail": {
+                                      "type": "string"
+                                    },
+                                    "distance": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "highSpeed": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "sprints": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "topSpeed": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "ground": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "part": {
+                                            "type": "number"
+                                          },
+                                          "squares": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "number"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "part",
+                                          "squares"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "shown",
+                                    "number",
+                                    "detail",
+                                    "distance",
+                                    "highSpeed",
+                                    "sprints",
+                                    "topSpeed",
+                                    "ground"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "pairs": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "one": {
+                                      "type": "string"
+                                    },
+                                    "two": {
+                                      "type": "string"
+                                    },
+                                    "part": {
+                                      "type": "number"
+                                    },
+                                    "seconds": {
+                                      "type": "number"
+                                    },
+                                    "apart": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "one",
+                                    "two",
+                                    "part",
+                                    "seconds",
+                                    "apart"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "sides",
+                              "parts",
+                              "start",
+                              "players",
+                              "pairs"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "words"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -13817,6 +15045,28 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "then": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "fixed": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "action",
+                  "fixed"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -26021,7 +27271,7 @@
     "src/lib/academy/phone/joining.ts": "sha256:f9c636f081a0a33935bc5c4af6db311ba22b0931ae39ed5167975cd09371db72",
     "src/lib/academy/phone/kit.ts": "sha256:b12e1517d3158a74c5b58adad734c91ca70472e65673a6557c77b2d80eb946ab",
     "src/lib/academy/phone/scouting.ts": "sha256:bd47f03dccaca541a134debca0c0f5d67383583e7b6f50abb52a7dcd5e338791",
-    "src/lib/academy/phone/screen.ts": "sha256:e4b0aabe3e28f7b956ffcdcfa02ec51ebc04ec29b853206b1a59e6213c70b95c",
+    "src/lib/academy/phone/screen.ts": "sha256:8e1150f468f9dcff46fa99e22706b6a6776dcc1f44946bbc83d5de48832d9645",
     "src/lib/academy/phone/squads.ts": "sha256:a493f0f973cd11db3979be228bdebac5d7e1c11fcc1eeded63748bc7b079bb7c",
     "src/lib/academy/phone/weeks.ts": "sha256:b9a52223d147900c7bd769a9970c2a878807cead128d7e22acd5144051bfdd21",
     "src/lib/academy/playDown.ts": "sha256:2701c5b6bb1267f64b1b82766c16dafa0c09c9adc52c01e636d287d91454d933",
@@ -26046,15 +27296,18 @@
     "src/lib/every-row.ts": "sha256:44db5c2a5c4189097c81a8c3752915e894380196d42d3938ea60aae0c912fd74",
     "src/lib/family-children.ts": "sha256:e87019792a17659659da2b6cdc9b8e9059d4182ba26991a5fed5612445d8fd7c",
     "src/lib/gatherings.ts": "sha256:373cbee7b2487082d752bda88f212d3ee2e8966fffc2dff266a99e0e902934cd",
+    "src/lib/ground.server.ts": "sha256:88eed50796135e470cb2dcd33f3d279cb9e32adfd517c9db44e824ab4ce11215",
+    "src/lib/ground.ts": "sha256:da406f04f39aad714e999831a871399d43df4f4e1f773da6e3c045e19335b81a",
     "src/lib/idbStorage.ts": "sha256:649c8985a190a1328c7092758118505ac1b8b780cdb568b7fc86ef6ebd932599",
     "src/lib/invitations.ts": "sha256:bcecfe7358703e3f00f8b9a30ac7ec5f88f4993f328157770b14f151550123fd",
     "src/lib/joining.ts": "sha256:5b12359e06490631ed2fe7f0ca9c94bb879577f864d3813f94e3a369ce2ccf17",
     "src/lib/line-up.ts": "sha256:5e65f66694ea39301c832655d6a62df4170daf3e53850c6ab421966023af4227",
     "src/lib/logger.ts": "sha256:e1b6dff47f0983b7f8aeb59c44ece07cdee818c4c2d5780c52a2a1cc5f70a842",
     "src/lib/match-staff.ts": "sha256:77f70d59387debe02ded779bd25cb5db73a4af498b4d51909078987e7d8d1754",
-    "src/lib/media-phone.server.ts": "sha256:ebf3912b230447b8381f13e69316b2d6a83d7f662a796ea44e2059a1da118711",
-    "src/lib/media.ts": "sha256:602f384d4c66c781c0b8b4087ce362d59bee0171a0662a5a98f7c8fa76c3d5f1",
+    "src/lib/media-phone.server.ts": "sha256:e2216e4ee73d36e027dff235fa01e78c92fb42e2899e35b3be0ebce469441e48",
+    "src/lib/media.ts": "sha256:730238f67cc79c122c82c29b9c0a03e36ab905b26e9b8f576b4bbec5b184fe5a",
     "src/lib/nations.ts": "sha256:20b14d28e3cf58eebd6a5015dfb8145e465178c44748a37574df3609d281efc6",
+    "src/lib/performance-phone.server.ts": "sha256:e85b99182445c01685eaa2c59fc7fa448e0033e0cd4c0a812dc8e40eadd3dabe",
     "src/lib/phone-club.server.ts": "sha256:4c69c8c6cc28e95a41224ceb4fa06d3bbb48d1372e31423d7e13a2dce81065ba",
     "src/lib/phone-data.server.ts": "sha256:173478641d69d042ec00ed2a170a4101f5b334a1627b32540caffa80c78e01d1",
     "src/lib/phone-match.server.ts": "sha256:c910c0e7fa5dfc23256ef47a330c59186760c675595008836cf74cac086fa95d",
@@ -26063,10 +27316,10 @@
     "src/lib/player-cards.ts": "sha256:b4330811e411a295552fad2532a0de29681a6b86be77969118ba31d26dabc25f",
     "src/lib/player-details.ts": "sha256:a375ea1b24c3794151f6a67b612f5662fb182be2c2cafb6340f45610379319f2",
     "src/lib/playerNames.ts": "sha256:c79f3c65cb527ee7b00239cc35d77b9e0f72489ec875449bee256884c77b5adc",
-    "src/lib/playerdata-demo.ts": "sha256:1438e2bdaf77db8cc98fb33b33f0d8bd8acf07df2ced3616fcdaa989a1c2ea94",
-    "src/lib/playerdata.server.ts": "sha256:e0f2f1168647209e8731b7aca21146112202ce9db0eb612320f98a3604fe507c",
-    "src/lib/playerdata.ts": "sha256:79037bb8d82362daf73724a020ed9aff180fb6aaf7ad3ac808110d80586093f9",
-    "src/lib/privacy-policy.ts": "sha256:924e5bd1bbd0064b8dde2ba1d8279ad9ba708c2991c53b8e39a7329d04ae0501",
+    "src/lib/playerdata-demo.ts": "sha256:3b1bb32e1218214ff4bc0d44395841e5bcd8b47ac0a4af658713b80fa407e567",
+    "src/lib/playerdata.server.ts": "sha256:b26dc0d991498b3cad7ebeb1d0739e2d4b0cd36c7bfb0789d10d6ef7a5d87a68",
+    "src/lib/playerdata.ts": "sha256:00e1576d8cdb315f72e9e8c8d712595931a0f27363506c431233806fb51db0e0",
+    "src/lib/privacy-policy.ts": "sha256:2b477124e6779d2a20e296aee30415e8532ae012a44a78c4978f3aa23c6de4d6",
     "src/lib/qualifications.ts": "sha256:1ace417a4dabc11990d5b5129949c9ae22869e41d9d486c5dd54a8f4d5070368",
     "src/lib/session-care.ts": "sha256:794e02a1754ef383fb4a67056d6b06589940cb4f954581056d0df88dbf4fad8e",
     "src/lib/shirt.ts": "sha256:21d6ec56e89b34168f12f64faa548eab9aefbe568c37893788520905a9395d42",
@@ -26114,7 +27367,7 @@
     "src/routes/api/public/match.ts": "sha256:d67eafb4f54319a7f1e3312f34563e93b3ecc734a797535ce548083e5fb1bd55",
     "src/routes/api/public/me.ts": "sha256:2837f5701bcc0991c984273b8d1e9e84ea2da94fa530b1db538bf28c3086834d",
     "src/routes/api/public/media-summary.ts": "sha256:7ad6a77bdacbb058b3a9b19ea040c78a9fd91454e3c6e2575ca2dcc0d6e18d25",
-    "src/routes/api/public/media.ts": "sha256:3de6db0fe205acacd1d619115892656b53db4e45516426dff15e5371378e54d6",
+    "src/routes/api/public/media.ts": "sha256:16d3a2fb997773957b6487372f759df2fe395a0738c8781f2cf51b34b359917a",
     "src/routes/api/public/play-styles.ts": "sha256:3c4a0dd273a719c9056333289fd2faec8bceec92be9047078eab591185b5d38b",
     "src/routes/api/public/player-card.ts": "sha256:9e24166e163725ea5f827cade7066de23c0cbd5779e918733b965c8b138f2e30",
     "src/routes/api/public/player-development.ts": "sha256:099ed30e988579347fb8c76e315699aefff4773e394555d026b55c5a1f05d3c2",

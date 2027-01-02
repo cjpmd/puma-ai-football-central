@@ -1534,6 +1534,13 @@ export interface GetAcademyScreenOutput {
           } | null;
           link: string | null;
         }[];
+        on?: number;
+        value?: string;
+        range?: {
+          at: number;
+          from: number;
+          to: number;
+        };
       }[];
       buttons: {
         label: string;
@@ -1596,7 +1603,85 @@ export interface GetAcademyScreenOutput {
         } | null;
         link: string | null;
       }[];
+      tabs?: string[];
+      art?: {
+        kind: string;
+        words: string;
+        on?: number;
+        big?: {
+          value: string;
+          unit: string;
+          label: string;
+          said: string;
+        };
+        range?: {
+          at: number;
+          from: number;
+          to: number;
+        };
+        note?: string;
+        facts?: {
+          value: string;
+          label: string;
+        }[];
+        groups?: {
+          label: string;
+          bars: {
+            share: number;
+            text: string;
+            label: string;
+          }[];
+        }[];
+        line?: {
+          points: number[];
+          low: number | null;
+          high: number | null;
+          from: string;
+          to: string;
+        };
+        split?: {
+          share: number;
+          label: string;
+          text: string;
+        }[];
+        heat?: {
+          squares: number[];
+          thirds: boolean;
+        };
+        together?: {
+          sides: number;
+          parts: string[];
+          start: string[][];
+          players: {
+            id: string;
+            shown: string;
+            number: string;
+            detail: string;
+            distance: number | null;
+            highSpeed: number | null;
+            sprints: number | null;
+            topSpeed: number | null;
+            ground: {
+              part: number;
+              squares: number[];
+            }[];
+          }[];
+          pairs: {
+            one: string;
+            two: string;
+            part: number;
+            seconds: number;
+            apart: number;
+          }[];
+        };
+      }[];
     }[];
+    then?: {
+      action: string;
+      fixed: {
+        [k: string]: string | undefined;
+      };
+    };
   };
 }
 /** One academy screen for staff, described for the phone to draw: its lists, forms and buttons. With no screen named, the academy home: what needs this person today and the areas they can open. `id` opens one player, review, injury, prospect, leaver or coach */
@@ -1688,6 +1773,13 @@ export interface GetAcademySquadOutput {
         } | null;
         link: string | null;
       }[];
+      on?: number;
+      value?: string;
+      range?: {
+        at: number;
+        from: number;
+        to: number;
+      };
     }[];
     buttons: {
       label: string;
@@ -1749,6 +1841,78 @@ export interface GetAcademySquadOutput {
         confirm: string | null;
       } | null;
       link: string | null;
+    }[];
+    tabs?: string[];
+    art?: {
+      kind: string;
+      words: string;
+      on?: number;
+      big?: {
+        value: string;
+        unit: string;
+        label: string;
+        said: string;
+      };
+      range?: {
+        at: number;
+        from: number;
+        to: number;
+      };
+      note?: string;
+      facts?: {
+        value: string;
+        label: string;
+      }[];
+      groups?: {
+        label: string;
+        bars: {
+          share: number;
+          text: string;
+          label: string;
+        }[];
+      }[];
+      line?: {
+        points: number[];
+        low: number | null;
+        high: number | null;
+        from: string;
+        to: string;
+      };
+      split?: {
+        share: number;
+        label: string;
+        text: string;
+      }[];
+      heat?: {
+        squares: number[];
+        thirds: boolean;
+      };
+      together?: {
+        sides: number;
+        parts: string[];
+        start: string[][];
+        players: {
+          id: string;
+          shown: string;
+          number: string;
+          detail: string;
+          distance: number | null;
+          highSpeed: number | null;
+          sprints: number | null;
+          topSpeed: number | null;
+          ground: {
+            part: number;
+            squares: number[];
+          }[];
+        }[];
+        pairs: {
+          one: string;
+          two: string;
+          part: number;
+          seconds: number;
+          apart: number;
+        }[];
+      };
     }[];
   } | null;
   players: {
@@ -2685,6 +2849,13 @@ export interface GetMediaScreenOutput {
           } | null;
           link: string | null;
         }[];
+        on?: number;
+        value?: string;
+        range?: {
+          at: number;
+          from: number;
+          to: number;
+        };
       }[];
       buttons: {
         label: string;
@@ -2747,7 +2918,85 @@ export interface GetMediaScreenOutput {
         } | null;
         link: string | null;
       }[];
+      tabs?: string[];
+      art?: {
+        kind: string;
+        words: string;
+        on?: number;
+        big?: {
+          value: string;
+          unit: string;
+          label: string;
+          said: string;
+        };
+        range?: {
+          at: number;
+          from: number;
+          to: number;
+        };
+        note?: string;
+        facts?: {
+          value: string;
+          label: string;
+        }[];
+        groups?: {
+          label: string;
+          bars: {
+            share: number;
+            text: string;
+            label: string;
+          }[];
+        }[];
+        line?: {
+          points: number[];
+          low: number | null;
+          high: number | null;
+          from: string;
+          to: string;
+        };
+        split?: {
+          share: number;
+          label: string;
+          text: string;
+        }[];
+        heat?: {
+          squares: number[];
+          thirds: boolean;
+        };
+        together?: {
+          sides: number;
+          parts: string[];
+          start: string[][];
+          players: {
+            id: string;
+            shown: string;
+            number: string;
+            detail: string;
+            distance: number | null;
+            highSpeed: number | null;
+            sprints: number | null;
+            topSpeed: number | null;
+            ground: {
+              part: number;
+              squares: number[];
+            }[];
+          }[];
+          pairs: {
+            one: string;
+            two: string;
+            part: number;
+            seconds: number;
+            apart: number;
+          }[];
+        };
+      }[];
     }[];
+    then?: {
+      action: string;
+      fixed: {
+        [k: string]: string | undefined;
+      };
+    };
   };
 }
 /** One Video and numbers screen, described for the phone to draw. `home` is the way in, or the only child or team the caller has. */

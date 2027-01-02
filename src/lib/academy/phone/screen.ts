@@ -74,9 +74,51 @@ export const Row = z.object({
   /** From 0 to 1, with a mark to compare it with. */
   bar: z.object({ share: z.number(), mark: z.number().nullable() }).nullable(),
   buttons: z.array(Button),
+  /** Which choice at the top of the section it belongs to. Always shown when it has none. */
+  on: z.number().optional(),
+  /** A number worth reading at a glance, drawn large at the end. */
+  value: z.string().optional(),
+  /** This time (`at`) against a player's own usual, each from 0 to 1 along a line. */
+  range: z.object({ at: z.number(), from: z.number(), to: z.number() }).optional(),
 });
 export type Row = z.infer<typeof Row>;
-export const Section = z.object({ title: text, note: text, empty: text, rows: z.array(Row), buttons: z.array(Button) });
+const Squares = z.object({ part: z.number(), squares: z.array(z.number()) });
+/**
+ * Something drawn rather than listed. An app that doesn't know a `kind` leaves it out, so a new kind never breaks an old app.
+ * `words` is read out in place of the drawing.
+ */
+export const Art = z.object({
+  kind: z.string(),
+  words: z.string(),
+  on: z.number().optional(),
+  /** kind `big`: one large number, and how it sits in the usual range. */
+  big: z.object({ value: z.string(), unit: z.string(), label: z.string(), said: z.string() }).optional(),
+  range: z.object({ at: z.number(), from: z.number(), to: z.number() }).optional(),
+  note: z.string().optional(),
+  /** kind `facts`: a few numbers side by side. */
+  facts: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+  /** kind `bars`: groups of bars, each `share` from 0 to 1 high. */
+  groups: z.array(z.object({ label: z.string(), bars: z.array(z.object({ share: z.number(), text: z.string(), label: z.string() })) })).optional(),
+  /** kind `line`: one number over time, from 0 to 1, with the usual band behind it. */
+  line: z.object({ points: z.array(z.number()), low: z.number().nullable(), high: z.number().nullable(), from: z.string(), to: z.string() }).optional(),
+  /** kind `split`: one whole in parts, slowest first. */
+  split: z.array(z.object({ share: z.number(), label: z.string(), text: z.string() })).optional(),
+  /** kind `heat`: seconds in each square, as `ground.ts` lays them out. */
+  heat: z.object({ squares: z.array(z.number()), thirds: z.boolean() }).optional(),
+  /** kind `together`: everybody's squares, for choosing who to put on the pitch. `sides` is two to compare two choices. */
+  together: z.object({
+    sides: z.number(), parts: z.array(z.string()), start: z.array(z.array(z.string())),
+    players: z.array(z.object({ id: z.string(), shown: z.string(), number: z.string(), detail: z.string(), distance: z.number().nullable(), highSpeed: z.number().nullable(), sprints: z.number().nullable(), topSpeed: z.number().nullable(), ground: z.array(Squares) })),
+    pairs: z.array(z.object({ one: z.string(), two: z.string(), part: z.number(), seconds: z.number(), apart: z.number() })),
+  }).optional(),
+});
+export type Art = z.infer<typeof Art>;
+export const Section = z.object({
+  title: text, note: text, empty: text, rows: z.array(Row), buttons: z.array(Button),
+  /** Choices that change what the section shows, such as first half or second. */
+  tabs: z.array(z.string()).optional(),
+  art: z.array(Art).optional(),
+});
 export type Section = z.infer<typeof Section>;
 export const Screen = z.object({
   title: z.string(),
@@ -86,6 +128,8 @@ export const Screen = z.object({
   squad: z.string(),
   buttons: z.array(Button),
   sections: z.array(Section),
+  /** Done once, unseen, when the screen opens; then it is read again. For something that takes a moment to fetch. */
+  then: z.object({ action: z.string(), fixed: z.record(z.string(), z.string()) }).optional(),
 });
 export type Screen = z.infer<typeof Screen>;
 export const Done = z.object({
@@ -123,15 +167,16 @@ export const form = (label: string, action: string, title: string, fields: Field
   button(label, extras.tone ?? 'plain', { form: { title, note: extras.note ?? null, submit: extras.submit ?? 'Save', action, fixed: extras.fixed ?? {}, fields, next: extras.next ?? null, helper: extras.helper ?? null } });
 
 export const row = (key: string, title: string, part: Partial<Omit<Row, 'key' | 'title' | 'lines' | 'tags' | 'buttons'>> & { lines?: (string | Off)[]; tags?: (Row['tags'][number] | Off)[]; buttons?: (Button | Off)[] } = {}): Row => ({
-  key, title, bar: part.bar ?? null,
+  key, title, bar: part.bar ?? null, ...(part.on === undefined ? {} : { on: part.on }), ...(part.value === undefined ? {} : { value: part.value }), ...(part.range ? { range: part.range } : {}),
   lines: (part.lines ?? []).filter((line): line is string => !!line),
   tags: (part.tags ?? []).filter((entry) => !!entry),
   buttons: (part.buttons ?? []).filter((entry) => !!entry),
 });
-export const section = (title: string | null, rows: Row[], extras: { note?: string | null; empty?: string; buttons?: (Button | Off)[] } = {}): Section => ({
-  title, rows, note: extras.note ?? null, empty: extras.empty ?? null, buttons: (extras.buttons ?? []).filter((entry) => !!entry),
+export const section = (title: string | null, rows: Row[], extras: { note?: string | null; empty?: string; buttons?: (Button | Off)[]; tabs?: string[]; art?: (Art | Off)[] } = {}): Section => ({
+  title, rows, ...(extras.tabs ? { tabs: extras.tabs } : {}), ...(extras.art ? { art: extras.art.filter((entry) => !!entry) } : {}), note: extras.note ?? null, empty: extras.empty ?? null, buttons: (extras.buttons ?? []).filter((entry) => !!entry),
 });
-export const screen = (title: string, sections: (Section | Off)[], extras: { detail?: string | null; buttons?: (Button | Off)[]; squads?: Pick<Screen, 'squads' | 'squad'> } = {}): Screen => ({
+export const screen = (title: string, sections: (Section | Off)[], extras: { detail?: string | null; buttons?: (Button | Off)[]; squads?: Pick<Screen, 'squads' | 'squad'>; then?: Screen['then'] | null } = {}): Screen => ({
+  ...(extras.then ? { then: extras.then } : {}),
   title, detail: extras.detail ?? null, squads: extras.squads?.squads ?? [], squad: extras.squads?.squad ?? '',
   buttons: (extras.buttons ?? []).filter((entry) => !!entry), sections: sections.filter((entry) => !!entry),
 });

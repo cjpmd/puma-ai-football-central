@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { dayText, problemText } from '@/lib/academy/rules';
 import { kilometres, type TeamMedia } from '@/lib/media';
 import { askPlayerData, DEMO_NOTE, eventFor, firstMatches, isDemo, keepWaiting, leaveWaiting, loadInbox, problemWords, savePeople, type Inbox, type WaitingSession } from '@/lib/playerdata';
+import { describedPath } from '@/lib/described';
+import { useNavigate } from '@/lib/router-compat';
 import { shownName } from '@/lib/playerNames';
 import { formatPlayerName } from '@/utils/nameUtils';
 
@@ -48,6 +50,8 @@ function MatchPlayers({ team, media, people, onClose }: { team: string; media: T
 
 function CheckSession({ team, media, session, onClose }: { team: string; media: TeamMedia; session: WaitingSession; onClose: () => void }) {
   const { save, saving } = useSave();
+  const navigate = useNavigate();
+  const kept = useRef('');
   const [event, setEvent] = useState(() => eventFor(session, media.events));
   const words = (id: string) => { const found = media.events.find((entry) => entry.id === id); return found ? `${found.match ? 'v ' : ''}${found.title}` : session.title; };
   const [label, setLabel] = useState(() => words(event));
@@ -65,7 +69,7 @@ function CheckSession({ team, media, session, onClose }: { team: string; media: 
           <tbody>{good.map((row) => <tr key={row.player} className="border-t border-border tabular-nums"><th scope="row" className="py-2 pr-3 text-left font-normal">{names.get(row.player)}</th><td className="px-2 text-right">{row.distance === null ? '' : kilometres(row.distance)}</td><td className="px-2 text-right">{row.sprints}</td><td className="pl-2 text-right">{row.topSpeed?.toFixed(1)}</td></tr>)}</tbody>
         </table>
       </div>
-      <Button className="min-h-11 w-full" disabled={saving || !label.trim() || good.length === 0} onClick={() => void save(() => keepWaiting(supabase, session.id, event || null, label.trim()), 'Checked. Families see nothing until it is shared.', REFRESH).then((saved) => saved && onClose())}>Looks right, keep {good.length} {good.length === 1 ? 'player' : 'players'}</Button>
+      <Button className="min-h-11 w-full" disabled={saving || !label.trim() || good.length === 0} onClick={() => void save(async () => { kept.current = await keepWaiting(supabase, session.id, event || null, label.trim()); }, 'Checked. Families see nothing until it is shared.', REFRESH).then((saved) => { if (!saved) return; onClose(); if (kept.current) navigate(describedPath('report', kept.current)); })}>Looks right, keep {good.length} {good.length === 1 ? 'player' : 'players'}</Button>
     </Sheet>
   );
 }

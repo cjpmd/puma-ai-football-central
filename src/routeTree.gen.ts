@@ -28,6 +28,7 @@ import { Route as JoiningRouteImport } from './routes/joining'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MatchTacticsRouteImport } from './routes/match-tactics'
 import { Route as MyTeamRouteImport } from './routes/my-team'
+import { Route as PerformanceRouteImport } from './routes/performance'
 import { Route as PlayerRouteImport } from './routes/player'
 import { Route as PlayerdataRouteImport } from './routes/playerdata'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -247,6 +248,11 @@ const MatchTacticsRoute = MatchTacticsRouteImport.update({
 const MyTeamRoute = MyTeamRouteImport.update({
   id: '/my-team',
   path: '/my-team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerformanceRoute = PerformanceRouteImport.update({
+  id: '/performance',
+  path: '/performance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayerRoute = PlayerRouteImport.update({
@@ -897,6 +903,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
+  '/performance': typeof PerformanceRoute
   '/player': typeof PlayerRoute
   '/playerdata': typeof PlayerdataRoute
   '/privacy': typeof PrivacyRoute
@@ -1042,6 +1049,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
+  '/performance': typeof PerformanceRoute
   '/player': typeof PlayerRoute
   '/playerdata': typeof PlayerdataRoute
   '/privacy': typeof PrivacyRoute
@@ -1188,6 +1196,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/match-tactics': typeof MatchTacticsRoute
   '/my-team': typeof MyTeamRoute
+  '/performance': typeof PerformanceRoute
   '/player': typeof PlayerRoute
   '/playerdata': typeof PlayerdataRoute
   '/privacy': typeof PrivacyRoute
@@ -1335,6 +1344,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/match-tactics'
     | '/my-team'
+    | '/performance'
     | '/player'
     | '/playerdata'
     | '/privacy'
@@ -1480,6 +1490,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/match-tactics'
     | '/my-team'
+    | '/performance'
     | '/player'
     | '/playerdata'
     | '/privacy'
@@ -1625,6 +1636,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/match-tactics'
     | '/my-team'
+    | '/performance'
     | '/player'
     | '/playerdata'
     | '/privacy'
@@ -1771,6 +1783,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MatchTacticsRoute: typeof MatchTacticsRoute
   MyTeamRoute: typeof MyTeamRoute
+  PerformanceRoute: typeof PerformanceRoute
   PlayerRoute: typeof PlayerRoute
   PlayerdataRoute: typeof PlayerdataRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -2027,6 +2040,13 @@ declare module '@tanstack/react-router' {
       path: '/my-team'
       fullPath: '/my-team'
       preLoaderRoute: typeof MyTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/performance': {
+      id: '/performance'
+      path: '/performance'
+      fullPath: '/performance'
+      preLoaderRoute: typeof PerformanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/player': {
@@ -2954,6 +2974,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MatchTacticsRoute: MatchTacticsRoute,
   MyTeamRoute: MyTeamRoute,
+  PerformanceRoute: PerformanceRoute,
   PlayerRoute: PlayerRoute,
   PlayerdataRoute: PlayerdataRoute,
   PrivacyRoute: PrivacyRoute,

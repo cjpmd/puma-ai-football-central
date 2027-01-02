@@ -9,7 +9,7 @@ type Db = SupabaseClient<Database>;
 
 const state = z.enum(['yes', 'no', 'waiting']);
 export type PermissionState = z.infer<typeof state>;
-export const permissionKinds = ['filming', 'tracker', 'outside', 'photos'] as const;
+export const permissionKinds = ['filming', 'tracker', 'position', 'outside', 'photos'] as const;
 export type PermissionKind = (typeof permissionKinds)[number];
 
 const nation = z.enum(nations).nullable();
@@ -17,19 +17,20 @@ const Video = z.object({ id: z.string(), kind: z.enum(['match', 'clip']), title:
 const Numbers = z.object({ minutes: z.number().nullish(), distance: z.number().nullish(), highSpeed: z.number().nullish(), sprintDistance: z.number().nullish(), sprints: z.number().nullish(), topSpeed: z.number().nullish() });
 export type Numbers = z.infer<typeof Numbers>;
 
-const Sharing = z.object({ who: z.enum(['manager', 'coaches']), distance: z.boolean(), sprints: z.boolean(), speed: z.boolean(), clips: z.boolean(), fullMatches: z.boolean(), underEights: z.boolean() });
+const Sharing = z.object({ who: z.enum(['manager', 'coaches']), distance: z.boolean(), sprints: z.boolean(), speed: z.boolean(), clips: z.boolean(), fullMatches: z.boolean(), underEights: z.boolean(), positions: z.boolean().default(false) });
 export type Sharing = z.infer<typeof Sharing>;
 export const TeamMedia = z.object({
   videoOn: z.boolean(),
   numbersOn: z.boolean(),
   fullMatchesOk: z.boolean(),
+  positionsOn: z.boolean().default(false),
   adds: z.boolean(),
   shares: z.boolean(),
   manages: z.boolean(),
   sharing: Sharing,
-  players: z.array(z.object({ id: z.string(), name: z.string(), number: z.number().nullable(), filming: state, tracker: state, outside: state, mayTrack: z.boolean() })),
+  players: z.array(z.object({ id: z.string(), name: z.string(), number: z.number().nullable(), filming: state, tracker: state, outside: state, mayTrack: z.boolean(), position: state.default('waiting') })),
   videos: z.array(Video.extend({ eventId: z.string().nullable(), told: z.boolean(), families: z.boolean(), needsCheck: z.boolean(), keepUntil: z.string(), addedBy: z.string() })),
-  sessions: z.array(z.object({ id: z.string(), day: z.string(), label: z.string(), supplier: z.enum(suppliers), importedBy: z.string(), sharedAt: z.string().nullable(), rows: z.array(Numbers.extend({ player: z.string() })) })),
+  sessions: z.array(z.object({ id: z.string(), day: z.string(), label: z.string(), match: z.boolean().nullish(), event: z.string().nullish(), supplier: z.enum(suppliers), importedBy: z.string(), sharedAt: z.string().nullable(), rows: z.array(Numbers.extend({ player: z.string(), keeper: z.boolean().default(false) })) })),
   names: z.array(z.object({ supplier: z.string(), name: z.string(), player: z.string() })),
   events: z.array(z.object({ id: z.string(), title: z.string(), day: z.string(), match: z.boolean() })),
   opened: z.array(z.object({ name: z.string(), day: z.string() })).nullable(),
@@ -48,11 +49,11 @@ export const FamilyMedia = z.array(z.object({
   numbersOn: z.boolean(),
   permissions: z.array(z.object({ kind: z.enum(permissionKinds), state, mine: z.boolean().nullable(), at: z.string().nullable() })),
   videos: z.array(Video),
-  numbers: z.array(Numbers.extend({ id: z.string(), day: z.string(), label: z.string(), supplier: z.enum(suppliers) })),
+  numbers: z.array(Numbers.extend({ id: z.string(), day: z.string(), label: z.string(), match: z.boolean().nullish(), supplier: z.enum(suppliers) })),
 }));
 export type ChildMedia = z.infer<typeof FamilyMedia>[number];
 
-export const ClubMedia = z.object({ nation, videoOn: z.boolean(), numbersOn: z.boolean(), fullMatchesOk: z.boolean(), signedOn: z.string().nullable(), signedBy: z.string().nullable() });
+export const ClubMedia = z.object({ nation, videoOn: z.boolean(), numbersOn: z.boolean(), fullMatchesOk: z.boolean(), positionsOn: z.boolean().default(false), signedOn: z.string().nullable(), signedBy: z.string().nullable() });
 export type ClubMedia = z.infer<typeof ClubMedia>;
 
 const PROBLEMS: Record<string, string> = {
@@ -96,10 +97,10 @@ export const loadFamilyMedia = async (db: Db): Promise<ChildMedia[]> => FamilyMe
 export const loadClubMedia = async (db: Db, club: string): Promise<ClubMedia> => ClubMedia.parse(must(await db.rpc('open_club_media', { p_club: club })));
 
 export async function saveClubMedia(db: Db, club: string, next: ClubMedia & { nation: Nation }): Promise<void> {
-  must(await db.rpc('save_club_media', { p_club: club, p_nation: next.nation, p_video: next.videoOn, p_numbers: next.numbersOn, p_full_matches: next.fullMatchesOk, p_signed_on: orNothing(next.signedOn || null), p_signed_by: orNothing(next.signedBy) }));
+  must(await db.rpc('save_club_media', { p_club: club, p_nation: next.nation, p_video: next.videoOn, p_numbers: next.numbersOn, p_full_matches: next.fullMatchesOk, p_signed_on: orNothing(next.signedOn || null), p_signed_by: orNothing(next.signedBy), p_positions: next.positionsOn }));
 }
 export async function saveSharing(db: Db, team: string, next: Sharing): Promise<void> {
-  must(await db.rpc('save_team_sharing', { p_team: team, p_who: next.who, p_distance: next.distance, p_sprints: next.sprints, p_speed: next.speed, p_clips: next.clips, p_full_matches: next.fullMatches, p_under_eights: next.underEights }));
+  must(await db.rpc('save_team_sharing', { p_team: team, p_who: next.who, p_distance: next.distance, p_sprints: next.sprints, p_speed: next.speed, p_clips: next.clips, p_full_matches: next.fullMatches, p_under_eights: next.underEights, p_positions: next.positions }));
 }
 export async function answerPermission(db: Db, player: string, kind: PermissionKind, agrees: boolean, childAsked: boolean): Promise<void> {
   must(await db.rpc('answer_permission', { p_player: player, p_kind: kind, p_agrees: agrees, p_child_asked: childAsked }));
@@ -151,8 +152,13 @@ export const permissionWords: Record<PermissionKind, { title: string; detail: st
   },
   tracker: {
     title: 'Wearing a tracker',
-    detail: "A small tracker in a vest or on a boot measures things like distance and sprints. Origin keeps the summary, never where your child was. It doesn't pick teams or predict injuries.",
+    detail: "A small tracker in a vest or on a boot measures things like distance and sprints. Origin keeps the summary. Where your child was on the pitch isn't kept unless you say yes to heat maps too. It doesn't pick teams or predict injuries.",
     no: 'The numbers already held are deleted, and no more are added.',
+  },
+  position: {
+    title: 'Heat maps',
+    detail: "Shows which parts of the pitch your child played in, worked out from their tracker during a match. Origin keeps how long they spent in each part, never the route they took, and nothing from off the pitch. Coaches see it for the squad. You see your child's, if the team shares it.",
+    no: 'The heat maps already held are deleted, and no more are made.',
   },
   outside: {
     title: 'Clips used outside the club',
@@ -175,14 +181,18 @@ export const familyMeasures: { measure: Measure; label: string; text: (value: nu
   { measure: 'highSpeed', label: 'High-speed distance', text: kilometres },
   { measure: 'topSpeed', label: 'Top speed', text: (value) => `${value.toFixed(1)} km/h` },
 ];
+/** Whether two sessions can be put side by side: one make of tracker, a match with a match, and long enough to mean something. */
+export const SHORT = 30;
+type Comparable = Pick<ChildMedia['numbers'][number], 'supplier' | 'match' | 'minutes'>;
+export const comparable = (a: Comparable, b: Comparable): boolean => a.supplier === b.supplier && (a.match ?? null) === (b.match ?? null) && [a, b].every(({ minutes }) => typeof minutes !== 'number' || minutes >= SHORT);
 /** One of a player's numbers beside their own other sessions with the same supplier. */
 export const usualFor = (session: ChildMedia['numbers'][number], measure: Measure, all: ChildMedia['numbers']) => {
   const value = session[measure];
-  return typeof value === 'number' ? usualRange(value, all.filter((other) => other.id !== session.id && other.supplier === session.supplier).map((other) => other[measure]).filter((other): other is number => typeof other === 'number')) : null;
+  return typeof value === 'number' ? usualRange(value, all.filter((other) => other.id !== session.id && comparable(other, session)).map((other) => other[measure]).filter((other): other is number => typeof other === 'number')) : null;
 };
 export const NUMBERS_NOTE = 'These show how much was done, not how well. A quiet number can come from the position played, the match or a shorter session. Trackers can be a little out.';
 export const VIDEO_NOTE = "You may need to join the club's team on Veo or Hudl to watch. Other people's children are in these: please don't post or send them on.";
 /** The permissions worth asking about: those the club uses, and any already answered. */
-export const askedOf = (child: ChildMedia) => child.permissions.filter(({ kind, mine, state: now }) => (kind === 'tracker' ? child.numbersOn : child.videoOn) || mine !== null || now !== 'waiting');
+export const askedOf = (child: ChildMedia) => child.permissions.filter(({ kind, mine, state: now }) => (kind === 'tracker' || kind === 'position' ? child.numbersOn : child.videoOn) || mine !== null || now !== 'waiting');
 /** Whether this person still has an answer to give. An adult's parent has none. */
 export const owesAnswer = (child: ChildMedia): boolean => (child.self || !child.adult) && askedOf(child).some(({ mine }) => mine === null);
