@@ -3,6 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 
+import { Art, Choices, Range } from "@/components/academy/Art";
 import { Heading } from "@/components/FormScreen";
 import { LoadFailed } from "@/components/ScreenStates";
 import { Button } from "@/components/ui/Button";
@@ -118,7 +119,9 @@ export function RowView({ row, first, busy, press }: { row: Row; first: boolean;
         ))}
         <Tags tags={row.tags} />
         {row.bar ? <Bar {...row.bar} /> : null}
+        {row.range ? <View className="mt-stack"><Range {...row.range} /></View> : null}
       </View>
+      {row.value ? <Text className="font-display text-[24px] leading-[30px] text-foreground">{row.value}</Text> : null}
       {leads ? <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={c.mutedForeground} /> : null}
       {beside ? <RowButton button={beside} about={row.title} busy={busy} press={press} /> : null}
     </>
@@ -161,21 +164,31 @@ export function Buttons({ buttons, busy, press, className = "mt-item" }: { butto
 const PAGE = 30;
 export function SectionView({ section, busy, press }: { section: Section; busy: boolean; press: Press }) {
   const [shown, setShown] = useState(PAGE);
+  const [tab, setTab] = useState(0);
+  const here = <T extends { on?: number | undefined }>(all: T[] = []) => all.filter((one) => one.on === undefined || one.on === tab);
+  const rows = here(section.rows);
+  const art = here(section.art);
   return (
     <View className={section.title ? "" : "mt-group"}>
       {section.title ? <Heading>{section.title.toUpperCase()}</Heading> : null}
-      {section.rows.length ? (
+      {section.tabs ? <View className="mb-item"><Choices label={section.title ?? "Show"} options={section.tabs} value={tab} onChange={setTab} /></View> : null}
+      {art.length ? (
+        <View className="mb-stack gap-group rounded-card bg-card px-inset py-item">
+          {art.map((one, at) => <Art key={`${tab}-${at}`} art={one} />)}
+        </View>
+      ) : null}
+      {rows.length ? (
         <View className="overflow-hidden rounded-card bg-card">
-          {section.rows.slice(0, shown).map((row, at) => (
+          {rows.slice(0, shown).map((row, at) => (
             <RowView key={row.key} row={row} first={at === 0} busy={busy} press={press} />
           ))}
         </View>
-      ) : section.empty ? (
+      ) : section.empty && !art.length ? (
         <Text className={body}>{section.empty}</Text>
       ) : null}
-      {section.rows.length > shown ? (
+      {rows.length > shown ? (
         <Button variant="ghost" className="mt-stack" onPress={() => setShown((now) => now + PAGE)}>
-          {`Show more, ${section.rows.length - shown} left`}
+          {`Show more, ${rows.length - shown} left`}
         </Button>
       ) : null}
       {section.note ? <Text className="mt-stack text-[13px] leading-[18px] text-muted-foreground">{section.note}</Text> : null}

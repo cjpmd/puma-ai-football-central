@@ -10504,12 +10504,45 @@ export type Database = {
         }
         Returns: undefined
       }
+      answer_tracker_question: {
+        Args: { p_answer: string; p_player: string; p_session: string }
+        Returns: undefined
+      }
+      ask_tracker_question: {
+        Args: { p_player: string; p_question: string; p_session: string }
+        Returns: undefined
+      }
+      open_my_tracker_report: {
+        Args: { p_player: string; p_session: string }
+        Returns: Json
+      }
+      open_tracker_report: {
+        Args: { p_session: string }
+        Returns: Json
+      }
+      preview_family_report: {
+        Args: { p_player: string; p_session: string }
+        Returns: Json
+      }
+      save_tracker_detail: {
+        Args: { p_detail: Json; p_session: string }
+        Returns: undefined
+      }
+      start_tracker_detail: {
+        Args: { p_again: boolean; p_session: string }
+        Returns: Json
+      }
+      turn_tracker_part: {
+        Args: { p_part: number; p_session: string }
+        Returns: undefined
+      }
       save_club_media: {
         Args: {
           p_club: string
           p_full_matches: boolean
           p_nation: string
           p_numbers: boolean
+          p_positions?: boolean
           p_signed_by: string
           p_signed_on: string
           p_video: boolean
@@ -10607,6 +10640,7 @@ export type Database = {
           p_clips: boolean
           p_distance: boolean
           p_full_matches: boolean
+          p_positions?: boolean
           p_speed: boolean
           p_sprints: boolean
           p_team: string

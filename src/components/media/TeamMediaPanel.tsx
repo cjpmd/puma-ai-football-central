@@ -7,6 +7,8 @@ import { Toggle } from '@/components/media/Toggle';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Link } from '@/lib/router-compat';
+import { describedPath } from '@/lib/described';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { addDays, dayText, localDay } from '@/lib/academy/rules';
@@ -86,7 +88,7 @@ function NumbersTab({ team, media }: Here) {
   if (!media.numbersOn) return <Panel><Empty>The club hasn't switched tracker numbers on. A club administrator can, once its data protection assessment is signed.</Empty></Panel>;
   const cell = (value: number | null | undefined, text: (value: number) => string = String) => (value === null || value === undefined ? '' : text(value));
   return (
-    <Panel title="Tracker numbers" {...(media.adds ? { action: <Button className="min-h-11" onClick={() => setAdding(true)}>Import a file</Button> } : {})}>
+    <Panel title="Tracker numbers" action={<div className="flex flex-wrap gap-2">{media.sessions[0] ? <Button asChild variant="outline" className="min-h-11"><Link to={describedPath('week', `${team}:${media.sessions[0].day}`)}>The team's week</Link></Button> : null}{media.adds ? <Button variant="outline" className="min-h-11" onClick={() => setAdding(true)}>Import a file</Button> : null}</div>}>
       {media.sessions.length === 0 ? <Empty>Nothing imported yet.</Empty> : (
         <ul className="space-y-6">
           {media.sessions.map((session) => (
@@ -106,7 +108,8 @@ function NumbersTab({ team, media }: Here) {
                 </table>
               </div>
               <div className="flex flex-wrap gap-2">
-                {media.shares ? <Button variant={session.sharedAt ? 'outline' : 'default'} className="min-h-11" disabled={saving} onClick={() => void save(() => shareSession(supabase, session.id, !session.sharedAt), session.sharedAt ? 'Families can no longer see it' : 'Shared. Each family sees their own player only.', ['media'])}>{session.sharedAt ? 'Stop sharing' : 'Ready to share'}</Button> : null}
+                <Button asChild className="min-h-11"><Link to={describedPath('report', session.id)} aria-label={`Open the report for ${session.label}, ${dayText(session.day)}`}>Open the report</Link></Button>
+                {media.shares ? <Button variant="outline" className="min-h-11" disabled={saving} onClick={() => void save(() => shareSession(supabase, session.id, !session.sharedAt), session.sharedAt ? 'Families can no longer see it' : 'Shared. Each family sees their own player only.', ['media'])}>{session.sharedAt ? 'Stop sharing' : 'Ready to share'}</Button> : null}
                 {media.adds ? <Button variant="outline" className="min-h-11" disabled={saving} onClick={() => confirm(`Delete the numbers for ${session.label}?`) && void save(() => removeSession(supabase, session.id), 'Deleted', ['media'])}>Delete</Button> : null}
               </div>
             </li>
@@ -127,8 +130,8 @@ function Permissions({ team, media }: Here) {
       {media.players.length === 0 ? <Empty>No players yet.</Empty> : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-muted-foreground"><th scope="col" className="py-2 pr-4 font-medium">Player</th><th scope="col" className="px-2 py-2 font-medium">Filming</th><th scope="col" className="px-2 py-2 font-medium">Tracker</th><th scope="col" className="px-2 py-2 font-medium">Outside the club</th></tr></thead>
-            <tbody>{media.players.map((player) => <tr key={player.id} className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal">{shownName({ ...player, teamId: team })}</th><td className="px-2">{tag(player.filming, "Don't film")}</td><td className="px-2">{player.tracker === 'yes' && !player.mayTrack ? <Tag>Off under 8</Tag> : tag(player.tracker, 'No tracker')}</td><td className="px-2">{player.outside === 'yes' ? <Tag>Ask each time</Tag> : tag(player.outside, 'No')}</td></tr>)}</tbody>
+            <thead><tr className="text-left text-muted-foreground"><th scope="col" className="py-2 pr-4 font-medium">Player</th><th scope="col" className="px-2 py-2 font-medium">Filming</th><th scope="col" className="px-2 py-2 font-medium">Tracker</th>{media.positionsOn ? <th scope="col" className="px-2 py-2 font-medium">Heat maps</th> : null}<th scope="col" className="px-2 py-2 font-medium">Outside the club</th></tr></thead>
+            <tbody>{media.players.map((player) => <tr key={player.id} className="border-t border-border"><th scope="row" className="py-2 pr-4 text-left font-normal">{shownName({ ...player, teamId: team })}</th><td className="px-2">{tag(player.filming, "Don't film")}</td><td className="px-2">{player.tracker === 'yes' && !player.mayTrack ? <Tag>Off under 8</Tag> : tag(player.tracker, 'No tracker')}</td>{media.positionsOn ? <td className="px-2">{tag(player.position, 'No heat maps')}</td> : null}<td className="px-2">{player.outside === 'yes' ? <Tag>Ask each time</Tag> : tag(player.outside, 'No')}</td></tr>)}</tbody>
           </table>
         </div>
       )}
@@ -151,6 +154,7 @@ function SharingTab({ team, media }: Here) {
           <Toggle id="s-distance" label="Distance" checked={next.distance} onChange={(distance) => set({ distance })} />
           <Toggle id="s-sprints" label="Sprints" checked={next.sprints} onChange={(sprints) => set({ sprints })} />
           <Toggle id="s-speed" label="Speed" detail="Top speed and high-speed distance. Never shown for under-13s." checked={next.speed} onChange={(speed) => set({ speed })} />
+          {media.positionsOn ? <Toggle id="s-positions" label="Heat maps" detail="Each family sees their own player's only." checked={next.positions} onChange={(positions) => set({ positions })} /> : null}
           <Toggle id="s-eights" label="Trackers for under-8s" detail="Off to begin with. Check that the maker says its tracker suits their age." checked={next.underEights} onChange={(underEights) => set({ underEights })} />
         </div>
         <p className="mt-4 max-w-xl text-sm text-muted-foreground">A family only ever sees their own player's numbers, and only after they've been shared. A family's no always comes first.</p>

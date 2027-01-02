@@ -4,12 +4,15 @@ import { z } from 'zod/v4';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { apiError } from '@/lib/api-route';
 import type { RowProblem } from '@/lib/playerdata';
-import { demoAnswer, isDemoClub } from '@/lib/playerdata-demo';
+import { groundFrom, readTrack, sumUp, type Track } from '@/lib/ground.server';
+import { demoAnswer, demoFile, isDemoClub } from '@/lib/playerdata-demo';
 
 /**
  * Talks to PlayerData for a club, with a sign-in one of its own staff gave. https://playerdata.github.io/playerdatapy/
  * Reading only: PlayerData has no read-only sign-in, so nothing here may ever ask it to change anything (a test checks).
- * It asks for totals, names and times, and never for location, heart rate, birth dates or addresses.
+ * Its one mutation prepares a file of positions to read, which is how PlayerData hands them over, and it changes nothing there.
+ * That is asked only for a checked match, at a club with heat maps on, for a player with a yes to them. The file is turned into a
+ * heat map in memory and never kept. Nothing here asks for heart rate, birth dates or addresses.
  */
 type Db = SupabaseClient<Database>;
 interface Settings { base: string; id: string; secret: string; key: Uint8Array<ArrayBuffer> }
@@ -188,6 +191,8 @@ async function withSignin<T>(db: Db, club: string, team: string | null, work: (h
 
 // ---- What PlayerData is asked. Checked against its published schema on 1 January 2027. ----
 const PAGE = 30;
+const MEASURES = 'distanceMAtKph { startInclusive value } distanceMOverTime { startTime value }';
+const CORNERS = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'].map((corner) => `${corner} { latitude longitude }`).join(' ');
 export const queries = {
   clubs: 'query OriginClubs { currentPerson { staffRecords { archivedAt club { id name archived athletesCount } } } }',
   athletes: 'query OriginAthletes($club: ID!, $limit: Int!, $offset: Int!) { club(id: $club) { athletes(limit: $limit, offset: $offset) { id name } } }',
@@ -195,7 +200,13 @@ export const queries = {
   session: `query OriginSession($id: ID!, $limit: Int!, $offset: Int!) { session(id: $id) { id sessionParticipations(limit: $limit, offset: $offset) { id athlete { id name } warnings diagnosticWarnings { errorType }
     ... on TrainingSessionParticipation { training: athleteMetricSet { totalDistanceM highSpeedRunDistanceM totalSprintDistanceM sprintEvents maxSpeedKph } }
     ... on MatchSessionParticipation { match: metricSet { totalDistanceM highSpeedRunDistanceM totalSprintDistanceM sprintEvents maxSpeedKph } } } } }`,
+  detail: `query OriginDetail($id: ID!, $limit: Int!, $offset: Int!) { session(id: $id) { id sessionParticipations(limit: $limit, offset: $offset) { id athlete { id name }
+    ... on TrainingSessionParticipation { training: athleteMetricSet { ${MEASURES} } }
+    ... on MatchSessionParticipation { matchMinutesPlayed match: metricSet { ${MEASURES} } } } } }`,
+  times: `query OriginTimes($id: ID!) { session(id: $id) { id startTime endTime ... on MatchSession { matchSessionPeriods { startTime endTime contributeToTotals } pitchCoordinateSet { ${CORNERS} } } } }`,
 } as const;
+/** PlayerData's word for preparing a file to download. Asking again only says whether it is ready. */
+export const positions = 'mutation OriginPositions($id: ID!) { requestRawDataExport(sessionParticipationId: $id, dataType: GPS, format: CSV) { status downloadUrl } }';
 
 const Athlete = z.object({ id: z.string(), name: z.string() });
 const Metrics = z.object({ totalDistanceM: z.number().nullable(), highSpeedRunDistanceM: z.number().nullable(), totalSprintDistanceM: z.number().nullable(), sprintEvents: z.number().nullable(), maxSpeedKph: z.number().nullable() });
@@ -203,12 +214,12 @@ const Participation = z.object({ athlete: Athlete, warnings: z.array(z.string())
 const Header = z.object({ __typename: z.string(), id: z.string(), startTime: z.string(), endTime: z.string().nullable(), dataProcessing: z.boolean(), sessionParticipationsCount: z.number(), opponent: z.string().nullish() });
 type Header = z.infer<typeof Header>;
 
-async function every<T>(read: (offset: number) => Promise<T[]>, most: number): Promise<T[]> {
+async function every<T>(read: (offset: number) => Promise<T[]>, most: number, page = PAGE): Promise<T[]> {
   const all: T[] = [];
   while (all.length < most) {
     const next = await read(all.length);
     all.push(...next);
-    if (next.length < PAGE) break;
+    if (next.length < page) break;
   }
   return all;
 }
@@ -274,3 +285,116 @@ export const headline = (session: Header) => {
   const match = session.__typename === 'MatchSession';
   return { id: session.id, title: match ? (session.opponent?.trim() ? `v ${session.opponent.trim()}` : 'Match') : 'Training', match, startsAt: session.startTime, endsAt: session.endTime };
 };
+
+// ---- The detail of one checked session ----
+const Measures = z.object({ distanceMAtKph: z.array(z.object({ startInclusive: z.number(), value: z.number() })), distanceMOverTime: z.array(z.object({ startTime: z.string(), value: z.number() })) });
+const Detail = z.object({ id: z.string(), athlete: Athlete, matchMinutesPlayed: z.number().nullish(), training: Measures.nullish(), match: Measures.nullish() });
+const Place = z.object({ latitude: z.number(), longitude: z.number() });
+const Times = z.object({
+  startTime: z.string(), endTime: z.string().nullable(),
+  matchSessionPeriods: z.array(z.object({ startTime: z.string(), endTime: z.string(), contributeToTotals: z.boolean() })).nullish(),
+  pitchCoordinateSet: z.object({ topLeft: Place, topRight: Place, bottomLeft: Place, bottomRight: Place }).nullish(),
+});
+const Begun = z.object({ club: z.string(), team: z.string(), outside: z.string(), match: z.boolean(), positions: z.boolean(), people: z.array(z.object({ athlete: z.string(), player: z.string(), position: z.boolean() })) });
+const Export = z.object({ requestRawDataExport: z.object({ status: z.string(), downloadUrl: z.string().nullable() }) });
+
+const round = (value: number) => Math.round(value * 10) / 10;
+/** Metres walking, jogging, running, at high speed and sprinting, by PlayerData's usual bands in kilometres an hour. */
+const FASTER = [7.2, 14.4, 19.8, 25.2];
+export function bandsFrom(buckets: z.infer<typeof Measures>['distanceMAtKph']): number[] | null {
+  const bands = [0, 0, 0, 0, 0];
+  for (const { startInclusive, value } of buckets) bands[FASTER.filter((speed) => startInclusive >= speed - 0.001).length]! += Math.max(0, value);
+  return bands.some((metres) => metres > 0) ? bands.map(round) : null;
+}
+export interface Spell { part: number; from: number; to: number }
+/** Ten minutes at a time within each half. A short end joins the spell before it. */
+export function spellsOf(halves: readonly { from: number; to: number }[]): Spell[] {
+  const TEN = 600_000;
+  return halves.flatMap(({ from, to }, at) => {
+    const many = Math.max(1, Math.round((to - from) / TEN));
+    return Array.from({ length: many }, (_, spell) => ({ part: at + 1, from: from + spell * TEN, to: spell === many - 1 ? to : from + (spell + 1) * TEN }));
+  }).slice(0, 24);
+}
+/** Metres in each spell. Each reading is what was covered since the last one; a running total is taken apart first. */
+export function paceFrom(readings: z.infer<typeof Measures>['distanceMOverTime'], spells: readonly Spell[]): number[] | null {
+  if (readings.length === 0) return null;
+  const sorted = readings.map(({ startTime, value }) => ({ at: Date.parse(startTime), value })).sort((a, b) => a.at - b.at);
+  const climbs = sorted.length > 5 && sorted.every(({ value }, at) => at === 0 || value >= sorted[at - 1]!.value) && sorted.at(-1)!.value > 500;
+  const pace = spells.map(() => 0);
+  sorted.forEach(({ at, value }, index) => {
+    const spell = spells.findIndex(({ from, to }) => at >= from && at < to);
+    if (spell >= 0) pace[spell]! += Math.max(0, climbs ? value - (sorted[index - 1]?.value ?? 0) : value);
+  });
+  return pace.some((metres) => metres > 0) ? pace.map(round) : null;
+}
+/** PlayerData's file, a piece at a time, so that fourteen of them never sit in memory at once. */
+async function* download(address: string): AsyncGenerator<string> {
+  if (!address.startsWith('https://')) throw new Error('unsafe address');
+  // No sign-in goes with this: the address is good for a quarter of an hour by itself.
+  const answer = await fetch(address, { signal: AbortSignal.timeout(60_000) });
+  if (!answer.ok || !answer.body) throw new Error(`positions answered ${answer.status}`);
+  const reader = answer.body.getReader();
+  const words = new TextDecoder();
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 80_000_000) { await reader.cancel(); throw new Error('positions too long'); }
+    yield words.decode(value, { stream: true });
+  }
+  yield words.decode();
+}
+async function several<T, R>(all: readonly T[], at: number, work: (one: T) => Promise<R>): Promise<R[]> {
+  const done: R[] = [];
+  for (let from = 0; from < all.length; from += at) done.push(...(await Promise.all(all.slice(from, from + at).map(work))));
+  return done;
+}
+/** After this long PlayerData stops waiting for a tracker that never uploaded, and so does Origin. */
+const GIVE_UP = 26 * 3_600_000;
+
+/** Brings in how a checked session was run, and its heat maps where they are allowed. Says how many players' positions PlayerData is still preparing. */
+export async function bringDetail(db: Db, session: string, again: boolean): Promise<{ looked: boolean; waiting: number }> {
+  const begun = await db.rpc('start_tracker_detail', { p_session: session, p_again: again });
+  if (begun.error) throw begun.error;
+  if (!begun.data) return { looked: false, waiting: 0 };
+  const { club, team, outside, match, positions: wanted, people } = Begun.parse(begun.data);
+  const save = async (detail: object) => {
+    const { error } = await db.rpc('save_tracker_detail', { p_session: session, p_detail: detail as unknown as Json });
+    if (error) throw error;
+  };
+  return withSignin(db, club, team, async (site, now) => {
+    const DETAIL = 10;
+    const [{ session: times }, entries] = await Promise.all([
+      ask(site, now, queries.times, { id: outside }, z.object({ session: Times.nullable() })),
+      every((offset) => ask(site, now, queries.detail, { id: outside, limit: DETAIL, offset }, z.object({ session: z.object({ sessionParticipations: z.array(Detail).nullable() }).nullable() })).then(({ session: found }) => found?.sessionParticipations ?? []), 90, DETAIL),
+    ]);
+    if (!times) { await save({ state: 'none', done: true }); return { looked: true, waiting: 0 }; }
+    const played = (times.matchSessionPeriods ?? []).filter((period) => period.contributeToTotals).map((period) => ({ from: Date.parse(period.startTime), to: Date.parse(period.endTime) })).filter(({ from, to }) => to > from).sort((a, b) => a.from - b.from).slice(0, 6);
+    const ends = times.endTime ? Date.parse(times.endTime) : Date.parse(times.startTime);
+    const halves = played.length ? played : [{ from: Date.parse(times.startTime), to: ends }].filter(({ from, to }) => to > from);
+    const spells = spellsOf(halves);
+    const found = people.flatMap((person) => { const entry = entries.find((one) => one.athlete.id === person.athlete); return entry ? [{ ...person, entry }] : []; });
+    const rows = found.map(({ player, entry }) => { const measures = entry.match ?? entry.training; return { player, minutes: entry.matchMinutesPlayed || null, bands: measures ? bandsFrom(measures.distanceMAtKph) : null, pace: measures ? paceFrom(measures.distanceMOverTime, spells) : null }; });
+    const first = { people: rows, spells: spells.map(({ part, from, to }) => ({ part, minutes: round((to - from) / 60_000) })) };
+    // Heat maps are of matches: training has no halves, and no one way to attack.
+    const allowed = wanted && match && played.length > 0 ? found.filter((person) => person.position) : [];
+    const ground = times.pitchCoordinateSet ? groundFrom(times.pitchCoordinateSet) : null;
+    if (allowed.length === 0 || !ground) { await save({ ...first, state: allowed.length > 0 ? 'no_pitch' : 'none', done: true }); return { looked: true, waiting: 0 }; }
+    const files = await several(allowed, 5, async ({ player, entry }) => ({ player, ...(await ask(site, now, positions, { id: entry.id }, Export)).requestRawDataExport }));
+    const waiting = files.filter((file) => file.status === 'PROCESSING').length;
+    if (waiting > 0 && Date.now() - ends < GIVE_UP) { await save({ ...first, state: 'waiting', done: false }); return { looked: true, waiting }; }
+    const tracks: { player: string; track: Track }[] = [];
+    await several(files.filter((file) => file.status === 'READY' && file.downloadUrl), 3, async ({ player, downloadUrl }) => {
+      try {
+        tracks.push({ player, track: await readTrack(site.base === DEMO ? demoFile(downloadUrl!) : download(downloadUrl!), ground, played) });
+      } catch (error) {
+        // One player's file never costs the others theirs. Which player is left out of the log.
+        console.warn('[playerdata] positions left out', error instanceof Error ? error.message : 'unknown');
+      }
+    });
+    const sums = sumUp(tracks, ground, played.length);
+    await save({ ...first, ...sums, state: sums.ground.length > 0 ? 'here' : 'none', done: true });
+    return { looked: true, waiting: 0 };
+  });
+}

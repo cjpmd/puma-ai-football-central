@@ -94,3 +94,6 @@ sql -1 -f "$migrations/20270125090000_playerdata_connection.sql"
 sql -At -f "$here/playerdata.sql" | grep -v "^$"
 sql -1 -f "$migrations/20270125100000_demo_tracker_yes.sql"
 sql -At -f "$here/demo_yes.sql" | grep -v "^$"
+sql -c 'ALTER TABLE events ADD COLUMN IF NOT EXISTS scores jsonb' -c 'ALTER TABLE event_player_stats ADD COLUMN IF NOT EXISTS period_number integer DEFAULT 1'
+sql -1 -f "$migrations/20270126090000_performance_and_heat_maps.sql"
+sql -At -f "$here/performance.sql" | grep -v "^$"
